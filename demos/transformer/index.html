@@ -3,13 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Transformer Architecture Explorer</title>
+    <title>Inside a transformer</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/transformer.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
 </head>
 <body>
     <nav class="demo-nav">
@@ -19,219 +15,134 @@
         </button>
     </nav>
 
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Transformer Architecture Explorer</h1>
-            <p class="hero-subtitle">Explore the architecture that revolutionized NLP</p>
-        </div>
-    </div>
+    <main class="page">
+        <header class="intro">
+            <h1>Inside a transformer</h1>
+            <p>A language model reads some text and guesses the next word. Follow one sentence through a real one, GPT-2, and see what happens at each step. Every number and picture below comes from the model running in your browser.</p>
+        </header>
 
+        <section class="panel" aria-label="Choose a sentence">
+            <form id="prompt-form" class="prompt">
+                <label for="prompt-text">Text for GPT-2 to continue</label>
+                <div class="prompt-row">
+                    <input id="prompt-text" class="form-input" type="text" value="Monday, Tuesday, Wednesday," autocomplete="off" spellcheck="false">
+                    <button id="run" class="btn btn-primary" type="submit">Download GPT-2 and run (129 MB)</button>
+                </div>
+            </form>
+            <div class="examples" id="examples" role="group" aria-label="Example sentences"></div>
+            <div id="model-status"></div>
+            <p id="message" class="message" role="alert" hidden></p>
+        </section>
 
-    <div class="container">
+        <details class="demo-guide" id="guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Guess first.</strong> How would you continue “Monday, Tuesday, Wednesday,”? Run it, then open step 7. Now do the same for “the robots will bring”. Why is the model so much less sure?</li>
+                <li><strong>Same word, two places.</strong> Run “He put the key in the lock and opened the” and open step 2. Select the first “the”, then another one. Which rows change, and which stay the same?</li>
+                <li><strong>Find the subject.</strong> Run “The keys to the cabinet”. The next word should agree with “keys”, not the nearer “cabinet”. In step 4, click the square where the row “cabinet” meets the column “keys”, then ask for the head that attends there most.</li>
+                <li><strong>Watch the guess form.</strong> With the same sentence, open step 6 and read down the last column. In which block does “are” take over?</li>
+                <li><strong>Break it.</strong> In step 8, switch off attention for “Monday, Tuesday, Wednesday,” and then for “She lives in the United”. Why does one guess collapse while the other survives?</li>
+            </ol>
+        </details>
 
-        <!-- Control Panel -->
-        <div class="control-panel">
-            <div class="control-group">
-                <label for="architecture-select">Architecture:</label>
-                <select id="architecture-select">
-                    <option value="vanilla">Vanilla Transformer (Encoder-Decoder)</option>
-                    <option value="bert">BERT (Encoder-only)</option>
-                    <option value="gpt">GPT (Decoder-only)</option>
-                    <option value="t5">T5 (Encoder-Decoder)</option>
-                </select>
+        <nav class="map" id="map" aria-label="Steps through the model"></nav>
+
+        <div id="context" class="context" hidden>
+            <div class="context-line">
+                <span class="context-label" id="token-label">Selected token</span>
+                <div id="token-chips" class="chips" role="group" aria-labelledby="token-label"></div>
             </div>
-
-            <div class="control-group">
-                <label for="mode-select">Educational Mode:</label>
-                <select id="mode-select">
-                    <option value="beginner">Beginner</option>
-                    <option value="intermediate">Intermediate</option>
-                    <option value="advanced">Advanced</option>
-                </select>
-            </div>
-
-            <div class="control-group">
-                <label for="input-text">Input Text:</label>
-                <input type="text" id="input-text" value="The transformer is amazing!" placeholder="Enter text...">
-            </div>
-
-            <div class="control-group">
-                <button id="animate-btn" class="btn btn-primary">
-                    Animate Forward Pass
-                </button>
-                <button id="reset-btn" class="btn btn-secondary">
-                    <span>↻</span> Reset View
-                </button>
-                <button id="toggle-labels-btn" class="btn btn-secondary">
-                    Toggle Labels
-                </button>
+            <div class="context-line" id="layer-controls">
+                <label>Block <select id="block-select"></select></label>
+                <label id="head-control">Head <select id="head-select"></select></label>
             </div>
         </div>
 
-        <!-- Main Content Area -->
-        <div class="main-content">
-            <!-- 3D Canvas -->
-            <div class="canvas-container">
-                <div id="scene-container"></div>
-                <div class="canvas-overlay">
-                    <div class="info-panel" id="info-panel">
-                        <h3>Click on components to explore</h3>
-                        <p>Use mouse to rotate, zoom, and pan the 3D view</p>
-                    </div>
-                </div>
-            </div>
+        <section class="panel step" id="step-tokens">
+            <h2>1. Cut the text into tokens</h2>
+            <p>A model works on numbers, so the text is first cut into <strong>tokens</strong>: whole words, pieces of words, or punctuation. Each token has a fixed number (its ID) in GPT-2's vocabulary of 50,257 tokens. The mark ␣ shows a space, which belongs to the token that follows it.</p>
+            <div class="view" data-view="tokens"></div>
+            <p class="notice"><strong>Notice:</strong> the ID is only a name tag. ID 400 is not “twice” ID 200. The space matters: “the” at the start of a text and “␣the” inside it are different tokens. Try a rare word, a typo or an emoji: it gets cut into several tokens.</p>
+        </section>
 
-            <!-- Side Panel for Component Details -->
-            <div class="side-panel" id="side-panel">
-                <div class="panel-header">
-                    <h2 id="component-title">Transformer Overview</h2>
-                    <button class="close-btn" id="close-panel">×</button>
-                </div>
-                <div class="panel-content" id="panel-content">
-                    <div class="overview-content">
-                        <h3>About the Transformer</h3>
-                        <p>The Transformer architecture, introduced in "Attention is All You Need" (Vaswani et al., 2017), revolutionized natural language processing by relying entirely on attention mechanisms.</p>
+        <section class="panel step" id="step-embeddings" hidden>
+            <h2>2. Turn each token into a vector</h2>
+            <p>GPT-2 looks up a list of 768 learned numbers for the token (<strong>token embedding</strong>) and another 768 for its place in the text (<strong>position embedding</strong>), then adds them. From here on, each token is one row of 768 numbers.</p>
+            <div class="view" data-view="embeddings"></div>
+            <p class="notice"><strong>Notice:</strong> if a token appears twice, its token embedding is the same both times. Only the position embedding differs, so the sum tells the model which “the” is which.</p>
+        </section>
 
-                        <h4>Key Components:</h4>
-                        <ul>
-                            <li><strong>Embedding Layer:</strong> Converts tokens to vectors</li>
-                            <li><strong>Positional Encoding:</strong> Adds position information</li>
-                            <li><strong>Multi-Head Attention:</strong> Parallel attention mechanisms</li>
-                            <li><strong>Feed-Forward Network:</strong> Position-wise transformations</li>
-                            <li><strong>Layer Normalization:</strong> Stabilizes training</li>
-                            <li><strong>Residual Connections:</strong> Enables deep networks</li>
-                        </ul>
+        <section class="panel step" id="step-attention" hidden>
+            <h2>3. One token gathers information from the others</h2>
+            <p>Attention is how tokens share information. Each token makes three short vectors: a <strong>query</strong> (what am I looking for?), a <strong>key</strong> (what do I offer?) and a <strong>value</strong> (what I pass on). The selected token's query is compared with every key. Close matches get large weights, and the values are averaged using those weights.</p>
+            <div class="view" data-view="attention"></div>
+            <p class="notice"><strong>Notice:</strong> tokens after the selected one are masked: they get no weight at all, because GPT-2 must guess the next word without seeing it. Select an earlier token to see more rows masked.</p>
+        </section>
 
-                        <div class="architecture-stats">
-                            <div class="stat-item">
-                                <span class="stat-label">Layers:</span>
-                                <span class="stat-value" id="num-layers">6</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Attention Heads:</span>
-                                <span class="stat-value" id="num-heads">8</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Model Dimension:</span>
-                                <span class="stat-value" id="model-dim">512</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">FFN Dimension:</span>
-                                <span class="stat-value" id="ffn-dim">2048</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <section class="panel step" id="step-heads" hidden>
+            <h2>4. Twelve heads attend at once</h2>
+            <p>Step 3 was the work of a single <strong>attention head</strong>. Each block has 12, each with its own queries, keys and values of 64 numbers (12 × 64 = 768). Their results are laid side by side and mixed together. Each row below is a token asking; each column is a token it can draw on. Stronger color means more weight.</p>
+            <div class="view" data-view="heads"></div>
+            <p class="notice"><strong>Notice:</strong> many heads put most of their weight on the first token. That usually means “nothing to do here”: the head needs somewhere to put weight that must add up to 100%.</p>
+        </section>
+
+        <section class="panel step" id="step-feedforward" hidden>
+            <h2>5. Each token is processed on its own</h2>
+            <p>After attention, a <strong>feed-forward network</strong> takes one token at a time. It expands the 768 numbers to 3,072, applies a simple curve that nearly silences negative values (GELU, a smooth relative of ReLU), and compresses back to 768.</p>
+            <div class="view" data-view="feedforward"></div>
+            <p class="notice"><strong>Notice:</strong> neither half of the block replaces the token's vector. Each one <em>adds</em> to it. These shortcuts, called <strong>residual connections</strong>, let information from early blocks reach late ones.</p>
+        </section>
+
+        <section class="panel step" id="step-blocks" hidden>
+            <h2>6. Repeat 12 times</h2>
+            <p>Steps 3 to 5 make one <strong>block</strong>. GPT-2 has 12, with the same shape but different learned numbers. What if it had to answer early? Each square shows the best next-token guess if the model stopped after that block. Stronger color means more confident.</p>
+            <div class="view" data-view="blocks"></div>
+            <p class="notice"><strong>Notice:</strong> the top row often repeats the token itself, because an embedding is most similar to itself. Early guesses can also be odd (GPT-2 favors word pieces like “destro” or “mathemat” there) because the final step was only ever trained on the output of block 12. Reading guesses out early is called the <strong>logit lens</strong>. It is a tool for looking inside, not something GPT-2 does when it runs.</p>
+        </section>
+
+        <section class="panel step" id="step-prediction" hidden>
+            <h2>7. Guess the next token</h2>
+            <p>The selected token's final vector is compared with every token in the vocabulary, and softmax turns the 50,257 scores into probabilities that add up to 100%. To continue a text, only the last token's row matters. Add a guess to the text and the whole process runs again: that loop is how a language model writes.</p>
+            <div class="view" data-view="prediction"></div>
+            <p class="notice"><strong>Notice:</strong> the model never outputs “the” answer, only a probability for each token. GPT-2 is small and dates from 2019, so confident mistakes are easy to find. Try “Dartmouth College is in Hanover, New”.</p>
+        </section>
+
+        <section class="panel step" id="step-break" hidden>
+            <h2>8. Switch parts off</h2>
+            <p>What does each part contribute? Remove one and run the same sentence again. The part's output is multiplied by zero inside the model, and nothing else changes.</p>
+            <fieldset class="switches" id="switches">
+                <legend>Leave out</legend>
+                <label><input type="checkbox" name="use_positions"> Position embeddings</label>
+                <label><input type="checkbox" name="use_attention"> Attention, in all blocks</label>
+                <label><input type="checkbox" name="use_feedforward"> Feed-forward networks, in blocks 2 to 12</label>
+            </fieldset>
+            <div class="view" data-view="break"></div>
+            <p class="notice"><strong>Notice:</strong> without attention, every token is alone: the guess depends only on the last token and its position. The model was not trained with parts missing, so treat this as a rough test of what each part does.</p>
+        </section>
+
+        <div class="step-buttons">
+            <button type="button" class="btn btn-secondary" id="previous-step">← Back</button>
+            <button type="button" class="btn btn-secondary" id="next-step">Next step →</button>
         </div>
 
-        <!-- Tensor Flow Visualization -->
-        <div class="tensor-flow-panel">
-            <h3>Data Flow & Tensor Shapes</h3>
-            <div id="tensor-flow-viz"></div>
-        </div>
+        <details class="demo-guide">
+            <summary>How do BERT, T5 and the original transformer differ?</summary>
+            <p>They are built from the same parts. The main difference is which tokens can see each other.</p>
+            <div class="family" id="family"></div>
+        </details>
 
-        <!-- Component Library -->
-        <div class="component-library">
-            <h3>Component Library</h3>
-            <div class="component-grid">
-                <div class="component-card" data-component="embedding">
-                    <div class="component-icon">E</div>
-                    <h4>Embedding</h4>
-                    <p>Token → Vector</p>
-                </div>
-                <div class="component-card" data-component="positional">
-                    <div class="component-icon">P</div>
-                    <h4>Positional Encoding</h4>
-                    <p>Add Position Info</p>
-                </div>
-                <div class="component-card" data-component="attention">
-                    <div class="component-icon">A</div>
-                    <h4>Multi-Head Attention</h4>
-                    <p>Query, Key, Value</p>
-                </div>
-                <div class="component-card" data-component="feedforward">
-                    <div class="component-icon">F</div>
-                    <h4>Feed-Forward</h4>
-                    <p>2-Layer MLP</p>
-                </div>
-                <div class="component-card" data-component="layernorm">
-                    <div class="component-icon">N</div>
-                    <h4>Layer Norm</h4>
-                    <p>Normalize Features</p>
-                </div>
-                <div class="component-card" data-component="residual">
-                    <div class="component-icon">+</div>
-                    <h4>Residual</h4>
-                    <p>Skip Connections</p>
-                </div>
-            </div>
-        </div>
+        <details class="demo-guide">
+            <summary>What this page leaves out, and how it gets its numbers</summary>
+            <p>Two details are not shown. <strong>Layer normalization</strong> rescales each vector before attention, before the feed-forward network, and before the final guess. And after the 12 heads' results are laid side by side, one more learned matrix mixes them.</p>
+            <p>The model is GPT-2 small (124 million parameters, 12 blocks, 12 heads), with its weights stored as 8-bit numbers to keep the download small. The rounding matters. For the example sentences, the first choice is the same as in full-precision GPT-2 except for “the robots will bring”, where full precision finds several words about equally likely. But probabilities are off by up to 18 percentage points. About 3 in 10 of the early guesses in step 6 differ, some heads attend to other tokens, and some small position embedding values become exactly zero. The page asks the model to report its inner values as it runs.</p>
+        </details>
 
-        <!-- Legend -->
-        <div class="legend">
-            <h4>Color Legend</h4>
-            <div class="legend-item">
-                <span class="legend-color" style="background: #4CAF50;"></span>
-                <span>Embedding Layers</span>
-            </div>
-            <div class="legend-item">
-                <span class="legend-color" style="background: #2196F3;"></span>
-                <span>Attention Mechanisms</span>
-            </div>
-            <div class="legend-item">
-                <span class="legend-color" style="background: #FF9800;"></span>
-                <span>Feed-Forward Networks</span>
-            </div>
-            <div class="legend-item">
-                <span class="legend-color" style="background: #9C27B0;"></span>
-                <span>Normalization Layers</span>
-            </div>
-            <div class="legend-item">
-                <span class="legend-color" style="background: #F44336;"></span>
-                <span>Output Layers</span>
-            </div>
-        </div>
-    </div>
+        <section class="panel next">
+            <h2>Where to go next</h2>
+            <p><a href="https://context-lab.com/llm-geometry/">LLM geometry</a> traces every single operation of a real model, layer normalization included. <a href="../attention/">The attention demo</a> compares heads in different models, and <a href="../gpt-playground/">the GPT playground</a> shows how to pick a word from the probabilities.</p>
+        </section>
+    </main>
 
-    <!-- Scripts -->
-    <script src="js/architecture-3d.js"></script>
-    <script src="js/component-explorer.js"></script>
-    <script>
-        // Initialize the application
-        document.addEventListener('DOMContentLoaded', () => {
-            const explorer = new TransformerExplorer();
-            explorer.init();
-        });
-    </script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
