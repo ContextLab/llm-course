@@ -1,955 +1,327 @@
 /**
- * ELIZA Breakdown Renderer
- * Shared module for rendering ELIZA rule breakdowns with interactive features.
- * Used by both Demo 01 (ELIZA standalone) and Demo 02 (Chatbot Evolution).
+ * Draws one ELIZA trace (see ElizaEngine.trace) as a list of pipeline stages.
+ * Used by this demo and by the chatbot evolution demo.
  */
 
+
+/** Build an element. Children that are strings become text, so user input is never parsed as HTML. */
+export function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [name, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (name === 'class') el.className = value;
+    else if (name.startsWith('on')) el.addEventListener(name.slice(2), value);
+    else el.setAttribute(name, value === true ? '' : value);
+  }
+  el.append(...children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false));
+  return el;
+}
+
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const joined = capture => (Array.isArray(capture) ? capture.join(' ') : capture);
+
+const STYLES = `
+.eb-stage { border: 1px solid var(--border-color); border-left: 4px solid var(--eb-accent); border-radius: 8px;
+  padding: 16px; margin-bottom: 14px; background: var(--surface-color); min-width: 0; }
+.eb-stage, .eb-pipeline { --eb-accent: var(--color-rich-spring); }
+[data-theme="light"] .eb-stage, [data-theme="light"] .eb-pipeline { --eb-accent: var(--primary-color); }
+.eb-stage.eb-memory { border-left-color: var(--warning-color); }
+.eb-stage h3 { font-size: 1.05rem; margin: 0 0 4px; color: var(--text-primary); }
+.eb-stage h3 .eb-num { color: var(--eb-accent); margin-right: 8px; }
+.eb-stage p { margin: 0 0 10px; color: var(--text-secondary); font-size: 0.95rem; }
+.eb-stage p strong { color: var(--text-primary); }
+.eb-text { font-family: Monaco, Consolas, monospace; font-size: 0.92rem; padding: 8px 12px; border-radius: 6px;
+  background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-primary);
+  overflow-wrap: anywhere; white-space: pre-wrap; max-height: 9em; overflow-y: auto; }
+.eb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.eb-chip { font-family: Monaco, Consolas, monospace; font-size: 0.85rem; padding: 3px 10px; border-radius: 6px;
+  border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-primary); overflow-wrap: anywhere; }
+.eb-chip small { color: var(--text-secondary); margin-left: 6px; font-family: inherit; }
+.eb-chip.eb-on { border-color: var(--eb-accent); box-shadow: inset 0 0 0 1px var(--eb-accent); }
+.eb-list { list-style: none; margin: 8px 0; padding: 0; }
+.eb-list li { display: flex; gap: 10px; align-items: baseline; padding: 5px 8px; border-radius: 6px; color: var(--text-secondary);
+  font-size: 0.92rem; overflow-wrap: anywhere; min-width: 0; }
+.eb-list li > * { min-width: 0; }
+.eb-list li.eb-on { background: var(--bg-color); color: var(--text-primary); box-shadow: inset 3px 0 0 var(--eb-accent); }
+.eb-list code { color: inherit; font-size: 0.9rem; background: none; padding: 0; }
+.eb-mark { flex: 0 0 auto; min-width: 1.2em; white-space: nowrap; text-align: center; font-weight: 700; }
+.eb-list li.eb-on .eb-mark { color: var(--eb-accent); }
+.eb-parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.eb-part { border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; background: var(--bg-color);
+  text-align: center; font-family: Monaco, Consolas, monospace; font-size: 0.85rem; max-width: 100%; }
+.eb-part b { display: block; color: var(--text-secondary); font-weight: 500; }
+.eb-part span { display: block; color: var(--text-primary); overflow-wrap: anywhere; max-height: 6em; overflow-y: auto; }
+.eb-part i { display: block; font-size: 0.75rem; color: var(--text-secondary); font-style: normal; }
+.eb-part.eb-on { border-color: var(--eb-accent); }
+.eb-part.eb-on i { color: var(--eb-accent); }
+.eb-templates label { display: flex; gap: 10px; align-items: baseline; padding: 5px 8px; border-radius: 6px; cursor: pointer;
+  color: var(--text-secondary); font-size: 0.92rem; }
+.eb-templates label > span { min-width: 0; overflow-wrap: anywhere; }
+.eb-templates label:has(input:checked) { background: var(--bg-color); color: var(--text-primary); }
+.eb-templates input { accent-color: var(--primary-light); }
+.eb-goto { margin: 12px 0 0; padding: 12px; border-left: 3px solid var(--secondary-color); background: var(--bg-secondary); border-radius: 0 6px 6px 0; }
+.eb-tag { font-size: 0.75rem; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--warning-color); color: var(--text-primary); white-space: nowrap; }
+.eb-response { font-size: 1.15rem; color: var(--text-primary); overflow-wrap: anywhere; }
+.eb-pipeline { display: flex; flex-wrap: wrap; gap: 6px 4px; margin: 0 0 14px; font-size: 0.85rem; align-items: center; }
+.eb-pipeline button { border: 1px solid var(--border-color); background: var(--surface-color); color: var(--text-primary);
+  border-radius: 14px; padding: 4px 12px; cursor: pointer; font: inherit; }
+.eb-pipeline button:hover { border-color: var(--eb-accent); }
+.eb-stage details summary { cursor: pointer; color: var(--text-secondary); font-size: 0.92rem; }
+`;
+
 export class ElizaBreakdownRenderer {
-  constructor(options = {}) {
-    this.containerId = options.containerId || 'breakdown-steps';
-    this.engine = options.engine || null;
-    this.currentBreakdown = null;
-    this.memoryDisplayId = options.memoryDisplayId || 'memory-display';
+  /**
+   * @param {Object} options
+   * @param {string} options.containerId - element that holds the stages
+   * @param {string} options.memoryDisplayId - element that shows ELIZA's memory
+   * @param {ElizaEngine} [options.engine]
+   */
+  constructor({ containerId = 'breakdown-steps', memoryDisplayId = 'memory-display', engine = null } = {}) {
+    this.containerId = containerId;
+    this.memoryDisplayId = memoryDisplayId;
+    this.engine = engine;
+    this.trace = null;
   }
 
   setEngine(engine) {
     this.engine = engine;
   }
 
-  renderMemoryStack() {
-    const memoryDisplay = document.getElementById(this.memoryDisplayId);
-    if (!memoryDisplay || !this.engine) return;
-
-    const memory = this.engine.getMemoryStack();
-    
-    if (memory.length === 0) {
-      memoryDisplay.innerHTML = `
-        <div class="memory-empty">
-          <span>No memories stored</span>
-        </div>
-      `;
-      return;
-    }
-
-    let html = '<div class="memory-list">';
-    memory.forEach((item, index) => {
-      html += `
-        <div class="memory-item">
-          <span class="memory-index">${index + 1}</span>
-          <span class="memory-text">"${this.escapeHtml(item)}"</span>
-        </div>
-      `;
-    });
-    html += '</div>';
-    memoryDisplay.innerHTML = html;
-  }
-
-  /**
-   * Get the container element
-   */
   getContainer() {
     return document.getElementById(this.containerId);
   }
 
-  /**
-   * Escape HTML characters to prevent XSS
-   */
-  escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+  renderMemoryStack() {
+    const display = document.getElementById(this.memoryDisplayId);
+    if (!display || !this.engine) return;
+    const memory = this.engine.getMemoryStack();
+    display.replaceChildren(memory.length === 0
+      ? h('div', { class: 'memory-empty' }, h('span', {}, 'Empty. A sentence with "my" in it is usually saved here.'))
+      : h('div', { class: 'memory-list' }, memory.map((item, i) =>
+          h('div', { class: 'memory-item' },
+            h('span', { class: 'memory-index' }, String(i + 1)),
+            h('span', { class: 'memory-text' }, `"${item}"`),
+            i === 0 && memory.length > 1 ? h('small', {}, 'recalled first') : null))));
   }
 
-  togglePatternTests(stepId) {
-    const content = document.getElementById(stepId);
-    const icon = document.getElementById(stepId + '-icon');
-    if (content && icon) {
-      if (content.style.display === 'none') {
-        content.style.display = 'block';
-        icon.textContent = '\u25BC';
-      } else {
-        content.style.display = 'none';
-        icon.textContent = '\u25B6';
-      }
-    }
-  }
-
-  selectMemoryOption(memoryIndex) {
-    if (!this.currentBreakdown || !this.engine) return;
-    
-    const memoryStep = this.currentBreakdown.steps.find(s => s.name === 'Memory Recall');
-    if (!memoryStep || !memoryStep.memoryRecall) return;
-    
-    const memories = memoryStep.memoryRecall.availableMemories;
-    if (memoryIndex < 0 || memoryIndex >= memories.length) return;
-    
-    const selectedMemory = memories[memoryIndex];
-    
-    document.querySelectorAll('.memory-option').forEach((el, i) => {
-      if (i === memoryIndex) {
-        el.classList.add('matched');
-        el.style.opacity = '1';
-        el.innerHTML = `<strong>${i + 1}.</strong> "${this.escapeHtml(memories[i])}" <span class="highlight">SELECTED</span>`;
-      } else {
-        el.classList.remove('matched');
-        el.style.opacity = '0.7';
-        el.innerHTML = `<strong>${i + 1}.</strong> "${this.escapeHtml(memories[i])}"`;
-      }
-    });
-    
-    const memoryDisplay = document.getElementById('selected-memory-display');
-    if (memoryDisplay) {
-      memoryDisplay.textContent = `"${selectedMemory}"`;
-    }
-    
-    const tempStack = [selectedMemory];
-    const newBreakdown = this.engine.patternMatcher.getProcessingBreakdown(
-      this.currentBreakdown.originalInput,
-      this.engine.rules,
-      this.engine.preSubstitutions,
-      this.engine.postSubstitutions,
-      this.engine.synonyms,
-      tempStack
-    );
-    
-    this.updateDownstreamSteps(newBreakdown);
-  }
-
-  updateDownstreamSteps(newBreakdown) {
-    const stepsDiv = this.getContainer();
-    if (!stepsDiv) return;
-    
-    const allSteps = stepsDiv.querySelectorAll('.breakdown-step');
-    allSteps.forEach(stepEl => {
-      const titleEl = stepEl.querySelector('.step-title');
-      if (!titleEl) return;
-      const title = titleEl.textContent;
-      
-      const newStep = newBreakdown.steps.find(s => s.name === title);
-      if (!newStep) return;
-      
-      const ioBoxes = stepEl.querySelectorAll('.step-io .io-box');
-      if (ioBoxes.length >= 1 && newStep.input !== undefined) {
-        ioBoxes[0].textContent = newStep.input;
-      }
-      if (ioBoxes.length >= 2 && newStep.output !== undefined) {
-        ioBoxes[1].textContent = newStep.output;
-      }
-      
-      if (title === 'Template Selection' && newStep.allTemplates) {
-        const dropdown = stepEl.querySelector('.template-dropdown');
-        if (dropdown) {
-          dropdown.innerHTML = newStep.allTemplates.map((t, i) => 
-            `<option value="${i}" ${i === newStep.selectedTemplateIndex ? 'selected' : ''}>${this.escapeHtml(t)}</option>`
-          ).join('');
-        }
-        const selectedDisplay = stepEl.querySelector('#selected-template-display');
-        if (selectedDisplay && newStep.allTemplates[newStep.selectedTemplateIndex]) {
-          selectedDisplay.textContent = `"${newStep.allTemplates[newStep.selectedTemplateIndex]}"`;
-        }
-      }
-    });
-    
-    const finalStep = document.getElementById('final-response-step');
-    if (finalStep && newBreakdown.finalResponse) {
-      const responseEl = finalStep.querySelector('#final-response-content');
-      if (responseEl) {
-        responseEl.textContent = newBreakdown.finalResponse;
-      }
-    }
-  }
-
-  /**
-   * Update step numbers after adding/removing steps
-   */
-  updateStepNumbers() {
-    const stepsDiv = this.getContainer();
-    if (!stepsDiv) return;
-    
-    const stepElements = stepsDiv.querySelectorAll('.breakdown-step:not(#final-response-step)');
-    stepElements.forEach((stepEl, index) => {
-      const stepNumber = stepEl.querySelector('.step-number');
-      if (stepNumber && !stepNumber.textContent.includes('\u2713') && !stepNumber.textContent.includes('\u21AA')) {
-        stepNumber.textContent = `${index + 1}`;
-      }
-    });
-  }
-
-  /**
-   * Main display function - renders the complete breakdown
-   */
+  /** Show the result of ElizaEngine.getDetailedBreakdown(). */
   displayBreakdown(breakdown) {
-    // Store breakdown for template selection changes
-    this.currentBreakdown = breakdown;
+    this.displayTrace(breakdown.trace);
+  }
 
-    const stepsDiv = this.getContainer();
-    if (!stepsDiv) {
-      console.error('Breakdown container not found:', this.containerId);
-      return;
+  displayTrace(trace) {
+    const container = this.getContainer();
+    if (!container) return;
+    if (!document.getElementById('eliza-breakdown-styles')) {
+      document.head.append(h('style', { id: 'eliza-breakdown-styles' }, STYLES));
     }
-    stepsDiv.innerHTML = '';
+    this.trace = trace;
+    this.stageCount = 0;
 
-    // Expose toggle function globally for onclick handlers
-    window.togglePatternTests = (stepId) => this.togglePatternTests(stepId);
-    window.selectMemoryOption = (memoryIndex) => this.selectMemoryOption(memoryIndex);
+    const stages = trace.isQuit ? this.quitStages(trace) : this.replyStages(trace);
+    const short = stages.filter(s => s.dataset.short);
+    const pipeline = h('nav', { class: 'eb-pipeline', 'aria-label': 'Pipeline stages' },
+      h('span', {}, 'Input'),
+      short.flatMap(stage => ['→', h('button', {
+        type: 'button', onclick: () => stage.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, stage.dataset.short)]));
+    container.replaceChildren(pipeline, ...stages);
+  }
 
-    breakdown.steps.forEach((step, index) => {
-      const stepDiv = document.createElement('div');
-      stepDiv.className = 'breakdown-step';
+  stage(short, title, explanation, ...body) {
+    this.stageCount++;
+    return h('section', { class: 'breakdown-stage eb-stage', 'data-short': short },
+      h('h3', {}, h('span', { class: 'eb-num' }, String(this.stageCount)), title),
+      h('p', {}, explanation), ...body);
+  }
 
-      let stepHTML = `
-        <div class="step-header">
-          <div class="step-number">${index + 1}</div>
-          <div class="step-title">${step.name}</div>
-        </div>
-        <div class="step-description">${step.description}</div>
-      `;
+  quitStages(trace) {
+    return [
+      this.stage('Quit word', 'Quit word', 'The whole input is one of the quit words, so ELIZA skips the rest of the pipeline and says goodbye with one of these, chosen at random.',
+        h('ul', { class: 'eb-list' }, trace.farewells.map(f => h('li', {}, h('span', { class: 'eb-mark' }, '·'), h('span', {}, f))))),
+      this.responseStage(trace)
+    ];
+  }
 
-      // Special handling for Template Selection step - show dropdown
-      if (step.name === 'Template Selection' && step.allTemplates && step.allTemplates.length > 0) {
-        stepHTML += `
-          <div class="step-io">
-            <div style="flex: 1;">
-              <div class="io-label">${step.allTemplates.length} Available Template(s)</div>
-              <select class="template-dropdown" id="breakdown-template-selector" style="width: 100%; padding: 10px; border: 2px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; background: var(--surface-color); color: var(--text-primary); cursor: pointer;">
-                ${step.allTemplates.map((t, i) => `<option value="${i}" ${i === step.selectedTemplateIndex ? 'selected' : ''}>${this.escapeHtml(t)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="arrow">&rarr;</div>
-            <div style="flex: 1;">
-              <div class="io-label">Selected Template</div>
-              <div class="io-box" id="selected-template-display">"${this.escapeHtml(step.allTemplates[step.selectedTemplateIndex])}"</div>
-            </div>
-          </div>
-        `;
-        stepHTML += `<div class="step-details">Select a different template to see how it changes the response</div>`;
-      } else if (step.name === 'Goto Resolution' && step.targetTemplates && step.targetTemplates.length > 0) {
-        // Special handling for Goto Resolution - recursive mini-breakdown
-        stepHTML += this.renderGotoResolutionStep(step, index);
-      } else if (step.name === 'Memory Recall' && step.memoryRecall) {
-        // Special handling for Memory Recall - show available memories
-        stepHTML += this.renderMemoryRecallStep(step, index);
-      } else if (step.input !== undefined && step.output !== undefined) {
-        // Add input/output visualization for other steps
-        stepHTML += `
-          <div class="step-io">
-            <div>
-              <div class="io-label">Input</div>
-              <div class="io-box">${this.escapeHtml(step.input)}</div>
-            </div>
-            <div class="arrow">&rarr;</div>
-            <div>
-              <div class="io-label">Output</div>
-              <div class="io-box">${this.escapeHtml(step.output)}</div>
-            </div>
-          </div>
-        `;
-      }
+  replyStages(trace) {
+    const stages = [this.preStage(trace.main), this.keywordStage(trace.main)];
+    if (trace.recalled) {
+      stages.push(this.testsStage(trace.main, false));
+      stages.push(this.recallStage(trace));
+      stages.push(this.preStage(trace.recalled.search, true), this.keywordStage(trace.recalled.search, true));
+    }
+    stages.push(this.testsStage(trace.active, trace.recalled !== null, trace));
+    if (trace.active.match) stages.push(this.decomposeStage(trace.active.match));
+    stages.push(this.reassembleStage(trace));
+    stages.push(this.postStage(trace));
+    stages.push(this.responseStage(trace));
+    return stages.filter(Boolean);
+  }
 
-      // Add details (but not for template selection or goto resolution since we add custom details)
-      if (step.details && step.name !== 'Template Selection' && step.name !== 'Goto Resolution') {
-        if (step.name === 'Keyword Detection' && step.keywordsFound && step.keywordsFound.length > 0) {
-          const keywordStepId = `keywords-${index}`;
-          stepHTML += `<div class="pattern-tests-header" onclick="togglePatternTests('${keywordStepId}')" style="cursor: pointer; color: var(--primary-color); margin-bottom: 8px;">
-            <span class="pattern-toggle-icon" id="${keywordStepId}-icon">\u25B6</span>
-            Found ${step.keywordsFound.length} keyword(s) - <em>click to show details</em>
-          </div>`;
-          stepHTML += `<div class="step-content" id="${keywordStepId}" style="display: none;">`;
-          step.keywordsFound.forEach(kw => {
-            stepHTML += `
-              <div class="pattern-test" style="opacity: 1;">
-                <strong>${this.escapeHtml(kw.keyword)}</strong> (rank: ${kw.rank}) - ${kw.patternCount} pattern(s)
-              </div>
-            `;
-          });
-          stepHTML += '</div>';
-        } else {
-          stepHTML += `<div class="step-details">${step.details}</div>`;
-        }
-      }
+  preStage(search, recalled = false) {
+    const { result, steps } = search.pre;
+    return this.stage(recalled ? null : 'Pre-subs', recalled ? 'Pre-substitutions, on the memory' : 'Pre-substitutions',
+      'Lowercase the text and swap in the spellings and words that the patterns expect.',
+      h('div', { class: 'eb-text' }, search.input || '(nothing)'),
+      h('div', { class: 'eb-row' }, '↓', steps.length === 0
+        ? h('span', {}, 'No word here has a pre-substitution.')
+        : steps.map(s => h('span', { class: 'eb-chip eb-on' }, `${s.from} → ${s.to}`))),
+      h('div', { class: 'eb-text' }, result || '(nothing)'));
+  }
 
-      // Add pattern tests if available
-      if (step.patternTests && step.patternTests.length > 0) {
-        stepHTML += this.renderPatternTests(step.patternTests, index);
-      }
-
-      // Add post-substitution steps if available
-      if (step.postSubSteps && step.postSubSteps.length > 0) {
-        stepHTML += '<div class="step-content">';
-        step.postSubSteps.forEach(subStep => {
-          stepHTML += `
-            <div class="post-sub-step">
-              Capture (${subStep.capture}): "${subStep.original}" &rarr; "${subStep.reflected}"
-              ${subStep.substitutions.map(s => `<br>&nbsp;&nbsp;&bull; "${s.from}" &rarr; "${s.to}"`).join('')}
-            </div>
-          `;
-        });
-        stepHTML += '</div>';
-      }
-
-      stepDiv.innerHTML = stepHTML;
-      stepsDiv.appendChild(stepDiv);
+  keywordStage(search, recalled = false) {
+    const { clauses, match } = search;
+    const rows = clauses.map(clause => {
+      const index = clauses.indexOf(clause);
+      const used = match && index === clauses.findIndex(c => c.text === match.clause);
+      const usedIndex = match ? clauses.findIndex(c => c.text === match.clause) : clauses.length;
+      const note = index > usedIndex ? 'never looked at' : clause.keywords.length === 0 ? 'no keywords' : null;
+      return h('li', { class: used ? 'eb-on' : null },
+        h('span', { class: 'eb-mark' }, used ? '✓' : '·'),
+        h('div', {},
+          h('div', {}, `"${clause.text.length > 300 ? clause.text.slice(0, 300) + '…' : clause.text}"`),
+          h('div', { class: 'eb-row' }, note
+            ? h('small', {}, note)
+            : clause.keywords.map(k => h('span', { class: 'eb-chip' }, k.keyword, h('small', {}, `rank ${k.rank}`))))));
     });
-
-    // Add memory save indicator if pattern saves to memory (but not when using recalled memory)
-    if (breakdown.shouldSave && !breakdown.usingMemory) {
-      const memoryDiv = document.createElement('div');
-      memoryDiv.className = 'breakdown-step';
-      memoryDiv.id = 'memory-save-step';
-      memoryDiv.style.borderColor = 'var(--warning-color, #ffc107)';
-      memoryDiv.innerHTML = `
-        <div class="step-header">
-          <div class="step-number" style="background: var(--warning-color, #ffc107); font-size: 0.6rem;">mem</div>
-          <div class="step-title" style="color: var(--warning-color, #ffc107);">Memory Save</div>
-        </div>
-        <div class="step-description">This input will be saved to ELIZA's memory for later recall</div>
-        <div class="step-content">
-          <div class="io-box" style="background: rgba(255, 193, 7, 0.1); border-color: var(--warning-color, #ffc107);">
-            "${this.escapeHtml(breakdown.originalInput)}"
-          </div>
-          <div class="step-details" style="margin-top: 8px;">
-            When no keywords match a future input, ELIZA may recall this statement and generate a response based on it.
-          </div>
-        </div>
-      `;
-      stepsDiv.appendChild(memoryDiv);
-    }
-
-    // Add final result with chat bubble styling
-    if (breakdown.finalResponse) {
-      const finalDiv = document.createElement('div');
-      finalDiv.className = 'breakdown-step';
-      finalDiv.id = 'final-response-step';
-      finalDiv.style.borderColor = 'var(--secondary-color)';
-      finalDiv.innerHTML = `
-        <div class="step-header">
-          <div class="step-number" style="background: var(--secondary-color);">&#10003;</div>
-          <div class="step-title" style="color: var(--secondary-color);">Final Response</div>
-        </div>
-        <div class="step-content">
-          <div class="message bot" style="margin: 0; animation: none;">
-            <div class="message-content" id="final-response-content">
-              ${this.escapeHtml(breakdown.finalResponse)}
-            </div>
-            <div class="message-meta">
-              <span>ELIZA's response</span>
-            </div>
-          </div>
-        </div>
-      `;
-      stepsDiv.appendChild(finalDiv);
-    }
-
-    // Add event listener for template dropdown
-    const templateSelector = document.getElementById('breakdown-template-selector');
-    if (templateSelector) {
-      templateSelector.addEventListener('change', (e) => this.handleTemplateChange(e));
-    }
+    return this.stage(recalled ? null : 'Keywords', recalled ? 'Keywords, in the memory' : 'Keywords, ranked',
+      ['Split the text into clauses at punctuation and at "but". In each clause, find the words that are keywords and sort them by rank, highest first. ',
+        'Ties keep the order they were typed.'],
+      rows.length ? h('ul', { class: 'eb-list' }, rows) : h('p', {}, 'There are no words to look at.'));
   }
 
-  renderMemoryRecallStep(step, index) {
-    const memoryRecall = step.memoryRecall;
-    const memories = memoryRecall.availableMemories || [];
-    const selectedIdx = memoryRecall.selectedIndex;
-    const memoryStepId = `memory-recall-${index}`;
+  testsStage(search, recalled, trace = null) {
+    const { tests, match } = search;
+    const title = recalled ? 'Pattern matching, on the memory' : 'Pattern matching';
+    const row = t => h('li', { class: t.chosen ? 'eb-on' : null },
+      h('span', { class: 'eb-mark' }, t.matched ? '✓' : '✗'),
+      h('span', {}, h('code', {}, `${t.keyword}: ${t.pattern}`), ' ',
+        t.savesToMemory && t.matched && !recalled ? h('span', { class: 'eb-tag' }, 'saves to memory, keep going') : null,
+        t.deadGoto ? h('span', { class: 'eb-tag' }, 'goto leads nowhere, keep going') : null,
+        !t.matched ? h('small', {}, 'no match') : null));
+    let list = null;
+    if (tests.length > 7) {
+      const key = tests.filter(t => t.matched);
+      list = [h('ul', { class: 'eb-list' }, key.map(row)),
+        h('details', {}, h('summary', {}, `Show all ${tests.length} patterns, in the order they were tried`),
+          h('ul', { class: 'eb-list' }, tests.map(row)))];
+    } else if (tests.length) {
+      list = h('ul', { class: 'eb-list' }, tests.map(row));
+    }
 
-    let html = `
-      <div class="memory-recall-container" style="margin-top: 12px; padding: 16px; background: rgba(255, 193, 7, 0.08); border-radius: 8px; border-left: 3px solid var(--warning-color, #ffc107);">
-        <div style="font-weight: 600; margin-bottom: 12px; color: var(--warning-color, #ffc107);">
-          <span class="memory-badge-header" title="Recalling from memory">mem</span>
-          No keywords found - recalling from memory
-        </div>
-        <div class="step-io">
-          <div style="flex: 1;">
-            <div class="io-label">Original Input (no keywords)</div>
-            <div class="io-box" style="opacity: 0.6; text-decoration: line-through;">${this.escapeHtml(step.input)}</div>
-          </div>
-          <div class="arrow" style="color: var(--warning-color, #ffc107);">&rarr;</div>
-          <div style="flex: 1;">
-            <div class="io-label">Recalled Memory</div>
-            <div class="io-box" id="selected-memory-display" style="border-color: var(--warning-color, #ffc107); background: rgba(255, 193, 7, 0.1);">"${this.escapeHtml(memoryRecall.selectedMemory)}"</div>
-          </div>
-        </div>
-    `;
-
-    if (memories.length > 1) {
-      html += `
-        <div style="margin: 12px 0 8px 0;">
-          <div class="io-label">${memories.length} memories available - click to select:</div>
-          <div class="memory-selector-list" style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
-      `;
-      memories.forEach((mem, i) => {
-        const isSelected = i === selectedIdx;
-        html += `
-          <div class="memory-option pattern-test ${isSelected ? 'matched' : ''}" 
-               data-memory-index="${i}"
-               onclick="window.selectMemoryOption(${i})"
-               style="cursor: pointer; opacity: ${isSelected ? '1' : '0.7'}; transition: all 0.2s ease;">
-            <strong>${i + 1}.</strong> "${this.escapeHtml(mem)}" ${isSelected ? '<span class="highlight">SELECTED</span>' : ''}
-          </div>
-        `;
-      });
-      html += '</div></div>';
+    let outcome;
+    if (match) {
+      const chosen = tests.findIndex(t => t.chosen) + 1;
+      outcome = [`Try each keyword's patterns in order, starting with the highest rank, until one matches. ELIZA tried ${plural(tests.length, 'pattern')}; number ${chosen} answers. `,
+        h('strong', {}, '*'), ' is any number of words (even none), ', h('strong', {}, '@group'), ' is any word in that synonym group.'];
+    } else if (tests.length === 0) {
+      outcome = 'There are no keywords, so there are no patterns to try.';
     } else {
-      html += `<div class="step-details" style="margin-top: 8px;">1 memory item available</div>`;
+      outcome = `ELIZA tried ${plural(tests.length, 'pattern')} and none of them matched.`;
     }
-
-    html += `
-        <div class="step-details" style="margin-top: 8px; font-style: italic;">
-          The recalled memory will be processed through the pattern matching pipeline instead of the original input.
-        </div>
-      </div>
-    `;
-
-    return html;
+    const saved = trace && trace.saved !== null
+      ? h('p', {}, h('span', { class: 'eb-tag' }, 'memory'), ' A pattern marked $ matched, so ELIZA also saved this input. It can come back later, when nothing else matches.')
+      : null;
+    return this.stage(recalled || trace === null ? null : 'Pattern match', title, outcome, list, saved);
   }
 
-  renderGotoResolutionStep(step, index) {
-    const gotoPatternId = `goto-patterns-${index}`;
-    const patternTests = step.targetPatternTests || [];
-    const matchedPattern = patternTests.find(t => t.matched);
-    const targetCaptures = matchedPattern?.captures || [];
-    const selectedIdx = step.selectedTemplateIndex !== undefined ? step.selectedTemplateIndex : 0;
-
-    // Header showing the goto statement
-    let html = `
-      <div class="step-io">
-        <div style="flex: 1;">
-          <div class="io-label">Redirect Statement</div>
-          <div class="io-box">goto ${this.escapeHtml(step.targetKeyword)}</div>
-        </div>
-      </div>
-    `;
-
-    // Mini-breakdown container for the goto target
-    html += `<div class="goto-breakdown" style="margin-top: 16px; padding: 16px; background: rgba(var(--primary-rgb, 99, 102, 241), 0.05); border-radius: 8px; border-left: 3px solid var(--primary-color);">`;
-    html += `<div style="font-weight: 600; margin-bottom: 12px; color: var(--primary-color);">\u2192 Processing "${this.escapeHtml(step.targetKeyword)}" keyword:</div>`;
-
-    // Sub-step A: Pattern Matching for goto target
-    const preSubOutput = this.currentBreakdown?.steps?.find(s => s.name === 'Pre-substitutions')?.output || '';
-    html += `
-      <div class="goto-substep" style="margin-bottom: 16px;">
-        <div style="font-weight: 500; margin-bottom: 8px; font-size: 0.9rem;">\u21AA Pattern Matching</div>
-        <div class="step-io">
-          <div style="flex: 1;">
-            <div class="io-label">Input</div>
-            <div class="io-box">${this.escapeHtml(preSubOutput)}</div>
-          </div>
-          <div class="arrow">\u2192</div>
-          <div style="flex: 1;">
-            <div class="io-label">Matched Pattern</div>
-            <div class="io-box">"${this.escapeHtml(step.targetPatternString || '*')}"</div>
-          </div>
-        </div>
-    `;
-
-    // Expandable pattern tests (if more than 1 pattern)
-    if (patternTests.length > 1) {
-      html += `<div class="pattern-tests-header" onclick="togglePatternTests('${gotoPatternId}')" style="cursor: pointer; color: var(--primary-color); margin: 8px 0;">
-        <span class="pattern-toggle-icon" id="${gotoPatternId}-icon">\u25B6</span>
-        Tested ${patternTests.length} pattern(s) - <em>click to show all</em>
-      </div>`;
-      html += `<div class="step-content" id="${gotoPatternId}" style="display: none;">`;
-      patternTests.forEach((test, i) => {
-        html += `
-          <div class="pattern-test ${test.matched ? 'matched' : ''}" style="opacity: ${test.matched ? '1' : '0.6'};">
-            <strong>${i + 1}.</strong> "${this.escapeHtml(test.pattern)}" ${test.matched ? '<span class="highlight">MATCH</span>' : '<span style="color: var(--text-secondary);">no match</span>'}
-          </div>
-        `;
-      });
-      html += '</div>';
-    } else if (patternTests.length === 1) {
-      html += `<div class="step-details">Pattern "*" matches any input</div>`;
-    }
-    html += `</div>`; // Close Pattern Matching substep
-
-    // Sub-step B: Decomposition (if pattern has captures)
-    if (targetCaptures.length > 0) {
-      html += `
-        <div class="goto-substep" style="margin-bottom: 16px;">
-          <div style="font-weight: 500; margin-bottom: 8px; font-size: 0.9rem;">\u21AA Decomposition</div>
-          <div class="step-io">
-            <div style="flex: 1;">
-              <div class="io-label">Input</div>
-              <div class="io-box">${this.escapeHtml(preSubOutput)}</div>
-            </div>
-            <div class="arrow">\u2192</div>
-            <div style="flex: 1;">
-              <div class="io-label">Captures</div>
-              <div class="io-box">${targetCaptures.map((c, i) => `(${i + 1}): "${Array.isArray(c) ? c.join(' ') : c}"`).join(', ')}</div>
-            </div>
-          </div>
-          <div class="step-details">Extracted ${targetCaptures.length} component(s)</div>
-        </div>
-      `;
-    }
-
-    // Sub-step C: Template Selection
-    html += `
-      <div class="goto-substep">
-        <div style="font-weight: 500; margin-bottom: 8px; font-size: 0.9rem;">\u21AA Template Selection</div>
-        <div class="step-io">
-          <div style="flex: 1;">
-            <div class="io-label">${step.targetTemplates.length} Available Response(s)</div>
-            <select class="template-dropdown" id="goto-template-selector" style="width: 100%; padding: 10px; border: 2px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; background: var(--surface-color); color: var(--text-primary); cursor: pointer;">
-              ${step.targetTemplates.map((t, i) => `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${this.escapeHtml(t)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="arrow">\u2192</div>
-          <div style="flex: 1;">
-            <div class="io-label">Selected Response</div>
-            <div class="io-box" id="goto-selected-template">"${this.escapeHtml(step.output.replace(/^"|"$/g, ''))}"</div>
-          </div>
-        </div>
-        <div class="step-details">Select a different response to see how it changes the final output</div>
-      </div>
-    `;
-
-    html += `</div>`; // Close goto-breakdown container
-
-    // Note about captures preservation
-    if (step.originalCapturesPreserved) {
-      html += `<div class="step-details" style="font-style: italic; margin-top: 12px;">
-        Note: Original captures (${step.capturesAvailable}) from the main pattern match are preserved and can be used in the selected response.
-      </div>`;
-    }
-
-    return html;
+  recallStage(trace) {
+    const others = trace.memoryBefore.length - 1;
+    const stage = this.stage('Memory', 'Memory', 'Nothing matched, but ELIZA has something saved. It takes the oldest memory, removes it, and answers that instead of what was just typed.',
+      h('div', { class: 'eb-text' }, trace.recalled.input),
+      others > 0 ? h('p', {}, `${plural(others, 'memory', 'memories')} left for later.`) : null);
+    stage.classList.add('eb-memory');
+    return stage;
   }
 
-  renderPatternTests(patternTests, index) {
-    const stepId = `pattern-tests-${index}`;
-    const totalPatterns = patternTests.length;
-    const memoryPatterns = patternTests.filter(t => t.savesToMemory).length;
-
-    let headerExtra = '';
-    if (memoryPatterns > 0) {
-      headerExtra = ` (${memoryPatterns} with memory)`;
-    }
-
-    let html = `<div class="pattern-tests-header" onclick="togglePatternTests('${stepId}')" style="cursor: pointer; color: var(--primary-color); margin-bottom: 8px;">
-      <span class="pattern-toggle-icon" id="${stepId}-icon">\u25B6</span>
-      Tested ${totalPatterns} pattern(s)${headerExtra} - <em>click to ${totalPatterns > 5 ? 'show all' : 'toggle'}</em>
-    </div>`;
-
-    html += `<div class="step-content" id="${stepId}" style="display: none;">`;
-
-    for (let i = 0; i < patternTests.length; i++) {
-      const test = patternTests[i];
-      const testClass = test.matched ? 'matched' : 'not-matched';
-      const memoryBadge = test.savesToMemory 
-        ? '<span class="memory-badge" title="Saves matching input to memory for later recall when no keywords match">mem</span>' 
-        : '';
-      const capturesHtml = test.captures && test.captures.length > 0
-        ? `<br>Captures: ${test.captures.map((c, j) => {
-            const captureText = Array.isArray(c) ? c.join(' ') : c;
-            return `(${j+1}): "${captureText}"`;
-          }).join(', ')}`
-        : '';
-
-      html += `
-        <div class="pattern-test ${testClass}">
-          ${memoryBadge}<strong>${this.escapeHtml(test.keyword)}</strong>: "${this.escapeHtml(test.pattern)}"
-          ${test.matched ? ' <span class="highlight">MATCHED</span>' : ''}
-          ${capturesHtml}
-        </div>
-      `;
-    }
-
-    html += '</div>';
-    return html;
+  parts(patternParts, captures) {
+    let n = 0;
+    return h('div', { class: 'eb-parts' }, patternParts.map(part => {
+      const captured = part === '*' || part.startsWith('@');
+      const text = captured ? joined(captures[n]) : part;
+      if (captured) n++;
+      return h('div', { class: `eb-part${captured ? ' eb-on' : ''}` },
+        h('b', {}, part), h('span', {}, text || '(empty)'), h('i', {}, captured ? `(${n})` : 'not kept'));
+    }));
   }
 
-  /**
-   * Handle template selection change in breakdown
-   */
-  handleTemplateChange(e) {
-    if (!this.engine) {
-      console.error('ELIZA engine not set');
-      return;
-    }
-
-    const selectedIndex = parseInt(e.target.value);
-
-    // Find the Template Selection step and get data
-    const templateStep = this.currentBreakdown.steps.find(s => s.name === 'Template Selection');
-    if (!templateStep || !templateStep.allTemplates) return;
-
-    const selectedTemplate = templateStep.allTemplates[selectedIndex];
-
-    // Update the selected template display
-    const templateDisplay = document.getElementById('selected-template-display');
-    if (templateDisplay) {
-      templateDisplay.textContent = `"${selectedTemplate}"`;
-    }
-
-    // Find decomposition step to get captures
-    const patternStep = this.currentBreakdown.steps.find(s => s.name === 'Pattern Matching');
-    const captures = [];
-    if (patternStep && patternStep.patternTests) {
-      const matchedTest = patternStep.patternTests.find(t => t.matched);
-      if (matchedTest && matchedTest.captures) {
-        captures.push(...matchedTest.captures);
-      }
-    }
-
-    const patternMatcher = this.engine.patternMatcher;
-    const postSubs = this.engine.postSubstitutions;
-    const rules = this.engine.rules;
-    const synonyms = this.engine.synonyms || {};
-
-    // Check if selected template is a goto statement
-    let finalTemplate = selectedTemplate;
-    let gotoResolutionData = null;
-
-    if (selectedTemplate.startsWith('goto ')) {
-      // Resolve the goto
-      const gotoChain = [];
-      let currentTemplate = selectedTemplate;
-      let targetRule = null;
-      let targetPattern = null;
-      let targetPatternTests = [];
-
-      // Get the normalized input for pattern testing
-      const preSubStep = this.currentBreakdown.steps.find(s => s.name === 'Pre-substitutions');
-      const normalizedInput = preSubStep ? preSubStep.output : '';
-
-      while (currentTemplate && currentTemplate.startsWith('goto ')) {
-        const targetKeyword = currentTemplate.substring(5).trim();
-        gotoChain.push(targetKeyword);
-
-        targetRule = rules.find(r => r.keyword === targetKeyword);
-        if (targetRule && targetRule.patterns && targetRule.patterns.length > 0) {
-          // Test all patterns against the input
-          targetPatternTests = [];
-          let matchedPattern = null;
-
-          for (const pattern of targetRule.patterns) {
-            const testResult = patternMatcher.matchPattern(normalizedInput, pattern.pattern, synonyms);
-            targetPatternTests.push({
-              pattern: pattern.pattern,
-              matched: testResult.matched,
-              captures: testResult.captures || [],
-              responses: pattern.responses
-            });
-            if (testResult.matched && !matchedPattern) {
-              matchedPattern = pattern;
-            }
-          }
-
-          // Use matched pattern or fall back to first (usually "*")
-          targetPattern = matchedPattern || targetRule.patterns[0];
-          const targetTemplates = targetPattern.responses;
-          // Select first template by default (user can change via goto dropdown)
-          currentTemplate = targetTemplates[0];
-        } else {
-          break;
-        }
-
-        if (gotoChain.length >= 10) break;
-      }
-
-      finalTemplate = currentTemplate;
-      gotoResolutionData = {
-        gotoChain,
-        targetKeyword: gotoChain[gotoChain.length - 1],
-        targetRule,
-        targetPattern,
-        targetTemplates: targetPattern ? targetPattern.responses : [],
-        targetPatternTests,
-        selectedTemplateIndex: 0,
-        resolvedTemplate: finalTemplate
-      };
-    }
-
-    // Re-assemble the response with the final template
-    let newResponse = finalTemplate;
-    for (let i = 0; i < captures.length; i++) {
-      const placeholder = `(${i + 1})`;
-      if (newResponse.includes(placeholder)) {
-        const captureText = Array.isArray(captures[i]) ? captures[i].join(' ') : captures[i];
-        const { result } = patternMatcher.applyPostSubstitutions(captureText, postSubs);
-        newResponse = newResponse.replace(placeholder, result);
-      }
-    }
-
-    // Format response (uppercase to match ELIZA style)
-    newResponse = newResponse.toUpperCase();
-
-    // Update the breakdown steps dynamically
-    this.updateBreakdownWithGoto(selectedTemplate, gotoResolutionData, finalTemplate, newResponse, captures);
+  decomposeStage(match) {
+    return this.stage('Decompose', 'Decomposition',
+      'Line the clause up with the pattern. Each * and @group keeps the words it covers, numbered from left to right.',
+      this.parts(match.matchResult.patternParts, match.matchResult.captures));
   }
 
-  /**
-   * Update breakdown steps when a goto is selected or deselected
-   */
-  updateBreakdownWithGoto(selectedTemplate, gotoData, finalTemplate, finalResponse, captures) {
-    const stepsDiv = this.getContainer();
-    if (!stepsDiv) return;
-
-    const finalResponseStep = document.getElementById('final-response-step');
-
-    // Find existing goto resolution step (by id or by title)
-    let gotoStep = document.getElementById('goto-resolution-step');
-    if (!gotoStep) {
-      const stepElements = stepsDiv.querySelectorAll('.breakdown-step');
-      stepElements.forEach(stepEl => {
-        const titleEl = stepEl.querySelector('.step-title');
-        if (titleEl && titleEl.textContent === 'Goto Resolution') {
-          gotoStep = stepEl;
-        }
-      });
-    }
-
-    // Find the Post-substitutions step
-    let postSubStep = null;
-    const stepElements = stepsDiv.querySelectorAll('.breakdown-step');
-    stepElements.forEach(stepEl => {
-      const titleEl = stepEl.querySelector('.step-title');
-      if (titleEl && titleEl.textContent === 'Post-substitutions & Assembly') {
-        postSubStep = stepEl;
-      }
-    });
-
-    if (gotoData) {
-      // Need to show/update goto resolution step
-      if (!gotoStep) {
-        gotoStep = document.createElement('div');
-        gotoStep.className = 'breakdown-step';
-        gotoStep.id = 'goto-resolution-step';
-        gotoStep.style.borderColor = 'var(--warning-color, #ffc107)';
-
-        // Insert before post-substitutions step
-        if (postSubStep) {
-          stepsDiv.insertBefore(gotoStep, postSubStep);
-          this.updateStepNumbers();
-        }
-      }
-
-      // Update goto step content
-      const gotoPatternId = 'goto-patterns-dynamic';
-      const preSubStep = this.currentBreakdown.steps.find(s => s.name === 'Pre-substitutions');
-      const normalizedInput = preSubStep ? preSubStep.output : '';
-      const patternTests = gotoData.targetPatternTests || [];
-      const matchedPattern = patternTests.find(t => t.matched);
-      const targetCaptures = matchedPattern?.captures || [];
-      const selectedIdx = gotoData.selectedTemplateIndex !== undefined ? gotoData.selectedTemplateIndex : 0;
-
-      let gotoHTML = `
-        <div class="step-header">
-          <div class="step-number">\u21AA</div>
-          <div class="step-title">Goto Resolution</div>
-        </div>
-        <div class="step-description">Following redirect to another keyword's responses</div>
-        <div class="step-io">
-          <div style="flex: 1;">
-            <div class="io-label">Redirect Statement</div>
-            <div class="io-box">goto ${this.escapeHtml(gotoData.targetKeyword)}</div>
-          </div>
-        </div>
-
-        <!-- Mini-breakdown container -->
-        <div class="goto-breakdown" style="margin-top: 16px; padding: 16px; background: rgba(var(--primary-rgb, 99, 102, 241), 0.05); border-radius: 8px; border-left: 3px solid var(--primary-color);">
-          <div style="font-weight: 600; margin-bottom: 12px; color: var(--primary-color);">\u2192 Processing "${this.escapeHtml(gotoData.targetKeyword)}" keyword:</div>
-
-          <!-- Sub-step A: Pattern Matching -->
-          <div class="goto-substep" style="margin-bottom: 16px;">
-            <div style="font-weight: 500; margin-bottom: 8px; font-size: 0.9rem;">\u21AA Pattern Matching</div>
-            <div class="step-io">
-              <div style="flex: 1;">
-                <div class="io-label">Input</div>
-                <div class="io-box">${this.escapeHtml(normalizedInput)}</div>
-              </div>
-              <div class="arrow">\u2192</div>
-              <div style="flex: 1;">
-                <div class="io-label">Matched Pattern</div>
-                <div class="io-box">"${this.escapeHtml(gotoData.targetPattern ? gotoData.targetPattern.pattern : '*')}"</div>
-              </div>
-            </div>
-      `;
-
-      // Expandable pattern tests
-      if (patternTests.length > 1) {
-        gotoHTML += `<div class="pattern-tests-header" onclick="togglePatternTests('${gotoPatternId}')" style="cursor: pointer; color: var(--primary-color); margin: 8px 0;">
-          <span class="pattern-toggle-icon" id="${gotoPatternId}-icon">\u25B6</span>
-          Tested ${patternTests.length} pattern(s) - <em>click to show all</em>
-        </div>`;
-        gotoHTML += `<div class="step-content" id="${gotoPatternId}" style="display: none;">`;
-        patternTests.forEach((test, i) => {
-          gotoHTML += `
-            <div class="pattern-test ${test.matched ? 'matched' : ''}" style="opacity: ${test.matched ? '1' : '0.6'};">
-              <strong>${i + 1}.</strong> "${this.escapeHtml(test.pattern)}" ${test.matched ? '<span class="highlight">MATCH</span>' : '<span style="color: var(--text-secondary);">no match</span>'}
-            </div>
-          `;
-        });
-        gotoHTML += '</div>';
-      } else if (patternTests.length === 1) {
-        gotoHTML += `<div class="step-details">Pattern "*" matches any input</div>`;
-      }
-      gotoHTML += `</div>`; // Close Pattern Matching substep
-
-      // Sub-step B: Decomposition
-      if (targetCaptures.length > 0) {
-        gotoHTML += `
-          <div class="goto-substep" style="margin-bottom: 16px;">
-            <div style="font-weight: 500; margin-bottom: 8px; font-size: 0.9rem;">\u21AA Decomposition</div>
-            <div class="step-io">
-              <div style="flex: 1;">
-                <div class="io-label">Input</div>
-                <div class="io-box">${this.escapeHtml(normalizedInput)}</div>
-              </div>
-              <div class="arrow">\u2192</div>
-              <div style="flex: 1;">
-                <div class="io-label">Captures</div>
-                <div class="io-box">${targetCaptures.map((c, i) => `(${i + 1}): "${Array.isArray(c) ? c.join(' ') : c}"`).join(', ')}</div>
-              </div>
-            </div>
-            <div class="step-details">Extracted ${targetCaptures.length} component(s)</div>
-          </div>
-        `;
-      }
-
-      // Sub-step C: Template Selection
-      gotoHTML += `
-          <div class="goto-substep">
-            <div style="font-weight: 500; margin-bottom: 8px; font-size: 0.9rem;">\u21AA Template Selection</div>
-            <div class="step-io">
-              <div style="flex: 1;">
-                <div class="io-label">${gotoData.targetTemplates.length} Available Response(s)</div>
-                <select class="template-dropdown" id="goto-template-selector" style="width: 100%; padding: 10px; border: 2px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; background: var(--surface-color); color: var(--text-primary); cursor: pointer;">
-                  ${gotoData.targetTemplates.map((t, i) => `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${this.escapeHtml(t)}</option>`).join('')}
-                </select>
-              </div>
-              <div class="arrow">\u2192</div>
-              <div style="flex: 1;">
-                <div class="io-label">Selected Response</div>
-                <div class="io-box" id="goto-selected-template">"${this.escapeHtml(finalTemplate)}"</div>
-              </div>
-            </div>
-            <div class="step-details">Select a different response to see how it changes the final output</div>
-          </div>
-        </div>
-      `;
-
-      // Note about captures preservation
-      if (captures.length > 0) {
-        gotoHTML += `<div class="step-details" style="font-style: italic; margin-top: 12px;">
-          Note: Original captures (${captures.length}) from the main pattern match are preserved and can be used in the selected response.
-        </div>`;
-      }
-
-      gotoStep.innerHTML = gotoHTML;
-
-      // Add event listener for the goto template selector
-      const gotoSelector = document.getElementById('goto-template-selector');
-      if (gotoSelector) {
-        gotoSelector.addEventListener('change', (e) => this.handleGotoTemplateChange(e));
-      }
-    } else {
-      // Remove goto resolution step if it exists
-      if (gotoStep) {
-        gotoStep.remove();
-        this.updateStepNumbers();
-      }
-    }
-
-    // Update Post-substitutions step
-    if (postSubStep) {
-      const inputBox = postSubStep.querySelector('.io-box');
-      const outputBox = postSubStep.querySelectorAll('.io-box')[1];
-      if (inputBox) inputBox.textContent = finalTemplate;
-      if (outputBox) outputBox.textContent = finalResponse;
-    }
-
-    // Update final response
-    const finalResponseContent = document.getElementById('final-response-content');
-    if (finalResponseContent) {
-      finalResponseContent.textContent = finalResponse;
-    }
+  /** The responses of one pattern, with the one in use selected. Choosing another shows a "what if". */
+  templates(selection, position) {
+    const stale = !this.engine || this.trace.rules !== this.engine.rules;
+    const name = `${this.containerId}-template-${position}`;
+    return h('div', { class: 'eb-templates', role: 'radiogroup', 'aria-label': 'Response templates' },
+      selection.templates.map((template, i) => h('label', {},
+        h('input', {
+          type: 'radio', name, value: i, checked: i === selection.index, disabled: stale,
+          onchange: () => this.whatIf(selection.key, i, position)
+        }),
+        h('span', {}, template,
+          i === this.actual(selection) ? h('small', {}, '  ← next in line') : null))),
+      stale ? h('small', {}, 'The rules have changed since this reply, so other templates cannot be tried here.') : null);
   }
 
-  /**
-   * Handle goto template dropdown change
-   */
-  handleGotoTemplateChange(e) {
-    if (!this.engine) return;
+  /** The index this pattern would use without any "what if". */
+  actual(selection) {
+    return (this.trace.indicesBefore[selection.key] || 0) % selection.templates.length;
+  }
 
-    const selectedIndex = parseInt(e.target.value);
+  whatIf(key, index, position) {
+    const { input, memoryBefore, indicesBefore, chosen = {} } = this.trace;
+    const choose = { ...chosen, [key]: index };
+    const trace = this.engine.trace(input, { memory: memoryBefore, indices: indicesBefore, choose });
+    trace.chosen = choose;
+    this.displayTrace(trace);
+    const name = `${this.containerId}-template-${position}`;
+    this.getContainer().querySelector(`input[name="${name}"]:checked`)?.focus({ preventScroll: true });
+  }
 
-    // Re-resolve by looking at the current template selection
-    const templateSelector = document.getElementById('breakdown-template-selector');
-    if (!templateSelector) return;
+  reassembleStage(trace) {
+    const why = trace.fallback === 'xnone'
+      ? ['Nothing matched', trace.recalled ? ', not even in memory' : ' and memory is empty', ', so ELIZA uses the special keyword ', h('strong', {}, 'xnone'), '. ']
+      : trace.fallback ? 'Nothing matched and there is no "xnone" keyword, so ELIZA uses a fallback response. ' : null;
+    const gotos = trace.gotos.map((g, i) => h('div', { class: 'eb-goto' },
+      h('p', {}, h('strong', {}, `goto ${g.target}`), ` sends the same clause to the patterns of the keyword "${g.target}". `,
+        h('code', {}, g.pattern), g.tests.length > 1 ? ` is the first that matches (${g.tests.length} tried).` : ' matches.'),
+      this.parts(g.patternParts, g.captures),
+      this.templates(g, i + 1)));
+    return this.stage('Reassemble', 'Reassembly',
+      [why, 'Take the next template in this pattern\'s list. ELIZA works through the list in order and starts over at the end, so it does not repeat itself right away. Pick another one to see what ELIZA would have said.'],
+      this.templates(trace.selection, 0), ...gotos);
+  }
 
-    const templateStep = this.currentBreakdown.steps.find(s => s.name === 'Template Selection');
-    if (!templateStep) return;
+  postStage(trace) {
+    const used = trace.assembly.captures.filter(c => c.used);
+    const rows = used.map(c => h('li', {},
+      h('span', { class: 'eb-mark' }, `(${c.number})`),
+      h('div', {},
+        h('div', {}, `"${c.original}" → `, h('strong', {}, `"${c.reflected}"`)),
+        h('div', { class: 'eb-row' }, c.steps.length
+          ? c.steps.map(s => h('span', { class: 'eb-chip eb-on' }, `${s.from} → ${s.to}`))
+          : h('small', {}, 'no word here has a post-substitution')))));
+    const unchanged = used.length === 0;
+    return this.stage('Post-subs', 'Post-substitutions',
+      unchanged ? 'This template does not reuse any of your words, so there is nothing to swap.'
+        : 'Swap points of view in the captured words (I ↔ you, my ↔ your), then drop them into the template. The template\'s own words never change.',
+      h('div', { class: 'eb-text' }, trace.assembly.template),
+      unchanged ? null : [h('ul', { class: 'eb-list' }, rows), h('div', { class: 'eb-text' }, trace.assembly.response)]);
+  }
 
-    const mainTemplate = templateStep.allTemplates[parseInt(templateSelector.value)];
-    if (!mainTemplate.startsWith('goto ')) return;
-
-    const rules = this.engine.rules;
-    const patternMatcher = this.engine.patternMatcher;
-    const postSubs = this.engine.postSubstitutions;
-
-    let targetKeyword = mainTemplate.substring(5).trim();
-    let targetRule = rules.find(r => r.keyword === targetKeyword);
-
-    while (targetRule && targetRule.patterns && targetRule.patterns.length > 0) {
-      const targetPattern = targetRule.patterns[0];
-      const templates = targetPattern.responses;
-      const selectedGotoTemplate = templates[selectedIndex];
-
-      if (selectedGotoTemplate && selectedGotoTemplate.startsWith('goto ')) {
-        targetKeyword = selectedGotoTemplate.substring(5).trim();
-        targetRule = rules.find(r => r.keyword === targetKeyword);
-      } else {
-        // Found the final template - get captures
-        const patternStep = this.currentBreakdown.steps.find(s => s.name === 'Pattern Matching');
-        const captures = [];
-        if (patternStep && patternStep.patternTests) {
-          const matchedTest = patternStep.patternTests.find(t => t.matched);
-          if (matchedTest && matchedTest.captures) {
-            captures.push(...matchedTest.captures);
-          }
-        }
-
-        // Assemble response
-        let newResponse = selectedGotoTemplate;
-        for (let i = 0; i < captures.length; i++) {
-          const placeholder = `(${i + 1})`;
-          if (newResponse.includes(placeholder)) {
-            const captureText = Array.isArray(captures[i]) ? captures[i].join(' ') : captures[i];
-            const { result } = patternMatcher.applyPostSubstitutions(captureText, postSubs);
-            newResponse = newResponse.replace(placeholder, result);
-          }
-        }
-        newResponse = newResponse.toUpperCase();
-
-        // Update displays
-        const selectedTemplateBox = document.getElementById('goto-selected-template');
-        if (selectedTemplateBox) {
-          selectedTemplateBox.textContent = `"${selectedGotoTemplate}"`;
-        }
-
-        // Update post-sub step
-        const stepsDiv = this.getContainer();
-        stepsDiv.querySelectorAll('.breakdown-step').forEach(stepEl => {
-          const titleEl = stepEl.querySelector('.step-title');
-          if (titleEl && titleEl.textContent === 'Post-substitutions & Assembly') {
-            const inputBox = stepEl.querySelector('.io-box');
-            const outputBox = stepEl.querySelectorAll('.io-box')[1];
-            if (inputBox) inputBox.textContent = selectedGotoTemplate;
-            if (outputBox) outputBox.textContent = newResponse;
-          }
-        });
-
-        // Update final response
-        const finalResponseContent = document.getElementById('final-response-content');
-        if (finalResponseContent) {
-          finalResponseContent.textContent = newResponse;
-        }
-
-        break;
-      }
-    }
+  responseStage(trace) {
+    const whatIf = trace.chosen && [trace.selection, ...trace.gotos].some(s => s && s.index !== this.actual(s));
+    return this.stage('Response', whatIf ? 'What ELIZA would have said' : 'ELIZA\'s response',
+      whatIf ? 'You picked a different template above. This is not what ELIZA actually says next.'
+        : trace.isQuit ? 'The conversation ends here.' : 'Tidy the spacing, capitalize the first letter, done.',
+      h('div', { class: 'eb-response' }, trace.response),
+      whatIf ? h('button', { type: 'button', class: 'btn btn-secondary btn-sm', onclick: () => {
+        const { input, memoryBefore, indicesBefore } = this.trace;
+        this.displayTrace(this.engine.trace(input, { memory: memoryBefore, indices: indicesBefore }));
+      } }, 'Go back to the real reply') : null);
   }
 }
+

@@ -60,4 +60,37 @@ if (!response3.matchInfo.fromMemory && (response3.matchInfo.keyword === 'fallbac
     process.exit(1);
 }
 
+// 4. Memories come back oldest first, through the "$" pattern's own responses
+engine.reset();
+const check = (ok, name, actual) => {
+    console.log(`${ok ? '✓ PASS' : '✗ FAIL'}: ${name}`);
+    if (!ok) { console.error('Actual:', actual); process.exit(1); }
+};
+const ask = text => engine.getResponse(text);
+
+let reply = ask('My dog is fuzzy');
+check(reply.matchInfo.pattern === '* my *', 'The immediate reply comes from the pattern after "$ * my *"', reply.matchInfo);
+ask('My car broke');
+reply = ask('zzz');
+check(reply.matchInfo.memoryInput === 'My dog is fuzzy' && reply.matchInfo.pattern === '$ * my *', 'First in, first out', reply.matchInfo);
+check(reply.response === 'Your dog is fuzzy.', 'Recalled reply', reply.response);
+reply = ask('zzz');
+check(reply.response === "Let's discuss your car broke further.", 'Second recalled reply', reply.response);
+
+// 5. What is and is not saved
+engine.reset();
+ask('I am sad about my mother');
+check(engine.memoryStack.length === 0, 'A family member matches an earlier pattern, so nothing is saved', engine.memoryStack);
+ask('My computer is slow');
+check(engine.memoryStack.length === 0, 'A higher-ranked keyword answers first, so nothing is saved', engine.memoryStack);
+engine.getResponse('My dog is fuzzy', true);
+check(engine.memoryStack.length === 0, 'saveOverride: nothing is saved', engine.memoryStack);
+for (let i = 0; i < 30; i++) ask(`My number is ${i}`);
+check(engine.memoryStack.length === 20 && engine.memoryStack[0] === 'My number is 10', 'Keeps the 20 most recent', engine.memoryStack);
+
+// 6. A rule set whose only matching pattern is a "$" pattern still replies
+await engine.loadRules({ fallbacks: ['Hm.'], rules: [{ keyword: 'cat', patterns: [{ pattern: '$ * cat *', responses: ['A cat?', 'That cat.'] }] }] });
+engine.reset();
+check(ask('my cat').response === 'A cat?' && ask('zzz').response === 'That cat.' && ask('zzz').response === 'Hm.', 'A lone "$" pattern answers now and later');
+
 console.log('\nAll memory tests passed!');

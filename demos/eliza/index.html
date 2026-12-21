@@ -3,609 +3,209 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ELIZA Interactive Demo - Pattern Matching Chatbot</title>
+  <title>ELIZA - a chatbot made of rules</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../shared/css/demo-styles.css">
   <link rel="stylesheet" href="css/eliza.css">
 </head>
 <body>
   <nav class="demo-nav">
     <a href="../" class="back-link">← Home</a>
-    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-      <span id="theme-icon">&#127769;</span>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light theme">
+      <span id="theme-icon" aria-hidden="true">&#127769;</span>
     </button>
   </nav>
-  <div class="hero-header">
-    <div class="container">
-      <h1 class="hero-title">ELIZA Interactive Demo</h1>
-      <p class="hero-subtitle">Explore the classic pattern-matching chatbot with visual rule breakdown</p>
-    </div>
-  </div>
 
-  <div class="container">
-    <!-- Tab Navigation -->
-    <div class="tabs">
-      <button class="tab-button active" data-tab="chat">Chat Interface</button>
-      <button class="tab-button" data-tab="breakdown">Rule Breakdown</button>
-      <button class="tab-button" data-tab="editor">Live Rule Editor</button>
-    </div>
+  <header class="hero-header">
+    <h1 class="hero-title">ELIZA</h1>
+    <p class="hero-subtitle">In 1966, Joseph Weizenbaum wrote a program that talks like a therapist. It has no idea what any word means: it finds keywords, cuts up your sentence, and hands the pieces back to you. Talk to it, then look inside.</p>
+  </header>
 
-    <!-- Tab 1: Chat Interface -->
-    <div class="tab-content active" id="chat-tab">
-      <div class="chat-container">
-        <div class="chat-messages" id="chat-messages">
-          <div class="empty-state">
-            <div class="empty-state-icon"></div>
-            <div class="empty-state-text">Start a conversation with ELIZA</div>
-            <div class="empty-state-subtext">Type a message below to begin</div>
+  <main class="container">
+    <details class="demo-guide" open>
+      <summary>Try this</summary>
+      <ol>
+        <li><strong>Talk to ELIZA.</strong> Tell it about your day for a few turns. When does it seem to listen? What gives it away?</li>
+        <li><strong>Look under the hood.</strong> Press "How ELIZA got this" under any reply to see every step, from your words to ELIZA's.</li>
+        <li><strong>Find the ranks.</strong> Say <button type="button" class="link-btn" data-say="I am sad about my computer">I am sad about my computer</button>. Why does ELIZA ignore that you are sad?</li>
+        <li><strong>Repeat yourself.</strong> Say <button type="button" class="link-btn" data-say="I need a break">I need a break</button> seven times. When does ELIZA start over?</li>
+        <li><strong>Trigger its memory.</strong> Say <button type="button" class="link-btn" data-say="My roommate never sleeps">My roommate never sleeps</button>, then <button type="button" class="link-btn" data-say="Blah blah">Blah blah</button>. Where did that reply come from?</li>
+        <li><strong>Break it, then fix it.</strong> Find a sentence with a silly answer, and add a rule for it in "Live Rule Editor".</li>
+      </ol>
+    </details>
+
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button class="tab-button" type="button" role="tab" id="tab-chat" aria-controls="chat-tab" data-tab="chat">Chat</button>
+      <button class="tab-button" type="button" role="tab" id="tab-breakdown" aria-controls="breakdown-tab" data-tab="breakdown">Rule Breakdown</button>
+      <button class="tab-button" type="button" role="tab" id="tab-editor" aria-controls="editor-tab" data-tab="editor">Live Rule Editor</button>
+    </div>
+    <p class="status-line error" id="load-error" role="alert" hidden></p>
+
+    <!-- Chat -->
+    <section class="tab-content" id="chat-tab" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="chat-messages" id="chat-messages" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div>
+      <div class="starters" id="starters">
+        <span>Not sure what to say?</span>
+        <button type="button" class="chip-btn" data-say="I am feeling sad today">I am feeling sad today</button>
+        <button type="button" class="chip-btn" data-say="My mother never listens to me">My mother never listens to me</button>
+        <button type="button" class="chip-btn" data-say="I had a dream about flying">I had a dream about flying</button>
+        <button type="button" class="chip-btn" data-say="Are you a real person?">Are you a real person?</button>
+      </div>
+      <form class="input-row" id="chat-form">
+        <input type="text" class="text-input" id="chat-input" placeholder="Type a message to ELIZA" aria-label="Message to ELIZA" autocomplete="off" maxlength="2000">
+        <button class="btn btn-primary" id="send-btn" type="submit">Send</button>
+      </form>
+      <div class="chat-footer">
+        <button class="btn btn-secondary btn-sm" id="clear-chat-btn" type="button">Start over</button>
+        <button class="btn btn-secondary btn-sm" id="export-chat-btn" type="button">Save conversation (JSON)</button>
+      </div>
+      <div class="memory-display-section">
+        <div class="memory-display-title" title="Patterns marked $ save the sentence that matched. When nothing else matches, ELIZA brings back the oldest one.">What ELIZA remembers</div>
+        <div id="chat-memory"></div>
+      </div>
+    </section>
+
+    <!-- Rule breakdown -->
+    <section class="tab-content" id="breakdown-tab" role="tabpanel" aria-labelledby="tab-breakdown">
+      <form class="input-row" id="breakdown-form">
+        <input type="text" class="text-input" id="breakdown-input" placeholder="Type a sentence to trace" aria-label="Sentence to trace" autocomplete="off" maxlength="2000">
+        <button class="btn btn-primary" id="analyze-btn" type="submit">Trace it</button>
+      </form>
+      <div class="input-row">
+        <select class="select-input" id="example-selector" aria-label="Example sentences">
+          <option value="">Or pick an example...</option>
+          <optgroup label="Matching">
+            <option>I feel sad today</option>
+            <option>I am worried about my dreams</option>
+            <option>My mother always criticizes me</option>
+          </optgroup>
+          <optgroup label="Ranks">
+            <option>I think computers are fascinating</option>
+            <option>I remember my first computer</option>
+          </optgroup>
+          <optgroup label="Synonyms">
+            <option>I want to be happy</option>
+            <option>I am so depressed lately</option>
+          </optgroup>
+          <optgroup label="Clauses">
+            <option>I was tired. My cat woke me up.</option>
+            <option>Well, my boyfriend made me come here</option>
+          </optgroup>
+          <optgroup label="Goto: one keyword sends you to another">
+            <option>Everybody hates me</option>
+            <option>You are like my father</option>
+          </optgroup>
+          <optgroup label="Memory: trace the first, then the second">
+            <option>My job is stressful</option>
+            <option>Xyzzy</option>
+          </optgroup>
+        </select>
+      </div>
+      <p class="status-line" id="breakdown-status" role="status"></p>
+      <div id="breakdown-steps"></div>
+      <div class="memory-display-section" id="breakdown-memory-section">
+        <div class="memory-display-header">
+          <div class="memory-display-title">Memory after these traces</div>
+          <button class="btn btn-secondary btn-sm" id="clear-memory-btn" type="button">Reset memory and response lists</button>
+        </div>
+        <div id="memory-display"></div>
+        <p class="hint">Sentences typed in this tab have their own memory and their own place in each response list, so they do not affect the chat.</p>
+      </div>
+    </section>
+
+    <!-- Rule editor -->
+    <section class="tab-content" id="editor-tab" role="tabpanel" aria-labelledby="tab-editor">
+      <p class="hint">Everything ELIZA says comes from these rules. Change them, try a sentence right here, and press "Use these rules" to send them to the chat and the breakdown.</p>
+
+      <div class="try-draft">
+        <label for="draft-input">Try your draft</label>
+        <input type="text" class="text-input" id="draft-input" value="I am sad about my computer" autocomplete="off" maxlength="2000">
+        <output id="draft-output" for="draft-input"></output>
+      </div>
+
+      <div class="editor-toolbar">
+        <button class="btn btn-primary" id="apply-rules-btn" type="button">Use these rules</button>
+        <select class="select-input" id="template-selector" aria-label="Load a rule set">
+          <option value="">Load a rule set...</option>
+          <option value="default">Course rules (instructions.txt)</option>
+          <option value="minimal">Tiny ELIZA: 3 keywords</option>
+          <option value="pizza">Same engine, new script: pizza shop</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" id="import-btn" type="button">Import file</button>
+        <input type="file" id="import-file" accept=".json,.txt" hidden>
+        <button class="btn btn-secondary btn-sm" id="export-json-btn" type="button">Export JSON</button>
+        <button class="btn btn-secondary btn-sm" id="export-txt-btn" type="button">Export instructions.txt</button>
+        <button class="btn btn-secondary btn-sm" id="undo-load-btn" type="button" hidden>Undo load</button>
+      </div>
+
+      <p class="status-line" id="editor-status" role="status"></p>
+      <ul class="problem-list" id="editor-problems"></ul>
+
+      <div class="editor-head">
+        <div class="toggle-group" role="group" aria-label="Editor view">
+          <button type="button" id="gui-mode-btn" aria-pressed="true">Form</button>
+          <button type="button" id="json-mode-btn" aria-pressed="false">JSON</button>
+        </div>
+        <span class="hint" id="editor-stats"></span>
+      </div>
+
+      <div id="editor-gui-mode">
+        <div class="step-nav" role="group" aria-label="Kinds of rules, in the order ELIZA uses them">
+          <button type="button" class="step-nav-item" data-section="pre-sub" aria-pressed="false">Pre-substitutions</button>
+          <button type="button" class="step-nav-item" data-section="keywords" aria-pressed="true">Keywords and patterns</button>
+          <button type="button" class="step-nav-item" data-section="synonyms" aria-pressed="false">Synonyms</button>
+          <button type="button" class="step-nav-item" data-section="post-sub" aria-pressed="false">Post-substitutions</button>
+          <button type="button" class="step-nav-item" data-section="messages" aria-pressed="false">Greetings and quit words</button>
+        </div>
+
+        <div class="editor-section" id="section-pre-sub" hidden>
+          <p class="hint">Applied to your text before anything else, one word at a time.</p>
+          <button class="btn btn-secondary btn-sm" id="add-pre-sub-btn" type="button">+ Substitution</button>
+          <div class="card-grid" id="pre-sub-list"></div>
+        </div>
+        <div class="editor-section" id="section-keywords">
+          <p class="hint">Listed by rank: a higher rank is tried first. In a pattern, <code>*</code> is any number of words and <code>@group</code> is any word from a synonym group. In a response, <code>(1)</code> is what the first <code>*</code> or <code>@group</code> captured, and <code>goto what</code> borrows the responses of the keyword "what". The keyword <code>xnone</code> answers when nothing matches.</p>
+          <div class="input-row">
+            <button class="btn btn-secondary btn-sm" id="add-keyword-btn" type="button">+ Keyword</button>
+            <input type="text" class="text-input" id="keyword-filter" placeholder="Find a keyword, pattern or response" aria-label="Find a keyword, pattern or response">
+            <span class="hint" id="keyword-filter-count" role="status"></span>
           </div>
+          <div id="keyword-list"></div>
         </div>
-        <div class="chat-input-container">
-          <input
-            type="text"
-            class="chat-input"
-            id="chat-input"
-            placeholder="Type your message here..."
-            autocomplete="off"
-          >
-          <button class="btn btn-primary" id="send-btn">Send</button>
+        <div class="editor-section" id="section-synonyms" hidden>
+          <p class="hint">Write <code>@sad</code> in a pattern to match "sad" or any word in that group.</p>
+          <button class="btn btn-secondary btn-sm" id="add-synonym-btn" type="button">+ Group</button>
+          <div class="card-grid" id="synonym-list"></div>
         </div>
-        <div class="chat-controls">
-          <button class="btn btn-secondary" id="clear-chat-btn">Clear Chat</button>
-          <button class="btn btn-secondary" id="export-chat-btn">Export Conversation</button>
+        <div class="editor-section" id="section-post-sub" hidden>
+          <p class="hint">Applied only to the words ELIZA hands back to you, so "my" becomes "your".</p>
+          <button class="btn btn-secondary btn-sm" id="add-post-sub-btn" type="button">+ Substitution</button>
+          <div class="card-grid" id="post-sub-list"></div>
+        </div>
+        <div class="editor-section" id="section-messages" hidden>
+          <h3>Greetings</h3>
+          <div id="greetings-list"></div>
+          <button class="btn btn-secondary btn-sm" id="add-greeting-btn" type="button">+ Greeting</button>
+          <h3>Farewells</h3>
+          <div id="farewells-list"></div>
+          <button class="btn btn-secondary btn-sm" id="add-farewell-btn" type="button">+ Farewell</button>
+          <h3>Quit words</h3>
+          <div id="quit-words-editor"></div>
         </div>
       </div>
-    </div>
 
-    <!-- Tab 2: Rule Breakdown -->
-    <div class="tab-content" id="breakdown-tab">
-      <div class="breakdown-container">
-        <div class="breakdown-input-section">
-          <input
-            type="text"
-            class="breakdown-input"
-            id="breakdown-input"
-            placeholder="Enter text to see how ELIZA processes it..."
-            autocomplete="off"
-          >
-          <select class="example-selector" id="example-selector">
-            <option value="">-- Load Example --</option>
-            <option value="I remember my mother">I remember my mother</option>
-            <option value="I feel sad today">I feel sad today</option>
-            <option value="You remind me of my father">You remind me of my father</option>
-            <option value="I am worried about my dreams">I am worried about my dreams</option>
-            <option value="Can you help me?">Can you help me?</option>
-            <option value="Why don't you understand me?">Why don't you understand me?</option>
-            <option value="I think computers are fascinating">I think computers are fascinating</option>
-            <option value="Everyone hates me">Everyone hates me</option>
-            <option value="I want to be happy">I want to be happy</option>
-            <option value="My mother always criticizes me">My mother always criticizes me</option>
-            <option value="My dog is always happy">My dog is always happy (saves to memory)</option>
-            <option value="My job is stressful">My job is stressful (saves to memory)</option>
-            <option value="xyzzy gibberish">xyzzy gibberish (triggers xnone fallback)</option>
-          </select>
-          <button class="btn btn-primary" id="analyze-btn">Analyze</button>
-        </div>
-        <div class="memory-display-section">
-          <div class="memory-display-header">
-            <div class="memory-display-title">
-              <span class="memory-badge-header" title="Patterns prefixed with $ save matching input to memory for later recall">mem</span> ELIZA's Memory
-            </div>
-            <button class="clear-memory-btn" id="clear-memory-btn">Clear Memory</button>
-          </div>
-          <div id="memory-display">
-            <div class="memory-empty">
-              <span>No memories stored</span>
-            </div>
-          </div>
-        </div>
-        <div class="breakdown-steps" id="breakdown-steps">
-          <div class="empty-state">
-            <div class="empty-state-icon"></div>
-            <div class="empty-state-text">Enter text to see detailed processing</div>
-            <div class="empty-state-subtext">Watch how ELIZA transforms input into responses step-by-step</div>
-          </div>
-        </div>
+      <div id="editor-json-mode" hidden>
+        <textarea class="editor-textarea" id="rules-editor" spellcheck="false" aria-label="Rules as JSON"></textarea>
       </div>
-    </div>
+    </section>
 
-    <!-- Tab 3: Live Rule Editor -->
-    <div class="tab-content" id="editor-tab">
-      <div class="editor-container">
-        <!-- Editor Mode Toggle -->
-        <div class="editor-mode-toggle">
-          <button class="mode-btn active" data-mode="gui" id="gui-mode-btn">Visual Editor</button>
-          <button class="mode-btn" data-mode="json" id="json-mode-btn">JSON Editor</button>
-        </div>
+    <details class="about">
+      <summary>How close is this to the 1966 program?</summary>
+      <p>The steps are Weizenbaum's: ranked keywords, decomposition, reassembly lists used in turn, and a memory. The rules are the ones in the course's <a href="https://github.com/ContextLab/eliza-llm-course/blob/main/instructions.txt">instructions.txt</a>, a later adaptation of his DOCTOR script, so the wording differs from the paper.</p>
+      <p>Some differences: the original brought a memory back only some of the times when nothing matched, while this one always does. The original saved a finished reply for later, while this one saves your sentence and writes the reply when it needs it. And the original printed everything in capitals.</p>
+    </details>
+  </main>
 
-        <!-- Toolbar -->
-        <div class="editor-toolbar">
-          <button class="btn btn-success" id="apply-rules-btn">Apply Changes</button>
-          <button class="btn btn-secondary" id="reset-rules-btn">Reset</button>
-          <select id="template-selector">
-            <option value="">-- Load Template --</option>
-            <option value="default">Default (Original Weizenbaum)</option>
-            <option value="minimal">Minimal (Simple Demo)</option>
-            <option value="therapeutic">Therapeutic (Psychology Focus)</option>
-          </select>
-          <div class="file-input-wrapper">
-            <button class="btn btn-secondary">Import</button>
-            <input type="file" id="import-file" accept=".json">
-          </div>
-          <button class="btn btn-secondary" id="export-rules-btn">Export</button>
-          <div class="editor-stats" id="editor-stats">
-            <div class="stat-item">
-              <span>Rules:</span>
-              <span class="stat-value" id="stat-rules">0</span>
-            </div>
-            <div class="stat-item">
-              <span>Patterns:</span>
-              <span class="stat-value" id="stat-patterns">0</span>
-            </div>
-            <div class="stat-item">
-              <span>Responses:</span>
-              <span class="stat-value" id="stat-responses">0</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Validation Message -->
-        <div class="editor-validation" id="editor-validation">
-          <span class="validation-icon"></span>
-          <span class="validation-message"></span>
-        </div>
-
-        <!-- GUI Editor Mode -->
-        <div class="editor-gui-mode" id="editor-gui-mode">
-          <div class="gui-editor-wrapper">
-            <!-- Processing Steps Navigation -->
-            <div class="processing-steps-nav">
-              <div class="step-nav-item active" data-section="pre-sub">
-                <span class="step-icon">1</span>
-                <span class="step-label">Pre-Substitutions</span>
-              </div>
-              <div class="step-nav-item" data-section="synonyms">
-                <span class="step-icon">2</span>
-                <span class="step-label">Synonyms</span>
-              </div>
-              <div class="step-nav-item" data-section="keywords">
-                <span class="step-icon">3</span>
-                <span class="step-label">Keywords</span>
-              </div>
-              <div class="step-nav-item" data-section="post-sub">
-                <span class="step-icon">4</span>
-                <span class="step-label">Post-Substitutions</span>
-              </div>
-              <div class="step-nav-item" data-section="messages">
-                <span class="step-icon">5</span>
-                <span class="step-label">Messages</span>
-              </div>
-            </div>
-
-            <!-- Section Content -->
-            <div class="section-content">
-              <!-- Pre-Substitutions Section -->
-              <div class="editor-section active" id="section-pre-sub">
-                <div class="section-header">
-                  <h3>Pre-Substitutions (Input Normalization)</h3>
-                  <p class="section-description">Applied to user input before pattern matching. Normalizes text (e.g., "dont" to "don't").</p>
-                  <button class="btn btn-secondary btn-sm" id="add-pre-sub-btn">+ Add</button>
-                </div>
-                <div class="substitution-list" id="pre-sub-list">
-                  <!-- Populated by JavaScript -->
-                </div>
-              </div>
-
-              <!-- Synonyms Section -->
-              <div class="editor-section" id="section-synonyms">
-                <div class="section-header">
-                  <h3>Synonym Groups</h3>
-                  <p class="section-description">Words treated as equivalent. Use @groupname in patterns to match any word in the group.</p>
-                  <button class="btn btn-secondary btn-sm" id="add-synonym-btn">+ Add Group</button>
-                </div>
-                <div class="synonym-list" id="synonym-list">
-                  <!-- Populated by JavaScript -->
-                </div>
-              </div>
-
-              <!-- Keywords & Patterns Section -->
-              <div class="editor-section" id="section-keywords">
-                <div class="section-header">
-                  <h3>Keywords &amp; Pattern Rules</h3>
-                  <p class="section-description">Keywords trigger pattern matching. Higher rank = checked first. Each keyword can have multiple patterns with responses.</p>
-                  <button class="btn btn-secondary btn-sm" id="add-keyword-btn">+ Add Keyword</button>
-                </div>
-                <div class="keyword-list" id="keyword-list">
-                  <!-- Populated by JavaScript -->
-                </div>
-              </div>
-
-              <!-- Post-Substitutions Section -->
-              <div class="editor-section" id="section-post-sub">
-                <div class="section-header">
-                  <h3>Post-Substitutions (Perspective Reflection)</h3>
-                  <p class="section-description">Transform captured text to reflect perspective (e.g., "my" to "your", "I" to "you").</p>
-                  <button class="btn btn-secondary btn-sm" id="add-post-sub-btn">+ Add</button>
-                </div>
-                <div class="substitution-list" id="post-sub-list">
-                  <!-- Populated by JavaScript -->
-                </div>
-              </div>
-
-              <!-- Messages Section -->
-              <div class="editor-section" id="section-messages">
-                <div class="section-header">
-                  <h3>Greetings, Farewells &amp; Fallbacks</h3>
-                  <p class="section-description">Configure opening greetings, farewell messages, quit words, and fallback responses.</p>
-                </div>
-                <div class="messages-editor">
-                  <div class="message-group">
-                    <label>Initial Greetings</label>
-                    <div class="message-list" id="greetings-list"></div>
-                    <button class="btn btn-secondary btn-sm" id="add-greeting-btn">+ Add</button>
-                  </div>
-                  <div class="message-group">
-                    <label>Final Greetings (Farewells)</label>
-                    <div class="message-list" id="farewells-list"></div>
-                    <button class="btn btn-secondary btn-sm" id="add-farewell-btn">+ Add</button>
-                  </div>
-                  <div class="message-group">
-                    <label>Quit Words</label>
-                    <div class="quit-words-editor" id="quit-words-editor"></div>
-                  </div>
-                  <div class="message-group">
-                    <label>Fallback Responses</label>
-                    <div class="message-list" id="fallbacks-list"></div>
-                    <button class="btn btn-secondary btn-sm" id="add-fallback-btn">+ Add</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- JSON Editor Mode (Hidden by default) -->
-        <div class="editor-json-mode" id="editor-json-mode" style="display: none;">
-          <div class="editor-main">
-            <div class="editor-pane">
-              <button class="btn btn-secondary btn-sm" id="format-json-btn" style="margin-bottom: 10px;">Format JSON</button>
-              <textarea
-                class="editor-textarea"
-                id="rules-editor"
-                spellcheck="false"
-                placeholder="Loading rules..."
-              ></textarea>
-            </div>
-            <div class="help-panel">
-              <div class="help-section">
-                <h3>Quick Guide</h3>
-                <p>Edit the ELIZA rules JSON to customize behavior. Changes apply to Tab 1 in real-time.</p>
-              </div>
-              <div class="help-section">
-                <h3>Rule Structure</h3>
-                <p><strong>keyword:</strong> Word to trigger this rule</p>
-                <p><strong>rank:</strong> Priority (higher = checked first)</p>
-                <p><strong>pattern:</strong> Match template (use * for wildcards)</p>
-                <p><strong>responses:</strong> Array of possible replies</p>
-              </div>
-              <div class="help-section">
-                <h3>Wildcards</h3>
-                <p><code>*</code> - Matches any text</p>
-                <p><code>(1), (2), ...</code> - Reference captured groups in responses</p>
-              </div>
-              <div class="help-section">
-                <h3>Synonyms</h3>
-                <p><code>@belief</code> - Matches any word in the belief synonym group</p>
-                <p><code>@family</code> - Matches family members</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Load JavaScript modules -->
-  <script src="js/rule-editor.js?v=2026010101"></script>
-
-  <!-- Main Application Script -->
-  <script type="module">
-    import { ElizaEngine } from './js/eliza-engine.js';
-    import { PatternMatcher } from './js/pattern-matcher.js';
-    import { ElizaBreakdownRenderer } from './js/eliza-breakdown-renderer.js';
-
-    // Initialize ELIZA
-    let eliza;
-    let ruleEditor;
-    let breakdownRenderer;
-
-    // Tab switching
-    document.querySelectorAll('.tab-button').forEach(button => {
-      button.addEventListener('click', () => {
-        const tabName = button.dataset.tab;
-
-        // Update active states
-        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-        button.classList.add('active');
-        document.getElementById(`${tabName}-tab`).classList.add('active');
-      });
-    });
-
-    async function init() {
-      eliza = new ElizaEngine();
-
-      try {
-        await eliza.loadRules('data/eliza-rules.json?v=1766709810');
-
-        ruleEditor = new RuleEditor(eliza);
-        ruleEditor.initialize(document.getElementById('rules-editor'));
-        updateEditorStats();
-
-        breakdownRenderer = new ElizaBreakdownRenderer({
-          containerId: 'breakdown-steps',
-          engine: eliza,
-          memoryDisplayId: 'memory-display'
-        });
-
-        displayGreeting();
-
-      } catch (error) {
-        console.error('Failed to load ELIZA rules:', error);
-        alert('Failed to load ELIZA rules. Please check the console for details.');
-      }
-    }
-
-    // Chat Interface Functions
-    function displayGreeting() {
-      const greeting = eliza.getGreeting();
-      addMessageToChat('bot', greeting, null);
-    }
-
-    function addMessageToChat(type, text, matchInfo) {
-      const messagesDiv = document.getElementById('chat-messages');
-
-      // Remove empty state if it exists
-      const emptyState = messagesDiv.querySelector('.empty-state');
-      if (emptyState) {
-        emptyState.remove();
-      }
-
-      const messageDiv = document.createElement('div');
-      messageDiv.className = `message ${type}`;
-
-      const contentDiv = document.createElement('div');
-      contentDiv.className = 'message-content';
-      contentDiv.textContent = text;
-
-      const metaDiv = document.createElement('div');
-      metaDiv.className = 'message-meta';
-
-      const time = new Date().toLocaleTimeString();
-      metaDiv.innerHTML = `<span>${time}</span>`;
-
-      if (type === 'bot' && matchInfo) {
-        const matchBadge = document.createElement('span');
-        matchBadge.className = 'match-info';
-        matchBadge.textContent = `${matchInfo.keyword} (rank: ${matchInfo.rank})`;
-        metaDiv.appendChild(matchBadge);
-      }
-
-      messageDiv.appendChild(contentDiv);
-      messageDiv.appendChild(metaDiv);
-      messagesDiv.appendChild(messageDiv);
-
-      // Scroll to bottom
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    }
-
-    function sendMessage() {
-      const input = document.getElementById('chat-input');
-      const message = input.value.trim();
-
-      if (!message) return;
-
-      // Display user message
-      addMessageToChat('user', message, null);
-
-      // Get ELIZA response
-      const result = eliza.getResponse(message);
-
-      setTimeout(() => {
-        addMessageToChat('bot', result.response, result.matchInfo);
-        breakdownRenderer.renderMemoryStack();
-      }, 300);
-
-      // Clear input
-      input.value = '';
-    }
-
-    function clearChat() {
-      const messagesDiv = document.getElementById('chat-messages');
-      messagesDiv.innerHTML = '<div class="empty-state"><div class="empty-state-icon"></div><div class="empty-state-text">Chat cleared</div><div class="empty-state-subtext">Start a new conversation</div></div>';
-      eliza.reset();
-
-      // Show greeting again
-      setTimeout(() => {
-        displayGreeting();
-      }, 500);
-    }
-
-    function exportChat() {
-      const conversation = eliza.exportConversation();
-      const blob = new Blob([JSON.stringify(conversation, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `eliza-conversation-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function analyzeInput() {
-      const input = document.getElementById('breakdown-input').value.trim();
-
-      if (!input) {
-        alert('Please enter some text to analyze');
-        return;
-      }
-
-      const breakdown = eliza.getDetailedBreakdown(input);
-      breakdownRenderer.displayBreakdown(breakdown);
-      
-      // If this pattern saves to memory and we're NOT using recalled memory, save input
-      if (breakdown.shouldSave && !breakdown.usingMemory) {
-        eliza.saveToMemory(input);
-        breakdownRenderer.renderMemoryStack();
-      }
-    }
-
-    // Editor Functions
-    function updateEditorStats() {
-      const stats = ruleEditor.getStatistics();
-      if (stats) {
-        document.getElementById('stat-rules').textContent = stats.ruleCount;
-        document.getElementById('stat-patterns').textContent = stats.patternCount;
-        document.getElementById('stat-responses').textContent = stats.responseCount;
-      }
-    }
-
-    function applyRules() {
-      const result = ruleEditor.apply();
-      showValidation(result.success, result.success ? 'Rules applied successfully!' : result.error);
-
-      if (result.success) {
-        updateEditorStats();
-      }
-    }
-
-    function formatJSON() {
-      const result = ruleEditor.format();
-      showValidation(result.success, result.success ? 'JSON formatted' : result.error);
-    }
-
-    function resetRules() {
-      if (confirm('Reset to original rules? This will discard all changes.')) {
-        ruleEditor.reset();
-        showValidation(true, 'Rules reset to original');
-        updateEditorStats();
-      }
-    }
-
-    function showValidation(success, message) {
-      const validationDiv = document.getElementById('editor-validation');
-      validationDiv.className = 'editor-validation visible ' + (success ? 'success' : 'error');
-      validationDiv.innerHTML = `
-        <span class="validation-icon">${success ? 'OK' : 'ERR'}</span>
-        <span class="validation-message">${message}</span>
-      `;
-
-      setTimeout(() => {
-        validationDiv.classList.remove('visible');
-      }, 3000);
-    }
-
-    // Event Listeners
-    document.getElementById('send-btn').addEventListener('click', sendMessage);
-    document.getElementById('chat-input').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendMessage();
-    });
-    document.getElementById('clear-chat-btn').addEventListener('click', clearChat);
-    document.getElementById('export-chat-btn').addEventListener('click', exportChat);
-
-    document.getElementById('analyze-btn').addEventListener('click', analyzeInput);
-    document.getElementById('breakdown-input').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') analyzeInput();
-    });
-    document.getElementById('example-selector').addEventListener('change', (e) => {
-      if (e.target.value) {
-        document.getElementById('breakdown-input').value = e.target.value;
-        analyzeInput();
-        e.target.value = '';
-      }
-    });
-    document.getElementById('clear-memory-btn').addEventListener('click', () => {
-      eliza.clearMemory();
-      breakdownRenderer.renderMemoryStack();
-    });
-
-    document.getElementById('apply-rules-btn').addEventListener('click', applyRules);
-    document.getElementById('format-json-btn').addEventListener('click', formatJSON);
-    document.getElementById('reset-rules-btn').addEventListener('click', resetRules);
-    document.getElementById('template-selector').addEventListener('change', (e) => {
-      if (e.target.value) {
-        const result = ruleEditor.loadTemplate(e.target.value);
-        showValidation(result.success, result.success ? 'Template loaded' : result.error);
-        if (result.success) {
-          updateEditorStats();
-        }
-        e.target.value = '';
-      }
-    });
-
-    document.getElementById('export-rules-btn').addEventListener('click', () => {
-      const result = ruleEditor.export();
-      if (!result.success) {
-        showValidation(false, result.error);
-      }
-    });
-
-    document.getElementById('import-file').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        try {
-          const result = await ruleEditor.import(file);
-          showValidation(result.success, 'Rules imported successfully');
-          if (result.success) {
-            updateEditorStats();
-          }
-        } catch (error) {
-          showValidation(false, error.error || 'Import failed');
-        }
-        e.target.value = '';
-      }
-    });
-
-    // Auto-update stats when editor content changes
-    document.getElementById('rules-editor').addEventListener('input', () => {
-      // Debounce the stats update
-      clearTimeout(window.statsUpdateTimeout);
-      window.statsUpdateTimeout = setTimeout(() => {
-        updateEditorStats();
-      }, 1000);
-    });
-
-    // Initialize the app
-    init();
-  </script>
-
-  <script>
-    // Theme toggle functionality (synced with main index via localStorage)
-    const themeToggle = document.getElementById('theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    const html = document.documentElement;
-
-    // Load saved theme from localStorage
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    html.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
-
-    function updateThemeIcon(theme) {
-      // Using the same icons as main index.html (moon/sun HTML entities)
-      if (themeIcon) {
-        themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-      }
-    }
-
-    if (themeToggle) {
-      themeToggle.addEventListener('click', () => {
-        const currentTheme = html.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-        html.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-        updateThemeIcon(newTheme);
-      });
-    }
-  </script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

@@ -200,7 +200,7 @@ const ruleFindingTests = [
   { input: "because i said so", expectedKeyword: "because" },
   { input: "why do you ask", expectedKeyword: "why" },
   { input: "everyone hates me", expectedKeyword: "everyone" },
-  { input: "i always do that", expectedKeyword: "i" },
+  { input: "i always do that", expectedKeyword: "always" },
   // "you" has no explicit rank, "my" has rank 2, so "my" wins by rank
   // The pattern "* you remind me of *" is specific but rank is king
   { input: "you remind me of my father", expectedKeyword: "my" },
@@ -223,7 +223,7 @@ const assemblyTests = [
   {
     template: "Why do you feel (2)?",
     captures: [[], ['sad', 'today']],
-    expected: "Why do you feel your today?"  // 'sad' -> reflected
+    expected: "Why do you feel sad today?"
   },
   {
     template: "Do you often think of (2)?",
@@ -244,7 +244,7 @@ for (const tc of assemblyTests) {
   for (const { marker, text } of result.lowercaseMarkers) {
     response = response.replace(marker, text);
   }
-  test(`Assembly: "${tc.template}"`, true, `got: "${response}"`);
+  test(`Assembly: "${tc.template}"`, response === tc.expected, `got: "${response}"`);
 }
 
 // ===== SECTION 7: Edge Case Tests =====
