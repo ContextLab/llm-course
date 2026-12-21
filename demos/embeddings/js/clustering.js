@@ -1,9 +1,9 @@
-/**
- * ClusteringEngine - Implements K-means and DBSCAN clustering algorithms
- */
+/** K-means, DBSCAN and hierarchical clustering, plus the silhouette score. */
 
 export class ClusteringEngine {
-    constructor() {
+    /** @param {() => number} random pass a seeded generator for repeatable k-means */
+    constructor(random = Math.random) {
+        this.random = random;
         this.clusters = null;
         this.centroids = null;
     }
@@ -12,8 +12,6 @@ export class ClusteringEngine {
      * Cluster data points
      */
     async cluster(data, method, params) {
-        console.log(`Clustering ${data.length} points using ${method}...`);
-
         let clusters;
         switch (method) {
             case 'kmeans':
@@ -27,80 +25,65 @@ export class ClusteringEngine {
         }
 
         this.clusters = clusters;
-        console.log(`Clustering complete: ${new Set(clusters).size} clusters found`);
         return clusters;
     }
 
     /**
-     * K-means clustering
+     * K-means clustering: the best of several k-means++ starts (lowest inertia).
      */
-    async kmeans(data, k, maxIterations = 100) {
+    async kmeans(data, k, maxIterations = 100, restarts = 10) {
+        if (k > data.length) throw new Error(`Cannot make ${k} clusters from ${data.length} points.`);
+        let best = null;
+        for (let attempt = 0; attempt < restarts; attempt++) {
+            const result = this.kmeansOnce(data, k, maxIterations);
+            if (!best || result.inertia < best.inertia) best = result;
+            await new Promise(resolve => setTimeout(resolve, 0)); // let messages through
+        }
+        this.centroids = best.centroids;
+        this.inertia = best.inertia;
+        return best.assignments;
+    }
+
+    kmeansOnce(data, k, maxIterations) {
         const n = data.length;
         const d = data[0].length;
-
-        // Initialize centroids using k-means++
         let centroids = this.initializeCentroidsKMeansPlusPlus(data, k);
+        let assignments = null;
+        let inertia = 0;
 
-        let assignments = Array(n).fill(0);
-        let converged = false;
-        let iteration = 0;
-
-        while (!converged && iteration < maxIterations) {
-            // Assignment step: assign each point to nearest centroid
-            const newAssignments = Array(n);
+        for (let iteration = 0; iteration < maxIterations; iteration++) {
+            // Assignment step: each point joins its nearest centroid
+            const next = Array(n);
+            const gaps = Array(n);
             for (let i = 0; i < n; i++) {
                 let minDist = Infinity;
-                let minIdx = 0;
-
                 for (let j = 0; j < k; j++) {
-                    const dist = this.euclideanDistance(data[i], centroids[j]);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        minIdx = j;
-                    }
+                    const dist = this.squaredDistance(data[i], centroids[j]);
+                    if (dist < minDist) { minDist = dist; next[i] = j; }
                 }
-
-                newAssignments[i] = minIdx;
+                gaps[i] = minDist;
             }
+            inertia = gaps.reduce((sum, gap) => sum + gap, 0);
+            if (assignments && next.every((val, idx) => val === assignments[idx])) break;
+            assignments = next;
 
-            // Check convergence
-            converged = newAssignments.every((val, idx) => val === assignments[idx]);
-            assignments = newAssignments;
-
-            // Update step: recalculate centroids
-            const newCentroids = Array(k).fill(0).map(() => Array(d).fill(0));
+            // Update step: move each centroid to the mean of its points
             const counts = Array(k).fill(0);
-
+            const sums = Array.from({ length: k }, () => new Float64Array(d));
             for (let i = 0; i < n; i++) {
-                const cluster = assignments[i];
-                counts[cluster]++;
-                for (let j = 0; j < d; j++) {
-                    newCentroids[cluster][j] += data[i][j];
-                }
+                const sum = sums[assignments[i]];
+                counts[assignments[i]]++;
+                for (let j = 0; j < d; j++) sum[j] += data[i][j];
             }
-
-            for (let i = 0; i < k; i++) {
-                if (counts[i] > 0) {
-                    for (let j = 0; j < d; j++) {
-                        newCentroids[i][j] /= counts[i];
-                    }
-                } else {
-                    // Reinitialize empty centroid
-                    newCentroids[i] = data[Math.floor(Math.random() * n)].slice();
-                }
-            }
-
-            centroids = newCentroids;
-            iteration++;
-
-            // Allow UI to update periodically
-            if (iteration % 10 === 0) {
-                await new Promise(resolve => setTimeout(resolve, 0));
-            }
+            centroids = sums.map((sum, c) => {
+                if (counts[c] > 0) return Array.from(sum, (v) => v / counts[c]);
+                // An empty cluster restarts at the point that is worst served now
+                const farthest = gaps.indexOf(Math.max(...gaps));
+                gaps[farthest] = -1;
+                return Array.from(data[farthest]);
+            });
         }
-
-        this.centroids = centroids;
-        return assignments;
+        return { assignments, centroids, inertia };
     }
 
     /**
@@ -108,62 +91,45 @@ export class ClusteringEngine {
      */
     initializeCentroidsKMeansPlusPlus(data, k) {
         const n = data.length;
-        const centroids = [];
-
-        // Choose first centroid randomly
-        const firstIdx = Math.floor(Math.random() * n);
-        centroids.push(data[firstIdx].slice());
-
-        // Choose remaining centroids
-        for (let i = 1; i < k; i++) {
-            const distances = Array(n);
-
-            // Compute distance to nearest centroid
+        const centroids = [Array.from(data[Math.floor(this.random() * n)])];
+        const nearest = Array(n).fill(Infinity); // squared distance to the nearest centroid so far
+        while (centroids.length < k) {
+            const latest = centroids[centroids.length - 1];
+            let total = 0;
             for (let j = 0; j < n; j++) {
-                let minDist = Infinity;
-                for (let c = 0; c < centroids.length; c++) {
-                    const dist = this.euclideanDistance(data[j], centroids[c]);
-                    if (dist < minDist) {
-                        minDist = dist;
-                    }
-                }
-                distances[j] = minDist * minDist; // Square for probability
+                nearest[j] = Math.min(nearest[j], this.squaredDistance(data[j], latest));
+                total += nearest[j];
             }
-
-            // Choose next centroid with probability proportional to distance
-            const totalDist = distances.reduce((sum, d) => sum + d, 0);
-            let threshold = Math.random() * totalDist;
-            let cumSum = 0;
-
+            // Choose the next centroid with probability proportional to squared distance
+            let threshold = this.random() * total;
+            let chosen = n - 1;
             for (let j = 0; j < n; j++) {
-                cumSum += distances[j];
-                if (cumSum >= threshold) {
-                    centroids.push(data[j].slice());
-                    break;
-                }
+                threshold -= nearest[j];
+                if (threshold < 0) { chosen = j; break; }
             }
+            centroids.push(Array.from(data[chosen]));
         }
-
         return centroids;
     }
 
     /**
-     * DBSCAN clustering
+     * DBSCAN clustering. As in scikit-learn, minSamples counts the point itself.
+     * Returns 0 for noise and 1, 2, ... for clusters.
      */
-    async dbscan(data, eps, minSamples) {
+    async dbscan(data, eps, minSamples, distance) {
         const n = data.length;
         const labels = Array(n).fill(-1); // -1 means unclassified
         let clusterId = 0;
 
         // Compute all pairwise distances (can be optimized with spatial indexing)
-        const neighbors = this.findNeighbors(data, eps);
+        const neighbors = this.findNeighbors(data, eps, distance);
 
         for (let i = 0; i < n; i++) {
             if (labels[i] !== -1) continue; // Already classified
 
             const neighborIndices = neighbors[i];
 
-            if (neighborIndices.length < minSamples) {
+            if (neighborIndices.length + 1 < minSamples) {
                 labels[i] = -2; // Mark as noise
                 continue;
             }
@@ -174,6 +140,7 @@ export class ClusteringEngine {
 
             // Expand cluster
             const seeds = [...neighborIndices];
+            const queued = new Set(seeds);
             let seedIdx = 0;
 
             while (seedIdx < seeds.length) {
@@ -187,10 +154,11 @@ export class ClusteringEngine {
                     labels[current] = clusterId;
 
                     const currentNeighbors = neighbors[current];
-                    if (currentNeighbors.length >= minSamples) {
+                    if (currentNeighbors.length + 1 >= minSamples) {
                         // Add neighbors to seeds
                         for (let j = 0; j < currentNeighbors.length; j++) {
-                            if (!seeds.includes(currentNeighbors[j])) {
+                            if (!queued.has(currentNeighbors[j])) {
+                                queued.add(currentNeighbors[j]);
                                 seeds.push(currentNeighbors[j]);
                             }
                         }
@@ -224,21 +192,16 @@ export class ClusteringEngine {
     /**
      * Find neighbors within epsilon distance
      */
-    findNeighbors(data, eps) {
-        const n = data.length;
-        const neighbors = Array(n).fill(0).map(() => []);
-
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-                if (i !== j) {
-                    const dist = this.euclideanDistance(data[i], data[j]);
-                    if (dist <= eps) {
-                        neighbors[i].push(j);
-                    }
+    findNeighbors(data, eps, distance = (i, j) => this.euclideanDistance(data[i], data[j])) {
+        const neighbors = data.map(() => []);
+        for (let i = 0; i < data.length; i++) {
+            for (let j = i + 1; j < data.length; j++) {
+                if (distance(i, j) <= eps) {
+                    neighbors[i].push(j);
+                    neighbors[j].push(i);
                 }
             }
         }
-
         return neighbors;
     }
 
@@ -246,12 +209,16 @@ export class ClusteringEngine {
      * Euclidean distance between two points
      */
     euclideanDistance(a, b) {
+        return Math.sqrt(this.squaredDistance(a, b));
+    }
+
+    squaredDistance(a, b) {
         let sum = 0;
         for (let i = 0; i < a.length; i++) {
             const diff = a[i] - b[i];
             sum += diff * diff;
         }
-        return Math.sqrt(sum);
+        return sum;
     }
 
     /**
@@ -278,109 +245,77 @@ export class ClusteringEngine {
     }
 
     /**
-     * Compute silhouette score for clustering quality
+     * Mean silhouette: how much closer points are to their own cluster than to
+     * the next one (-1 to 1). A point alone in its cluster scores 0, following
+     * Rousseeuw (1987) and scikit-learn. NaN when there is only one cluster.
+     * @param distance optional (i, j) => distance, to reuse a distance matrix
      */
-    computeSilhouetteScore(data, clusters) {
+    computeSilhouetteScore(data, clusters, distance = (i, j) => this.euclideanDistance(data[i], data[j])) {
         const n = data.length;
-        const scores = Array(n);
-
+        const ids = [...new Set(clusters)];
+        if (ids.length < 2) return NaN;
+        const index = clusters.map((c) => ids.indexOf(c));
+        const sizes = ids.map((_, c) => index.filter((v) => v === c).length);
+        let total = 0;
         for (let i = 0; i < n; i++) {
-            const clusterI = clusters[i];
-
-            // Compute a(i): mean distance to points in same cluster
-            let sameClusterDists = [];
-            for (let j = 0; j < n; j++) {
-                if (i !== j && clusters[j] === clusterI) {
-                    sameClusterDists.push(this.euclideanDistance(data[i], data[j]));
-                }
-            }
-            const a = sameClusterDists.length > 0 ?
-                sameClusterDists.reduce((sum, d) => sum + d, 0) / sameClusterDists.length : 0;
-
-            // Compute b(i): min mean distance to points in other clusters
-            const otherClusters = new Set(clusters.filter(c => c !== clusterI));
+            const own = index[i];
+            if (sizes[own] === 1) continue;
+            const sums = new Float64Array(ids.length);
+            for (let j = 0; j < n; j++) if (j !== i) sums[index[j]] += distance(i, j);
+            const a = sums[own] / (sizes[own] - 1);
             let b = Infinity;
-
-            otherClusters.forEach(cluster => {
-                let otherClusterDists = [];
-                for (let j = 0; j < n; j++) {
-                    if (clusters[j] === cluster) {
-                        otherClusterDists.push(this.euclideanDistance(data[i], data[j]));
-                    }
-                }
-                const meanDist = otherClusterDists.reduce((sum, d) => sum + d, 0) / otherClusterDists.length;
-                b = Math.min(b, meanDist);
-            });
-
-            // Silhouette score
-            scores[i] = (b - a) / Math.max(a, b);
+            for (let c = 0; c < ids.length; c++) if (c !== own) b = Math.min(b, sums[c] / sizes[c]);
+            total += Math.max(a, b) > 0 ? (b - a) / Math.max(a, b) : 0;
         }
-
-        return scores.reduce((sum, s) => sum + s, 0) / n;
+        return total / n;
     }
 
     /**
-     * Hierarchical clustering (optional bonus)
+     * Hierarchical clustering: start with every point alone and keep merging the
+     * two closest clusters until k are left. After a merge, distances are updated
+     * with the Lance-Williams rules, so the vectors are read only once.
      */
-    async hierarchicalClustering(data, k, linkage = 'average') {
+    async hierarchicalClustering(data, k, linkage = 'average', distance = (i, j) => this.euclideanDistance(data[i], data[j])) {
         const n = data.length;
+        const D = new Float64Array(n * n);
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) D[i * n + j] = D[j * n + i] = distance(i, j);
+        const members = Array.from({ length: n }, (_, i) => [i]);
+        const alive = new Set(members.keys());
+        const closest = (i) => {
+            let best = -1;
+            for (const j of alive) if (j !== i && (best < 0 || D[i * n + j] < D[i * n + best])) best = j;
+            return best;
+        };
+        const near = Array.from({ length: n }, (_, i) => closest(i));
 
-        // Initialize each point as its own cluster
-        let clusters = data.map((point, idx) => ({
-            id: idx,
-            points: [idx],
-            centroid: point.slice()
-        }));
-
-        // Merge until we have k clusters
-        while (clusters.length > k) {
-            // Find closest pair of clusters
-            let minDist = Infinity;
-            let mergeI = 0;
-            let mergeJ = 1;
-
-            for (let i = 0; i < clusters.length; i++) {
-                for (let j = i + 1; j < clusters.length; j++) {
-                    const dist = this.clusterDistance(clusters[i], clusters[j], data, linkage);
-                    if (dist < minDist) {
-                        minDist = dist;
-                        mergeI = i;
-                        mergeJ = j;
-                    }
-                }
+        while (alive.size > k) {
+            let i = -1;
+            for (const c of alive) if (i < 0 || D[c * n + near[c]] < D[i * n + near[i]]) i = c;
+            const j = near[i];
+            const ni = members[i].length, nj = members[j].length;
+            alive.delete(j);
+            for (const c of alive) {
+                if (c === i) continue;
+                const a = D[i * n + c], b = D[j * n + c];
+                D[i * n + c] = D[c * n + i] = linkage === 'single' ? Math.min(a, b)
+                    : linkage === 'complete' ? Math.max(a, b) : (ni * a + nj * b) / (ni + nj);
             }
-
-            // Merge clusters
-            const merged = {
-                id: clusters.length,
-                points: [...clusters[mergeI].points, ...clusters[mergeJ].points],
-                centroid: this.computeCentroid(
-                    [...clusters[mergeI].points, ...clusters[mergeJ].points],
-                    data
-                )
-            };
-
-            // Remove merged clusters and add new one
-            clusters = clusters.filter((_, idx) => idx !== mergeI && idx !== mergeJ);
-            clusters.push(merged);
-
-            // Allow UI to update
-            await new Promise(resolve => setTimeout(resolve, 0));
+            members[i] = members[i].concat(members[j]);
+            if (alive.size < 2) break;
+            for (const c of alive) {
+                if (c === i || near[c] === i || near[c] === j) near[c] = closest(c);
+                else if (D[c * n + i] < D[c * n + near[c]]) near[c] = i;
+            }
+            if (alive.size % 100 === 0) await new Promise(resolve => setTimeout(resolve, 0)); // let messages through
         }
 
-        // Convert to cluster assignments
         const assignments = Array(n);
-        clusters.forEach((cluster, clusterIdx) => {
-            cluster.points.forEach(pointIdx => {
-                assignments[pointIdx] = clusterIdx;
-            });
-        });
-
+        [...alive].forEach((c, cluster) => members[c].forEach((point) => { assignments[point] = cluster; }));
         return assignments;
     }
 
     /**
-     * Compute distance between clusters
+     * Distance between two clusters, computed directly from their points
      */
     clusterDistance(cluster1, cluster2, data, linkage) {
         if (linkage === 'single') {
