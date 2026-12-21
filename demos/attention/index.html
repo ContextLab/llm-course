@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Transformer Attention Visualizer</title>
+    <title>Attention, up close</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/attention.css">
 </head>
@@ -14,396 +14,190 @@
             <span id="theme-icon">&#127769;</span>
         </button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Transformer Attention Visualizer</h1>
-            <p class="hero-subtitle">Explore how transformer models attend to different tokens</p>
-        </div>
-    </div>
-    <div class="container">
 
+    <main class="page">
+        <header class="intro">
+            <h1>Attention, up close</h1>
+            <p>In “The robot flipped the pancakes because they were burning,” what does “they” mean? To handle questions like this, a language model lets each word look at the others and mix in some of what it finds. How much it takes from each word is its <strong>attention</strong>: a set of shares that add up to 100%. A model does this many times over, in small units called <strong>heads</strong>.</p>
+        </header>
 
-        <div class="controls-panel">
-            <div class="control-group">
-                <label for="model-select">Model:</label>
-                <select id="model-select">
-                    <option value="Xenova/distilbert-base-uncased">DistilBERT (Fast)</option>
-                    <option value="Xenova/bert-base-uncased">BERT Base</option>
-                    <option value="Xenova/gpt2">GPT-2</option>
-                    <option value="Xenova/distilgpt2">DistilGPT-2</option>
-                </select>
-            </div>
-
-            <div class="control-group">
-                <label for="text-input">Input Text:</label>
-                <textarea id="text-input" rows="3" placeholder="Enter your text here...">The cat sat on the mat and looked at the bird.</textarea>
-            </div>
-
-            <div class="control-group">
-                <button id="analyze-btn" class="primary-btn">
-                    <span class="btn-text">Analyze Attention</span>
-                    <span class="btn-loader" style="display: none;">Loading...</span>
-                </button>
-            </div>
-
-            <div id="model-info" class="model-info" style="display: none;">
-                <div class="info-row">
-                    <span class="info-label">Layers:</span>
-                    <span id="num-layers">-</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Heads per Layer:</span>
-                    <span id="num-heads">-</span>
-                </div>
-            </div>
-
-            <div id="layer-head-controls" style="display: none;">
-                <div class="control-group">
-                    <label for="layer-select">Layer:</label>
-                    <select id="layer-select"></select>
-                </div>
-
-                <div class="control-group">
-                    <label for="head-select">Head:</label>
-                    <select id="head-select"></select>
-                    <label class="checkbox-label">
-                        <input type="checkbox" id="all-heads-check">
-                        Show All Heads
-                    </label>
-                </div>
-
-                <div class="control-group">
-                    <label for="viz-type">Visualization:</label>
-                    <select id="viz-type">
-                        <option value="heatmap">Heatmap</option>
-                        <option value="arc">Arc Diagram</option>
-                        <option value="matrix">Matrix View</option>
-                    </select>
-                </div>
-            </div>
+        <div class="tabs" role="tablist" aria-label="Parts of this demo">
+            <button role="tab" id="tab-arithmetic" aria-controls="part-arithmetic"><b>1. Work it out</b><span>Four words, small numbers</span></button>
+            <button role="tab" id="tab-heads" aria-controls="part-heads"><b>2. Real heads</b><span>Every head in a real model</span></button>
+            <button role="tab" id="tab-compare" aria-controls="part-compare"><b>3. Two models</b><span>Looking both ways or only back</span></button>
+            <button role="tab" id="tab-jobs" aria-controls="part-jobs"><b>4. Heads with jobs</b><span>Measured over 24 sentences</span></button>
+            <button role="tab" id="tab-caution" aria-controls="part-caution"><b>5. A caution</b><span>Attention or explanation?</span></button>
         </div>
 
-        <div id="visualization-container">
-            <div id="loading-state" class="loading-state">
-                <div class="spinner"></div>
-                <p>Select a model and enter text to begin...</p>
-            </div>
+        <section class="panel" id="sentence-panel" aria-label="Choose a sentence" hidden>
+            <label for="sentence" class="field-label">Sentence</label>
+            <select id="sentence" class="form-select"></select>
+            <form id="own-form" class="own-row">
+                <label for="own-text" class="visually-hidden">Your own sentence</label>
+                <input id="own-text" class="form-input" type="text" maxlength="300" placeholder="Or type your own sentence (this needs a model download)" autocomplete="off" spellcheck="false">
+                <button class="btn btn-secondary" type="submit">Use my sentence</button>
+            </form>
+            <p id="message" class="message" role="alert" hidden></p>
+            <div id="model-status"></div>
+        </section>
 
-            <div id="viz-content" style="display: none;">
-                <div class="viz-header">
-                    <h2 id="viz-title">Attention Visualization</h2>
-                    <div class="viz-stats">
-                        <span id="attention-stats"></span>
-                    </div>
+        <!-- 1. Arithmetic -->
+        <div role="tabpanel" id="part-arithmetic" aria-labelledby="tab-arithmetic" hidden>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Follow one word.</strong> “bring” is looking for a noun: its query, the list of what it looks for, has a 3 under “noun.” Read the table below row by row and find out why “robots” wins.</li>
+                    <li><strong>Steer the attention.</strong> Change one number in the queries or keys so that “bring” looks mostly at “will.”</li>
+                    <li><strong>Take off the mask.</strong> Pick “robots” as the asking word, then untick “Hide later words.” Where does its attention go, and why must a next-word predictor not do that?</li>
+                    <li><strong>Attention to nothing.</strong> Pick “bring” again and set the value row of “robots” to 0 0 0 0. Its share stays the same. What does it add to the result now?</li>
+                    <li><strong>Test yourself.</strong> Tick “Hide the answers,” pick another word, and fill in the table.</li>
+                </ol>
+            </details>
+            <section class="panel">
+                <h2>Attention on four words, by hand</h2>
+                <p>Each word gets three short lists of numbers. Its <strong>query</strong> says what it is looking for, its <strong>key</strong> says what it has to offer, and its <strong>value</strong> is what it passes on. These numbers are made up so that you can do the sums in your head. A trained model learns its own, and its columns have no names. Change any of them.</p>
+                <div id="toy-inputs" class="toy-inputs"></div>
+                <p id="toy-message" class="message" role="alert" hidden></p>
+                <div class="toy-controls">
+                    <span class="field-label" id="asker-label">Which word is asking?</span>
+                    <div class="chips" id="toy-askers" role="group" aria-labelledby="asker-label"></div>
                 </div>
-
-                <div id="tokens-display" class="tokens-display"></div>
-
-                <div id="visualization-area" class="visualization-area">
-                    <!-- Heatmap view -->
-                    <div id="heatmap-view" class="viz-view">
-                        <canvas id="heatmap-canvas"></canvas>
-                        <div id="heatmap-tooltip" class="tooltip"></div>
-                    </div>
-
-                    <!-- Arc diagram view -->
-                    <div id="arc-view" class="viz-view" style="display: none;">
-                        <svg id="arc-svg"></svg>
-                        <div id="arc-tooltip" class="tooltip"></div>
-                    </div>
-
-                    <!-- Matrix view -->
-                    <div id="matrix-view" class="viz-view" style="display: none;">
-                        <div id="matrix-container"></div>
-                        <div id="matrix-tooltip" class="tooltip"></div>
-                    </div>
+                <div class="switches">
+                    <label><input type="checkbox" id="toy-scale" checked> Divide by √H</label>
+                    <label><input type="checkbox" id="toy-mask" checked> Hide later words (causal mask)</label>
+                    <label><input type="checkbox" id="toy-quiz"> Hide the answers</label>
+                    <button type="button" class="btn btn-secondary btn-small" id="toy-reset">Reset the numbers</button>
                 </div>
-
-                <!-- Multi-head comparison -->
-                <div id="multihead-view" style="display: none;">
-                    <h3>Multi-Head Comparison</h3>
-                    <div id="multihead-grid"></div>
-                </div>
-
-                <!-- Color scale legend -->
-                <div class="legend">
-                    <span class="legend-label">Attention Weight:</span>
-                    <div class="color-scale">
-                        <div class="scale-bar"></div>
-                        <div class="scale-labels">
-                            <span>0.0</span>
-                            <span>0.5</span>
-                            <span>1.0</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                <div id="toy-steps"></div>
+            </section>
+            <section class="panel">
+                <h2>Why divide by √H?</h2>
+                <p>H is how many numbers a query or key has: 4 above, 64 in BERT and GPT-2, 32 in MiniLM. The more numbers you multiply and add, the bigger the totals get. Softmax turns big gaps into a winner that takes everything, and then the other words get no say and the model has little to learn from. Dividing by √H keeps the size of the scores the same for any H.</p>
+                <p>Here one random query meets 8 random keys, so no key deserves to win. Move the slider.</p>
+                <label for="h-slider" class="field-label">H = <output id="h-value">64</output></label>
+                <input type="range" id="h-slider" class="form-range" min="0" max="10" step="1" value="6">
+                <div id="scaling"></div>
+                <button type="button" class="btn btn-secondary btn-small" id="scaling-again">Draw new random numbers</button>
+            </section>
         </div>
 
-        <div class="info-panel">
-            <h3>How to Use</h3>
-            <ol>
-                <li>Select a transformer model from the dropdown</li>
-                <li>Enter or modify the input text</li>
-                <li>Click "Analyze Attention" to process the text</li>
-                <li>Use layer and head selectors to explore different attention patterns</li>
-                <li>Switch between visualization types to see different perspectives</li>
-                <li>Hover over elements to see detailed attention weights</li>
-            </ol>
+        <!-- 2. Heads -->
+        <div role="tabpanel" id="part-heads" aria-labelledby="tab-heads" hidden>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Look for patterns.</strong> Each small square is one head's attention map. In GPT-2, find a head that draws a clean diagonal line just below the middle (layer 5, head 12). What is it looking at?</li>
+                    <li><strong>Who is “they”?</strong> In BERT, open layer 9, head 11 and click “they.”</li>
+                    <li><strong>Find a boring head.</strong> Many heads draw one bright vertical stripe: every word looks at the same place. In BERT it is usually [SEP], and in GPT-2 the first word.</li>
+                    <li><strong>Change the sentence.</strong> Does the head you found do the same thing again? One sentence can fool you, which is why part 4 uses 24.</li>
+                </ol>
+            </details>
+            <section class="panel">
+                <h2>Every head at once</h2>
+                <div class="picker" id="heads-models" role="group" aria-label="Model"></div>
+                <p id="heads-about"></p>
+                <div id="heads-view"></div>
+            </section>
+        </div>
 
-            <h3>Understanding Attention</h3>
-            <p><strong>Attention weights</strong> show how much each token "pays attention" to other tokens when computing its representation. Higher weights (darker colors, thicker lines) indicate stronger attention.</p>
+        <!-- 3. Compare -->
+        <div role="tabpanel" id="part-compare" aria-labelledby="tab-compare" hidden>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Look for “ahead.”</strong> BERT has orange in every layer. GPT-2 has none. Why would a model that writes text one word at a time need that rule?</li>
+                    <li><strong>Click “The” at the start of the sentence in both models.</strong> What can GPT-2's first word look at?</li>
+                    <li><strong>Watch the markers.</strong> Go through BERT's layers. In the middle ones, most attention goes to [CLS] and [SEP], which are not words at all.</li>
+                    <li><strong>Swap in MiniLM.</strong> It is built like BERT but trained to compare sentences. Does it use the markers in the same way?</li>
+                </ol>
+            </details>
+            <section class="panel">
+                <h2>Where do two models look?</h2>
+                <p>The bars show where the words of the sentence look in each layer, averaged over that layer's 12 heads. Click a bar to see the layer's average map. Heads and layers with the same number have nothing to do with each other in different models.</p>
+                <div id="compare-key" class="key"></div>
+                <div class="panes">
+                    <div class="pane" id="pane-0"></div>
+                    <div class="pane" id="pane-1"></div>
+                </div>
+            </section>
+        </div>
 
-            <p><strong>Multi-head attention</strong> allows the model to focus on different aspects of the input simultaneously. Each head can learn different patterns.</p>
+        <!-- 4. Jobs -->
+        <div role="tabpanel" id="part-jobs" aria-labelledby="tab-jobs" hidden>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Start with “Previous token.”</strong> Compare the three models. Two of them have a head that does this in every sentence. No one programmed it in.</li>
+                    <li><strong>Now “Pronoun to its noun.”</strong> Look at how widely the dots spread. Is this head an expert, or only better than the rest?</li>
+                    <li><strong>Get fooled.</strong> Under “Judge by,” switch between single sentences. The best head keeps changing. If you had seen only one of them, what would you have claimed?</li>
+                    <li><strong>Check a published claim.</strong> <a href="https://aclanthology.org/W19-4828/">Clark et al. (2019)</a> found that in BERT's head 8-10 (layer 8, head 10) objects look at their verbs. Is it on top here?</li>
+                </ol>
+            </details>
+            <section class="panel">
+                <h2>Which heads have a job?</h2>
+                <p>Pick a job. For every head, the page measures how much attention goes to the right place in each sentence, then averages. The last three jobs need to know the right answer, such as which noun “they” stands for. Those answers were written for this demo and cover only 8 to 20 short sentences, so treat the ranking of heads as rough.</p>
+                <span class="field-label" id="job-label">Job: look at…</span>
+                <div class="picker" id="job-list" role="group" aria-labelledby="job-label"></div>
+                <div class="job-controls">
+                    <div class="picker" id="job-models" role="group" aria-label="Model"></div>
+                    <label>Judge by <select id="job-sentences" class="small-select"></select></label>
+                </div>
+                <div id="job-view"></div>
+            </section>
+        </div>
 
-            <div class="viz-types">
-                <h4>Visualization Types:</h4>
-                <ul>
-                    <li><strong>Heatmap:</strong> Color-coded matrix showing attention from queries (rows) to keys (columns)</li>
-                    <li><strong>Arc Diagram:</strong> Curved lines connecting tokens, with thickness representing attention strength</li>
-                    <li><strong>Matrix View:</strong> Detailed numerical matrix with exact attention values</li>
+        <!-- 5. Caution -->
+        <div role="tabpanel" id="part-caution" aria-labelledby="tab-caution" hidden>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Compare two words.</strong> In “She opened the [MASK] and began to read,” the period gets more attention than “read.” Which one does the guess depend on?</li>
+                    <li><strong>Try the other sentences.</strong> Find a token with little attention whose loss changes the guess a lot.</li>
+                    <li><strong>Pick a single layer.</strong> The attention bars change, but the model's guess is the same. Which layer would you have shown someone as “the explanation”?</li>
+                </ol>
+            </details>
+            <section class="panel">
+                <h2>Is attention an explanation?</h2>
+                <p>It is tempting to read a map as “the model said this because it looked at that.” Test it. BERT fills in the hidden word [MASK]. The first bar shows how much attention [MASK] pays to each token. The second shows what happens when that token is made invisible, so that nothing can look at it: how far do BERT's guesses move?</p>
+                <div class="picker" id="gap-sentences" role="group" aria-label="Sentence"></div>
+                <div id="gap-view"></div>
+                <h3>What to take from this</h3>
+                <ul class="plain-list">
+                    <li><strong>A weight says where a head looked, not what it took or whether it mattered.</strong> What moves on is weight times value. In part 1, a word with a value of zeros gets attention and adds nothing.</li>
+                    <li><strong>There are 144 heads, and layers build on layers.</strong> From layer 2 on, the vector at “read” already contains some of the other words, so attention to it is not attention to that word alone.</li>
+                    <li><strong>Strong attention to [SEP]</strong> may mean that a head found nothing relevant to do here (<a href="https://aclanthology.org/W19-4828/">Clark et al., 2019</a>). GPT-2's first word may play the same part.</li>
+                    <li><strong>Attention is not meaningless either.</strong> In “The capital of Japan is [MASK],” the words “capital,” “Japan” and “is” get more attention than “the” and “of,” and hiding them changes the guesses far more. The map alone cannot tell you when the two bars will agree.</li>
+                    <li><strong>Hiding a token is not a perfect test either.</strong> BERT never saw such gaps in training, so part of the change is surprise. Hiding [SEP] upsets it a lot, for example. The token is also hidden from every other word, not only from [MASK].</li>
                 </ul>
-            </div>
+                <p>Researchers still argue about how much attention can explain: see <a href="https://aclanthology.org/N19-1357/">“Attention is not explanation”</a> and the reply, <a href="https://aclanthology.org/D19-1002/">“Attention is not not explanation.”</a> Both papers tested older, smaller networks, not BERT. A map is a good source of questions. To answer them, change something and see what happens.</p>
+            </section>
         </div>
-    </div>
 
-    <script type="module" src="js/attention-extractor.js"></script>
-    <script type="module" src="js/attention-visualizer.js"></script>
-    <script type="module">
-        import { AttentionExtractor } from './js/attention-extractor.js';
-        import { AttentionVisualizer } from './js/attention-visualizer.js';
+        <footer class="footnote">
+            <p>To follow a single sentence through all of GPT-2, see <a href="../transformer/">Inside a transformer</a>. The stored maps come from the models' 16- or 32-bit weights. Your own sentences run on smaller files, which place 4 to 7% of a typical head's attention elsewhere. The page tells you when a head is off by more.</p>
+        </footer>
+    </main>
 
-        // Initialize
-        const extractor = new AttentionExtractor();
-        const visualizer = new AttentionVisualizer();
-
-        let currentAttentionData = null;
-        let currentTokens = null;
-
-        // UI Elements
-        const modelSelect = document.getElementById('model-select');
-        const textInput = document.getElementById('text-input');
-        const analyzeBtn = document.getElementById('analyze-btn');
-        const layerSelect = document.getElementById('layer-select');
-        const headSelect = document.getElementById('head-select');
-        const allHeadsCheck = document.getElementById('all-heads-check');
-        const vizType = document.getElementById('viz-type');
-        const loadingState = document.getElementById('loading-state');
-        const vizContent = document.getElementById('viz-content');
-        const layerHeadControls = document.getElementById('layer-head-controls');
-        const modelInfo = document.getElementById('model-info');
-
-        // Event Listeners
-        analyzeBtn.addEventListener('click', analyzeText);
-        layerSelect.addEventListener('change', updateVisualization);
-        headSelect.addEventListener('change', updateVisualization);
-        allHeadsCheck.addEventListener('change', updateVisualization);
-        vizType.addEventListener('change', updateVisualization);
-
-        async function analyzeText() {
-            const modelName = modelSelect.value;
-            const text = textInput.value.trim();
-
-            if (!text) {
-                alert('Please enter some text to analyze');
-                return;
-            }
-
-            // Update UI
-            analyzeBtn.disabled = true;
-            analyzeBtn.querySelector('.btn-text').style.display = 'none';
-            analyzeBtn.querySelector('.btn-loader').style.display = 'inline';
-            loadingState.querySelector('p').textContent = 'Loading model and analyzing text...';
-            loadingState.style.display = 'flex';
-            vizContent.style.display = 'none';
-
-            try {
-                // Extract attention
-                const result = await extractor.extractAttention(modelName, text);
-                currentAttentionData = result.attentions;
-                currentTokens = result.tokens;
-
-                // Update model info
-                const numLayers = currentAttentionData.length;
-                const numHeads = currentAttentionData[0].length;
-
-                document.getElementById('num-layers').textContent = numLayers;
-                document.getElementById('num-heads').textContent = numHeads;
-                modelInfo.style.display = 'block';
-                
-                if (result.simulated) {
-                    const warning = document.createElement('div');
-                    warning.className = 'demo-warning-banner';
-                    warning.innerHTML = '<strong>Note:</strong> Showing simulated attention patterns. Most ONNX models do not export attention weights.';
-                    const existingWarning = vizContent.querySelector('.demo-warning-banner');
-                    if (existingWarning) existingWarning.remove();
-                    vizContent.insertBefore(warning, vizContent.firstChild);
-                }
-
-                // Populate layer and head selectors
-                layerSelect.innerHTML = '';
-                headSelect.innerHTML = '';
-
-                for (let i = 0; i < numLayers; i++) {
-                    const option = document.createElement('option');
-                    option.value = i;
-                    option.textContent = `Layer ${i + 1}`;
-                    layerSelect.appendChild(option);
-                }
-
-                for (let i = 0; i < numHeads; i++) {
-                    const option = document.createElement('option');
-                    option.value = i;
-                    option.textContent = `Head ${i + 1}`;
-                    headSelect.appendChild(option);
-                }
-
-                // Show controls and visualization
-                layerHeadControls.style.display = 'block';
-                loadingState.style.display = 'none';
-                vizContent.style.display = 'block';
-
-                // Initial visualization
-                updateVisualization();
-
-            } catch (error) {
-                console.error('Error analyzing text:', error);
-                loadingState.querySelector('p').textContent = `Error: ${error.message}`;
-                alert(`Error: ${error.message}`);
-            } finally {
-                analyzeBtn.disabled = false;
-                analyzeBtn.querySelector('.btn-text').style.display = 'inline';
-                analyzeBtn.querySelector('.btn-loader').style.display = 'none';
-            }
-        }
-
-        function updateVisualization() {
-            if (!currentAttentionData || !currentTokens) return;
-
-            const layer = parseInt(layerSelect.value);
-            const head = parseInt(headSelect.value);
-            const showAllHeads = allHeadsCheck.checked;
-            const vizTypeValue = vizType.value;
-
-            // Update title
-            const titleText = showAllHeads
-                ? `Layer ${layer + 1} - All Heads`
-                : `Layer ${layer + 1} - Head ${head + 1}`;
-            document.getElementById('viz-title').textContent = titleText;
-
-            // Display tokens
-            displayTokens(currentTokens);
-
-            // Hide all views first
-            document.getElementById('heatmap-view').style.display = 'none';
-            document.getElementById('arc-view').style.display = 'none';
-            document.getElementById('matrix-view').style.display = 'none';
-            document.getElementById('multihead-view').style.display = 'none';
-
-            if (showAllHeads) {
-                // Show multi-head comparison
-                document.getElementById('multihead-view').style.display = 'block';
-                visualizer.renderMultiHead(
-                    currentAttentionData[layer],
-                    currentTokens,
-                    document.getElementById('multihead-grid')
-                );
-            } else {
-                // Show single head visualization
-                const attentionMatrix = currentAttentionData[layer][head];
-
-                switch (vizTypeValue) {
-                    case 'heatmap':
-                        document.getElementById('heatmap-view').style.display = 'block';
-                        visualizer.renderHeatmap(
-                            attentionMatrix,
-                            currentTokens,
-                            document.getElementById('heatmap-canvas'),
-                            document.getElementById('heatmap-tooltip')
-                        );
-                        break;
-                    case 'arc':
-                        document.getElementById('arc-view').style.display = 'block';
-                        visualizer.renderArcDiagram(
-                            attentionMatrix,
-                            currentTokens,
-                            document.getElementById('arc-svg'),
-                            document.getElementById('arc-tooltip')
-                        );
-                        break;
-                    case 'matrix':
-                        document.getElementById('matrix-view').style.display = 'block';
-                        visualizer.renderMatrixView(
-                            attentionMatrix,
-                            currentTokens,
-                            document.getElementById('matrix-container'),
-                            document.getElementById('matrix-tooltip')
-                        );
-                        break;
-                }
-            }
-
-            // Update stats
-            updateStats(layer, head, showAllHeads);
-        }
-
-        function displayTokens(tokens) {
-            const tokensDisplay = document.getElementById('tokens-display');
-            tokensDisplay.innerHTML = '<strong>Tokens:</strong> ';
-
-            tokens.forEach((token, idx) => {
-                const span = document.createElement('span');
-                span.className = 'token-badge';
-                span.textContent = token;
-                span.dataset.index = idx;
-                tokensDisplay.appendChild(span);
-            });
-        }
-
-        function updateStats(layer, head, showAllHeads) {
-            if (showAllHeads) {
-                const numHeads = currentAttentionData[layer].length;
-                document.getElementById('attention-stats').textContent =
-                    `Showing all ${numHeads} attention heads for layer ${layer + 1}`;
-            } else {
-                const attentionMatrix = currentAttentionData[layer][head];
-                const maxWeight = Math.max(...attentionMatrix.flat());
-                const minWeight = Math.min(...attentionMatrix.flat());
-                const avgWeight = attentionMatrix.flat().reduce((a, b) => a + b, 0) / attentionMatrix.flat().length;
-
-                document.getElementById('attention-stats').textContent =
-                    `Max: ${maxWeight.toFixed(3)} | Avg: ${avgWeight.toFixed(3)} | Min: ${minWeight.toFixed(3)}`;
-            }
-        }
-    </script>
-
+    <script type="module" src="js/app.js"></script>
     <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
+        // Theme toggle, shared with the other demos through localStorage
+        (() => {
+            const root = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            const apply = (theme) => {
+                root.setAttribute('data-theme', theme);
+                icon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
+            };
+            let saved = null;
+            try { saved = localStorage.getItem('theme'); } catch { /* storage blocked */ }
+            apply(saved === 'light' ? 'light' : 'dark');
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                const theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                apply(theme);
+                try { localStorage.setItem('theme', theme); } catch { /* storage blocked */ }
+                document.dispatchEvent(new Event('themechange'));
             });
-        }
+        })();
     </script>
 </body>
 </html>
