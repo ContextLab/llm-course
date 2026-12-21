@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -127,7 +127,7 @@ We will explore how machines can understand and generate human language:
 <div style="display: flex; gap: 1.5em">
 <div class="note-box" data-title="Grading" style="flex: 1;">
 
-- Weekly (roughly) short projects (5): 75%
+- Short projects (4, plus 1 optional): 75%
 - Final project: 25%
   - Can work individually or in groups
 - See [syllabus](https://context-lab.com/llm-course/syllabus/) for additional details
@@ -596,7 +596,7 @@ We will build language models *from scratch* to understand **what they can and c
 
 # Up next...
 
-<div class="note-box" data-title="Lecture 2 (Wednesday)">
+<div class="note-box" data-title="Lecture 2 (Friday)">
 
 **Pattern matching and ELIZA**
 - Introduction to ELIZA
@@ -604,7 +604,7 @@ We will build language models *from scratch* to understand **what they can and c
 - String manipulation and regular expressions
 
 </div>
-<div class="note-box" data-title="Lecture 3 (Thursday/X-hour)">
+<div class="note-box" data-title="Lecture 3 (Monday)">
 
 **ELIZA implementation**
 - Complete architecture

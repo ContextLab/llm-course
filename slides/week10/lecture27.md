@@ -12,13 +12,13 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
 # Today's plan
 
-<div class="important-box" data-title="Final Project Due: March 9, 11:59 PM EST">
+<div class="important-box" data-title="Final Project Due: March 8, 11:59 PM EST">
 
 All final project materials must be submitted **before** today's presentations. Please ensure your notebook, video, and any supplementary materials are uploaded to your GitHub Classroom repository.
 
@@ -103,13 +103,12 @@ Please be a supportive and engaged audience -- ask questions, offer feedback, an
 
 | Week | Topic | Key idea |
 |------|-------|----------|
-| 1 | Pattern matching (ELIZA, PARRY) | Rules can create the *illusion* of understanding |
-| 2 | Preprocessing and tokenization | How we represent text as numbers |
-| 3--4 | Embeddings (LSA → Word2Vec → ELMo) | Meaning lives in vector space |
-| 5 | Transformer architecture | Attention is all you need |
-| 6 | BERT and encoder models | Bidirectional understanding |
-| 7 | Diffusion models | Iterative refinement and generation beyond text |
-| 8 | *(Break)* | |
+| 1--2 | Pattern matching (ELIZA, PARRY) | Rules can create the *illusion* of understanding |
+| 2--3 | Preprocessing and tokenization | How we represent text as numbers |
+| 4--5 | Embeddings (LSA → Word2Vec → ELMo) | Meaning lives in vector space |
+| 6 | Transformer architecture | Attention is all you need |
+| 7 | BERT and encoder models | Bidirectional understanding |
+| 8 | Diffusion models | Iterative refinement and generation beyond text |
 | 9 | Agents, MoE, ethics | Action, efficiency, responsibility |
 | 10 | **Your projects** | Putting it all together |
 
@@ -141,7 +140,7 @@ Please be a supportive and engaged audience -- ask questions, offer feedback, an
 
 **Longer contexts and better memory**: Context windows growing to millions of tokens, plus persistent memory across conversations.
 
-**Agentic AI**: Models that can plan, use tools, write code, and take real-world actions autonomously -- the focus of Lecture 24.
+**Agentic AI**: Models that can plan, use tools, write code, and take real-world actions autonomously -- the focus of Lecture 25.
 
 **Efficient architectures**: State space models, mixture of experts, and new attention variants that reduce compute requirements while maintaining quality.
 

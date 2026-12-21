@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -356,6 +356,6 @@ for idx, topic in enumerate(lda.components_):
 
 <div class="tip-box" data-title="Up next...">
 
-We'll kick off **week 4** with a lecture on **neural embeddings** (Word2Vec, GloVe, FastText)! Also remember that **Assignment 2** is due on **Monday at 11:59 PM**!
+On **Friday** we'll have a lecture on **neural embeddings** (Word2Vec, GloVe, FastText)! Also remember that **Assignment 2** is due on **Monday, February 1 at 11:59 PM**!
 
 </div>

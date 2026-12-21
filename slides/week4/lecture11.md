@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -439,7 +439,7 @@ Word embeddings are fundamentally **static**: each word has a single vector repr
 
 </div>
 
-<div class="tip-box" data-title="Due: February 2, 11:59 PM EST">
+<div class="tip-box" data-title="Due: February 10, 11:59 PM EST">
 
 [Assignment 3: Wikipedia Embeddings](https://contextlab.github.io/llm-course/assignments/assignment-3/)
 

@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -87,7 +87,7 @@ The transformer maintains **embeddings** of each token in its vocabulary. These 
 
 </div>
 
-<div class="tip-box" data-title="Recall from last week...">
+<div class="tip-box" data-title="Recall from Lectures 10 and 11...">
 
 This is the same idea as LSA, LDA, Word2Vec, GloVe, FastText, etc.- but here the embeddings are learned jointly with the rest of the model.
 

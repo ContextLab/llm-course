@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -299,6 +299,6 @@ When you read a novel and feel sad for a character, are you "really" feeling sad
 
 <div class="tip-box" data-title="Up next...">
 
-Week 7: Diffusion models! Also remember **Assignment 4 is due on Monday**!
+Next week: Diffusion models! Also remember **Assignment 4 is due on Monday**!
 
 </div>

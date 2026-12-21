@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 <!-- transition: flip 0.5s --->
@@ -522,7 +522,7 @@ The AI has no office. It cannot have your notes. But it responds as if this make
 
 # Up next
 
-<div class="note-box" data-title="Lecture 3 (Thursday X-hour)">
+<div class="note-box" data-title="Lecture 3 (Monday)">
 
 **How ELIZA *actually* works**
 - Complete architecture walkthrough

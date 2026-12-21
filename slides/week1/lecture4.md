@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -541,9 +541,9 @@ What if, instead of *writing* rules by hand, we could *learn* patterns automatic
 
 # Up next...
 
-<div class="note-box" data-title="Week 2: Computational linguistics">
+<div class="note-box" data-title="Coming up: Computational linguistics">
 
-We're leaving hand-crafted rules behind! Next week we explore how to **learn from data**:
+We're leaving hand-crafted rules behind! Starting Friday, we explore how to **learn from data**:
 
 - **Lecture 5:** Data cleaning and preprocessing
 - **Lecture 6:** Tokenization&mdash;breaking text into meaningful units

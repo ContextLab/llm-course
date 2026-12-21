@@ -12,7 +12,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -338,12 +338,12 @@ A survey of AI researchers ([Grace et al., 2025](https://arxiv.org/abs/2502.1487
 
 | Week | What we studied | Key insight |
 |------|----------------|-------------|
-| 1 | ELIZA, pattern matching | Simple rules can create the *illusion* of understanding |
-| 2–3 | Tokenization, embeddings (LSA, LDA) | Language has mathematical structure |
-| 4 | Word2Vec, contextual embeddings | Meaning depends on context |
-| 5 | Transformers, attention, RAG | Attention is all you need (sometimes) |
-| 6 | BERT, language and thought | Do models that predict language *understand* it? |
-| 7 | Diffusion models | Generation isn't just autoregressive |
+| 1–2 | ELIZA, pattern matching | Simple rules can create the *illusion* of understanding |
+| 2–4 | Tokenization, embeddings (LSA, LDA) | Language has mathematical structure |
+| 4–5 | Word2Vec, contextual embeddings | Meaning depends on context |
+| 6 | Transformers, attention, RAG | Attention is all you need (sometimes) |
+| 7 | BERT, language and thought | Do models that predict language *understand* it? |
+| 8 | Diffusion models | Generation isn't just autoregressive |
 | 9 | Reasoning, agents, ethics | **The technology works. Now what?** |
 
 </div>
@@ -364,8 +364,8 @@ A survey of AI researchers ([Grace et al., 2025](https://arxiv.org/abs/2502.1487
 <div class="tip-box" data-title="The mainstream response: make models smaller and smarter">
 
 - **LoRA** ([Hu et al., 2021](https://arxiv.org/abs/2106.09685)): Fine-tune with 10,000× fewer parameters by injecting low-rank adapters
-- **Mixture of Experts** (MoE): Activate only a fraction of parameters per token (see [Lecture 25](../week9/lecture25.html))
-- **Distillation**: Train small models to mimic large ones (see [Lecture 19](../week7/lecture19.html))
+- **Mixture of Experts** (MoE): Activate only a fraction of parameters per token (see [Lecture 24](../week9/lecture24.html))
+- **Distillation**: Train small models to mimic large ones (see [Lecture 19](../week6/lecture19.html))
 
 </div>
 

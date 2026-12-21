@@ -2,7 +2,7 @@
 
 **Course:** Models of Language and Conversation (PSYC 51.17)
 **Instructor:** Dr. Jeremy R. Manning
-**Presentation Dates:** Week 10 (Wednesday & Friday)
+**Presentation Dates:** Monday, March 8 (Week 10)
 
 ---
 
@@ -37,19 +37,15 @@ Your presentation consists of two components:
 
 ## Schedule
 
-### Wednesday, Week 10: Presentations Part 1
-- Approximately half the teams will present
-- Exact schedule will be posted on Canvas by Monday evening
+### Monday, March 8 (Week 10): Presentations
+- All teams will present
+- Exact schedule will be posted on Canvas before class
 - Each team gets ~15-20 minutes total (video + discussion)
-
-### Friday, Week 10: Presentations Part 2
-- Remaining teams present
-- Same format as Wednesday
 - Course wrap-up and reflections afterward
 
 ### Important Deadlines
-- **Video submission:** Upload to YouTube and include link in your writeup by **Friday 11:59 PM Eastern** (even if presenting Wednesday)
-- **Be present:** Attend both presentation days—you're expected to engage with other teams' work
+- **Video submission:** Upload to YouTube and include link in your writeup by **Monday, March 8 at 11:59 PM Eastern**
+- **Be present:** Attend the full class—you're expected to engage with other teams' work
 
 ---
 
@@ -332,7 +328,7 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 
 ### For Live Q&A
 
-1. **Attend both days:** Engage with other teams' work
+1. **Attend the full class:** Engage with other teams' work
 2. **Take notes on other presentations:** Prepare thoughtful questions
 3. **Stay calm:** Take a breath before answering
 4. **Collaborate with team:** Different members can answer different questions

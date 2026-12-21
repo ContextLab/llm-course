@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -357,7 +357,7 @@ A complete ELIZA implementation that:
 
 <div class="warning-box" data-title="Due date">
 
-**Monday, January 19** (end of Week 2)
+**Monday, January 25** (start of Week 4)
 
 </div>
 

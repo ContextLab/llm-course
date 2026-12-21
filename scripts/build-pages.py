@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Build course pages from markdown sources.
 
 Converts markdown files to styled HTML pages with proper:
@@ -31,7 +31,7 @@ def strip_latex_preamble(text):
 
 
 def convert_latex_href(text):
-    """Convert LaTeX \href{url}{text} to markdown [text](url)."""
+    r"""Convert LaTeX \href{url}{text} to markdown [text](url)."""
     # Match \href{url}{text} pattern
     pattern = r"\\href\{([^}]+)\}\{([^}]+)\}"
     return re.sub(pattern, r"[\2](\1)", text)
@@ -689,7 +689,7 @@ def get_page_template(title, nav_active, content, depth=1):
     </main>
 
     <footer>
-        <p>&copy; 2026 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
+        <p>&copy; 2027 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
         <p>PSYC 51.17: Models of Language and Communication</p>
     </footer>
 
@@ -907,12 +907,12 @@ All assignments are submitted via GitHub Classroom. Click the "Accept Assignment
 
 | # | Title | Released | Due | Weight |
 |---|-------|----------|-----|--------|
-| 1 | [ELIZA Chatbot](./assignment-1/) | Week 1 | End of Week 2 | 15% |
-| 2 | [SPAM Classifier](./assignment-2/) | Week 2 | End of Week 3 | 15% |
-| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 3 | End of Week 4 | 15% |
-| 4 | [Customer Service Chatbot](./assignment-4/) | Week 5 | End of Week 6 | 15% |
-| 5 | [Build GPT](./assignment-5/) | Week 7 | Week 9 | 15% |
-| Final | [Research Project](./final-project/) | Week 9 | Finals Week | 25% |
+| 1 | [ELIZA Chatbot](./assignment-1/) | Week 2 (Jan 13) | **Jan 25, 11:59 PM EST** | 18.75% |
+| 2 | [SPAM Classifier](./assignment-2/) | Week 3 (Jan 21) | **Feb 1, 11:59 PM EST** | 18.75% |
+| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 4 (Jan 27) | **Feb 10, 11:59 PM EST** | 18.75% |
+| 4 | [Customer Service Chatbot](./assignment-4/) | Week 6 (Feb 12) | **Feb 22, 11:59 PM EST** | 18.75% |
+| 5 | [Build GPT](./assignment-5/) (optional) | Week 7 (Feb 15) | **Mar 1, 11:59 PM EST** | Extra Credit |
+| Final | [Research Project](./final-project/) | Week 7 (Feb 15) | **Mar 8, 11:59 PM EST** | 25% |
 
 ## Late Policy
 

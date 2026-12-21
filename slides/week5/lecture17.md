@@ -11,25 +11,17 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
 # Announcements
 
-<div class="important-box" data-title="Assignment 3 due today!">
-
-**Wikipedia Embeddings** assignment is due **today, Friday, February 6 at 11:59 PM EST**.
-
-Submit via pull request after accepting assignment in GitHub Classroom.
-
-</div>
-
 <div class="note-box" data-title="Assignment 4 released">
 
 [**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/) — build a context-aware chatbot using retrieval and generation techniques.
 
-Due: **February 16 at 11:59 PM EST**.
+Due: **Monday, February 22 at 11:59 PM EST**.
 
 </div>
 
@@ -396,6 +388,6 @@ Your next assignment asks you to build a **Customer Service Chatbot** that uses 
 
 <div class="tip-box" data-title="Up next...">
 
-Week 6: BERT deep dive — bidirectional attention, masked language modeling, and the pre-train/fine-tune paradigm!
+Next week: BERT deep dive — bidirectional attention, masked language modeling, and the pre-train/fine-tune paradigm!
 
 </div>

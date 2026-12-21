@@ -1,8 +1,8 @@
 # Course Slides - Models of Language and Communication
 
-This directory contains lecture slides for all 10 weeks of the course. Weeks 1-2 have **4 lectures** (M/W/X-hour/F), weeks 3-4 have **4 lectures** (using X-hour to catch up), weeks 5-7 and 9 have **3 lectures** (M/W/F), week 8 is off, and week 10 has final presentations. Slides are provided in both PDF and web-viewable HTML formats.
+This directory contains slides for the 27 lectures of the 10-week course. We normally meet three times per week (M/W/F). Slides are provided in both PDF and web-viewable HTML formats. Folder names (`week1/`, `week2/`, ...) do not always match the calendar week in which a lecture is given; use the outline below to find each lecture.
 
-**📅 Schedule:** MWF 10:10-11:15 | **📍 X-Hour:** Thursday 12:15-1:05 (first 3 weeks for makeup classes)
+**📅 Schedule:** MWF 10:10-11:15 | **📍 X-Hour:** Thursday 12:15-1:05 (January 21 only, plus catch-up sessions if needed)
 
 ---
 
@@ -30,10 +30,10 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 
 ---
 
-## Week 1: Introduction & String Manipulation
-*Consciousness, pattern matching, ELIZA, rules-based chatbots*
+## Week 1: Introduction & Pattern Matching
+*Consciousness, pattern matching, ELIZA*
 
-**Monday (Lecture 1):** Course Introduction, Is ChatGPT Conscious?
+**Wednesday (Lecture 1):** Course Introduction, Is ChatGPT Conscious?
 - Discussion: What is consciousness? Can machines be conscious?
 - Consciousness types: phenomenal, access, self-awareness; the hard problem
 - The Chinese room argument, volition, and the grounding problem
@@ -43,7 +43,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Lupyan et al. (2020)](https://doi.org/10.1016/j.tics.2020.08.005) - Effects of language on visual perception
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture1.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture1.html)
 
-**Wednesday (Lecture 2):** Pattern Matching & ELIZA
+**Friday (Lecture 2):** Pattern Matching & ELIZA
 - Pattern matching and string manipulation techniques
 - Introduction to ELIZA chatbot
 - Live demo of ELIZA in action
@@ -52,37 +52,45 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - 🎮 **Try it:** [ELIZA Demo](https://contextlab.github.io/llm-course/demos/eliza/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture2.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture2.html)
 
-**Thursday X-hour (Lecture 3):** ELIZA Implementation
+---
+
+## Week 2: Rules-Based Chatbots & Data Cleaning
+*ELIZA implementation, rules-based chatbots, data cleaning*
+
+**Monday (Lecture 3):** ELIZA Implementation
 - ELIZA algorithm pipeline: pre-substitutions, pattern match, decompose, reassemble, post-substitutions
 - Keywords, synonyms, patterns, memory, and rankings
 - Assignment 1 tips and vibe coding best practices
+- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week1/xhour_eliza_demo.ipynb) | [HTML version](https://contextlab.github.io/llm-course/slides/week1/xhour_eliza_demo.html)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html)
 
-**Friday (Lecture 4):** Rules-Based Chatbots
+**Wednesday (Lecture 4):** Rules-Based Chatbots
 - PARRY (1972): simulating paranoid behavior with emotional state modeling
 - The Turing test and ELIZA vs. PARRY comparison
 - A.L.I.C.E. and AIML: pattern-based conversation design with SRAI recursive matching
 - Chomsky hierarchy and formal grammars (Type 0–3)
 - Limits of rule-based systems
-- **Assignment 1 Released:** [Building the ELIZA Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-1/) (Due: Jan 19, 11:59 PM EST)
 - Reading: [Colby, Weber & Hilf (1971)](https://courses.cs.umbc.edu/graduate/671/fall20/resources/colby_71.pdf) - Artificial Paranoia
 - Reading: [Colby et al. (1972)](https://www.sciencedirect.com/science/article/abs/pii/0004370272900495) - Turing-like indistinguishability tests for PARRY
 - Reading: [Chomsky (1956)](https://ieeexplore.ieee.org/abstract/document/1056813) - Three Models for the Description of Language
 - Reference: [ALICE/AIML Foundation](https://www.alicebot.org/) | [ELIZA-PARRY transcript (RFC 439)](https://datatracker.ietf.org/doc/html/rfc439)
 - 🎮 **Try it:** [ELIZA Demo](https://contextlab.github.io/llm-course/demos/eliza/) | [Chatbot Evolution](https://contextlab.github.io/llm-course/demos/chatbot-evolution/)
+- **Assignment 1 Released:** [Building the ELIZA Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-1/) (Due: Jan 25, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture4.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture4.html)
 
----
-
-## Week 2: Computational Linguistics
-*Data cleaning, tokenization, text classification*
-
-**Monday (Lecture 5):** Data Cleaning & Preprocessing
+**Friday (Lecture 5):** Data Cleaning & Preprocessing
 - Data cleaning pipeline: regex, web scraping (Beautiful Soup, Requests, Scrapy, Selenium)
 - Stemming vs. lemmatization; spaCy vs. NLTK; stop words and preprocessing trade-offs
 - Reading: [Porter (1980)](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) - An algorithm for suffix stripping
 - Reading: [Liang et al. (2020)](https://arxiv.org/pdf/2007.08100) - Towards Debiasing Sentence Representations
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html)
+
+---
+
+## Week 3: Computational Linguistics
+*Tokenization, text classification, POS tagging, sentiment analysis*
+
+**Monday (MLK Day)**: NO CLASS - Martin Luther King Jr. Day (we meet during the Thursday X-hour instead)
 
 **Wednesday (Lecture 6):** Tokenization
 - Tokenization spectrum: character, subword, word-level; the OOV problem
@@ -102,23 +110,11 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Classifiers: Naive Bayes, Logistic Regression, Neural Network (PyTorch)
 - Evaluation metrics: accuracy, precision, recall, F1, confusion matrix, error analysis
 - Hands-on: text classification with the 20 Newsgroups dataset
-- 📓 [X-hour Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week2/xhour_classification_demo.ipynb)
+- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week2/xhour_classification_demo.ipynb)
+- **Assignment 2 Released:** [SPAM Classifier](https://contextlab.github.io/llm-course/assignments/assignment-2/) (Due: Feb 1, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html)
 
-**Friday (Lecture 7 continued):** Text Classification Workshop (continued)
-- Lecture 7 extended to cover additional material
-- **Assignment 2 Released:** [SPAM Classifier](https://contextlab.github.io/llm-course/assignments/assignment-2/) (Due: Jan 26, 11:59 PM EST)
-- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html)
-
----
-
-## Week 3: Vibe Coding & Classical Embeddings
-*POS tagging, sentiment analysis, vibe coding, LSA & LDA*
-
-**Monday (MLK Day)**: NO CLASS - Martin Luther King Jr. Day
-- **📝 Assignment 1 Due (Jan 19, 11:59 PM EST)**
-
-**Wednesday (Lecture 8):** POS Tagging & Sentiment Analysis
+**Friday (Lecture 8):** POS Tagging & Sentiment Analysis
 - POS tagging: Universal and Penn Treebank tagsets, ambiguity, spaCy POS, HMMs/CRFs vs. neural approaches
 - Sentiment analysis: lexicon-based (AFINN, VADER, SentiWordNet) and neural; sarcasm and negation challenges
 - Reading: [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) - Assessing LSTMs on Syntax-Sensitive Dependencies
@@ -126,15 +122,21 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - 🎮 **Try it:** [POS Tagging](https://contextlab.github.io/llm-course/demos/pos-tagging/) | [Sentiment Analysis](https://contextlab.github.io/llm-course/demos/sentiment/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture8.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture8.html)
 
-**Thursday X-hour (Lecture 9):** Vibe Coding Tips & Tricks
+---
+
+## Week 4: Vibe Coding & Word Embeddings
+*Vibe coding, LSA & LDA, Word2Vec, GloVe, FastText*
+
+**Monday (Lecture 9):** Vibe Coding Tips & Tricks
 - Setting up VS Code and AI coding tools
 - Installing OpenCode and oh-my-opencode
 - The spec-kit workflow: from design docs to implementation
 - Live demo: building an AI-powered search engine
 - Free AI tools for students: [GitHub Copilot](https://github.com/education/students), [Google Gemini](https://gemini.google/students/)
+- **📝 Assignment 1 Due (Jan 25, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html)
 
-**Friday (Lecture 10):** Classical Embeddings (LSA, LDA)
+**Wednesday (Lecture 10):** Classical Embeddings (LSA, LDA)
 - The distributional hypothesis (Firth, 1957); term-document matrices
 - Latent Semantic Analysis (LSA) with SVD
 - Latent Dirichlet Allocation (LDA) for topic modeling
@@ -142,16 +144,11 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Miller (1995)](https://dl.acm.org/doi/abs/10.1145/219717.219748) - WordNet: A Lexical Database for English
 - Reading: [Deerwester et al. (1990)](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9) - Indexing by Latent Semantic Analysis
 - Reading: [Blei et al. (2003)](https://www.jmlr.org/papers/volume3/blei03a/blei03a.pdf) - Latent Dirichlet Allocation
-- **Assignment 3 Released:** [Wikipedia Embeddings](https://contextlab.github.io/llm-course/assignments/assignment-3/) (Due: Feb 6, 11:59 PM EST)
 - 🎮 **Try it:** [Topic Modeling](https://contextlab.github.io/llm-course/demos/topic-modeling/)
+- **Assignment 3 Released:** [Wikipedia Embeddings](https://contextlab.github.io/llm-course/assignments/assignment-3/) (Due: Feb 10, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture10.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture10.html)
 
----
-
-## Week 4: Word Embeddings & Modern Methods
-*Word2Vec, GloVe, FastText, contextual embeddings, dimensionality reduction*
-
-**Monday (Lecture 11):** Word Embeddings (Word2Vec, GloVe, FastText)
+**Friday (Lecture 11):** Word Embeddings (Word2Vec, GloVe, FastText)
 - Count-based vs. prediction-based embeddings
 - Word2Vec: CBOW, Skip-gram, context windows, negative sampling
 - Vector arithmetic and analogies
@@ -160,11 +157,15 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Mikolov et al. (2013)](https://arxiv.org/abs/1301.3781) - Word2Vec
 - Reading: [Pennington et al. (2014)](https://aclanthology.org/D14-1162/) - GloVe
 - Reading: [Bojanowski et al. (2017)](https://aclanthology.org/Q17-1010/) - FastText
-- **📝 Assignment 2 Due (Jan 26, 11:59 PM EST)**
 - 🎮 **Try it:** [Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/) | [Word Analogies](https://contextlab.github.io/llm-course/demos/analogies/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture11.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture11.html)
 
-**Wednesday (Lecture 12):** Contextual Embeddings
+---
+
+## Week 5: Contextual Embeddings & Semantic Representation
+*Contextual embeddings, dimensionality reduction, cognitive models*
+
+**Monday (Lecture 12):** Contextual Embeddings
 - The polysemy problem: static vs. contextual embeddings
 - Language models as feature extractors
 - ELMo (BiLSTM) and contextual representations
@@ -176,9 +177,10 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Vaswani et al. (2017)](https://arxiv.org/abs/1706.03762) - Attention is All You Need
 - Reading: [Devlin et al. (2019)](https://aclanthology.org/N19-1423/) - BERT: Pre-training of Deep Bidirectional Transformers
 - 🎮 **Try it:** [Semantic Search](https://contextlab.github.io/llm-course/demos/semantic-search/)
+- **📝 Assignment 2 Due (Feb 1, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture12.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture12.html)
 
-**Thursday X-hour (Lecture 13):** Dimensionality Reduction
+**Wednesday (Lecture 13):** Dimensionality Reduction
 - The curse of dimensionality
 - Matrix factorization: PCA, ICA, NMF, Factor Analysis, Dictionary Learning, TFA
 - Manifold learning: t-SNE, UMAP, MDS, Isomap, Spectral Embedding
@@ -187,7 +189,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [van der Maaten & Hinton (2008)](https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf) - t-SNE
 - Reading: [McInnes & Healy (2018)](https://arxiv.org/abs/1802.03426) - UMAP
 - Reference: [HyperTools](https://github.com/ContextLab/hypertools) ([paper](https://www.jmlr.org/papers/v18/17-434.html))
-- 📓 [X-hour Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb)
+- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb)
 - 🎮 **Try it:** [Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture13.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture13.html)
 
@@ -208,7 +210,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 
 ---
 
-## Week 5: Transformer Architecture
+## Week 6: Transformer Architecture
 *Attention, transformers, training & scaling, RAG*
 
 **Monday (Lecture 15):** Transformer Architecture
@@ -232,6 +234,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Ouyang et al. (2022)](https://arxiv.org/abs/2203.02155) - Training Language Models to Follow Instructions (InstructGPT)
 - Reading: [Bai et al. (2022)](https://arxiv.org/abs/2204.05862) - Constitutional AI
 - HuggingFace: [Chapter 3](https://huggingface.co/learn/nlp-course/chapter3)
+- **📝 Assignment 3 Due (Feb 10, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture16.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture16.html)
 
 **Friday (Lecture 17):** Retrieval Augmented Generation (RAG)
@@ -244,12 +247,12 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Borgeaud et al. (2022)](https://arxiv.org/abs/2112.04426) - RETRO
 - Reading: [Gao et al. (2024)](https://arxiv.org/abs/2312.10997) - RAG Survey
 - 🎮 **Try it:** [RAG System Demo](https://contextlab.github.io/llm-course/demos/rag/)
-- **📝 Assignment 3 Due (Feb 6, 11:59 PM EST)**
-- **Assignment 4 Released:** [Customer Service Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-4/) (Due: Feb 16, 11:59 PM EST)
+- **Assignment 4 Released:** [Customer Service Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-4/) (Due: Feb 22, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture17.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture17.html)
+
 ---
 
-## Week 6: Encoder Models (BERT)
+## Week 7: Encoder Models (BERT)
 *BERT deep dive, encoder variants, language & thought*
 
 **Monday (Lecture 18):** BERT Deep Dive
@@ -269,6 +272,8 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - HuggingFace: [Chapter 1](https://huggingface.co/learn/nlp-course/chapter1)
 - 🎮 **Try it:** [BERT Masked Language Model](https://contextlab.github.io/llm-course/demos/bert-mlm/)
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb)
+- **Final Project Released:** [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) (Due: Mar 8, 11:59 PM EST)
+- **Assignment 5 Released (Optional/Extra Credit):** [Build GPT](https://contextlab.github.io/llm-course/assignments/assignment-5/) (Due: Mar 1, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture18.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture18.html)
 
 **Wednesday (Lecture 19):** BERT Variants
@@ -315,9 +320,10 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) - Understanding as predictive compression
 - Reading: [Farrell, Graziano et al. (2025)](https://arxiv.org/abs/2411.00983) - Attention without awareness
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture20.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture20.html)
+
 ---
 
-## Week 7: Diffusion Models
+## Week 8: Diffusion Models
 *Text diffusion, image generation, video & audio, generative AI ethics*
 
 **Monday (Lecture 21):** Diffusion Models for Text
@@ -337,9 +343,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Lou et al. (2024)](https://arxiv.org/abs/2310.16834) - SEDD: Score Entropy Discrete Diffusion
 - Reading: [Sahoo et al. (2024)](https://arxiv.org/abs/2406.07524) - MDLM: Simple and Effective Masked Diffusion Language Models
 - Reading: [Nie et al. (2025)](https://arxiv.org/abs/2502.09992) - LLaDA: Large Language Diffusion Models
-- **📝 Assignment 4 Due (Feb 16, 11:59 PM EST)**
-- **Final Project Released:** [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) (Due: Mar 9, 11:59 PM EST)
-- **Assignment 5 Available (Optional/Extra Credit):** [Build GPT](https://contextlab.github.io/llm-course/assignments/assignment-5/)
+- **📝 Assignment 4 Due (Feb 22, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week7/lecture21.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week7/lecture21.html)
 
 **Wednesday (Lecture 22):** Image Diffusion and Multimodal Generation
@@ -379,13 +383,6 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reference: [Wan 2.1](https://github.com/Wan-Video/Wan2.1) - Open-source video generation
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/video_audio_diffusion_demo.ipynb) — Generate video and audio with diffusion models
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week7/lecture23.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week7/lecture23.html)
----
-
-## Week 8: No Classes
-*Instructor away — work on final projects*
-
-**⚠️ NO CLASS February 23-27 (Instructor Away)**
-- Use this time to work on your final project
 
 ---
 
@@ -418,6 +415,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Humanity's Last Exam (2025)](https://arxiv.org/abs/2501.14249) - Benchmark
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/thinking_demo.ipynb) — Implement CoT prompting, extended thinking, and simplified GRPO
 - 📓 [MoE Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/moe_efficiency_demo.ipynb) — Explore Mixture of Experts routing and efficiency
+- **📝 Assignment 5 (Optional/Extra Credit) Due (Mar 1, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week9/lecture24.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week9/lecture24.html)
 
 **Wednesday (Lecture 25):** Agents, Tools, and the Agentic Era
@@ -467,18 +465,19 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Grace et al. (2025)](https://arxiv.org/abs/2502.14870) - Thousands of AI Authors on the Future of AI
 - Reading: [Zohar et al. (2025)](https://arxiv.org/abs/2412.10360) - Apollo: Multimodal Video Understanding
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week9/lecture26.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week9/lecture26.html)
+
 ---
 
 ## Week 10: Final Project Presentations
 *Student presentations & course wrap-up*
 
-**Monday, March 9 (Lecture 27):** Final Project Presentations & Wrap-up
+**Monday, March 8 (Lecture 27):** Final Project Presentations & Wrap-up
 - All teams present their work (videos + discussion)
 - Course reflection: the arc from ELIZA to frontier models
 - Big ideas summary; what comes next: reasoning models, multimodal, longer contexts, agentic AI, efficient architectures
 - Open questions in language and intelligence
 - Last day of classes
-- **📝 Final Project Due (Mar 9, 11:59 PM EST)** - [Assignment Page](https://contextlab.github.io/llm-course/assignments/final-project/) (all materials submitted before presentations)
+- **📝 Final Project Due (Mar 8, 11:59 PM EST)** - [Assignment Page](https://contextlab.github.io/llm-course/assignments/final-project/) (all materials submitted before presentations)
 
 ---
 
@@ -524,43 +523,16 @@ For detailed usage instructions, see:
 
 ---
 
-## X-Hour Schedule (Makeup Classes)
+## X-Hour Schedule
 
-**Location:** TBD
+**Location:** Moore 302
 **Time:** Thursday 12:15-1:05
 
-X-hours will be used in the first 4 weeks to make up for missed class time (Feb 23-27):
+X-hours are not regularly used. One is scheduled this term:
 
-- **Week 1 Thursday X-hour (Lecture 3):** ELIZA Implementation
-  - ELIZA implementation: decomposition, reassembly, substitutions
-  - Vibe coding best practices for building chatbots
-  - Assignment 1 preview (released Friday)
-  - 📓 [X-hour Notebook](https://contextlab.github.io/llm-course/slides/week1/xhour_eliza_demo.html)
-  - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html)
+- **Thursday, January 21 (Lecture 7):** Text Classification Workshop. We meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). The notebook and slides are listed under Week 3 above.
 
-- **Week 2 Thursday X-hour (Lecture 7):** Text Classification Workshop
-  - Feature engineering for text classification (bag-of-words, TF-IDF)
-  - Building classifiers with preprocessing and tokenization pipelines
-  - Introduction to evaluation metrics
-  - Hands-on: Explore SPAM classification approaches for Assignment 2
-  - 📓 [X-hour Notebook](https://contextlab.github.io/llm-course/slides/week2/xhour_classification_demo.html)
-  - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html)
-
-- **Week 3 Thursday X-hour (Lecture 9):** Vibe Coding Tips & Tricks
-  - Setting up VS Code and AI coding tools
-  - Installing OpenCode and oh-my-opencode
-  - The spec-kit workflow: from design docs to implementation
-  - Live demo: building a chatbot analyzer
-  - Free AI tools for students: [GitHub Copilot](https://github.com/education/students), [Google Gemini](https://gemini.google/students/)
-  - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html)
-
-- **Week 4 Thursday X-hour (Lecture 13):** Dimensionality Reduction
-  - Matrix factorization (PCA, ICA, NMF) and manifold learning (t-SNE, UMAP)
-  - 📓 [X-hour Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb)
-  - 🎮 **Try it:** [Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/)
-  - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture13.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture13.html)
-
-Remaining X-hours may be used as hackathon time based on class interest.
+Other X-hours may be used if we need to catch up.
 
 ---
 

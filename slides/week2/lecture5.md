@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -194,7 +194,7 @@ print(text) # "I LOVE this!!!"
 |------|------|--------|
 | Sentiment analysis | Emoji, punctuation (style matters) | Extra whitespace, special chars |
 | Named entity recognition | Case (proper nouns important) | Extra whitespace |
-| Topic modeling (we'll learn about this next week!) | Content words only | Punctuation, case (lowercase all) |
+| Topic modeling (we'll learn about this in Lecture 10!) | Content words only | Punctuation, case (lowercase all) |
 | Text classification | Depends on domain | HTML tags, URLs, special chars |
 | Training LLMs | As much raw text as possible (let model learn patterns) | Broken encodings, invalid chars |
 
@@ -643,7 +643,7 @@ Share what you learn with the class, live or on our [Discord](https://discord.gg
 
 # What's next?
 
-<div class="note-box" data-title="Rest of this week">
+<div class="note-box" data-title="Coming up next week (no class on Monday: MLK Day)">
 
 - **Wednesday**: tokenization&mdash; carving text into useful pieces
 - **Thursday (X-hour)**: text classification&mdash; automatically labeling text data
@@ -672,7 +672,7 @@ Share what you learn with the class, live or on our [Discord](https://discord.gg
 
 <div class="tip-box" data-title="Remember">
 
-- Assignment 1 is due on Friday; ask questions early and often!
+- Assignment 1 is due on Monday, January 25; ask questions early and often!
 - Feeling lost or stuck? Let me know; I'm here to help!
 
 </div>

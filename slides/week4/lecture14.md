@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -52,7 +52,7 @@ If statistical co-occurrence predicts how humans judge similarity, perhaps human
 
 <!-- _class: scale-90 -->
 
-<div class="note-box" data-title="Recall from earlier this week...">
+<div class="note-box" data-title="Recall from last week...">
 
 Models like LSA, LDA, and Word2Vec learn meaning purely from co-occurrence patterns in text.
 

@@ -382,5 +382,5 @@ For questions or issues:
 ---
 
 **Last Updated**: December 2025
-**Course**: Winter 2026
+**Course**: Winter 2027
 **Copyright**: Jeremy R. Manning

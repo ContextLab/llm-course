@@ -12,7 +12,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -31,7 +31,7 @@ Winter 2026
 
 ---
 
-# Welcome back!
+# The home stretch
 
 <div class="important-box" data-title="The last content week">
 
@@ -45,10 +45,10 @@ This is our final week of new material. Three (content) lectures remain:
 
 <div class="tip-box" data-title="Final project reminder">
 
-**Final Project** presentations are on **March 9** (next Monday, our final day of class). Deliverables:
+**Final Project** presentations are on **March 8** (next Monday, our final day of class). Deliverables:
 
  - A **notebook** containing your project's code, results, and analysis (should run in Google Colab)
- - A **presentation** (presented *in class* on March 9) summarizing what you did, what you found, and why it matters. You should also upload your slides to Canvas.
+ - A **presentation** (presented *in class* on March 8) summarizing what you did, what you found, and why it matters. You should also upload your slides to Canvas.
  - A **final report** (roughly 2&mdash;5 pages) describing your project in detail
 
 </div>

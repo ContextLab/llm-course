@@ -11,7 +11,19 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
+
+---
+
+# Announcements
+
+<div class="important-box" data-title="Assignment 3 due today!">
+
+**Wikipedia Embeddings** assignment is due **today, Wednesday, February 10 at 11:59 PM EST**.
+
+Push your finished notebook to your GitHub Classroom repository.
+
+</div>
 
 ---
 

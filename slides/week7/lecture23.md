@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -30,9 +30,9 @@ Winter 2026
 
 # Roadmap and companion notebook
 
-<div class="warning-box" data-title="Week 8: no classes">
+<div class="warning-box" data-title="Upcoming deadlines">
 
-There are **no classes February 23–27** (I'll be away!). Use this time to work on your **final project** and the optional Assignment 5 (Build GPT).
+The optional Assignment 5 (Build GPT) is due **Monday, March 1**, and your **final project** is due **Monday, March 8** (both at 11:59 PM EST).
 
 </div>
 
@@ -414,6 +414,6 @@ Regulation works when enforced. But technical solutions (watermarking, detection
 
 <div class="tip-box" data-title="Up next...">
 
-Week 9 (after break): Agents and tool use — giving language models the ability to act in the world, mixture-of-expert models
+Next week: reasoning models, mixture-of-experts models, and agents and tool use — giving language models the ability to act in the world
 
 </div>

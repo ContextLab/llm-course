@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -521,7 +521,7 @@ The pre-trained model learns general language patterns, and the classification h
 ---
 <!-- _class: scale-90 -->
 
-# Looking back: week 2
+# Looking back: the pipeline so far
 
 ```flow
 [Data Cleaning:green] --> [Tokenization:teal] --> [POS Tagging:blue] --> [Sentiment Analysis:orange]
@@ -541,7 +541,7 @@ The pre-trained model learns general language patterns, and the classification h
 <div style="display: flex; gap: 1.5em;">
 <div style="flex: 1;">
 
-**Apply last week's concepts**
+**Apply what you've learned**
 - **Data cleaning:** remove HTML tags and special characters, normalize text and formatting
 - **Tokenization:** try different tokenizers (word, subword)
 - **Features:** extract useful signals (POS patterns, sentiment, keywords, etc.)
@@ -562,7 +562,7 @@ The pre-trained model learns general language patterns, and the classification h
 
 <div class="tip-box" data-title="Link">
 
-[Assignment 2: SPAM classifier](https://github.com/ContextLab/llm-course/tree/main/assignments/Assignment%202%3A%20SPAM%20classifier)
+[Assignment 2: SPAM classifier](https://contextlab.github.io/llm-course/assignments/assignment-2/)
 
 </div>
 
@@ -580,13 +580,13 @@ The pre-trained model learns general language patterns, and the classification h
 
 ---
 
-# Looking ahead: the rest of this week
+# Looking ahead: next week
 
-<div class="note-box" data-title="Coming up Thursday & Friday">
+<div class="note-box" data-title="Coming up next week">
 
-- Classic embeddings: LSA, LDA, topic modeling
-- Word embeddings: Word2Vec, GloVe, FastText
-- Distributional semantics and dimensionality reduction
+- **Monday:** vibe coding tips and tricks
+- **Wednesday:** classic embeddings (LSA, LDA, topic modeling)
+- **Friday:** word embeddings (Word2Vec, GloVe, FastText)
 
 </div>
 
@@ -600,7 +600,7 @@ How can we represent word *meaning* computationally?
 
 <div class="tip-box" data-title="Prepare by">
 
-- Finishing Assignment 2 (due Monday!)
+- Finishing Assignment 1 (due Monday!) and starting Assignment 2 (due February 1)
 - Thinking about what "meaning" is. How might you define it?
 
 </div>
@@ -624,8 +624,8 @@ How can we represent word *meaning* computationally?
   </div>
 </div>
 
-<div class="tip-box" data-title="See you tomorrow!">
+<div class="tip-box" data-title="See you Monday!">
 
-We'll diving into embeddings during our X-hour!
+We'll start the week with vibe coding, and then we'll dive into embeddings!
 
 </div>

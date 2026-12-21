@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -533,6 +533,6 @@ Simplicity is the art of maximizing the amount of work not done.
 
 <div class="note-box" data-title="Next up">
 
-Lecture 10 (tomorrow): classic embeddings (LSA, LDA)
+Lecture 10 (Wednesday): classic embeddings (LSA, LDA)
 
 </div>

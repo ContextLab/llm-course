@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -602,7 +602,7 @@ print("Without special:", clean_decode)  # "hello world"
 
 # Looking ahead
 
-<div class="note-box" data-title="Next lecture: X-Hour Text Classification Workshop">
+<div class="note-box" data-title="Next lecture (tomorrow's X-hour): Text Classification Workshop">
 
 **How tokenization connects:**
 - POS tagging: Token-level classification
@@ -639,6 +639,6 @@ print("Without special:", clean_decode)  # "hello world"
 
 <div class="tip-box" data-title="Pro tip">
 
-Remember that the ELIZA assignment is due on **Friday at 11:59 PM** &mdash; reach out if you have any questions or need help!
+Remember that the ELIZA assignment is due on **Monday, January 25 at 11:59 PM** &mdash; reach out if you have any questions or need help!
 
 </div>

@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -571,7 +571,7 @@ Lack of grounding in actual experience means that these models cannot distinguis
   </div>
 </div>
 
-<div class="tip-box" data-title="Up next (tomorrow's X-hour)">
+<div class="tip-box" data-title="Up next (Wednesday)">
 
 Dimensionality reduction techniques (PCA, t-SNE, UMAP) for visualizing embeddings!
 
