@@ -141,3 +141,6 @@ input::placeholder { color: var(--text-secondary); opacity: 1; }
   .btn { padding: 9px 14px; }
   .btn-sm { padding: 6px 10px; }
 }
+
+/* Shown instead of a reply to a message about suicide or self-harm */
+.crisis-note { padding: 10px 14px; margin: 10px 0; border: 1px solid var(--border-color); border-left: 4px solid var(--warning-color); border-radius: 6px; color: var(--text-primary); }

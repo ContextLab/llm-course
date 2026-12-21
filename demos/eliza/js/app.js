@@ -3,6 +3,7 @@
 import { ElizaEngine } from './eliza-engine.js';
 import { ElizaBreakdownRenderer, h } from './eliza-breakdown-renderer.js';
 import { RuleEditor } from './rule-editor.js';
+import { isCrisis } from '../../shared/js/crisis.js';
 
 const $ = id => document.getElementById(id);
 
@@ -86,6 +87,9 @@ function setSessionOver(over) {
 
 function say(text) {
   if (!text.trim()) return;
+  const crisis = isCrisis(text);
+  $('crisis').hidden = !crisis;
+  if (crisis) return;
   if ($('chat-input').disabled) startChat();
   $('starters').hidden = true;
   addMessage('user', text);
@@ -100,6 +104,7 @@ function startChat() {
   $('chat-messages').replaceChildren();
   $('starters').hidden = false;
   setSessionOver(false);
+  $('crisis').hidden = true;
   addMessage('bot', chatEngine.getGreeting());
   chatMemory.renderMemoryStack();
 }

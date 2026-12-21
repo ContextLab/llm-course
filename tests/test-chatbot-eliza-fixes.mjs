@@ -1,6 +1,6 @@
 /**
  * Test script to verify ELIZA fixes from Demo 01 work in Demo 15
- * Run with: node test-eliza-fixes.mjs
+ * Run with: npm run test:chatbot:eliza
  */
 
 import { pathToFileURL } from 'url';
@@ -11,7 +11,7 @@ import { readFile } from 'fs/promises';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-// Mock fetch for loading rules in Node.js environment
+// Node's fetch cannot open relative paths: read the real rule files from disk instead
 global.fetch = async function(url) {
     // Handle relative paths - resolve them relative to the demos directory
     let filePath;
@@ -158,9 +158,28 @@ async function runTests() {
 
         console.log(`Formatting Test Summary: ${formatPassed}/${formatTests.length} passed\n`);
 
+        // Test 4: the memory that the breakdown shows fills up and then empties
+        console.log('Test 4: Memory Empties When It Is Used');
+        console.log('-'.repeat(60));
+        elizaWrapper.reset();
+        const stored = await elizaWrapper.reply('My exam is hard');
+        const recalled = await elizaWrapper.reply('Xyzzy');
+        const after = await elizaWrapper.reply('Xyzzy');
+        const memoryTests = [
+            ['a "my" sentence does not come from memory', !stored.matchInfo.fromMemory],
+            ['the next unmatched message uses it', recalled.matchInfo.fromMemory === true],
+            ['it is gone after that', !after.matchInfo.fromMemory && Boolean(after.fallback)]
+        ];
+        let memoryPassed = 0;
+        for (const [name, pass] of memoryTests) {
+            console.log(`${pass ? '✓ PASS' : '✗ FAIL'} ${name}`);
+            if (pass) memoryPassed++;
+        }
+        console.log();
+
         // Overall summary
-        const totalTests = classicTests.length + priorityTests.length + formatTests.length;
-        const totalPassed = classicPassed + priorityPassed + formatPassed;
+        const totalTests = classicTests.length + priorityTests.length + formatTests.length + memoryTests.length;
+        const totalPassed = classicPassed + priorityPassed + formatPassed + memoryPassed;
 
         console.log('='.repeat(60));
         console.log(`OVERALL RESULTS: ${totalPassed}/${totalTests} tests passed`);
