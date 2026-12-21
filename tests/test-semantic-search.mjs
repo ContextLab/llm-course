@@ -1,30 +1,20 @@
 #!/usr/bin/env node
 /**
  * Comprehensive test suite for Semantic Search BM25 (Demo 12)
- * Tests BM25 algorithm, tokenization, IDF calculation, and scoring
- * Run with: node test-bm25.mjs
+ * Tests BM25 algorithm, tokenization, IDF calculation, and scoring, then search by meaning,
+ * rank fusion, quality measures and the HNSW graph on the real articles and labeled queries.
+ * Run with: npm run test:semantic-search
  */
 
+import { createHash } from 'crypto';
 import { readFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Mock performance API for Node.js
-global.performance = {
-    now: () => Date.now()
-};
-
-// Load the BM25 module
-const bm25Code = await readFile(join(__dirname, '../demos/semantic-search/js/bm25.js'), 'utf-8');
-const executableCode = bm25Code
-    .replace(/export class (\w+)/g, 'globalThis.$1 = class $1')
-    .replace(/export default .+;?/g, '');
-eval(executableCode);
-
-const BM25 = globalThis.BM25;
+import { BM25 } from '../demos/semantic-search/js/bm25.js';
+import { ARTICLES_URL, Collection, MAX_OWN, parseDocuments, prepareArticles, prepareQueryVectors, QUERY_VECTORS_URL, VECTORS_URL } from '../demos/semantic-search/js/collection.js';
+import { cosine, fuse, precisionAtK, rankByMeaning, reciprocalRank, unit } from '../demos/semantic-search/js/ranking.js';
+import { average, ENGINES, fusionEffect, judge, mrrDifference, thresholdEffect } from '../demos/semantic-search/js/quality.js';
+import { buildAndMeasure } from '../demos/semantic-search/js/speed-worker.js';
+import { ALL_QUERIES, LABELED, TYPES } from '../demos/semantic-search/data/queries.js';
 
 class TestRunner {
     constructor() {
@@ -1384,6 +1374,123 @@ async function runTests() {
         0,
         "Query with no matches should return empty results"
     );
+
+    // ========================================================================
+    // Test Group 33: BM25 against hand calculation, and defects of the old version
+    // ========================================================================
+    console.log('\n--- Test Group 33: BM25 by hand, accents and odd words ---\n');
+
+    const hand = new BM25();
+    hand.buildIndex(['red fish blue fish', 'red bird', 'green tree frog here']);
+    // "fish": 1 of 3 documents; twice in a 4-word document; average length 10/3
+    const idfFish = Math.log(1 + (3 - 1 + 0.5) / (1 + 0.5));
+    const idfRed = Math.log(1 + (3 - 2 + 0.5) / (2 + 0.5));
+    const lengthFactor = 1 - 0.75 + 0.75 * 4 / (10 / 3);
+    const byHand = idfFish * (2 * 2.5) / (2 + 1.5 * lengthFactor) + idfRed * 2.5 / (1 + 1.5 * lengthFactor);
+    runner.assertClose(hand.search('red fish').results[0].score, byHand, 1e-12, "Score should equal the formula worked out by hand");
+    const parts = hand.explain('red fish', 0);
+    runner.assertClose(parts.reduce((sum, t) => sum + t.contribution, 0), byHand, 1e-12, "Contributions of the words should add up to the score");
+    runner.assertClose(hand.calculateScore(['red', 'fish'], hand.tokenizedDocs[0], 4), byHand, 1e-12, "calculateScore should agree with search");
+    runner.assertClose(hand.search('fish fish').results[0].score, 2 * hand.search('fish').results[0].score, 1e-12, "A word typed twice should count twice");
+    runner.assertArrayEqual(hand.tokenize('Árni café naïve Ελλάδα 東京 😀'), ['arni', 'cafe', 'naive', 'ελλαδα', '東京'], "Accented and non-Latin words should stay whole");
+    runner.assertEqual(hand.search('constructor toString').results.length, 0, "Words that are JavaScript property names should not match anything");
+    hand.buildIndex(['the constructor built it', 'nothing']);
+    runner.assert(Number.isFinite(hand.search('constructor').results[0].score), "The word 'constructor' should get a normal score", 'finite', hand.search('constructor').results[0].score);
+    runner.assertEqual(hand.highlightTerms('a <img src=x> & b', 'img'), 'a &lt;<span class="result-highlight">img</span> src=x&gt; &amp; b', "Highlighting should escape HTML");
+    const stepped = new BM25();
+    await stepped.buildInSteps(manyDocs);
+    runner.assertArrayEqual(stepped.search('apple date').results, bm25Many.search('apple date').results, "Counting in steps should give the same index");
+
+    console.log('\n--- Test Group 34: Ranking and measures ---\n');
+
+    runner.assertClose(cosine(unit([3, 4]), unit([4, 3])), 24 / 25, 1e-6, "Cosine of (3,4) and (4,3) should be 24/25");
+    const fused = fuse([[{ index: 7 }, { index: 8 }], [{ index: 8 }, { index: 9 }]]);
+    runner.assertArrayEqual(fused.map((r) => r.index), [8, 7, 9], "A document on both lists should come first");
+    runner.assertClose(fused[0].score, 1 / 62 + 1 / 61, 1e-12, "Fused score should be 1/(60+2) + 1/(60+1)");
+    runner.assertArrayEqual(fused[1].ranks, [1, null], "Fusion should remember the places");
+    runner.assertEqual(precisionAtK([5, 6, 7], new Set([6, 9]), 5), 0.2, "Missing results should count as misses in precision");
+    runner.assertEqual(reciprocalRank([5, 6, 7], new Set([7])), 1 / 3, "Third place should give 1/3");
+    runner.assertEqual(reciprocalRank([...Array(20).keys()], new Set([10])), 0, "Eleventh place should give 0");
+    const judged = judge({ keyword: [{ index: 1 }], meaning: [{ index: 2 }, { index: 1 }], combined: [] }, new Set([1]), 5);
+    runner.assertArrayEqual([judged.keyword.place, judged.meaning.place, judged.combined.place], [1, 2, null], "judge should report the first relevant place");
+    runner.assertEqual(average([judged]).meaning.reciprocalRank, 0.5, "average should average reciprocal ranks");
+    runner.assertArrayEqual(fusionEffect([judged]), { better: 0, worse: 1 }, "Fusion that loses the answer should count as worse");
+
+    console.log('\n--- Test Group 35: Own documents ---\n');
+
+    runner.assertArrayEqual(parseDocuments('one two\nthree\n').map((d) => d.text), ['one two', 'three'], "One document per line");
+    runner.assertArrayEqual(parseDocuments('one\ntwo\r\n\r\nthree').map((d) => d.text), ['one\ntwo', 'three'], "Blank lines should separate longer documents");
+    runner.assertEqual(parseDocuments(' \n\n ').length, 0, "Blank text should give no documents");
+    runner.assertEqual(parseDocuments('x\n'.repeat(500)).length, MAX_OWN, "Too many documents should be cut off");
+
+    console.log('\n--- Test Group 36: The real collection ---\n');
+
+    const fileOf = (url) => readFile(fileURLToPath(url));
+    const articles = JSON.parse(await fileOf(ARTICLES_URL));
+    const vectorBytes = await fileOf(VECTORS_URL);
+    const docs = prepareArticles(articles, vectorBytes.buffer.slice(vectorBytes.byteOffset, vectorBytes.byteOffset + vectorBytes.byteLength));
+    const queryVectors = prepareQueryVectors(JSON.parse(await fileOf(QUERY_VECTORS_URL)));
+    const wiki = await Collection.build(docs);
+    const find = (query) => wiki.search(query, queryVectors.get(query));
+    const placeOf = (ranking, title) => ranking.findIndex((r) => docs[r.index].title === title) + 1;
+
+    runner.assertEqual(wiki.indexOf.size, 3000, "There should be 3,000 articles with different ids");
+    runner.assertArrayEqual(ALL_QUERIES.filter((q) => !queryVectors.has(q)), [], "Every example query should have a prepared vector");
+    runner.assert(LABELED.every((q) => q.type in TYPES && q.relevant.every((id) => wiki.indexOf.has(id)) && (q.type === 'none') === (q.relevant.length === 0)), "Labels should point at articles in the collection", true, 'some do not');
+    const wreck = find('shipwreck');
+    runner.assertEqual(wreck.keyword.length, 0, "Keyword search should find nothing for 'shipwreck'");
+    runner.assertEqual(docs[wreck.meaning[0].index].title, 'List of shipwrecks in 1992', "Search by meaning should find the list of shipwrecks");
+    const slip = find('imaginary country invented by a slip of the tongue');
+    runner.assertEqual(placeOf(slip.keyword, 'San Escobar'), 1, "Keyword search should find San Escobar");
+    runner.assertGreaterThan(placeOf(slip.meaning, 'San Escobar'), 10, "Search by meaning should miss San Escobar");
+    const greece = find('Greece invaded Turkey'), turkey = find('Turkey invaded Greece');
+    runner.assertArrayEqual(greece.keyword.map((r) => r.index), turkey.keyword.map((r) => r.index), "BM25 should ignore word order");
+    runner.assertGreaterThan(cosine(queryVectors.get('Greece invaded Turkey'), queryVectors.get('Turkey invaded Greece')), 0.98, "MiniLM should hardly notice the word order");
+    runner.assertEqual(find('how to reset a wifi password').all.length, 3000, "Search by meaning should score every article, relevant or not");
+    runner.assertEqual(wiki.search('shipwreck', queryVectors.get('shipwreck'), { threshold: 0.9 }).combined.length, 0, "A high threshold should leave nothing");
+    const every = LABELED.map((q) => ({ ranking: find(q.query).all, relevant: new Set(q.relevant.map((id) => wiki.indexOf.get(id))) }));
+    runner.assertArrayEqual(thresholdEffect(every, 0.99), { unanswerable: 4, silent: 4, relevant: 56, hidden: 56 }, "An extreme threshold should silence and hide everything");
+
+
+    // Articles and vectors belong to the topic modeling demo. The labels and numbers here were checked for exactly these files.
+    const sha = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+    const changed = 'topic-modeling/data changed: check the labels in data/queries.js, then update this fingerprint';
+    runner.assertEqual(sha(await fileOf(ARTICLES_URL)), '21f1bc7be2c7e816', `Same articles as when the labels were made (if not: ${changed})`);
+    runner.assertEqual(sha(vectorBytes), '701d9d42d2307e7d', `Same article vectors as when the labels were made (if not: ${changed})`);
+    const about = JSON.parse(await fileOf(new URL('embeddings.json', VECTORS_URL)));
+    runner.assertEqual(JSON.parse(await fileOf(QUERY_VECTORS_URL)).model, about.model, "Queries and articles should have vectors from the same model");
+    runner.assertEqual(Object.entries(about.collections)[0].join(), `wikipedia,${articles.length}`, "The vector file should start with one vector per article");
+
+    const shares = ({ query, relevant }) => relevant.some((id) => wiki.bm25.explain(query, wiki.indexOf.get(id)).some((t) => t.count));
+    runner.assertArrayEqual(LABELED.filter((q) => q.type === 'nowords' && shares(q)).map((q) => q.query), [], "'No word in common' queries should share no word with their article");
+    runner.assertArrayEqual(LABELED.filter((q) => q.type === 'words' && !shares(q)).map((q) => q.query), [], "'Some words in common' queries should share a word with their article");
+
+    // The page says that titles do not favor keyword search on these queries.
+    const untitled = await Collection.build(docs.map((d) => ({ ...d, indexed: d.text })));
+    const rowsOf = (collection) => LABELED.filter((q) => q.relevant.length).map((q) => ({ type: q.type, ...judge(collection.search(q.query, queryVectors.get(q.query)), new Set(q.relevant.map((id) => collection.indexOf.get(id))), 5) }));
+    const rows = rowsOf(wiki);
+    const rounded = (group) => { const mean = average(group); return ENGINES.map((e) => [mean[e].reciprocalRank.toFixed(3), mean[e].precision.toFixed(3)]); };
+    runner.assertArrayEqual(rounded(rowsOf(untitled))[0], rounded(rows)[0], "Leaving out the titles should not change the keyword averages");
+    const nowords = average(rows.filter((r) => r.type === 'nowords'));
+    runner.assert(nowords.keyword.reciprocalRank === 0 && nowords.combined.reciprocalRank < nowords.meaning.reciprocalRank, "Without a shared word, keyword search fails and pulls hybrid search down", true, nowords);
+    const same = mrrDifference(rows, 'keyword', 'keyword');
+    runner.assertArrayEqual([same.low, same.difference, same.high], [0, 0, 0], "An engine should not differ from itself");
+    const gap = mrrDifference(rows, 'meaning', 'keyword');
+    runner.assert(gap.low < gap.difference && gap.difference < gap.high, "The range should surround the difference", true, gap);
+
+    console.log('\n--- Test Group 37: HNSW graph ---\n');
+
+    const vectors = docs.map((d) => d.vector);
+    const labeledVectors = LABELED.map((q) => queryVectors.get(q.query));
+    const { graph, growth, tradeoff } = buildAndMeasure(vectors, labeledVectors);
+    const exact = rankByMeaning(labeledVectors[0], vectors);
+    const approximate = graph.search(labeledVectors[0], 10, 40);
+    runner.assert(approximate.results.every((r) => Math.abs(r.score - exact.find((e) => e.index === r.index).score) < 1e-9), "Scores from the graph should be the exact cosines", true, 'different');
+    runner.assert(approximate.route.every((step, i, all) => i === 0 || step.score > all[i - 1].score || step.layer < all[i - 1].layer), "The route should keep getting closer to the query", true, approximate.route);
+    runner.assert(tradeoff.every((t, i) => i === 0 || (t.recall >= tradeoff[i - 1].recall && t.comparisons > tradeoff[i - 1].comparisons)), "More candidates should cost more and find at least as much", true, tradeoff);
+    runner.assertGreaterThan(tradeoff[2].recall, 0.8, "At ef 40 the graph should find most of the true top 10");
+    runner.assertLessThan(tradeoff[2].comparisons, 600, "At ef 40 the graph should look at a small part of the articles");
+    runner.assertLessThan(growth[3].comparisons / growth[0].comparisons, 3, "8 times the articles should need far less than 8 times the comparisons");
 
     // Final summary
     const success = runner.printSummary();

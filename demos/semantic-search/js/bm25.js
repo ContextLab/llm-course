@@ -1,160 +1,158 @@
 /**
- * BM25 (Best Matching 25) Implementation
- * Classic keyword search algorithm based on TF-IDF with saturation
+ * BM25 ("best matching", version 25): the classic keyword search score.
+ *
+ *   score(query, document) = sum over the query's words of  idf(word) * saturation(word, document)
+ *   idf(word)              = ln(1 + (N - n + 0.5) / (n + 0.5))      N documents, n of them with the word
+ *   saturation             = f * (k1 + 1) / (f + k1 * (1 - b + b * length / average length))
+ *                            f = how often the word occurs in the document
+ *
+ * This is the form that Lucene and Elasticsearch use: idf is never negative.
  */
 
+const WORD = /[\p{L}\p{N}_][\p{L}\p{M}\p{N}_]*/gu;
+
+/** Lower case without accents, so that "Arni" finds "Árni". */
+const normalize = (word) => word.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+
+const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ENTITIES[c]);
+
 export class BM25 {
+    /**
+     * @param {number} k1 how much repeating a word keeps helping (0: not at all)
+     * @param {number} b how strongly long documents are marked down (0: not at all, 1: fully)
+     */
     constructor(k1 = 1.5, b = 0.75) {
-        this.k1 = k1;  // Term frequency saturation parameter
-        this.b = b;    // Document length normalization parameter
-        this.documents = [];
-        this.tokenizedDocs = [];
-        this.idf = {};
-        this.avgDocLength = 0;
-        this.docLengths = [];
+        this.k1 = k1;
+        this.b = b;
+        this.buildIndex([]);
     }
 
-    /**
-     * Tokenize text into words
-     */
+    /** Words are runs of letters and digits in any alphabet. No stemming, no stop word list. */
     tokenize(text) {
-        return text
-            .toLowerCase()
-            .replace(/[^\w\s]/g, ' ')
-            .split(/\s+/)
-            .filter(token => token.length > 0);
+        return (text.match(WORD) || []).map(normalize).filter(Boolean);
     }
 
-    /**
-     * Build index from documents
-     */
+    /** Count every word once, so that a search only has to look at documents that contain a query word. */
     buildIndex(documents) {
+        this.#start(documents);
+        this.#count(0, documents.length);
+        this.#finish();
+    }
+
+    /** The same, in short steps, so that a page stays responsive while a big collection is counted. */
+    async buildInSteps(documents, onProgress = () => {}) {
+        this.#start(documents);
+        for (let from = 0; from < documents.length; from += 200) {
+            this.#count(from, Math.min(from + 200, documents.length));
+            onProgress(Math.min(1, (from + 200) / documents.length));
+            await new Promise((resolve) => setTimeout(resolve));
+        }
+        this.#finish();
+    }
+
+    #start(documents) {
         this.documents = documents;
-        this.tokenizedDocs = documents.map(doc => this.tokenize(doc));
+        this.tokenizedDocs = [];
+        this.docLengths = [];
+        this.avgDocLength = 0;
+        this.postings = new Map(); // word -> Map(document number -> count)
+        this.idf = Object.create(null); // no prototype: "constructor" is a word like any other
+    }
 
-        // Calculate document lengths
-        this.docLengths = this.tokenizedDocs.map(doc => doc.length);
-        this.avgDocLength = this.docLengths.reduce((a, b) => a + b, 0) / this.docLengths.length;
-
-        // Calculate IDF for each term
-        const docFrequency = {};
-        const numDocs = this.tokenizedDocs.length;
-
-        // Count document frequency for each term
-        this.tokenizedDocs.forEach(doc => {
-            const uniqueTerms = new Set(doc);
-            uniqueTerms.forEach(term => {
-                docFrequency[term] = (docFrequency[term] || 0) + 1;
-            });
-        });
-
-        // Calculate IDF: log((N - df + 0.5) / (df + 0.5) + 1)
-        for (const term in docFrequency) {
-            const df = docFrequency[term];
-            this.idf[term] = Math.log((numDocs - df + 0.5) / (df + 0.5) + 1);
+    #count(from, to) {
+        for (let index = from; index < to; index++) {
+            const tokens = this.tokenize(this.documents[index]);
+            this.tokenizedDocs.push(tokens);
+            this.docLengths.push(tokens.length);
+            for (const term of tokens) {
+                let counts = this.postings.get(term);
+                if (!counts) this.postings.set(term, counts = new Map());
+                counts.set(index, (counts.get(index) || 0) + 1);
+            }
         }
     }
 
-    /**
-     * Calculate BM25 score for a query against a document
-     */
+    #finish() {
+        const total = this.documents.length;
+        this.avgDocLength = total ? this.docLengths.reduce((a, b) => a + b, 0) / total : 0;
+        for (const [term, counts] of this.postings) {
+            this.idf[term] = Math.log(1 + (total - counts.size + 0.5) / (counts.size + 0.5));
+        }
+    }
+
+    /** How much `count` occurrences are worth in a document of this length. Never more than k1 + 1. */
+    saturation(count, docLength) {
+        if (!count) return 0;
+        const lengthFactor = 1 - this.b + this.b * (docLength / this.avgDocLength);
+        return (count * (this.k1 + 1)) / (count + this.k1 * lengthFactor);
+    }
+
+    /** The BM25 score of one document. */
     calculateScore(queryTokens, docTokens, docLength) {
         let score = 0;
-
-        // Count term frequency in document
-        const termFreq = {};
-        docTokens.forEach(term => {
-            termFreq[term] = (termFreq[term] || 0) + 1;
-        });
-
-        // Calculate BM25 score
-        queryTokens.forEach(queryTerm => {
-            const tf = termFreq[queryTerm] || 0;
-            const idf = this.idf[queryTerm] || 0;
-
-            if (tf > 0) {
-                const normalization = 1 - this.b + this.b * (docLength / this.avgDocLength);
-                const tfComponent = (tf * (this.k1 + 1)) / (tf + this.k1 * normalization);
-                score += idf * tfComponent;
-            }
-        });
-
+        for (const term of queryTokens) {
+            const count = docTokens.reduce((n, token) => n + (token === term), 0);
+            score += (this.idf[term] || 0) * this.saturation(count, docLength);
+        }
         return score;
     }
 
     /**
-     * Search for query and return top-k results
+     * Each query word's share of a document's score. The contributions add up to the score.
+     * @returns {{term: string, timesInQuery: number, docsWithTerm: number, idf: number, count: number, saturation: number, contribution: number}[]}
      */
+    explain(query, index) {
+        const timesInQuery = new Map();
+        for (const term of this.tokenize(query)) timesInQuery.set(term, (timesInQuery.get(term) || 0) + 1);
+        return [...timesInQuery].map(([term, times]) => {
+            const idf = this.idf[term] || 0;
+            const count = this.postings.get(term)?.get(index) || 0;
+            const saturation = this.saturation(count, this.docLengths[index]);
+            return { term, timesInQuery: times, docsWithTerm: this.postings.get(term)?.size || 0, idf, count, saturation, contribution: times * idf * saturation };
+        });
+    }
+
+    /** Documents that contain at least one query word, best first. Ties keep the collection's order. */
     search(query, topK = 10) {
-        const startTime = performance.now();
         const queryTokens = this.tokenize(query);
-
-        if (queryTokens.length === 0) {
-            return {
-                results: [],
-                time: 0,
-                avgScore: 0
-            };
+        if (queryTokens.length === 0) return { results: [], time: 0, avgScore: 0, matches: 0 };
+        const startTime = performance.now();
+        const scores = new Map();
+        for (const term of queryTokens) {
+            for (const [index, count] of this.postings.get(term) || []) {
+                scores.set(index, (scores.get(index) || 0) + this.idf[term] * this.saturation(count, this.docLengths[index]));
+            }
         }
-
-        // Calculate scores for all documents
-        const scores = this.tokenizedDocs.map((docTokens, index) => ({
-            index,
-            score: this.calculateScore(queryTokens, docTokens, this.docLengths[index]),
-            document: this.documents[index]
-        }));
-
-        // Sort by score (descending) and take top-k
-        const results = scores
-            .filter(item => item.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, topK);
-
-        // Normalize scores to 0-1 range for better comparison
-        if (results.length > 0) {
-            const maxScore = results[0].score;
-            results.forEach(result => {
-                result.normalizedScore = maxScore > 0 ? result.score / maxScore : 0;
-            });
-        }
-
-        const endTime = performance.now();
-        const avgScore = results.length > 0
-            ? results.reduce((sum, r) => sum + r.normalizedScore, 0) / results.length
-            : 0;
-
+        const results = [...scores]
+            .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+            .slice(0, topK)
+            .map(([index, score], _, all) => ({ index, score, document: this.documents[index], normalizedScore: score / all[0][1] }));
         return {
             results,
-            time: endTime - startTime,
-            avgScore
+            time: performance.now() - startTime,
+            avgScore: results.length ? results.reduce((sum, r) => sum + r.normalizedScore, 0) / results.length : 0,
+            matches: scores.size
         };
     }
 
-    /**
-     * Highlight query terms in text
-     */
+    /** The text as safe HTML, with every query word marked. */
     highlightTerms(text, query) {
-        const queryTokens = this.tokenize(query);
-        let highlightedText = text;
-
-        queryTokens.forEach(term => {
-            const regex = new RegExp(`\\b${term}\\b`, 'gi');
-            highlightedText = highlightedText.replace(regex, match => `<span class="result-highlight">${match}</span>`);
-        });
-
-        return highlightedText;
+        const wanted = new Set(this.tokenize(query));
+        let html = '', end = 0;
+        for (const match of text.matchAll(WORD)) {
+            if (!wanted.has(normalize(match[0]))) continue;
+            html += `${escapeHtml(text.slice(end, match.index))}<span class="result-highlight">${escapeHtml(match[0])}</span>`;
+            end = match.index + match[0].length;
+        }
+        return html + escapeHtml(text.slice(end));
     }
 
-    /**
-     * Get vocabulary statistics
-     */
     getVocabularySize() {
-        return Object.keys(this.idf).length;
+        return this.postings.size;
     }
 
-    /**
-     * Get top terms by IDF
-     */
+    /** The rarest words: the ones a match on is worth most. */
     getTopTermsByIDF(topK = 20) {
         return Object.entries(this.idf)
             .sort((a, b) => b[1] - a[1])
