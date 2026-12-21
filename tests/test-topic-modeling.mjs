@@ -3,24 +3,18 @@
  * Comprehensive Test Suite for Topic Modeling - LDA (Demo 08)
  * Tests Latent Dirichlet Allocation implementation
  * 50+ rigorous tests covering all methods and edge cases
- * Run with: node test-lda.mjs
+ * Also covers the LSA and BERTopic views, on the real Wikipedia collection.
+ * Run with: npm run test:topic-modeling
  */
 
 import { readFile } from 'fs/promises';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Load the LDA module
-const ldaCode = await readFile(join(__dirname, '../demos/topic-modeling/js/lda.js'), 'utf-8');
-const executableCode = ldaCode
-    .replace(/export class (\w+)/g, 'globalThis.$1 = class $1')
-    .replace(/export default .+;?/g, '');
-eval(executableCode);
-
-const LDAModel = globalThis.LDAModel;
+import { LDAModel } from '../demos/topic-modeling/js/lda.js';
+import { buildCorpus, seededRandom, stem, tokenSpans, tokenize } from '../demos/topic-modeling/js/text.js';
+import { documentWordMatrix, nearestWords, truncatedSVD } from '../demos/topic-modeling/js/lsa.js';
+import { classTfidf, hdbscan, nearestNeighbors, normalizeRows, sortBySize, umapProject } from '../demos/topic-modeling/js/bertopic.js';
+import { classicalMDS, Coherence, effectiveNumber, jensenShannon } from '../demos/topic-modeling/js/metrics.js';
+import { checkpointSweeps, describeClusters, ldaSnapshot } from '../demos/topic-modeling/js/worker.js';
+import { DATASETS, trimArticle } from '../demos/topic-modeling/data/sample-docs.js';
 
 class TestRunner {
     constructor() {
@@ -76,9 +70,220 @@ class TestRunner {
     }
 }
 
+async function testText(runner) {
+    console.log('\n--- Test Group 14: Words, positions and pruning ---\n');
+    runner.assertArrayEqual(tokenize("café Örvarsson the Fairy's don't"), ['café', 'örvarsson', 'fairy'], 'Test 14.1: Accented letters stay in one word; possessives and contractions are handled');
+    const text = 'The <b>Cats</b> chased 😀 naïve mice.';
+    runner.assert(tokenSpans(text).every((s) => text.slice(s.start, s.end).toLowerCase() === s.term), 'Test 14.2: Spans point at the words in the original text', true, tokenSpans(text));
+    runner.assertArrayEqual(['running', 'cities', 'churches', 'river', 'seasons', 'album', 'pass'].map(stem), ['run', 'city', 'church', 'river', 'season', 'album', 'pass'], 'Test 14.3: Stemmer handles doubling, -ies and -es, and leaves short stems alone');
+    const corpus = buildCorpus(['cat dog 1999', 'cat bird', 'cat dog'], { minDocs: 2, maxDocShare: 0.9 });
+    runner.assertArrayEqual(corpus.words, ['dog'], 'Test 14.4: Pruning drops rare words, words found almost everywhere, and bare numbers');
+    const merged = buildCorpus(['tv series', 'long series', 'series'], { useStemming: true, minDocs: 2, maxDocShare: 1 });
+    runner.assert(merged.words[0] === 'series' && merged.vocabulary.has(stem('series')), 'Test 14.6: Merged words are shown as their most common full form', 'series', merged.words);
+    const kept = buildCorpus(Array.from({ length: 50 }, (_, i) => `the topic ${i % 2 ? 'cat' : 'dog'}`), { removeStopwords: false });
+    runner.assert(kept.words.includes('the'), 'Test 14.7: Keeping common words really keeps them', true, kept.words);
+    runner.assertArrayEqual([...corpus.docStart], [0, 1, 1, 2], 'Test 14.5: Documents left without words are kept as empty documents');
+}
+
+/** Draw documents from known topics, then see whether each sampler finds those topics again. */
+async function testRecovery(runner) {
+    console.log('\n--- Test Group 15: LDA recovers topics it did not see ---\n');
+    const random = seededRandom(7);
+    const planted = [0, 1, 2, 3].map((k) => Array.from({ length: 10 }, (_, i) => `planted${k}word${i}`));
+    // Document d mixes two topics, in proportions that differ from document to document.
+    const mixes = Array.from({ length: 200 }, (_, d) => ({ first: d % 4, second: (d + 1 + (d >> 2) % 3) % 4, share: 0.5 + 0.5 * random() }));
+    const texts = mixes.map(({ first, second, share }) => Array.from({ length: 60 },
+        () => planted[random() < share ? first : second][Math.floor(random() * 10)]).join(' '));
+    const corpus = buildCorpus(texts, { maxDocShare: 1 });
+    const model = new LDAModel({ numTopics: 4, alpha: 0.1, beta: 0.05, seed: 3 });
+    model.setCorpus(corpus);
+    model.initializeAssignments();
+    const start = model.calculatePerplexity();
+    for (let i = 0; i < 60; i++) model.sweep();
+    const found = model.getTopWords(10).map((topic) => new Set(topic.map((w) => w.word[7])));
+    runner.assert(found.every((kinds) => kinds.size === 1) && new Set(found.map((kinds) => [...kinds][0])).size === 4,
+        'Test 15.1: Each fitted topic is exactly one planted topic', 'one each', found.map((kinds) => [...kinds]));
+    runner.assert(start > 35 && model.calculatePerplexity() < 22, 'Test 15.2: Perplexity falls from about 40 (all words) toward the true mixture', '< 22', [start, model.calculatePerplexity()]);
+    // Compare each document's fitted mix with its actual words.
+    const topicOf = found.map((kinds) => Number([...kinds][0]));
+    const errors = model.getDocumentTopics().flatMap((theta, d) => theta.map((p, k) => Math.abs(p - texts[d].split(' ').filter((w) => w[7] === String(topicOf[k])).length / 60)));
+    runner.assertLessThan(errors.reduce((a, b) => a + b, 0) / errors.length, 0.02, 'Test 15.3: Fitted topic mixes match the planted ones to within 2 points on average');
+    const { theta, spans, known } = model.infer(planted[2].join(' ') + ' zebra');
+    runner.assert(known === 10 && spans.length === 10 && Math.max(...theta) > 0.9, 'Test 15.4: A new text is matched to its topic; unknown words are ignored', '> 0.9', theta);
+    const again = () => { const m = new LDAModel({ numTopics: 4, seed: 11 }); m.setCorpus(corpus); m.initializeAssignments(); for (let i = 0; i < 5; i++) m.sweep(); return m.z.join(''); };
+    runner.assertEqual(again(), again(), 'Test 15.5: The same random start gives the same result');
+    runner.assert(model.infer('zebra 😀').theta.every((p) => Math.abs(p - 1 / 4) < 1e-9), 'Test 15.6: Text with no known words gets the prior, not NaN', 1 / 4, null);
+}
+
+function testWikipediaLDA(runner, corpus) {
+    console.log('\n--- Test Group 16: LDA on the real Wikipedia collection ---\n');
+    const coherence = new Coherence(corpus);
+    const fit = (params, sweeps) => {
+        const model = new LDAModel({ numTopics: 12, alpha: 0.1, beta: 0.05, seed: 1, ...params });
+        model.setCorpus(corpus);
+        model.initializeAssignments();
+        const first = ldaSnapshot(model, corpus, coherence);
+        while (model.sweeps < sweeps) model.sweep();
+        return { model, first, last: ldaSnapshot(model, corpus, coherence) };
+    };
+    const { model, first, last } = fit({}, 200);
+    runner.assertLessThan(last.perplexity, first.perplexity * 0.5, 'Test 16.1: Perplexity at least halves');
+    runner.assert(last.coherence > 0.15 && last.coherence > first.coherence + 0.1, 'Test 16.2: Topics become coherent', '> 0.15', [first.coherence, last.coherence]);
+    while (model.sweeps < 300) model.sweep();
+    runner.assertLessThan(Math.abs(model.calculatePerplexity() / last.perplexity - 1), 0.02, 'Test 16.3: Converged: 100 more sweeps change perplexity by under 2%');
+    const topicWith = (...words) => last.topics.some((t) => words.every((w) => t.top.slice(0, 10).some((x) => x.word === w)));
+    runner.assert(topicWith('album', 'song') && topicWith('season', 'league', 'team') && topicWith('school', 'university'), 'Test 16.4: Finds music, sports and education', true, last.topics.map((t) => t.top[0].word));
+    const recount = new Int32Array(12);
+    for (const k of last.z) recount[k]++;
+    runner.assert(last.topics.every((t, k) => Math.abs(t.share - recount[k] / last.z.length) < 1e-12), 'Test 16.5: Topic shares match the labels sent to the page', true, false);
+    const low = fit({ alpha: 0.01 }, 50).last, high = fit({ alpha: 5 }, 50).last;
+    runner.assert(low.topicsPerDoc < 3 && high.topicsPerDoc > 6, 'Test 16.6: Higher alpha spreads articles over more topics', '< 3, > 6', [low.topicsPerDoc, high.topicsPerDoc]);
+    const narrow = fit({ beta: 0.01 }, 50).last, wide = fit({ beta: 2 }, 50).last;
+    runner.assertGreaterThan(wide.wordsPerTopic, 2 * narrow.wordsPerTopic, 'Test 16.7: Higher beta spreads topics over more words');
+    runner.assertArrayEqual(checkpointSweeps(10), [0, 1, 2, 3, 4, 5, 7, 10], 'Test 16.8: Checkpoints include the start and the end');
+}
+
+function testLSA(runner, corpus) {
+    console.log('\n--- Test Group 17: LSA ---\n');
+    const X = documentWordMatrix(corpus);
+    const { rank, words, docs, singularValues } = truncatedSVD(X, 20);
+    let worstDot = 0, worstResidual = 0;
+    for (let a = 0; a < rank; a++) {
+        for (let b = 0; b <= a; b++) {
+            let dot = 0;
+            for (let w = 0; w < X.numCols; w++) dot += words[w * rank + a] * words[w * rank + b];
+            worstDot = Math.max(worstDot, Math.abs(dot - (a === b ? 1 : 0)));
+        }
+        if (a >= 10) continue;
+        // For a true singular vector u with X^T X u = s^2 u, this difference is zero.
+        const back = new Float64Array(X.numCols);
+        for (let d = 0; d < X.numRows; d++) for (let e = X.rowStart[d]; e < X.rowStart[d + 1]; e++) back[X.columns[e]] += X.values[e] * docs[d * rank + a];
+        const square = singularValues[a] ** 2;
+        let residual = 0;
+        for (let w = 0; w < X.numCols; w++) residual += (back[w] / square - words[w * rank + a]) ** 2;
+        worstResidual = Math.max(worstResidual, Math.sqrt(residual));
+    }
+    runner.assertLessThan(worstDot, 1e-9, 'Test 17.1: Word vectors are orthonormal');
+    runner.assertLessThan(worstResidual, 0.15, 'Test 17.2: The first ten really are singular vectors of the matrix');
+    const tiny = truncatedSVD({ numRows: 2, numCols: 2, rowStart: [0, 2, 4], columns: [0, 1, 0, 1], values: [3, 0, 4, 5] }, 2);
+    runner.assert(Math.abs(tiny.singularValues[0] - Math.sqrt(45)) < 1e-9 && Math.abs(tiny.singularValues[1] - Math.sqrt(5)) < 1e-9, 'Test 17.3: [[3,0],[4,5]] has singular values sqrt(45) and sqrt(5)', [6.708, 2.236], tiny.singularValues);
+    const svd = truncatedSVD(X, 100);
+    const near = (word, dims) => nearestWords(svd, corpus.vocabulary.get(word), { dims, count: 12 }).map((n) => corpus.words[n.index]);
+    runner.assert(near('computer', 100).includes('computing') && near('river', 100).includes('tributary') && near('bank', 100).includes('banking'), 'Test 17.4: Neighbors make sense at 100 dimensions', true, near('computer', 100));
+    runner.assertGreaterThan(nearestWords(svd, corpus.vocabulary.get('computer'), { dims: 5, count: 12 })[11].similarity, 0.99, 'Test 17.5: At 5 dimensions, a dozen words are nearly identical');
+}
+
+function testMetrics(runner) {
+    console.log('\n--- Test Group 18: Measures ---\n');
+    runner.assert(Math.abs(effectiveNumber([0.25, 0.25, 0.25, 0.25]) - 4) < 1e-12 && effectiveNumber([1, 0]) === 1, 'Test 18.1: Effective number of an even split is its size', 4, null);
+    runner.assert(jensenShannon([1, 0], [0, 1]) === 1 && jensenShannon([0.3, 0.7], [0.3, 0.7]) === 0, 'Test 18.2: Jensen-Shannon distance runs from 0 to 1', [1, 0], null);
+    const square = [[0, 0], [3, 0], [3, 4], [0, 4]];
+    const distance = (points) => points.map(([a, b]) => points.map(([c, d]) => Math.hypot(a - c, b - d)));
+    const rebuilt = distance(classicalMDS(distance(square)));
+    runner.assert(distance(square).every((row, i) => row.every((x, j) => Math.abs(x - rebuilt[i][j]) < 1e-9)), 'Test 18.3: The map keeps distances that fit in a plane', distance(square), rebuilt);
+    const corpus = buildCorpus(['ant bee', 'ant bee', 'cow', 'cow dog'], { minDocs: 1, maxDocShare: 1 });
+    const c = new Coherence(corpus);
+    const id = (w) => corpus.vocabulary.get(w);
+    runner.assertBetween(c.of([id('ant'), id('bee')]), 0.999999, 1.000001, 'Test 18.4: Words that always share documents have coherence 1');
+    runner.assertEqual(c.of([id('ant'), id('cow')]), -1, 'Test 18.5: Words that never do have coherence -1');
+}
+
+function testHDBSCAN(runner) {
+    console.log('\n--- Test Group 19: HDBSCAN ---\n');
+    const random = seededRandom(5);
+    const blob = (x, y, n, spread) => Array.from({ length: n }, () => [x + spread * (random() - 0.5), y + spread * (random() - 0.5)]);
+    const points = [...blob(0, 0, 40, 1), ...blob(10, 0, 30, 1), ...blob(0, 10, 20, 1), [50, 50], [-60, 40], [70, -80]];
+    for (const selection of ['eom', 'leaf']) {
+        const { labels, sizes } = sortBySize(hdbscan(points, { minClusterSize: 15, minSamples: 5, selection }));
+        const groups = [labels.slice(0, 40), labels.slice(40, 70), labels.slice(70, 90)];
+        const pure = groups.every((g, i) => g.every((l) => l === i || l === -1));
+        runner.assert(sizes.length === 3 && pure, `Test 19.1 (${selection}): Finds the three clumps, biggest first`, 3, sizes);
+        runner.assertArrayEqual([...labels.slice(90)], [-1, -1, -1], `Test 19.2 (${selection}): Leaves the three stragglers out`);
+    }
+    // One clump made of two: excess of mass may keep it whole, leaf must split it.
+    const nested = [...blob(0, 0, 30, 1), ...blob(2, 0, 30, 1), ...blob(100, 0, 30, 1)];
+    runner.assertEqual(sortBySize(hdbscan(nested, { minClusterSize: 10, minSamples: 5, selection: 'leaf' })).sizes.length, 3, 'Test 19.3: Leaf selection splits neighboring clumps');
+    runner.assert(hdbscan([[0], [1]], { minClusterSize: 5 }).every((l) => l === -1), 'Test 19.4: Too few points: no groups', -1, null);
+}
+
+async function testBertopic(runner, corpus) {
+    console.log('\n--- Test Group 20: BERTopic on the stored embeddings ---\n');
+    const folder = new URL('../demos/topic-modeling/data/', import.meta.url);
+    const info = JSON.parse(await readFile(new URL('embeddings.json', folder), 'utf-8'));
+    const bytes = new Int8Array(await readFile(new URL('embeddings.bin', folder)));
+    const expected = Object.fromEntries(Object.entries(DATASETS).map(([id, d]) => [id, d.documents?.length ?? corpus.numDocs]));
+    runner.assertArrayEqual(info.collections, expected, 'Test 20.1: One embedding per document, in the order of the collections');
+    runner.assertEqual(bytes.length, info.dims * Object.values(expected).reduce((a, b) => a + b, 0), 'Test 20.2: The file has the right size');
+    const rows = normalizeRows(Array.from({ length: corpus.numDocs }, (_, d) => Float64Array.from(bytes.subarray(d * info.dims, (d + 1) * info.dims))));
+    const neighbors = nearestNeighbors(rows, 15);
+    const sample = 1234;
+    const byHand = rows.map((row, j) => [row.reduce((sum, x, i) => sum + x * rows[sample][i], 0), j]).sort((a, b) => b[0] - a[0]).slice(0, 15).map(([, j]) => j);
+    runner.assertArrayEqual(neighbors.knnIndices[sample], byHand, 'Test 20.3: Nearest neighbors match a direct sort');
+    const flat = await umapProject(rows, neighbors, { dims: 5 });
+    const many = describeClusters(corpus, hdbscan(flat, { minClusterSize: 20, minSamples: 5, selection: 'leaf' }), rows, new Coherence(corpus));
+    const { topics, labels } = describeClusters(corpus, hdbscan(flat, { minClusterSize: 40, minSamples: 5, selection: 'leaf' }), rows, new Coherence(corpus));
+    runner.assertBetween(topics.length, 12, 35, 'Test 20.4: A sensible number of topics at the default setting');
+    runner.assert(topics.every((t) => t.size >= 40) && many.topics.length > topics.length, 'Test 20.5: Topics respect the minimum size, and a smaller minimum gives more', true, [topics.length, many.topics.length]);
+    runner.assertGreaterThan(topics.reduce((sum, t) => sum + t.coherence, 0) / topics.length, 0.18, 'Test 20.6: Topics are coherent');
+    runner.assertEqual(labels.filter((l) => l >= 0).length, topics.reduce((sum, t) => sum + t.size, 0), 'Test 20.7: Sizes add up');
+    const small = buildCorpus(['ant ant bee', 'cow bee'], { minDocs: 1, maxDocShare: 1 });
+    const [scores] = classTfidf(small, [0, 1], 2);
+    // ant: tf 2/3, 2 uses overall, 2.5 words per group on average.
+    runner.assert(Math.abs(scores[small.vocabulary.get('ant')] - (2 / 3) * Math.log(1 + 2.5 / 2)) < 1e-12, 'Test 20.8: Class-based TF-IDF matches the formula by hand', (2 / 3) * Math.log(2.25), scores);
+}
+
+/** Drive the real worker script through its messages, as the page does. */
+async function testWorker(runner) {
+    console.log('\n--- Test Group 21: Worker, stopping a run ---\n');
+    const listeners = new Set();
+    globalThis.WorkerGlobalScope = Object;
+    globalThis.self = { postMessage: (message) => { for (const listener of [...listeners]) listener(message); } };
+    await import('../demos/topic-modeling/js/worker.js?as-worker'); // the query makes Node run it again, now as a worker
+    const send = (data) => self.onmessage({ data });
+    const reply = (matches) => new Promise((resolve) => {
+        const listener = (message) => { if (matches(message)) { listeners.delete(listener); resolve(message); } };
+        listeners.add(listener);
+    });
+    const run = (id, method, params, embeddings) => {
+        const done = reply((m) => ['done', 'failed'].includes(m.type) && m.run === id);
+        send({ type: 'run', run: id, method, key: 'news|a', params, embeddings });
+        return done;
+    };
+    const ask = async (id, question) => {
+        const answer = reply((m) => m.type === 'answer' && m.id === id);
+        send({ type: 'ask', id, ...question });
+        return (await answer).answer;
+    };
+
+    const options = { removeStopwords: true, useStemming: false };
+    const { news } = DATASETS;
+    send({ type: 'corpus', key: 'news|a', collection: 'news', texts: news.documents, options });
+    const raw = new Int8Array(await readFile(new URL('../demos/topic-modeling/data/embeddings.bin', import.meta.url)));
+    const embeddings = { dims: 384, data: raw.slice(3000 * 384, 3100 * 384) };
+
+    const cases = [
+        ['lda', { numTopics: 4, alpha: 0.1, beta: 0.05, iterations: 10, seed: 1 }, { numTopics: 7, alpha: 0.1, beta: 0.05, iterations: 10, seed: 1 },
+            { about: 'lda', text: 'The team won the championship' }, (a) => a.theta.length],
+        ['lsa', { dims: 20, tfidf: true }, { dims: 3, tfidf: true }, { about: 'lsa', text: 'The team won the championship', options }, (a) => a.position.length],
+        ['bertopic', { minSize: 5 }, { minSize: 15 }, { about: 'bertopic', embedding: embeddings.data.slice(0, 384) }, (a) => a.similarities.length]
+    ];
+    let id = 0;
+    for (const [method, first, second, question, sizeOf] of cases) {
+        runner.assertEqual((await run(++id, method, first, embeddings)).stopped, false, `Test 21.1 (${method}): A run finishes`);
+        const before = sizeOf(await ask(`q${++id}`, question));
+        const stopped = run(++id, method, second, embeddings);
+        send({ type: 'stop' });
+        runner.assertEqual((await stopped).stopped, true, `Test 21.2 (${method}): A stop request stops the next run`);
+        runner.assertEqual(sizeOf(await ask(`q${++id}`, question)), before, `Test 21.3 (${method}): Questions still go to the model on show`);
+        await run(++id, method, second, embeddings);
+        const after = sizeOf(await ask(`q${++id}`, question));
+        runner.assert(after !== before, `Test 21.4 (${method}): A finished run replaces the model`, `not ${before}`, after);
+    }
+}
+
 async function runTests() {
     console.log('='.repeat(70));
-    console.log('Topic Modeling - LDA Comprehensive Test Suite (Demo 08)');
+    console.log('Topic Modeling Test Suite: LDA, LSA, BERTopic');
     console.log('Testing ALL methods with 50+ rigorous test cases');
     console.log('='.repeat(70));
     console.log();
@@ -522,6 +727,17 @@ async function runTests() {
     // Test prediction after training
     const workflowPred = workflowLDA.predict("machine learning data", 10);
     runner.assertEqual(workflowPred.length, 3, "Test 13.6: Should predict on new document after training");
+
+    await testText(runner);
+    await testRecovery(runner);
+    const wiki = JSON.parse(await readFile(DATASETS.wikipedia.file, 'utf-8')).map((article) => trimArticle(article.text));
+    const corpus = buildCorpus(wiki);
+    testWikipediaLDA(runner, corpus);
+    testLSA(runner, corpus);
+    testMetrics(runner);
+    testHDBSCAN(runner);
+    await testBertopic(runner, corpus);
+    await testWorker(runner);
 
     // Final summary
     const success = runner.printSummary();

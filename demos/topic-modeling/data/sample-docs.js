@@ -1,74 +1,29 @@
 /**
- * Sample datasets for topic modeling
- * Now includes real Wikipedia corpus with 3000 articles
+ * The document collections offered by the demo.
+ * Wikipedia articles are real; the three small sets were written for the demo.
  */
 
-// Wikipedia dataset - loaded dynamically from JSON file
-let wikipediaDataset = null;
-let isLoadingWikipedia = false;
+/** Where an article's closing sections start. Reference and link lists are not about the article's subject. */
+const CLOSING_SECTION = /^(See also|References|External links|Notes|Sources|Further reading|Bibliography|Citations|Footnotes|Notes and references|References and notes)\s*$/m;
 
-/**
- * Load Wikipedia corpus from JSON file
- */
-async function loadWikipediaCorpus() {
-    if (wikipediaDataset) {
-        return wikipediaDataset;
-    }
-
-    if (isLoadingWikipedia) {
-        // Wait for existing load to complete
-        while (isLoadingWikipedia) {
-            await new Promise(resolve => setTimeout(resolve, 100));
-        }
-        return wikipediaDataset;
-    }
-
-    isLoadingWikipedia = true;
-
-    try {
-        const response = await fetch('./data/wikipedia-corpus.json');
-        if (!response.ok) {
-            throw new Error(`Failed to load Wikipedia corpus: ${response.status}`);
-        }
-
-        const articles = await response.json();
-
-        // Transform to the format expected by the LDA model
-        wikipediaDataset = {
-            name: 'Wikipedia Articles (3000 real articles)',
-            description: 'Real Wikipedia articles covering diverse topics from history, science, sports, entertainment, and more',
-            documents: articles.map(article => article.text),
-            titles: articles.map(article => article.title),
-            ids: articles.map(article => article.id)
-        };
-
-        console.log(`Loaded ${wikipediaDataset.documents.length} Wikipedia articles`);
-        return wikipediaDataset;
-    } catch (error) {
-        console.error('Error loading Wikipedia corpus:', error);
-        throw error;
-    } finally {
-        isLoadingWikipedia = false;
-    }
+/** Cut an article at its reference list, unless hardly any text comes before it. */
+export function trimArticle(text) {
+    const cut = text.search(CLOSING_SECTION);
+    return (cut >= 200 ? text.slice(0, cut) : text).trim();
 }
 
 export const DATASETS = {
     wikipedia: {
-        name: 'Wikipedia Articles',
-        description: '3000 real Wikipedia articles',
-        async load() {
-            return await loadWikipediaCorpus();
-        },
-        // Placeholder until loaded
-        documents: []
+        name: 'Wikipedia articles',
+        noun: 'article',
+        note: 'Up to the first 2,000 characters of 3,000 real English Wikipedia articles, without their reference lists.',
+        file: new URL('./wikipedia-corpus.json', import.meta.url)
     },
 
     news: {
-        name: 'News Articles',
-        description: '100 sample news articles across 10 topics',
-        async load() {
-            return this;
-        },
+        name: 'News-style snippets',
+        noun: 'snippet',
+        note: 'Short made-up sentences, written for this demo to cover ten news beats. LDA has little to go on with so few words; compare BERTopic.',
         documents: [
             // Technology (Topic 1)
             "Apple released its latest iPhone model with advanced artificial intelligence features and improved camera technology. The new device includes machine learning capabilities.",
@@ -193,11 +148,9 @@ export const DATASETS = {
     },
 
     scientific: {
-        name: 'Scientific Papers',
-        description: '50 sample scientific abstracts',
-        async load() {
-            return this;
-        },
+        name: 'Science-style snippets',
+        noun: 'snippet',
+        note: 'Short made-up sentences, written for this demo to sound like paper abstracts. LDA has little to go on with so few words; compare BERTopic.',
         documents: [
             // Neuroscience
             "Recent studies in neuroscience reveal how synaptic plasticity underlies learning and memory formation in the hippocampus through long-term potentiation mechanisms.",
@@ -272,11 +225,9 @@ export const DATASETS = {
     },
 
     reviews: {
-        name: 'Product Reviews',
-        description: '75 sample product reviews',
-        async load() {
-            return this;
-        },
+        name: 'Review-style snippets',
+        noun: 'review',
+        note: 'Short made-up product and service reviews, written for this demo.',
         documents: [
             // Positive Electronics Reviews
             "This smartphone exceeded my expectations with its amazing camera quality and long battery life. Highly recommend for photography enthusiasts.",
@@ -379,5 +330,26 @@ export const DATASETS = {
     }
 };
 
-// Export the load function for easy access
-export { loadWikipediaCorpus };
+const loading = new Map(); // id -> promise
+
+/**
+ * Get a collection's texts (and titles, where it has them).
+ * @returns {Promise<{id: string, name: string, noun: string, note: string, documents: string[], titles?: string[]}>}
+ */
+export function loadDataset(id) {
+    if (!loading.has(id)) {
+        const { file, ...dataset } = DATASETS[id];
+        const promise = !file ? Promise.resolve({ id, ...dataset }) : fetch(file).then((response) => {
+            if (!response.ok) throw new Error(`the server answered ${response.status}`);
+            return response.json();
+        }).then((articles) => ({
+            id, ...dataset,
+            documents: articles.map((article) => trimArticle(article.text)),
+            titles: articles.map((article) => article.title),
+            links: articles.map((article) => `https://en.wikipedia.org/?curid=${article.id}`)
+        }));
+        loading.set(id, promise);
+        promise.catch(() => loading.delete(id)); // so that trying again really tries again
+    }
+    return loading.get(id);
+}
