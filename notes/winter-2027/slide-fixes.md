@@ -19,10 +19,18 @@ Breakdown box: "What is 2 + 2?" gives "Why do you ask?" (as on the slide). "I wa
 - "I suppose it wasn't that long ago": 3rd reply is "Do you say you suppose it wasn't that long ago for some special reason?" (slide has "I").
 - Assignment 1 README sample dialogue: "I am feeling sad." never gives "Why do you feel sad?"; "I have to go now." does not end the chat (quit words: bye, goodbye, quit). README also lists "no memory" as an ELIZA trait, which conflicts with Lecture 3.
 
-## Lecture 6 (reported by the tokenization builder; checker verifying)
-- BPE example: first merge is w+e (6), not e+s (5). Counts low 5, lower 2, newest 6, widest 3 make e+s first (9).
-- BERT "unhappiness" is un, ##ha, ##pp, ##iness. T5 cannot write the Chinese example (unknown token).
-- GPT-2 splits "supercalifragilistic..." as ...ist, ice, xp... "antidisestablishmentarianism" is 5-9 tokens, not 10+. GPT-2 has no <s>.
+## Lecture 6 (all verified against the real tokenizers, Python and JS)
+- BPE example: the counts shown make w+e (6) the first merge. Use counts low 5, lower 2, newest 6, widest 3. Then: e+s 9 (tied with s+t); es+t 9; l+o 7 (tied with o+w); lo+w 7; then _+low, _+n, _n+e, _ne+w, _new+est 6 each; _+w, _w+i, _wi+d, _wid+est 3 each; _low+e 2; _lowe+r 2. The slide's three iterations become es (9), est (9), lo (7). Ties go to the pair seen first.
+- "supercalifragilisticexpialidocious", GPT-2: super, cal, if, rag, il, ist, ice, xp, ial, id, ocious (11).
+- "unhappiness": BERT un, ##ha, ##pp, ##iness; GPT-2 un, h, appiness; T5 _un, h, app, iness.
+- BERT "playing" is one token, not play + ##ing.
+- T5 for the "I'm learning about tokenization!" sentence: _I, ', m, _learning, _about, _token, ization, !
+- T5 "这是中文": _ plus one unknown token (IDs 3, 2).
+- "antidisestablishmentarianism": GPT-2 5, BERT 8, T5 9 tokens, not 10+.
+- GPT-2 has neither <s> nor </s>; T5 has </s> but not <s>.
+- OOV code slide prints ['<UNK>', 'the', 'cat', '<UNK>'] because "hello!" keeps its "!".
+- Subword examples are idealized; say so. "running" and "cats" are single tokens in all three. "preprocessing": pre, processing (GPT-2); prep, ##ro, ##ces, ##sing (BERT); _pre, process, ing (T5). "antiestablishment": ant, iest, ablishment / anti, ##est, ##ab, ##lish, ##ment / _anti, est, abl, ish, ment.
+- Demo links: #compare #cost #bpe #vocabulary ?text=
 
 ## Lecture 11
 Checked against the full original Google News vectors:
@@ -45,3 +53,4 @@ Checked against the full original Google News vectors:
 - analogies: built, checked, QC done. NOT committed: waiting for Jeremy on whether word2vec.i8 (30,000 Google News vectors, 8-bit) may be republished; its license could not be confirmed. GloVe is PDDL (public domain) per the gensim-data catalog.
 - transformer: built, checked, QC done, committed. The published 8-bit GPT-2 is coarse (final probabilities off by up to 18 points on presets; about 3 in 10 step-6 squares differ); the page says so. A better 8-bit file (one scale per row, about 126 MB, 96% step-6 agreement in simulation) would have to be made and hosted by us: Jeremy's call.
 - topic-modeling: built, checked, QC done, committed. Lecture 10: link from the LSA similar-words slide and the LDA slide. BERTopic topic count can differ a little by browser; rehearse on the class machine.
+- tokenization: built, checked, QC done, committed. When the Lecture 6 word counts are corrected, remove the preset "The lecture's word list" (demos/tokenization/js/examples.js): it holds the old counts and the first preset holds the new ones.
