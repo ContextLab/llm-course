@@ -1,10 +1,17 @@
 #!/usr/bin/env node
 /**
- * Comprehensive Test Suite for POS Tagging (Demo 10)
- * Run with: node test-pos.mjs
+ * Tests for the part-of-speech tagging demo. They import the demo's own modules and run
+ * both real taggers: the compromise library and the ELECTRA network (30 MB, downloaded once).
+ * Run with: npm run test:pos-tagging
  */
 
 import nlp from 'compromise';
+import * as transformers from '@huggingface/transformers';
+import { analyze, splitWords, ruleEntities, ruleUniversal } from '../demos/pos-tagging/js/text.js';
+import { UNIVERSAL, PENN, RELATIONS, pennToUniversal } from '../demos/pos-tagging/js/tagsets.js';
+import { NeuralParser, loadParserModels, bestTree, wordShape, softmax, PARSER_TOKENIZER } from '../demos/pos-tagging/js/neural-parser.js';
+import { joinLabels } from '../demos/pos-tagging/js/neural-ner.js';
+import { arcLevels, depths } from '../demos/pos-tagging/js/diagrams.js';
 
 class TestRunner {
     constructor() {
@@ -46,78 +53,13 @@ class TestRunner {
     }
 }
 
-// POS Tagger helper functions (extracted from pos-tagger.js for testing)
-const POSTaggerHelpers = {
-    getPrimaryTag(tags) {
-        const priority = [
-            'Noun', 'Verb', 'Adjective', 'Adverb', 'Pronoun',
-            'Preposition', 'Conjunction', 'Determiner', 'Auxiliary',
-            'Modal', 'Participle', 'Gerund', 'Infinitive',
-            'Possessive', 'Negative'
-        ];
+const isValidPOSTag = (tag) => tag in UNIVERSAL;
 
-        for (let tag of priority) {
-            if (tags.includes(tag)) {
-                return tag;
-            }
-        }
-
-        return tags[0] || 'Other';
-    },
-
-    getTagClass(tag) {
-        const classMap = {
-            'Noun': 'noun',
-            'Verb': 'verb',
-            'Adjective': 'adjective',
-            'Adverb': 'adverb',
-            'Pronoun': 'pronoun',
-            'Preposition': 'preposition',
-            'Conjunction': 'conjunction',
-            'Determiner': 'determiner',
-            'Auxiliary': 'auxiliary',
-            'Modal': 'modal',
-            'Participle': 'participle',
-            'Gerund': 'gerund',
-            'Infinitive': 'infinitive',
-            'Possessive': 'possessive',
-            'Negative': 'negative'
-        };
-
-        return classMap[tag] || 'other';
-    }
-};
-
-// Valid POS tags
-const validTags = new Set(['Noun', 'Verb', 'Adjective', 'Adverb', 'Pronoun',
-                          'Preposition', 'Conjunction', 'Determiner', 'Auxiliary',
-                          'Modal', 'Participle', 'Gerund', 'Infinitive',
-                          'Possessive', 'Negative']);
-
-function isValidPOSTag(tag) {
-    return validTags.has(tag);
-}
-
+/** Tag with the demo's rule-based tagger. */
 function analyzePOS(text) {
-    const doc = nlp(text);
-    const json = doc.json()[0];
-    const results = [];
-
-    if (json && json.terms) {
-        json.terms.forEach(term => {
-            const tags = term.tags || [];
-            const word = term.text || '';
-            const primaryTag = POSTaggerHelpers.getPrimaryTag(tags);
-
-            results.push({
-                word: word,
-                tags: tags,
-                primaryTag: primaryTag
-            });
-        });
-    }
-
-    return results;
+    return analyze(text, nlp).flatMap((sentence) => sentence.words).map((word) => ({
+        word: word.text, tags: word.rule?.tags || [], primaryTag: word.rule?.universal
+    }));
 }
 
 async function runTests() {
@@ -129,108 +71,52 @@ async function runTests() {
     const runner = new TestRunner();
 
     // ========================================================================
-    // Test Group 1: POS Tag Validation (5 tests)
+    // Test Group 1: Tagsets
     // ========================================================================
-    console.log('\n--- Test Group 1: POS Tag Validation (5 tests) ---\n');
+    console.log('\n--- Test Group 1: Tagsets ---\n');
 
-    runner.assert(
-        isValidPOSTag('Noun'),
-        "NOUN should be valid tag",
-        true,
-        isValidPOSTag('Noun')
-    );
-
-    runner.assert(
-        isValidPOSTag('Verb'),
-        "VERB should be valid tag",
-        true,
-        isValidPOSTag('Verb')
-    );
-
-    runner.assert(
-        isValidPOSTag('Adjective'),
-        "Adjective should be valid tag",
-        true,
-        isValidPOSTag('Adjective')
-    );
-
-    runner.assert(
-        !isValidPOSTag('INVALID'),
-        "INVALID should not be valid tag",
-        false,
-        isValidPOSTag('INVALID')
-    );
-
-    runner.assertEqual(
-        validTags.size,
-        15,
-        "Should have 15 valid tag types"
-    );
+    for (const tag of ['NOUN', 'VERB', 'ADJ']) runner.assert(isValidPOSTag(tag), `${tag} should be a valid tag`, true, false);
+    runner.assert(!isValidPOSTag('INVALID'), 'INVALID should not be a valid tag', false, true);
+    runner.assertEqual(Object.keys(UNIVERSAL).length, 17, 'There are 17 Universal tags');
+    runner.assert(Object.keys(PENN).every((tag) => pennToUniversal(tag, 'x', 'dep') in UNIVERSAL), 'Every Penn tag converts to a Universal tag');
+    for (const [penn, word, relation, expected] of [
+        ['NN', 'dog', 'nsubj', 'NOUN'], ['NNP', 'Paris', 'dobj', 'PROPN'], ['VBZ', 'is', 'ROOT', 'AUX'], ['VBZ', 'has', 'aux', 'AUX'],
+        ['VBZ', 'has', 'ROOT', 'VERB'], ['MD', 'will', 'aux', 'AUX'], ['IN', 'because', 'mark', 'SCONJ'], ['IN', 'in', 'prep', 'ADP'],
+        ['TO', 'to', 'aux', 'PART'], ['TO', 'to', 'prep', 'ADP'], ['DT', 'this', 'det', 'DET'], ['DT', 'this', 'nsubj', 'PRON'],
+        ['DT', 'the', 'ROOT', 'DET'], ['PRP$', 'her', 'poss', 'PRON'], ['RB', "n't", 'neg', 'PART'], ['NN', 'something', 'dobj', 'PRON'], [',', ',', 'punct', 'PUNCT']
+    ]) runner.assertEqual(pennToUniversal(penn, word, relation), expected, `${penn} "${word}" (${relation}) is ${expected}`);
 
     // ========================================================================
-    // Test Group 2: Helper Function Tests (10 tests)
+    // Test Group 2: compromise labels to Universal tags, and word splitting
     // ========================================================================
-    console.log('\n--- Test Group 2: Helper Function Tests (10 tests) ---\n');
+    console.log('\n--- Test Group 2: Conversion and word splitting ---\n');
 
-    runner.assertEqual(
-        POSTaggerHelpers.getPrimaryTag(['Noun', 'Verb']),
-        'Noun',
-        "getPrimaryTag should prioritize Noun over Verb"
-    );
+    for (const [text, expected] of [
+        ['I saw her duck.', 'PRON VERB PRON NOUN -'],            // pronouns used to be shown as nouns
+        ['She will go to Boston.', 'PRON AUX VERB ADP PROPN -'],
+        ['He wants to sleep.', 'PRON VERB PART VERB -'],
+        ["She doesn't sing.", 'PRON AUX PART VERB -'],
+        ["John's dog barked", 'PROPN PART NOUN VERB']
+    ]) runner.assertEqual(analyzePOS(text).map((r) => r.primaryTag || '-').join(' '), expected, `Rules on "${text}"`);
+    runner.assertEqual(ruleUniversal({ text: 'zzz', tags: [] }), 'X', 'A term without labels is X');
+    for (const [text, expected] of [
+        ["I don't think she's here.", "I do n't think she 's here ."],
+        ["John's well-known $2.50 pie, isn't it?!", "John 's well - known $ 2.50 pie , is n't it ? !"],
+        ['Dr. Smith left the U.S. in 1,999 BC...', 'Dr. Smith left the U.S. in 1,999 BC ...'],
+        ['See https://example.com/a?b=1, or mail a.b@c.org.', 'See https://example.com/a?b=1 , or mail a.b@c.org .'],
+        ['You cannot win \u{1F642}', 'You can not win \u{1F642}'],
+        ['<b>hi</b>', '< b > hi < / b >'],
+        ['   ', '']
+    ]) runner.assertEqual(splitWords(text).map((w) => w.text).join(' '), expected, `Splitting "${text}"`);
+    const tricky = "  She\u2019ll meet Zo\u00EB\n\nat 5pm (maybe). \u65E5\u672C \u{1F642}! It's fine.";
+    const located = analyze(tricky, nlp).flatMap((s) => s.words);
+    runner.assert(located.every((w) => tricky.slice(w.start, w.end) === w.text), 'Word positions match the text');
+    runner.assertEqual(located.map((w) => w.text).join(''), tricky.replace(/\s/g, ''), 'No character is lost');
+    runner.assertEqual(analyze('', nlp).length, 0, 'Empty text gives no sentences');
 
-    runner.assertEqual(
-        POSTaggerHelpers.getPrimaryTag(['Verb', 'Adjective']),
-        'Verb',
-        "getPrimaryTag should prioritize Verb over Adjective"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getPrimaryTag(['Auxiliary', 'Verb']),
-        'Verb',
-        "getPrimaryTag should prioritize Verb over Auxiliary"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getPrimaryTag([]),
-        'Other',
-        "getPrimaryTag should return 'Other' for empty tags"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getTagClass('Noun'),
-        'noun',
-        "getTagClass should return 'noun' for Noun tag"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getTagClass('Verb'),
-        'verb',
-        "getTagClass should return 'verb' for Verb tag"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getTagClass('Adjective'),
-        'adjective',
-        "getTagClass should return 'adjective' for Adjective tag"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getTagClass('Unknown'),
-        'other',
-        "getTagClass should return 'other' for unknown tag"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getPrimaryTag(['Modal', 'Verb']),
-        'Verb',
-        "getPrimaryTag should prioritize Verb over Modal"
-    );
-
-    runner.assertEqual(
-        POSTaggerHelpers.getPrimaryTag(['Determiner', 'Adjective']),
-        'Adjective',
-        "getPrimaryTag should prioritize Adjective over Determiner"
-    );
+    const jordan = 'Jordan flew to Jordan with Michael Jordan.';
+    runner.assertEqual(ruleEntities(jordan, nlp).map((e) => `${jordan.slice(e.start, e.end)}:${e.type}`).join(' '), 'Jordan:PER Jordan:LOC Michael Jordan:PER',
+        'The same word can be a person and a place in one sentence');
 
     // ========================================================================
     // Test Group 3: Noun Detection (8 tests)
@@ -1137,8 +1023,73 @@ async function runTests() {
     );
 
     // Final summary
+    // ========================================================================
+    // Neural tagger and parser
+    // ========================================================================
+    console.log('\n--- Neural tagger and parser ---\n');
+
+    runner.assertEqual(['Paris', "O'Brien", 'USA', 'I', 'dog', "n't", '1961', '1,000', '.', 'iPhone', '3rd'].map(wordShape).join(' '), '0 0 1 1 2 2 3 4 4 4 2', 'Capitalization codes match the ones the network was trained with');
+    runner.assert(Math.abs(softmax([1, 2, 1000]).reduce((a, b) => a + b) - 1) < 1e-9, 'softmax sums to 1');
+
+    // Compare the tree algorithm with trying every possible tree.
+    const isTree = (heads) => heads.slice(1).every((_, i) => { let n = i + 1, steps = 0; while (n > 0 && steps++ < 9) n = heads[n]; return n === 0; });
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let optimal = 0;
+    for (let trial = 0; trial < 200; trial++) {
+        const n = 5;
+        const scores = Array.from({ length: n }, () => Array.from({ length: n }, () => random() * 10));
+        const total = (heads) => heads.slice(1).reduce((sum, h, i) => sum + scores[i + 1][h], 0);
+        let best = -Infinity;
+        for (let code = 0; code < n ** (n - 1); code++) {
+            const heads = [-1];
+            for (let d = 1, c = code; d < n; d++, c = Math.floor(c / n)) heads.push(c % n);
+            if (heads.some((h, d) => h === d) || heads.filter((h) => h === 0).length !== 1 || !isTree(heads)) continue;
+            best = Math.max(best, total(heads));
+        }
+        const found = bestTree(scores);
+        if (isTree(found) && found.filter((h) => h === 0).length === 1 && Math.abs(total(found) - best) < 1e-6) optimal++;
+    }
+    runner.assertEqual(optimal, 200, 'bestTree finds the best single-root tree in 200 random cases');
+
+    runner.assertEqual(arcLevels([1, 2, -1, 2]).join(' '), '1 1 0 1', 'Arcs that do not overlap share a level');
+    runner.assertEqual(arcLevels([2, 2, -1]).join(' '), '2 1 0', 'A wider arc passes over a narrower one');
+    runner.assertEqual(depths([1, 2, -1, 2]).join(' '), '2 1 0 1', 'Tree depth');
+    runner.assertEqual(joinLabels(['B-PER', 'I-PER', 'O', 'B-LOC', 'I-ORG'].map((label) => ({ label, p: 1 }))).map((s) => `${s.first}-${s.last}${s.type}`).join(' '),
+        '0-1PER 3-3LOC 4-4ORG', 'Name labels join into spans');
+
+    const tokenizer = await transformers.AutoTokenizer.from_pretrained(PARSER_TOKENIZER);
+    const parser = new NeuralParser(transformers, tokenizer, await loadParserModels(transformers, { device: 'cpu' }));
+    const parse = async (text) => {
+        const words = splitWords(text);
+        return (await parser.parse(words.map((w) => w.text))).map((r, i) => ({ ...r, text: words[i].text, tag: r.tags[0].tag, universal: pennToUniversal(r.tags[0].tag, words[i].text, r.relation) }));
+    };
+    for (const [text, expected] of [
+        ['I read a book.', 'PRP VBD DT NN .'],
+        ['Please book a table.', 'UH VB DT NN .'],
+        ['I will fast today.', 'PRP MD VB NN .'],
+        ['She runs fast.', 'PRP VBZ RB .'],
+        ['Time flies like an arrow.', 'NN VBZ IN DT NN .'],
+        ['I saw her duck.', 'PRP VBD PRP$ NN .'],
+        ['I saw him duck.', 'PRP VBD PRP VB .'],
+        ['Rose rose early.', 'NNP VBD RB .'], // only the capital letter marks the name
+        ['rose rose early.', 'NN VBD RB .'],
+        ['Elderly people man the boat.', 'JJ NNS VBP DT NN .'],
+        ['The old man the boat.', 'DT JJ NN DT NN .'] // wrong, and the page says so: "man" is the verb
+    ]) runner.assertEqual((await parse(text)).map((w) => w.tag).join(' '), expected, `Network on "${text}"`);
+
+    const key = await parse('The key to the cabinets is on the table.');
+    runner.assertEqual(key.map((w) => `${w.relation}:${w.head < 0 ? 'root' : key[w.head].text}`).join(' '),
+        'det:key nsubj:is prep:key det:cabinets pobj:to ROOT:root prep:is det:table pobj:on punct:is', 'Parse finds "key", not "cabinets", as the subject');
+    runner.assert(key.every((w) => w.relation in RELATIONS && w.tag in PENN && Math.abs(w.tags.reduce((s, t) => s + t.p, 0) - 1) < 1e-5), 'Labels are known and probabilities sum to 1');
+    const long = await parse('supercalifragilisticexpialidocious nonsense '.repeat(150));
+    runner.assert(long.length === 300 && long.every((w, i) => w.head >= -1 && w.head < 300 && w.head !== i), 'A sentence longer than the network can read is parsed in parts');
+    runner.assertEqual((await parse('\u{1F642} \u65E5\u672C \u200B?')).length, splitWords('\u{1F642} \u65E5\u672C \u200B?').length, 'Unknown characters still get a tag each');
+
     const success = runner.printSummary();
-    process.exit(success ? 0 : 1);
+    await parser.network.dispose();
+    await parser.labeler.dispose();
+    process.exitCode = success ? 0 : 1; // process.exit() here would crash ONNX Runtime's threads
 }
 
 runTests().catch(error => {
