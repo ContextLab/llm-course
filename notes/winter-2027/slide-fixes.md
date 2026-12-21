@@ -32,6 +32,9 @@ Breakdown box: "What is 2 + 2?" gives "Why do you ask?" (as on the slide). "I wa
 - Subword examples are idealized; say so. "running" and "cats" are single tokens in all three. "preprocessing": pre, processing (GPT-2); prep, ##ro, ##ces, ##sing (BERT); _pre, process, ing (T5). "antiestablishment": ant, iest, ablishment / anti, ##est, ##ab, ##lish, ##ment / _anti, est, abl, ish, ment.
 - Demo links: #compare #cost #bpe #vocabulary ?text=
 
+## Lecture 8 (sentiment checker verifying)
+- "Neural models handle sarcasm better": in the sentiment demo DistilBERT got 1 of 6 sarcastic sentences, Naive Bayes 2, word lists 0. Soften.
+
 ## Lecture 11
 Checked against the full original Google News vectors:
 - Bias scores with the slide's own formula, sim(man) - sim(woman): programmer +0.036, nurse -0.187 (slide: +0.091, -0.109).
@@ -45,8 +48,15 @@ Checked against the full original Google News vectors:
 - "the robots will bring" token IDs [3206, 2736, 3657, 400] are made up; GPT-2 really gives [1169, 14193, 481, 2222].
 - The transformer demo has step links: #embeddings #attention #heads #feedforward #blocks #prediction #break
 
-## Lectures 18, 19, 21 (reported by the BERT builder; checker verifying)
-- L18: real BERT ranks "flipped" about 131st for "The robot [MASK] pancakes" ("made" is first). It answers "trophy" for both "too big" and "too small".
+## Lectures 18, 19, 21 (verified with 16-bit BERT base)
+Keep the running example "The robot [MASK] pancakes" -> "flipped" (animations use it) but label it an illustration: real BERT ranks "flipped" 73rd (0.10%); "made" is first (30%).
+- "The trophy ... too big/small": BERT base says "trophy" for both (33%, 36%). So "never has to guess" is wrong. The animal/street pair works (street 16%, animal 57%): use it.
+- "She [MASK] the exam": finished 13.9%, took 9.3, passed 9.0, failed 6.8.
+- Teachers pair: "struggling" gives students 48%; "generous" gives parents 49%, teachers 18%.
+- Delivery workers: "boxes" is first for both "large" (9%) and "small" (11%), never lockers.
+- "The [MASK] barked at the mailman": man 14.7, dog 14.2 (no answer on the slide).
+- Correct as shown: barked -> dog (40%), France -> Paris (42%), nurse -> she (85%), doctor -> he (51%, she 32%). L19 and L21 state no BERT predictions.
+- slides/week6/animations/gifs/bertpredictionhead.gif shows "will" at 92% (really 32%); not used in L18-20. Check L15 for the same numbers.
 - Demo links: #sides, #swap, #jobs (18), #models (19), #steps (21).
 
 ## Demo status notes
@@ -55,3 +65,4 @@ Checked against the full original Google News vectors:
 - topic-modeling: built, checked, QC done, committed. Lecture 10: link from the LSA similar-words slide and the LDA slide. BERTopic topic count can differ a little by browser; rehearse on the class machine.
 - tokenization: built, checked, QC done, committed. When the Lecture 6 word counts are corrected, remove the preset "The lecture's word list" (demos/tokenization/js/examples.js): it holds the old counts and the first preset holds the new ones.
 - pos-tagging: built, checked, QC done, committed. Lecture 8 can link to `?text=...&view=structure`. Its 30 MB model is one person's Hugging Face repository (MIT, revision pinned); a lab-owned copy would be safer: Jeremy's call.
+- bert-mlm: built, checked, QC done, committed.

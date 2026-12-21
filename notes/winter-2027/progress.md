@@ -14,9 +14,9 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 | topic-modeling | yes | yes | yes |
 | tokenization | yes | yes | yes |
 | pos-tagging | yes | yes | yes |
-| bert-mlm | yes | running | |
-| embeddings, sentiment, chatbot-evolution, rag, attention, gpt-playground, semantic-search | running | | |
-| embeddings-comparison | | | |
+| bert-mlm | yes | yes | yes |
+| sentiment | yes | running | |
+| embeddings, chatbot-evolution, rag, attention, gpt-playground, semantic-search, embeddings-comparison | running | | |
 | llm-geometry (external, https://context-lab.com/llm-geometry/) | link from hub, outline, lectures | | |
 
 ## Then
