@@ -477,7 +477,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Big ideas summary; what comes next: reasoning models, multimodal, longer contexts, agentic AI, efficient architectures
 - Open questions in language and intelligence
 - Last day of classes
-- **📝 Final Project Due (Mar 8, 11:59 PM EST)** - [Assignment Page](https://contextlab.github.io/llm-course/assignments/final-project/) (all materials submitted before presentations)
+- **📝 Final Project Due (Mar 8, 11:59 PM EST)** - [Assignment Page](https://contextlab.github.io/llm-course/assignments/final-project/) (present in class; final versions of all materials due that night)
 
 ---
 

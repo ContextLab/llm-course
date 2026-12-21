@@ -20,13 +20,13 @@ Winter 2027
 
 <div class="important-box" data-title="Final Project Due: March 8, 11:59 PM EST">
 
-All final project materials must be submitted **before** today's presentations. Please ensure your notebook, video, and any supplementary materials are uploaded to your GitHub Classroom repository.
+You'll present **in class today**. The final versions of everything (notebook, writeup, video link, and any supplementary materials) are due in your GitHub Classroom repository by **11:59 PM tonight**.
 
 </div>
 
 <div class="note-box" data-title="Schedule for today">
 
-1. **Project presentations** (~5 minutes each + Q&A)
+1. **Project presentations** (8-10 minutes each + brief Q&A)
 2. **Course wrap-up** and reflections
 3. **What comes next** in language and AI
 
@@ -40,10 +40,10 @@ All final project materials must be submitted **before** today's presentations. 
 
 | Section | Time | Content |
 |---------|------|---------|
-| Problem statement | ~1 min | What question did you investigate? |
-| Approach | ~1.5 min | What methods, models, or tools did you use? |
-| Results | ~1.5 min | What did you find? Show key figures or outputs. |
-| Reflection | ~1 min | What worked? What surprised you? What would you do differently? |
+| Problem statement | 1-2 min | What question did you investigate? |
+| Approach | 2-3 min | What methods, models, or tools did you use? |
+| Results | 3-4 min | What did you find? Show key figures or outputs. |
+| Reflection | 1 min | What worked? What surprised you? What would you do differently? |
 
 </div>
 
@@ -52,7 +52,7 @@ All final project materials must be submitted **before** today's presentations. 
 - **Show, don't tell**: Demos and visualizations are more compelling than bullet points
 - **Be honest**: Negative results and failed approaches are valuable and interesting
 - **Connect to course themes**: How does your project relate to concepts we covered?
-- **Keep it concise**: 5 minutes goes fast -- practice timing beforehand
+- **Keep it concise**: 10 minutes goes fast -- practice timing beforehand
 
 </div>
 
@@ -64,11 +64,11 @@ All final project materials must be submitted **before** today's presentations. 
 
 | Criterion | Weight | What we are looking for |
 |-----------|--------|------------------------|
-| **Technical depth** | 30% | Meaningful engagement with LLM concepts from the course |
-| **Implementation** | 25% | Working code, clear methodology, reproducibility |
-| **Creativity** | 20% | Original approach, interesting question, novel application |
+| **Implementation** | 45% | Well-documented, reproducible, working code that shows mastery of course concepts |
+| **Results and analysis** | 25% | Rigorous experiments, meaningful insights, thoughtful limitations |
 | **Presentation** | 15% | Clear communication, good visuals, within time limit |
-| **Reflection** | 10% | Thoughtful analysis of results, limitations, and lessons learned |
+| **Writeup** | 10% | Clear and well organized, with key findings and takeaways |
+| **Teamwork** | 5% | Everyone contributes and participates |
 
 </div>
 
