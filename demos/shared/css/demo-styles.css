@@ -726,3 +726,35 @@ pre code {
 body:has(.demo-nav) {
     padding-top: 70px;
 }
+
+/* ============================================
+   Model status (js/model-loader.js) and "Try this" guide
+   ============================================ */
+
+.model-status { margin: var(--spacing-md) 0; }
+.model-status:empty { display: none; }
+
+.model-status-text { font-size: 0.95rem; color: var(--text-secondary); }
+.model-status[data-state="ready"] .model-status-text { color: var(--text-primary); }
+.model-status[data-state="ready"] .model-status-text::before { content: "✓ "; color: var(--success-color); }
+.model-status[data-state="error"] .model-status-text { color: var(--error-color); }
+
+.model-status progress {
+    width: 100%;
+    height: 8px;
+    margin-top: var(--spacing-sm);
+    accent-color: var(--primary-light);
+}
+
+.demo-guide {
+    margin: var(--spacing-lg) 0;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background: var(--surface-color);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.demo-guide summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+.demo-guide ol { margin: var(--spacing-md) 0 0; padding-left: 1.5rem; }
+.demo-guide li { margin-bottom: var(--spacing-sm); color: var(--text-secondary); line-height: 1.6; }
+.demo-guide li strong { color: var(--text-primary); }

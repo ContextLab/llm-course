@@ -78,7 +78,33 @@ Grades will be based on the following components:
 
 Students may work together on all of the assignments, unless otherwise noted in class or in the assignment instructions. However, **each student must submit their own problem set and indicate who they worked with**. Final projects will (typically) be completed in groups of 2--3 students, with the entire group turning in the same project (and receiving the same grade for it).
 
-Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–82), C+ (77–79), C (73–76), C- (70–72), D (60–69), E (0–59). All grades will be rounded to the nearest integer (e.g., a 92.5 average will result in a final grade of "A", whereas a 92.4999 average will result in a final grade of "A-"). Out of fairness to all students in the course, there will be no "negotiations" about grading-- e.g., your grade will be determined solely by the numerical average of your assignment scores.
+**Grading scale:** A (93 and up), A- (90 to below 93), B+ (87 to below 90), B (83 to below 87), B- (80 to below 83), C+ (77 to below 80), C (73 to below 77), C- (70 to below 73), D (60 to below 70), E (below 60).
+
+Grades are **not** rounded. If your average is lower than a cutoff by any amount, you receive the next grade down: an 89.999999 is a B+, and a 90.000000 is an A-.
+
+Out of fairness to all students in the course, there are no negotiations about grades. Once the final grade for an assignment is in (including any regrade; see below), that is your grade for that assignment, with no exceptions.
+
+### How Your Work Is Graded
+
+1. **I look first.** My first step is always to look over your assignment myself and take notes on my general impressions and anything I feel is important to jot down.
+2. **Then AI grades it, using a rubric I constructed.** This produces a comprehensive auto-graded report. The AI does **not** see my initial notes. The rubric for each assignment will be shared with you, but I also include additional hidden checks and tests, so that it isn't possible to fit your work solely to the rubric without understanding the material. I use AI here because it lets me give you rapid feedback, and much more comprehensive feedback than I could feasibly give on my own. It also gives you practice understanding what AI can and can't evaluate well.
+3. **Then I review the report.** I take additional notes on the auto-graded report and adjust it as I feel is appropriate. You receive a compiled packet with:
+   - your evaluation (grade) for the assignment
+   - my notes
+   - the AI-generated feedback, with additional clarifications and notes from me. These are usually handwritten on the PDF, but they will always be marked.
+
+### Regrades
+
+You may resubmit any assignment **once** for a regrade. Include a brief summary or bulleted list explaining what you changed. The hidden checks and tests may change between rounds, for better *or* worse. Choose one of two tracks:
+
+- **Fast option (auto-regrade):** a repeat of the initial process, with AI-generated feedback plus my notes.
+- **Slow option (manual regrade):** I do my own manual checks.
+
+In either case, the regrade is final.
+
+### If something looks wrong
+
+If you feel that any aspect of a grading report (manual or automatic) is inaccurate, bring it to my attention by email, on Discord, or in office hours, and I will look it over manually.
 
 ### Late Policy
 
@@ -92,12 +118,27 @@ I strongly encourage you to submit your assignments _before_ the last possible m
 
 Students are expected to adhere to Dartmouth's Academic Honor Principle. You are encouraged to collaborate and discuss ideas with classmates, but all submitted work must be your own (aside from the final projects, which will be completed in small groups). If you're unsure about what constitutes a violation, please ask for clarification.
 
-## Use of Generative AI
+## AI Policy
 
-Given that this is a course about the technologies used to _make_ modern generative AIs like ChatGPT, Claude, Llama, Gemini, etc., you will be using these models extensively in class and in your assignments. There are just two "rules" about using GenAI:
+This is a course about the technologies behind modern AI, so you can (and are expected to) use AI in your work. These rules apply to everything you turn in:
 
-- Most importantly, **you** are responsible for the content of your assignments, whether written by you "from scratch" or with the help of a GenAI agent.
-- Second, you are bound by the Academic Honor Principle to acknowledge any use of GenAI in your work. This can be done by either using a brief comment in your code, by explicitly citing the tools you use, or by adding a note to the relevant section(s) of your assignment. Each situation is unique, but you need to make it clear exactly what work is your own vs. produced by GenAI. You must also include a chat history (including any prompts you used) as an addendum to your assignment(s).
+- **Disclose what AI did.** You **must** indicate what you did versus what AI did, by including an *AI disclaimer statement* with each submission. When in doubt, disclose.
+- **You are responsible for what you submit**, no matter who (or what) generated it.
+- **You must look over everything you submit *before* you turn it in.**
+- **You must understand what you submit.** If you turn in content that you don't understand and can't walk through in class or in my office hours, you are in violation of this policy.
+- **Some parts are yours alone.** Where an assignment says not to use AI (for example, the written reflection in Assignment 1), that instruction takes precedence.
+
+At my discretion, violating this policy may result in points off or a zero on the assignment, and/or referral to the Committee on Standards.
+
+You do not need to submit your chat histories.
+
+An AI disclaimer statement can be short. For example: *"I designed the experiments, chose the datasets, and wrote the discussion. Claude wrote the plotting code and a first draft of the data loader, which I tested and edited. I have reviewed everything in this submission."*
+
+### AI disclaimer for the course materials
+
+- The content and ideas in this course are all mine.
+- The implementation is (mostly) Claude's, with heavy guidance from me, and manual edits from me where needed. The commit messages have the details.
+- All source materials, and their full development history, are [on GitHub](https://github.com/ContextLab/llm-course).
 
 ## Scheduling Conflicts
 
