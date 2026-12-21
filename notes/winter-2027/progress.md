@@ -10,13 +10,14 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 |-|-|-|-|
 | eliza | yes | yes | yes |
 | transformer | yes | yes | yes |
-| analogies | yes | yes | waiting on the Word2Vec license decision |
+| analogies | yes | yes | yes |
 | topic-modeling | yes | yes | yes |
 | tokenization | yes | yes | yes |
 | pos-tagging | yes | yes | yes |
 | bert-mlm | yes | yes | yes |
-| sentiment | yes | running | |
-| embeddings, chatbot-evolution, rag, attention, gpt-playground, semantic-search, embeddings-comparison | running | | |
+| embeddings, sentiment | yes | yes | yes |
+| chatbot-evolution, rag, semantic-search, attention | yes | running | |
+| gpt-playground, embeddings-comparison | running | | |
 | llm-geometry (external, https://context-lab.com/llm-geometry/) | link from hub, outline, lectures | | |
 
 ## Then
@@ -24,5 +25,7 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Slides: add demo links in the existing style, recompile all decks, look at every changed slide.
 - Slide corrections reported by agents, to verify: L15 "Making a prediction" (92% and 20% cannot both hold); L11 bias scores and analogy answers; L3 memory example ("thinking a lot about my family" is not saved to memory; use "my job"); L2 sample chat.
 - Re-export slides/week1/xhour_eliza_demo.html. Rubric PDF in the final project repo says March 9, 2026 (no source file found).
-- CI: test:rag failure is ignored in test-demos.yml; remove that once fixed.
+- CI: test:rag masking removed by the RAG builder (crash was an endless chunking loop when overlap >= chunk size). RAG card on demos/index.html should say 60 articles and link Lecture 17 (week5).
+- scripts/audit-alice-patterns.py is obsolete; AGENTS.md may name removed files; .github/workflows/deploy-demos.yml has old demo paths.
+- demos/README.md links to old numbered folders (11-, 13-, 14-, 15-) that do not exist.
 - PR #60 (outside link with a tracking parameter): Jeremy's call.

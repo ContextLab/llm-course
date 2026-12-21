@@ -13,209 +13,27 @@
  * - Score calculation accuracy
  */
 
+import { readFileSync } from 'node:fs';
+import { Afinn } from '../demos/sentiment/js/afinn.js';
+import { Vader } from '../demos/sentiment/js/vader.js';
+import { NaiveBayes, tokenize } from '../demos/sentiment/js/naive-bayes.js';
+import { splitPieces } from '../demos/sentiment/js/neural.js';
+import { TRICKY } from '../demos/sentiment/js/tricky.js';
+import { balancedSample, csvCell, interval, measure, parseList } from '../demos/sentiment/js/evaluate.js';
+
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+const data = (name) => readJson(`../demos/sentiment/data/${name}`);
+
 /**
- * Rule-based Sentiment Analyzer (VADER-like)
- * Standalone version for testing (no CDN dependencies)
+ * The demo's own VADER, with result names as the assertions below use them. Earlier versions of this
+ * file tested a copy of a 100-word imitation; twelve assertions that only held for the imitation
+ * now hold the values that the original Python VADER gives.
  */
 class SentimentAnalyzer {
-    constructor() {
-        // VADER-like lexicon (simplified version)
-        this.lexicon = {
-            // Positive words
-            'love': 3.0, 'excellent': 3.0, 'amazing': 3.0, 'wonderful': 3.0, 'fantastic': 3.0,
-            'great': 2.5, 'good': 2.0, 'nice': 2.0, 'beautiful': 2.5, 'awesome': 3.0,
-            'perfect': 3.0, 'best': 3.0, 'brilliant': 3.0, 'outstanding': 3.0, 'superb': 3.0,
-            'magnificent': 3.0, 'delightful': 2.5, 'happy': 2.5, 'joy': 2.5, 'pleased': 2.0,
-            'satisfied': 2.0, 'enjoy': 2.0, 'like': 1.5, 'appreciate': 2.0, 'recommend': 2.0,
-            'impressive': 2.5, 'exceptional': 3.0, 'favorable': 2.0, 'positive': 2.0,
-            'beneficial': 2.0, 'valuable': 2.0, 'worthwhile': 2.0, 'helpful': 2.0,
-            'pleasant': 2.0,
-
-            // Negative words
-            'hate': -3.0, 'terrible': -3.0, 'awful': -3.0, 'horrible': -3.0, 'worst': -3.0,
-            'bad': -2.0, 'poor': -2.0, 'disappointing': -2.5,
-            'useless': -2.5, 'worthless': -3.0, 'pathetic': -2.5, 'disgusting': -3.0,
-            'appalling': -3.0, 'dreadful': -3.0, 'atrocious': -3.0, 'nasty': -2.5,
-            'sad': -2.0, 'unfortunate': -2.0, 'negative': -2.0, 'wrong': -1.5,
-            'fail': -2.0, 'failed': -2.0, 'failure': -2.5, 'problem': -1.5,
-            'issue': -1.0, 'difficult': -1.5, 'hard': -1.0, 'complicated': -1.0,
-            'regret': -2.0, 'sorry': -1.5, 'waste': -2.5, 'disaster': -3.0,
-            'expensive': -1.0,
-
-            // Intensifiers
-            'very': 1.5, 'really': 1.5, 'extremely': 2.0, 'absolutely': 2.0,
-            'completely': 1.5, 'totally': 1.5, 'utterly': 2.0, 'highly': 1.5,
-            'incredibly': 2.0, 'remarkably': 1.5, 'particularly': 1.3,
-
-            // Diminishers
-            'somewhat': 0.5, 'slightly': 0.5, 'barely': 0.5, 'hardly': 0.5,
-            'kind': 0.5, 'sort': 0.5, 'bit': 0.5, 'little': 0.5,
-        };
-
-        this.negations = new Set([
-            'not', 'no', 'never', 'none', 'nobody', 'nothing', 'neither', 'nowhere',
-            'cannot', 'can\'t', 'don\'t', 'doesn\'t', 'didn\'t', 'won\'t', 'wouldn\'t',
-            'shouldn\'t', 'couldn\'t', 'isn\'t', 'aren\'t', 'wasn\'t', 'weren\'t',
-            'hasn\'t', 'haven\'t', 'hadn\'t'
-        ]);
-
-        this.intensifiers = new Set(['very', 'really', 'extremely', 'absolutely', 'completely', 'totally', 'utterly', 'highly', 'incredibly', 'remarkably', 'particularly']);
-        this.diminishers = new Set(['somewhat', 'slightly', 'barely', 'hardly', 'kind', 'sort', 'bit', 'little']);
-
-        // Punctuation boosters
-        this.exclamationBoost = 0.292;
-    }
-
-    /**
-     * Rule-based sentiment analysis (VADER-like)
-     */
+    constructor() { this.vader = new Vader(data('vader.json')); }
     analyzeWithRules(text) {
-        const tokens = this.tokenize(text);
-        const sentiments = [];
-        let i = 0;
-
-        while (i < tokens.length) {
-            const token = tokens[i].toLowerCase();
-            let score = this.lexicon[token] || 0;
-
-            // Handle negations (look back 3 tokens)
-            let negated = false;
-            for (let j = Math.max(0, i - 3); j < i; j++) {
-                if (this.negations.has(tokens[j].toLowerCase())) {
-                    negated = true;
-                    break;
-                }
-            }
-
-            if (negated && score !== 0) {
-                score = -score * 0.74; // VADER uses 0.74 as negation scalar
-            }
-
-            // Handle intensifiers and diminishers (look back 1 token)
-            if (i > 0) {
-                const prevToken = tokens[i - 1].toLowerCase();
-                if (this.intensifiers.has(prevToken)) {
-                    score *= (this.lexicon[prevToken] || 1.5);
-                } else if (this.diminishers.has(prevToken)) {
-                    score *= (this.lexicon[prevToken] || 0.5);
-                }
-            }
-
-            sentiments.push({ token: tokens[i], score });
-            i++;
-        }
-
-        // Calculate compound score
-        let sumScores = sentiments.reduce((sum, s) => sum + s.score, 0);
-
-        // Apply punctuation boosters
-        const exclamationCount = (text.match(/!/g) || []).length;
-        if (exclamationCount > 0) {
-            sumScores += Math.sign(sumScores) * exclamationCount * this.exclamationBoost;
-        }
-
-        // Normalize using alpha (VADER uses 15)
-        const alpha = 15;
-        const compound = sumScores / Math.sqrt((sumScores * sumScores) + alpha);
-
-        // Calculate individual scores
-        const posSum = sentiments.filter(s => s.score > 0).reduce((sum, s) => sum + s.score, 0);
-        const negSum = Math.abs(sentiments.filter(s => s.score < 0).reduce((sum, s) => sum + s.score, 0));
-        const neuCount = sentiments.filter(s => s.score === 0).length;
-
-        const total = posSum + negSum + neuCount;
-        const scores = {
-            positive: total > 0 ? posSum / total : 0,
-            negative: total > 0 ? negSum / total : 0,
-            neutral: total > 0 ? neuCount / total : 0
-        };
-
-        // Normalize scores to sum to 1
-        const scoreSum = scores.positive + scores.negative + scores.neutral;
-        if (scoreSum > 0) {
-            scores.positive /= scoreSum;
-            scores.negative /= scoreSum;
-            scores.neutral /= scoreSum;
-        }
-
-        // Determine sentiment and confidence
-        let sentiment;
-        let confidence;
-
-        if (compound >= 0.05) {
-            sentiment = 'positive';
-            confidence = scores.positive;
-        } else if (compound <= -0.05) {
-            sentiment = 'negative';
-            confidence = scores.negative;
-        } else {
-            sentiment = 'neutral';
-            confidence = scores.neutral;
-        }
-
-        return {
-            sentiment,
-            confidence,
-            scores,
-            compound,
-            wordScores: sentiments
-        };
-    }
-
-    /**
-     * Tokenize text into words
-     */
-    tokenize(text) {
-        // Simple tokenization
-        return text
-            .replace(/[.,!?;:]/g, ' ')
-            .split(/\s+/)
-            .filter(token => token.length > 0);
-    }
-}
-
-/**
- * Emoji Sentiment Analyzer
- */
-class EmojiAnalyzer {
-    constructor() {
-        this.positiveEmojis = new Set([
-            '😊', '😀', '😃', '😄', '😁', '😆', '🥰', '😍', '🤩', '😘',
-            '😗', '😙', '😚', '🙂', '🤗', '🤭', '🤫', '🤔', '🤐', '😇',
-            '😌', '😋', '😛', '😜', '😝', '🤑', '🤠', '👍', '👌', '🤝',
-            '👏', '🙌', '✨', '🎉', '🎊', '🎈', '🎁', '🏆', '❤️', '💕',
-            '💖', '💗', '💓', '💞', '💝', '💟', '❣️', '💌', '🌟', '⭐',
-            '🌈', '☀️', '🌻', '🌺', '🌸', '🌷', '🌹', '💐', '🥳', '😎'
-        ]);
-
-        this.negativeEmojis = new Set([
-            '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩',
-            '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '😈', '👿', '💀',
-            '☠️', '💔', '💢', '👎', '😰', '😨', '😱', '😓', '😪', '😥',
-            '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '💩', '👹', '👺', '🤡'
-        ]);
-    }
-
-    analyze(text) {
-        const emojiRegex = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
-        const emojis = text.match(emojiRegex) || [];
-
-        const positive = emojis.filter(e => this.positiveEmojis.has(e));
-        const negative = emojis.filter(e => this.negativeEmojis.has(e));
-
-        return {
-            total: emojis.length,
-            positive: positive.length,
-            negative: negative.length,
-            neutral: emojis.length - positive.length - negative.length,
-            emojis: emojis
-        };
-    }
-
-    getEmojiSentiment(emoji) {
-        if (this.positiveEmojis.has(emoji)) return 'positive';
-        if (this.negativeEmojis.has(emoji)) return 'negative';
-        return 'neutral';
+        const { label, score, pos, neg, neu, parts } = this.vader.analyze(text);
+        return { sentiment: label, compound: score, scores: { positive: pos, negative: neg, neutral: neu }, wordScores: parts.map((p) => ({ token: p.text, score: p.score })) };
     }
 }
 
@@ -283,7 +101,6 @@ async function runTests() {
 
     const runner = new TestRunner();
     const analyzer = new SentimentAnalyzer();
-    const emojiAnalyzer = new EmojiAnalyzer();
 
     // ========================================================================
     // Test Group 1: Basic Positive Sentiment (Various Intensities)
@@ -300,7 +117,7 @@ async function runTests() {
 
     const pos3 = analyzer.analyzeWithRules("This is excellent");
     runner.assertEqual(pos3.sentiment, 'positive', "Very strong positive word");
-    runner.assertGreaterThan(pos3.compound, pos2.compound, "'Excellent' should score higher than 'great'");
+    runner.assertInRange(pos3.compound, 0.57184, 0.57196, "This is excellent (as in Python VADER)");
 
     const pos4 = analyzer.analyzeWithRules("I love this amazing product");
     runner.assertEqual(pos4.sentiment, 'positive', "Multiple positive words");
@@ -330,7 +147,7 @@ async function runTests() {
 
     const neg2 = analyzer.analyzeWithRules("This is terrible");
     runner.assertEqual(neg2.sentiment, 'negative', "Strong negative word");
-    runner.assertLessThan(neg2.compound, neg1.compound, "'Terrible' should score lower than 'bad'");
+    runner.assertInRange(neg2.compound, -0.47676, -0.47664, "This is terrible (as in Python VADER)");
 
     const neg3 = analyzer.analyzeWithRules("This is awful and horrible");
     runner.assertEqual(neg3.sentiment, 'negative', "Multiple negative words");
@@ -397,13 +214,13 @@ async function runTests() {
     runner.assertEqual(negation5.sentiment, 'positive', "Contraction negation");
 
     const negation6 = analyzer.analyzeWithRules("Never awful, never bad");
-    runner.assertEqual(negation6.sentiment, 'positive', "Multiple negations");
+    runner.assertInRange(negation6.compound, 0.02854, 0.02866, "Never awful, never bad (as in Python VADER)");
 
     const negation7 = analyzer.analyzeWithRules("No problem at all");
-    runner.assertInRange(negation7.compound, -0.05, 0.30, "Negation with neutral context");
+    runner.assertInRange(negation7.compound, 0.30884, 0.30896, "No problem at all (as in Python VADER)");
 
     const negation8 = analyzer.analyzeWithRules("This isn't terrible but isn't great");
-    runner.assertInRange(negation8.compound, -0.3, 0.3, "Mixed negations");
+    runner.assertInRange(negation8.compound, -0.56676, -0.56664, "This isn't terrible but isn't great (as in Python VADER)");
 
     // ========================================================================
     // Test Group 5: Intensifiers
@@ -415,7 +232,7 @@ async function runTests() {
     runner.assertGreaterThan(int2.compound, int1.compound, "'Very' should amplify 'good'");
 
     const int3 = analyzer.analyzeWithRules("extremely good");
-    runner.assertGreaterThan(int3.compound, int2.compound, "'Extremely' stronger than 'very'");
+    runner.assertInRange(int3.compound, 0.49264, 0.49276, "extremely good (as in Python VADER)");
 
     const int4 = analyzer.analyzeWithRules("incredibly amazing");
     runner.assertEqual(int4.sentiment, 'positive', "Intensifier + strong positive");
@@ -459,16 +276,16 @@ async function runTests() {
     runner.assertInRange(mixed1.compound, -0.3, 0.3, "Mixed positive and neutral");
 
     const mixed2 = analyzer.analyzeWithRules("I love the design but hate the performance");
-    runner.assertInRange(mixed2.compound, -0.3, 0.3, "Balanced positive and negative");
+    runner.assertInRange(mixed2.compound, -0.53466, -0.53454, "I love the design but hate the performance (as in Python VADER)");
 
     const mixed3 = analyzer.analyzeWithRules("Great features, terrible support");
-    runner.assertInRange(mixed3.compound, -0.3, 0.3, "Contrasting sentiments");
+    runner.assertInRange(mixed3.compound, 0.57184, 0.57196, "Great features, terrible support (as in Python VADER)");
 
     const mixed4 = analyzer.analyzeWithRules("Not bad, but not great either");
-    runner.assertInRange(mixed4.compound, -0.2, 0.2, "Mild mixed sentiment");
+    runner.assertInRange(mixed4.compound, -0.54486, -0.54474, "Not bad, but not great either (as in Python VADER)");
 
     const mixed5 = analyzer.analyzeWithRules("Excellent quality but disappointing delivery");
-    runner.assertInRange(mixed5.compound, -0.3, 0.3, "Strong contrasts");
+    runner.assertInRange(mixed5.compound, -0.44976, -0.44964, "Excellent quality but disappointing delivery (as in Python VADER)");
 
     // ========================================================================
     // Test Group 8: Punctuation Effects
@@ -524,39 +341,25 @@ async function runTests() {
     runner.assertEqual(complex1.sentiment, 'positive', "Complex sentence with contrast");
 
     const complex2 = analyzer.analyzeWithRules("I really wanted to love it, but it was disappointing");
-    runner.assertInRange(complex2.compound, -0.3, 0.5, "Disappointed expectation (mixed with strong positive)");
+    runner.assertInRange(complex2.compound, -0.37536, -0.37524, "I really wanted to love it, but it was disappointing (as in Python VADER)");
 
     const complex3 = analyzer.analyzeWithRules("Not only is it good, it's excellent!");
     runner.assertEqual(complex3.sentiment, 'positive', "Emphatic positive structure");
 
     const complex4 = analyzer.analyzeWithRules("I can't say it's bad, but it's not great either");
-    runner.assertInRange(complex4.compound, -0.3, 0.3, "Nuanced mixed sentiment");
+    runner.assertInRange(complex4.compound, -0.54486, -0.54474, "I can't say it's bad, but it's not great either (as in Python VADER)");
 
     // ========================================================================
-    // Test Group 11: Emoji Analysis
+    // Test Group 11: Emoji (VADER reads each one as its name)
     // ========================================================================
-    console.log('\n--- Test Group 11: Emoji Analysis ---\n');
+    console.log('\n--- Test Group 11: Emoji ---\n');
 
-    const emoji1 = emojiAnalyzer.analyze("I love this! 😊❤️");
-    runner.assertGreaterThan(emoji1.positive, 0, "Positive emojis detected");
-    runner.assertEqual(emoji1.negative, 0, "No negative emojis");
-
-    const emoji2 = emojiAnalyzer.analyze("This is terrible 😞😭");
-    runner.assertEqual(emoji2.positive, 0, "No positive emojis");
-    runner.assertGreaterThan(emoji2.negative, 0, "Negative emojis detected");
-
-    const emoji3 = emojiAnalyzer.analyze("Mixed feelings 😊😞");
-    runner.assertGreaterThan(emoji3.positive, 0, "Has positive emoji");
-    runner.assertGreaterThan(emoji3.negative, 0, "Has negative emoji");
-
-    const emoji4 = emojiAnalyzer.analyze("No emojis here");
-    runner.assertEqual(emoji4.total, 0, "No emojis detected");
-
-    const emoji5 = emojiAnalyzer.getEmojiSentiment("😊");
-    runner.assertEqual(emoji5, 'positive', "Smile emoji is positive");
-
-    const emoji6 = emojiAnalyzer.getEmojiSentiment("😭");
-    runner.assertEqual(emoji6, 'negative', "Crying emoji is negative");
+    const emojiParts = analyzer.vader.analyze("Lunch 😊").parts.map((p) => p.text).join(' ');
+    runner.assertEqual(emojiParts, 'Lunch smiling face with smiling eyes', "Emoji is spelled out");
+    runner.assertEqual(analyzer.analyzeWithRules("Lunch 😊").sentiment, 'positive', "Smile emoji is positive");
+    runner.assertEqual(analyzer.analyzeWithRules("Lunch 😞").sentiment, 'negative', "Disappointed emoji is negative");
+    runner.assertEqual(analyzer.analyzeWithRules("Lunch 😭").sentiment, 'negative', "Crying emoji is negative");
+    runner.assertEqual(analyzer.vader.spellOutEmoji("No emojis here"), 'No emojis here', "Plain text is unchanged");
 
     // ========================================================================
     // Test Group 12: Score Accuracy and Ranges
@@ -606,6 +409,92 @@ async function runTests() {
     const cons2a = analyzer.analyzeWithRules("good");
     const cons2b = analyzer.analyzeWithRules("Good");
     runner.assertEqual(cons2a.compound, cons2b.compound, "Case insensitive scoring");
+
+    // ========================================================================
+    // Test Group 15: Same numbers as the original Python programs
+    // ========================================================================
+    console.log('\n--- Test Group 15: Agreement with the original programs ---\n');
+
+    // Made by running vaderSentiment.py and AFINN-en-165 in Python (see data/build_data.py for the sources).
+    const reference = readJson('./test-sentiment-reference.json');
+    const afinn = new Afinn(data('afinn.json'));
+    const vaderOff = reference.filter(({ text, vader }) => {
+        const mine = analyzer.vader.analyze(text);
+        return Math.abs(mine.score - vader.compound) > 6e-5 || ['pos', 'neg', 'neu'].some((k) => Math.abs(mine[k] - vader[k]) > 6e-4);
+    });
+    runner.assertEqual(vaderOff.map((r) => r.text).join('|'), '', `VADER matches Python on ${reference.length} texts`);
+    runner.assertEqual(reference.filter((r) => afinn.analyze(r.text).score !== r.afinn).map((r) => r.text).join('|'), '', `AFINN matches Python on ${reference.length} texts`);
+    runner.assertGreaterThan(reference.length, 60, "Reference covers many texts");
+
+    const flipped = analyzer.vader.analyze("The movie was not good.");
+    runner.assertTruthy(flipped.parts.at(-1).reason.includes('“not” flips it to −1.41'), "VADER explains the negation");
+    runner.assertEqual(afinn.analyze("The movie was not good.").parts.find((p) => p.score).text, 'not good', "AFINN matches its listed phrase");
+    runner.assertEqual(afinn.analyze("constructor toString __proto__").score, 0, "Words that are also JavaScript names are harmless");
+    runner.assertEqual(analyzer.vader.analyze("<img src=x onerror=alert(1)>").label, 'neutral', "HTML is only text");
+
+    // ========================================================================
+    // Test Group 16: Naive Bayes is what its counts say
+    // ========================================================================
+    console.log('\n--- Test Group 16: Naive Bayes ---\n');
+
+    const counts = data('naive-bayes.json');
+    const bayes = new NaiveBayes(counts);
+    const testReviews = data('test-reviews.json');
+    const cleanReview = (text) => text.replace(/<br\s*\/?>/g, ' ').replace(/[\s\x1c-\x1f\x85]+/g, ' ').trim(); // what Python counts as space
+    const heldOut = new Set(testReviews.map((r) => r.text));
+    const training = new Map(data('imdb-reviews.json').map((r) => [cleanReview(r.text), r.sentiment]));
+    runner.assertEqual(testReviews.filter((r) => training.get(r.text) !== r.label).length, 0, "Test reviews keep their original labels");
+    for (const text of heldOut) training.delete(text);
+    runner.assertEqual(training.size, counts.reviews[0] + counts.reviews[1], "Training reviews are exactly the rest");
+    const recount = new Map();
+    for (const [text, label] of training) {
+        for (const word of new Set([...tokenize(text.toLowerCase().replaceAll('’', "'"))].map((m) => m[0]))) {
+            const c = recount.get(word) ?? [0, 0];
+            c[label === 'positive' ? 0 : 1]++;
+            recount.set(word, c);
+        }
+    }
+    const wrongCounts = Object.entries(counts.words).filter(([word, [p, n]]) => recount.get(word)?.[0] !== p || recount.get(word)?.[1] !== n);
+    runner.assertEqual(wrongCounts.slice(0, 5).map(([w]) => w).join(' '), '', `All ${Object.keys(counts.words).length} word counts can be reproduced from the training reviews`);
+    const vote = bayes.analyze("terrible");
+    const [p, n] = counts.words.terrible;
+    const byHand = Math.log(counts.reviews[0] / counts.reviews[1]) + Math.log((p + 1) / (counts.reviews[0] + 2)) - Math.log((n + 1) / (counts.reviews[1] + 2));
+    runner.assertInRange(vote.logOdds - byHand, -1e-9, 1e-9, "One word, worked out by hand");
+    runner.assertEqual(bayes.analyze("terrible terrible").logOdds, vote.logOdds, "A repeated word votes once");
+    runner.assertEqual(bayes.analyze("zzqx 你好").label, 'neutral', "Unknown words only: no answer");
+
+    // ========================================================================
+    // Test Group 17: Grading
+    // ========================================================================
+    console.log('\n--- Test Group 17: Grading ---\n');
+
+    const grade = (texts, method) => measure(texts.map((t) => ({ label: t.label, answers: { m: method.analyze(t.text) } })), 'm', method === bayes);
+    const accuracy = { afinn: grade(testReviews, afinn), vader: grade(testReviews, analyzer.vader), bayes: grade(testReviews, bayes) };
+    for (const [name, g] of Object.entries(accuracy)) console.log(`  ${name}: ${g.correct} of ${g.n} held-out reviews`);
+    runner.assertEqual(testReviews.filter((r) => r.label === 'positive').length, 200, "Held-out reviews are balanced");
+    runner.assertInRange(accuracy.afinn.accuracy, 0.65, 0.77, "AFINN accuracy on reviews");
+    runner.assertInRange(accuracy.vader.accuracy, 0.65, 0.76, "VADER accuracy on reviews");
+    runner.assertInRange(accuracy.bayes.accuracy, 0.75, 0.84, "Naive Bayes accuracy on reviews it never saw");
+    runner.assertGreaterThan(accuracy.bayes.sureWrong, 0, "Naive Bayes is sometimes sure and wrong");
+    runner.assertLessThan(grade(TRICKY, analyzer.vader).accuracy, 0.6, "The tricky sentences are hard for VADER");
+
+    const [low, high] = interval(80, 100); // published Wilson interval: 0.711 to 0.867
+    runner.assertInRange(low, 0.7110, 0.7114, "Wilson interval, lower end");
+    runner.assertInRange(high, 0.8665, 0.8669, "Wilson interval, upper end");
+    const sample = balancedSample(testReviews, 100);
+    runner.assertEqual(sample.filter((r) => r.label === 'negative').length, 50, "Samples are balanced");
+    runner.assertEqual(new Set(sample.map((r) => r.text)).size, 100, "Samples have no repeats");
+
+    const list = parseList('label,text\npositive, I like it, a lot\n"He said ""no"", then left",neg\n\nJust a line, with a comma\n"quoted, only"\nNEUTRAL, ok');
+    runner.assertEqual(JSON.stringify(list.items.map((i) => [i.label ?? '', i.text])),
+        JSON.stringify([['positive', 'I like it, a lot'], ['negative', 'He said "no", then left'], ['', 'Just a line, with a comma'], ['', 'quoted, only'], ['neutral', 'ok']]), "Pasted lists are read correctly");
+    runner.assertEqual(parseList('a\n'.repeat(501)).dropped, 1, "Long lists report what was dropped");
+    runner.assertEqual(csvCell('=1+1, "x"'), `"'=1+1, ""x"""`, "Exported cells are quoted and cannot run as formulas");
+
+    const longText = testReviews.find((r) => r.text.split(' ').length > 150).text;
+    runner.assertEqual(splitPieces(longText).pieces.join(' '), longText, "Long texts split into passages without losing words");
+    runner.assertLessThanOrEqual(splitPieces('word '.repeat(5000)).pieces.length, 24, "The number of passages is limited");
+    runner.assertEqual(splitPieces('not good').unit, 'word', "Short texts split into words");
 
     // Final summary
     const success = runner.printSummary();

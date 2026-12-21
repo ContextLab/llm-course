@@ -32,8 +32,13 @@ Breakdown box: "What is 2 + 2?" gives "Why do you ask?" (as on the slide). "I wa
 - Subword examples are idealized; say so. "running" and "cats" are single tokens in all three. "preprocessing": pre, processing (GPT-2); prep, ##ro, ##ces, ##sing (BERT); _pre, process, ing (T5). "antiestablishment": ant, iest, ablishment / anti, ##est, ##ab, ##lish, ##ment / _anti, est, abl, ish, ment.
 - Demo links: #compare #cost #bpe #vocabulary ?text=
 
-## Lecture 8 (sentiment checker verifying)
-- "Neural models handle sarcasm better": in the sentiment demo DistilBERT got 1 of 6 sarcastic sentences, Naive Bayes 2, word lists 0. Soften.
+## Lecture 8 (verified)
+- Line 482, "neural models handle sarcasm better": not supported (DistilBERT 1 of 6, Naive Bayes 2, word lists 0). Use: "Use word order and context, so they often handle negation better; sarcasm is still hard."
+
+## Lecture 13 (verified on the demo's data)
+- "UMAP preserves both local AND global structure": its distance order (0.30) is no better than t-SNE (0.32) or PCA (0.30) in 2D. Soften.
+- t-SNE "neighbors stay neighbors": 46% do. t-SNE "O(N^2)": Barnes-Hut is O(N log N). "Non-deterministic": only with a random start and no fixed seed. PCA "preserves global structure": only partly.
+- Demo links: ?method=tsne&dims=2 ; ?data=noise&method=tsne&dims=2&perplexity=2 ; ?data=balls&method=tsne&dims=2
 
 ## Lecture 11
 Checked against the full original Google News vectors:
@@ -60,8 +65,8 @@ Keep the running example "The robot [MASK] pancakes" -> "flipped" (animations us
 - Demo links: #sides, #swap, #jobs (18), #models (19), #steps (21).
 
 ## Demo status notes
-- analogies: built, checked, QC done. NOT committed: waiting for Jeremy on whether word2vec.i8 (30,000 Google News vectors, 8-bit) may be republished; its license could not be confirmed. GloVe is PDDL (public domain) per the gensim-data catalog.
-- transformer: built, checked, QC done, committed. The published 8-bit GPT-2 is coarse (final probabilities off by up to 18 points on presets; about 3 in 10 step-6 squares differ); the page says so. A better 8-bit file (one scale per row, about 126 MB, 96% step-6 agreement in simulation) would have to be made and hosted by us: Jeremy's call.
+- analogies: committed. Jeremy approved publishing the Word2Vec vectors (2026-12-21).
+- transformer: committed with the published 8-bit GPT-2. Jeremy approved a more accurate file hosted on Hugging Face (2026-12-21); being built.
 - topic-modeling: built, checked, QC done, committed. Lecture 10: link from the LSA similar-words slide and the LDA slide. BERTopic topic count can differ a little by browser; rehearse on the class machine.
 - tokenization: built, checked, QC done, committed. When the Lecture 6 word counts are corrected, remove the preset "The lecture's word list" (demos/tokenization/js/examples.js): it holds the old counts and the first preset holds the new ones.
 - pos-tagging: built, checked, QC done, committed. Lecture 8 can link to `?text=...&view=structure`. Its 30 MB model is one person's Hugging Face repository (MIT, revision pinned); a lab-owned copy would be safer: Jeremy's call.
