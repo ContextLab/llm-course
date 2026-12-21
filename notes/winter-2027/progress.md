@@ -13,9 +13,10 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 | analogies | yes | yes | waiting on the Word2Vec license decision |
 | topic-modeling | yes | yes | yes |
 | tokenization | yes | yes | yes |
-| pos-tagging, bert-mlm | yes | running | |
-| embeddings, sentiment, chatbot-evolution, rag, attention, gpt-playground | running | | |
-| embeddings-comparison, semantic-search | | | |
+| pos-tagging | yes | yes | yes |
+| bert-mlm | yes | running | |
+| embeddings, sentiment, chatbot-evolution, rag, attention, gpt-playground, semantic-search | running | | |
+| embeddings-comparison | | | |
 | llm-geometry (external, https://context-lab.com/llm-geometry/) | link from hub, outline, lectures | | |
 
 ## Then

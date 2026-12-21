@@ -22,6 +22,9 @@ export const DEFAULT_DTYPE = { webgpu: 'fp16', wasm: 'q8' };
 
 /** Classroom wifi drops large downloads; files that already finished are cached and not fetched again. */
 const MAX_DOWNLOAD_ATTEMPTS = 3;
+/** The engine that runs models failed to download. It keeps that failure until the page is reloaded. */
+const needsReload = (error) => /no available backend/i.test(String(error?.message || error));
+
 const isNetworkError = (error) => /network error|failed to fetch|load failed|error loading dynamically imported|ERR_NETWORK/i.test(String(error?.message || error));
 
 let libraryPromise = null;
@@ -221,15 +224,17 @@ export class ModelStatus {
     }
 
     fail(label, error) {
-        this.render('error', isNetworkError(error)
-            ? `${label} could not be downloaded. Check your internet connection, then try again.`
+        const reload = needsReload(error);
+        this.render('error', reload
+            ? `${label} could not be started, probably because a download was interrupted. Check your internet connection, then reload the page.`
+            : isNetworkError(error) ? `${label} could not be downloaded. Check your internet connection, then try again.`
             : `${label} could not be started: ${error?.message || error}`);
-        if (this.onRetry) {
+        if (this.onRetry || reload) {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn btn-secondary';
-            button.textContent = 'Try again';
-            button.addEventListener('click', this.onRetry);
+            button.textContent = reload ? 'Reload the page' : 'Try again';
+            button.addEventListener('click', reload ? () => location.reload() : this.onRetry);
             this.element.append(button);
         }
     }
