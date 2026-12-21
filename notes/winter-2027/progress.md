@@ -1,0 +1,24 @@
+# Winter 2027 refactor: progress (2026-12-21)
+
+Branch `winter-2027` (also in each assignment submodule). `main` deploys the live site: merge only after Jeremy has looked.
+Dates: `schedule.md`, checked by `python3 scripts/check-term-dates.py`. Demo process: `demo-brief.md` (builder, then an independent checker, then coordinator QC and commit).
+
+Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, everything final by 11:59 PM; keep the optional Mar 4 x-hour; push the policy draft, he will edit it later; no chat histories; no rounding of grades.
+
+## Demos
+| Demo | Built | Checked | Committed |
+|-|-|-|-|
+| eliza | yes | running | |
+| transformer | yes | running | |
+| analogies | yes | running | |
+| topic-modeling, pos-tagging, tokenization, bert-mlm | running | | |
+| attention, embeddings, embeddings-comparison, gpt-playground, rag, semantic-search, sentiment, chatbot-evolution | | | |
+| llm-geometry (external, https://context-lab.com/llm-geometry/) | link from hub, outline, lectures | | |
+
+## Then
+- demos/index.html: update cards (transformer is no longer 3D; analogies links Lecture 11 under week3, should be week4), add llm-geometry, footer year.
+- Slides: add demo links in the existing style, recompile all decks, look at every changed slide.
+- Slide corrections reported by agents, to verify: L15 "Making a prediction" (92% and 20% cannot both hold); L11 bias scores and analogy answers; L3 memory example ("thinking a lot about my family" is not saved to memory; use "my job"); L2 sample chat.
+- Re-export slides/week1/xhour_eliza_demo.html. Rubric PDF in the final project repo says March 9, 2026 (no source file found).
+- CI: test:rag failure is ignored in test-demos.yml; remove that once fixed.
+- PR #60 (outside link with a tracking parameter): Jeremy's call.

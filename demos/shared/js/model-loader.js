@@ -22,16 +22,28 @@ export const DEFAULT_DTYPE = { webgpu: 'fp16', wasm: 'q8' };
 
 /** Classroom wifi drops large downloads; files that already finished are cached and not fetched again. */
 const MAX_DOWNLOAD_ATTEMPTS = 3;
-const isNetworkError = (error) => /network error|failed to fetch|load failed|ERR_NETWORK/i.test(String(error?.message || error));
+const isNetworkError = (error) => /network error|failed to fetch|load failed|error loading dynamically imported|ERR_NETWORK/i.test(String(error?.message || error));
 
 let libraryPromise = null;
 let devicePromise = null;
 const loaded = new Map(); // key -> Promise<model or pipeline>
 
+/** Browsers may remember a failed import, so each retry uses a slightly different address. */
+async function importWithRetry() {
+    for (let attemptNumber = 1; ; attemptNumber++) {
+        try {
+            return await import(attemptNumber === 1 ? TRANSFORMERS_URL : `${TRANSFORMERS_URL}?retry=${attemptNumber}`);
+        } catch (error) {
+            if (attemptNumber === MAX_DOWNLOAD_ATTEMPTS) throw error;
+            await new Promise((resolve) => setTimeout(resolve, 1500 * attemptNumber));
+        }
+    }
+}
+
 /** Import Transformers.js once and configure it for a static site. */
 export function getTransformers() {
     if (!libraryPromise) {
-        libraryPromise = import(TRANSFORMERS_URL).then((lib) => {
+        libraryPromise = importWithRetry().then((lib) => {
             // Models live on the Hugging Face Hub. Without this the library first asks
             // our own web server for every file and fills the console with 404s.
             lib.env.allowLocalModels = false;
@@ -209,7 +221,9 @@ export class ModelStatus {
     }
 
     fail(label, error) {
-        this.render('error', `${label} could not be loaded: ${error?.message || error}`);
+        this.render('error', isNetworkError(error)
+            ? `${label} could not be downloaded. Check your internet connection, then try again.`
+            : `${label} could not be started: ${error?.message || error}`);
         if (this.onRetry) {
             const button = document.createElement('button');
             button.type = 'button';
