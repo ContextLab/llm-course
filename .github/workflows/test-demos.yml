@@ -68,13 +68,7 @@ jobs:
         run: npm install
 
       - name: Run ${{ matrix.demo.name }}
-        run: |
-          if [ "${{ matrix.demo.script }}" = "test:rag" ]; then
-            NODE_OPTIONS="--max-old-space-size=4096" npm run ${{ matrix.demo.script }} || echo "RAG has known memory limitations"
-          else
-            npm run ${{ matrix.demo.script }}
-          fi
-        continue-on-error: ${{ matrix.demo.script == 'test:rag' }}
+        run: npm run ${{ matrix.demo.script }}
 
   test-all:
     name: Run All Tests

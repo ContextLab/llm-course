@@ -3,785 +3,196 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RAG System Demo - Interactive Retrieval Augmented Generation</title>
+    <title>Retrieval augmented generation (RAG)</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/rag.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Switch between dark and light">
             <span id="theme-icon">&#127769;</span>
         </button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Retrieval Augmented Generation (RAG)</h1>
-            <p class="hero-subtitle">Interactive demonstration using real Wikipedia articles - document retrieval and context-aware generation</p>
-        </div>
-    </div>
-    <div class="demo-warning-banner">
-        <strong>Work in Progress</strong>
-        <p>This demo is under development and may contain bugs or incomplete features.</p>
-    </div>
 
-    <div class="container">
-        <!-- Initialization Section -->
-        <div class="card" id="init-section">
-            <h2>1. Initialize RAG Pipeline</h2>
-            <p>Load the embedding model, retriever, generator, and Wikipedia articles. This may take a moment.</p>
-            <div style="margin-bottom: 16px;">
-                <label for="article-count" style="display: block; margin-bottom: 8px; font-weight: 500;">Wikipedia Articles to Load:</label>
-                <select id="article-count" class="form-control" style="max-width: 300px;">
-                    <option value="100" selected>100 articles (faster, recommended)</option>
-                    <option value="500">500 articles (moderate)</option>
-                    <option value="2000">2000 articles (slower, more comprehensive)</option>
-                </select>
+    <main class="page">
+        <header class="intro">
+            <h1>Retrieval augmented generation</h1>
+            <p>A language model knows only what it saw in training. With <strong>retrieval augmented generation (RAG)</strong>, a program first looks up passages in a set of documents and puts them in the prompt. The model then answers with those passages in front of it. This page runs every step in your browser and shows you what each one does.</p>
+        </header>
+
+        <ol class="pipeline" aria-label="The five steps">
+            <li><a href="#ask"><strong>Query</strong><span id="flow-query"></span></a></li>
+            <li><a href="#documents"><strong>Embed</strong><span id="flow-embed"></span></a></li>
+            <li><a href="#retrieve"><strong>Retrieve</strong><span id="flow-retrieve"></span></a></li>
+            <li><a href="#augment"><strong>Augment</strong><span id="flow-augment"></span></a></li>
+            <li><a href="#generate"><strong>Generate</strong><span id="flow-generate"></span></a></li>
+        </ol>
+
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Read the page from top to bottom once.</strong> A question is already filled in. Follow it from the question to the chunks that were found and the prompt that was built. Nothing needs to be downloaded for this.</li>
+                <li><strong>Download the answer model</strong> in step 5 (95 MB). Compare the two answers: with the retrieved passages, and without them.</li>
+                <li><strong>Go through the experiments</strong> under the question. Each one sets up the page and tells you what to look at. Most of them show a way that RAG goes wrong.</li>
+                <li><strong>Before you blame the model, check the retrieval.</strong> For each wrong answer, decide which step failed: was the right passage missing from the prompt, or did the model misread it?</li>
+                <li><strong>Use your own text.</strong> Paste your notes in step 2 and ask something you know the answer to. Then ask something your notes do not cover.</li>
+            </ol>
+        </details>
+
+        <section class="panel" id="ask" aria-labelledby="ask-title">
+            <h2 id="ask-title">1. Ask a question</h2>
+            <form id="question-form" class="question-row">
+                <label for="question" class="visually-hidden">Your question</label>
+                <input id="question" class="form-input" maxlength="300" autocomplete="off">
+                <button class="btn btn-primary">Search</button>
+            </form>
+            <p id="question-message" class="message" role="status"></p>
+            <div class="chips" id="examples" role="group" aria-label="Example questions"></div>
+            <div id="experiments-box">
+                <h3>Experiments</h3>
+                <div class="chips" id="experiments" role="group" aria-label="Experiments"></div>
             </div>
-            <button id="init-btn" class="btn btn-primary">
-                <span>Initialize System & Load Wikipedia Articles</span>
-            </button>
-            <div id="init-progress" style="display: none;">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="init-progress-fill" style="width: 0%">0%</div>
+            <div id="look" class="look" role="status" hidden></div>
+        </section>
+
+        <section class="panel" id="documents" aria-labelledby="documents-title">
+            <h2 id="documents-title">2. Split the documents into chunks and embed them</h2>
+            <fieldset class="options">
+                <legend>Documents</legend>
+                <label><input type="radio" name="collection" value="handbook" checked> Makerspace handbook (10 short documents)</label>
+                <label><input type="radio" name="collection" value="wikipedia"> 60 Wikipedia articles</label>
+                <label><input type="radio" name="collection" value="own"> Your own text</label>
+            </fieldset>
+            <div id="about-handbook">
+                <p class="note">This makerspace is invented, so no model can have read about it in training. A correct answer has to come from the documents.</p>
+                <fieldset class="options">
+                    <legend>Add a bad document</legend>
+                    <label><input type="checkbox" name="planted" value="flyer"> A flyer with a false claim</label>
+                    <label><input type="checkbox" name="planted" value="comment"> A comment that gives the model orders</label>
+                </fieldset>
+            </div>
+            <p id="about-wikipedia" class="note" hidden>These are the opening parts of 60 real articles. The text is from Wikipedia, under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> license, and each article has a link to its page in the list of chunks below. The texts may be out of date.</p>
+            <div id="about-own" hidden>
+                <label for="own-text">Paste text, or open files. The text stays in your browser.</label>
+                <textarea id="own-text" class="form-textarea" placeholder="Paste at least a few paragraphs here."></textarea>
+                <div class="actions">
+                    <button id="own-use" type="button" class="btn btn-primary btn-small">Use this text</button>
+                    <label class="btn btn-secondary btn-small file-button">Open files (.txt, .md, .json)
+                        <input id="own-files" type="file" accept=".txt,.md,.json,text/plain" multiple></label>
                 </div>
-                <p id="init-status" class="status status-info">Initializing...</p>
-            </div>
-            <div id="model-status" class="status status-success" style="display: none; margin-top: 16px;">
-                <strong>Generator Model:</strong> <span id="model-name">-</span> 
-                <span class="badge" id="model-device" style="margin-left: 8px;">-</span>
-            </div>
-        </div>
-
-        <!-- Document Management Section -->
-        <div class="card" id="document-section" style="display: none;">
-            <h2>2. Document Collection</h2>
-
-            <div class="status status-success" style="margin-bottom: 20px;">
-                <strong>Dataset Loaded:</strong> <span id="loaded-article-count">100</span> real Wikipedia articles across diverse topics
+                <p id="own-message" class="message" role="status"></p>
             </div>
 
-            <div class="tabs">
-                <button class="tab active" data-tab="sample-docs">Wikipedia Articles</button>
-                <button class="tab" data-tab="custom-docs">Upload Custom</button>
+            <div class="controls">
+                <label>Split by
+                    <select id="strategy" class="form-select">
+                        <option value="fixed">a fixed number of words</option>
+                        <option value="sentence">whole sentences</option>
+                        <option value="paragraph">paragraphs</option>
+                    </select></label>
+                <label data-for="fixed">Chunk size
+                    <select id="size" class="form-select"></select></label>
+                <label data-for="fixed">Overlap
+                    <select id="overlap" class="form-select"></select></label>
+                <label data-for="sentence">Sentences in each chunk
+                    <select id="sentences" class="form-select"></select></label>
             </div>
+            <p id="chunk-stats" class="stats" role="status"></p>
+            <p id="strategy-note" class="note"></p>
 
-            <div class="tab-content active" id="sample-docs">
-                <p>Loaded Wikipedia articles from various topics including science, history, arts, technology, and more. These articles provide a rich knowledge base for testing RAG capabilities.</p>
-                <details style="margin-top: 20px;">
-                    <summary style="cursor: pointer; font-weight: 600; padding: 10px; background: var(--bg-color); border-radius: 8px;">
-                        View Sample Articles (Click to expand)
-                    </summary>
-                    <div id="document-list" class="document-list" style="margin-top: 10px; max-height: 400px; overflow-y: auto;"></div>
-                </details>
+            <details id="viewer">
+                <summary>See the chunks of a document</summary>
+                <label for="viewer-document">Document</label>
+                <select id="viewer-document" class="form-select"></select>
+                <p id="viewer-source" class="note"></p>
+                <ol id="viewer-chunks" class="chunk-list"></ol>
+            </details>
+        </section>
+
+        <section class="panel" id="retrieve" aria-labelledby="retrieve-title">
+            <h2 id="retrieve-title">3. Retrieve the best chunks</h2>
+            <div class="controls">
+                <fieldset class="options">
+                    <legend>Put in the prompt</legend>
+                    <label><input type="radio" name="method" value="meaning" checked> Best by meaning</label>
+                    <label><input type="radio" name="method" value="keyword"> Best by keyword</label>
+                    <label><input type="radio" name="method" value="hybrid"> Hybrid (both)</label>
+                </fieldset>
+                <label>Number of chunks (top <em>k</em>)
+                    <select id="count" class="form-select">
+                        <option>1</option><option>2</option><option selected>3</option><option>5</option>
+                    </select></label>
             </div>
-
-            <div class="tab-content" id="custom-docs">
-                <div class="file-upload" id="file-upload-area">
-                    <input type="file" id="file-input" accept=".txt,.json" multiple>
-                    <p>Click to upload text or JSON files</p>
-                    <p style="font-size: 0.9em; color: var(--text-secondary);">Or use the 100 Wikipedia articles</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Chunking Section -->
-        <div class="card" id="chunking-section" style="display: none;">
-            <h2>3. Document Chunking & Indexing</h2>
-
-            <div class="grid grid-3">
-                <div class="form-group">
-                    <label for="chunk-strategy">Chunking Strategy</label>
-                    <select id="chunk-strategy">
-                        <option value="fixed">Fixed Size (with overlap)</option>
-                        <option value="sentence">Sentence-based</option>
-                        <option value="paragraph">Paragraph-based</option>
-                    </select>
-                </div>
-
-                <div class="form-group" id="chunk-size-group">
-                    <label for="chunk-size">Chunk Size (words)</label>
-                    <input type="number" id="chunk-size" value="200" min="50" max="500">
-                </div>
-
-                <div class="form-group" id="overlap-group">
-                    <label for="overlap">Overlap (words)</label>
-                    <input type="number" id="overlap" value="50" min="0" max="200">
-                </div>
-            </div>
-
-            <button id="process-btn" class="btn btn-primary">
-                <span>Chunk & Index Documents</span>
-            </button>
-
-            <div id="processing-progress" style="display: none;">
-                <div class="progress-bar">
-                    <div class="progress-fill" id="processing-progress-fill" style="width: 0%">0%</div>
-                </div>
-                <p id="processing-status"></p>
-            </div>
-
-            <div id="chunking-stats" style="display: none;">
-                <h3>Chunking Statistics</h3>
-                <div class="stats-grid" id="stats-container"></div>
-            </div>
-        </div>
-
-        <!-- Visualization Section -->
-        <div class="card" id="visualization-section" style="display: none;">
-            <h2>4. Embedding Visualization</h2>
-            <p>Visualize document chunks in vector space (dimensionality reduced to 2D/3D)</p>
-
-            <div class="viz-controls">
-                <button class="btn btn-secondary" id="viz-2d-btn">2D View</button>
-                <button class="btn btn-secondary" id="viz-3d-btn">3D View</button>
-                <button class="btn btn-success" id="refresh-viz-btn">Refresh Visualization</button>
-            </div>
-
-            <div class="visualization-container">
-                <div id="embedding-canvas"></div>
-            </div>
-        </div>
-
-        <!-- Query Section -->
-        <div class="card" id="query-section" style="display: none;">
-            <h2>5. Query & Retrieval</h2>
-
-            <div class="form-group">
-                <label for="query-input">Enter your question</label>
-                <textarea id="query-input" placeholder="e.g., What is retrieval augmented generation?"></textarea>
-            </div>
-
-            <div class="grid grid-2">
-                <div class="form-group">
-                    <label for="top-k">Number of documents to retrieve (Top K)</label>
-                    <input type="number" id="top-k" value="3" min="1" max="10">
-                </div>
-
-                <div class="form-group">
-                    <label>Mode</label>
-                    <div style="display: flex; gap: 12px; margin-top: 8px;">
-                        <button id="query-with-rag-btn" class="btn btn-success">Query with RAG</button>
-                        <button id="query-without-rag-btn" class="btn btn-warning">Query without RAG</button>
-                        <button id="compare-btn" class="btn btn-primary">Compare Both</button>
+            <div class="columns">
+                <div class="column" id="meaning-column">
+                    <h3>By meaning</h3>
+                    <p class="note">MiniLM, a sentence embedding model, turns the question and each chunk into 384 numbers. The score is the <strong>cosine similarity</strong> of the two lists: 1 means the same direction, near 0 means unrelated.</p>
+                    <div id="embedder-status"></div>
+                    <div id="embedder-need" class="need" hidden>
+                        <p id="embedder-reason"></p>
+                        <button id="embedder-load" type="button" class="btn btn-primary btn-small">Download the embedding model (23 MB)</button>
                     </div>
+                    <div id="embedding-progress" class="need" hidden>
+                        <p id="embedding-text"></p>
+                        <progress id="embedding-bar"></progress>
+                    </div>
+                    <figure id="spread" hidden></figure>
+                    <ol id="meaning-results" class="chunk-list"></ol>
+                </div>
+                <div class="column" id="keyword-column">
+                    <h3>By keyword</h3>
+                    <p class="note"><strong>BM25</strong> counts the words that the chunk shares with the question. Rare words count for more. It ignores common words such as “the” and “how”, and it has no idea that “cost” and “price” are related.</p>
+                    <ol id="keyword-results" class="chunk-list"></ol>
                 </div>
             </div>
-
-            <div id="query-progress" style="display: none;">
-                <div class="spinner"></div>
-                <p style="text-align: center;">Processing query...</p>
+            <div id="hybrid-box" hidden>
+                <h3>Hybrid: both lists combined</h3>
+                <p class="note">Each chunk earns 1 / (60 + rank) from each list that has it among its first 20, which is called reciprocal rank fusion. Ranks are used because the two kinds of score cannot be added.</p>
+                <ol id="hybrid-results" class="chunk-list"></ol>
             </div>
-        </div>
+            <p id="search-stats" class="stats"></p>
+        </section>
 
-        <!-- Results Section -->
-        <div class="card" id="results-section" style="display: none;">
-            <h2>6. Results</h2>
+        <section class="panel" id="augment" aria-labelledby="augment-title">
+            <h2 id="augment-title">4. Augment the prompt</h2>
+            <p>The chunks are pasted into the prompt between an instruction and your question. The model sees this text and nothing else: no titles, no scores, no sources.</p>
+            <label for="instruction">Instruction (you can change it)</label>
+            <textarea id="instruction" class="form-textarea" maxlength="500" rows="2"></textarea>
+            <button id="instruction-reset" type="button" class="btn btn-secondary btn-small">Restore the original instruction</button>
+            <h3 id="prompt-title">The prompt</h3>
+            <pre id="prompt" tabindex="0" aria-labelledby="prompt-title"></pre>
+            <p id="prompt-stats" class="stats" role="status"></p>
+        </section>
 
-            <div id="single-result" style="display: none;">
-                <!-- Retrieved Chunks -->
-                <div id="retrieved-chunks-section" style="display: none;">
-                    <h3>Retrieved Documents</h3>
-                    <div id="retrieved-chunks" class="chunk-list"></div>
+        <section class="panel" id="generate" aria-labelledby="generate-title">
+            <h2 id="generate-title">5. Generate an answer</h2>
+            <fieldset class="options">
+                <legend>Answer model</legend>
+                <label><input type="radio" name="generator" value="small" checked> LaMini-Flan-T5: 77 million parameters, 95 MB</label>
+                <label><input type="radio" name="generator" value="large"> Qwen3: 600 million parameters, 570 MB, needs a GPU</label>
+            </fieldset>
+            <p id="generator-note" class="note"></p>
+            <p class="note">Models on this page: <a href="https://huggingface.co/MBZUAI/LaMini-Flan-T5-77M" target="_blank" rel="noopener">LaMini-Flan-T5-77M</a> (license CC BY-NC 4.0: noncommercial use only), <a href="https://huggingface.co/Qwen/Qwen3-0.6B" target="_blank" rel="noopener">Qwen3-0.6B</a> (Apache 2.0), and <a href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" target="_blank" rel="noopener">all-MiniLM-L6-v2</a> (Apache 2.0).</p>
+            <button id="generator-load" type="button" class="btn btn-primary"></button>
+            <div id="generator-status"></div>
+            <div class="columns" id="answers" hidden>
+                <div class="column">
+                    <h3>With retrieval</h3>
+                    <p id="answer-with" class="answer" aria-live="polite"></p>
+                    <h4>Where did it come from?</h4>
+                    <div id="trace"></div>
                 </div>
-
-                <!-- Answer -->
-                <div class="answer-box">
-                    <h4>Generated Answer</h4>
-                    <div id="answer-text" class="answer-text"></div>
-                </div>
-
-                <!-- Timing Information -->
-                <div class="timing-info" id="timing-info">
-                    <div class="timing-item">
-                        <div class="timing-value" id="retrieval-time">-</div>
-                        <div class="timing-label">Retrieval Time (ms)</div>
-                    </div>
-                    <div class="timing-item">
-                        <div class="timing-value" id="generation-time">-</div>
-                        <div class="timing-label">Generation Time (ms)</div>
-                    </div>
-                    <div class="timing-item">
-                        <div class="timing-value" id="total-time">-</div>
-                        <div class="timing-label">Total Time (ms)</div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="comparison-result" style="display: none;">
-                <div class="comparison-grid">
-                    <!-- With RAG -->
-                    <div class="comparison-item with-rag">
-                        <h3><span class="badge badge-success">WITH RAG</span></h3>
-
-                        <div style="margin: 16px 0;">
-                            <strong>Retrieved Documents:</strong>
-                            <div id="comparison-rag-chunks" class="chunk-list" style="max-height: 300px;"></div>
-                        </div>
-
-                        <div class="answer-box">
-                            <h4>Answer</h4>
-                            <div id="comparison-rag-answer" class="answer-text"></div>
-                        </div>
-
-                        <div class="timing-info">
-                            <div class="timing-item">
-                                <div class="timing-value" id="comparison-rag-retrieval">-</div>
-                                <div class="timing-label">Retrieval (ms)</div>
-                            </div>
-                            <div class="timing-item">
-                                <div class="timing-value" id="comparison-rag-generation">-</div>
-                                <div class="timing-label">Generation (ms)</div>
-                            </div>
-                            <div class="timing-item">
-                                <div class="timing-value" id="comparison-rag-total">-</div>
-                                <div class="timing-label">Total (ms)</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Without RAG -->
-                    <div class="comparison-item without-rag">
-                        <h3><span class="badge badge-warning">WITHOUT RAG</span></h3>
-
-                        <div style="margin: 16px 0;">
-                            <p class="status status-warning">No context retrieval - answering from model knowledge only</p>
-                        </div>
-
-                        <div class="answer-box">
-                            <h4>Answer</h4>
-                            <div id="comparison-no-rag-answer" class="answer-text"></div>
-                        </div>
-
-                        <div class="timing-info">
-                            <div class="timing-item">
-                                <div class="timing-value">0</div>
-                                <div class="timing-label">Retrieval (ms)</div>
-                            </div>
-                            <div class="timing-item">
-                                <div class="timing-value" id="comparison-no-rag-generation">-</div>
-                                <div class="timing-label">Generation (ms)</div>
-                            </div>
-                            <div class="timing-item">
-                                <div class="timing-value" id="comparison-no-rag-total">-</div>
-                                <div class="timing-label">Total (ms)</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="status status-info" style="margin-top: 20px;">
-                    <strong>Note:</strong> Compare the quality and factual accuracy of both answers. RAG typically provides more accurate, grounded responses with specific information from the retrieved documents.
+                <div class="column">
+                    <h3>Without retrieval</h3>
+                    <p id="answer-without" class="answer" aria-live="polite"></p>
+                    <p class="note">The same model received only your question. It has no passages, so this answer cannot be traced to a source.</p>
                 </div>
             </div>
-        </div>
-
-        <!-- Sample Queries -->
-        <div class="card" id="sample-queries-section" style="display: none;">
-            <h3>Sample Queries to Try</h3>
-            <p style="color: var(--text-secondary); margin-bottom: 16px;">Try these queries against the Wikipedia articles to see RAG in action:</p>
-            <div class="grid grid-2">
-                <button class="btn btn-secondary sample-query-btn" data-query="Who is Stef Chura?">
-                    Who is Stef Chura?
-                </button>
-                <button class="btn btn-secondary sample-query-btn" data-query="What is buoyancy?">
-                    What is buoyancy?
-                </button>
-                <button class="btn btn-secondary sample-query-btn" data-query="What is inpainting?">
-                    What is inpainting?
-                </button>
-                <button class="btn btn-secondary sample-query-btn" data-query="Tell me about the history of Allahabad">
-                    History of Allahabad
-                </button>
-                <button class="btn btn-secondary sample-query-btn" data-query="What is a Sōryū-class submarine?">
-                    Sōryū-class submarine
-                </button>
-                <button class="btn btn-secondary sample-query-btn" data-query="Who was Stephen E. Ambrose?">
-                    Who was Stephen E. Ambrose?
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- JavaScript Modules -->
-    <script src="js/vector-store.js?v=6"></script>
-    <script src="js/retriever.js?v=6"></script>
-    <script src="js/rag-pipeline.js?v=6"></script>
-
-    <!-- Main Application Script -->
-    <script>
-        let ragPipeline = null;
-        let currentView = '2d';
-
-        // Initialize application
-        document.getElementById('init-btn').addEventListener('click', async () => {
-            const initBtn = document.getElementById('init-btn');
-            const initProgress = document.getElementById('init-progress');
-            const initStatus = document.getElementById('init-status');
-            const initFill = document.getElementById('init-progress-fill');
-
-            initBtn.disabled = true;
-            document.getElementById('article-count').disabled = true;
-            initProgress.style.display = 'block';
-
-            try {
-                ragPipeline = new RAGPipeline();
-                const articleCount = parseInt(document.getElementById('article-count').value);
-
-                await ragPipeline.initialize((message, progress) => {
-                    initStatus.textContent = message;
-                    initFill.style.width = progress + '%';
-                    initFill.textContent = Math.round(progress) + '%';
-                }, articleCount);
-
-                initStatus.className = 'status status-success';
-                initStatus.textContent = 'RAG Pipeline initialized successfully!';
-
-                // Show model status
-                const modelStatus = document.getElementById('model-status');
-                const modelName = document.getElementById('model-name');
-                const modelDevice = document.getElementById('model-device');
-                if (ragPipeline.currentModel) {
-                    modelName.textContent = ragPipeline.currentModel.displayName;
-                    modelDevice.textContent = ragPipeline.device.toUpperCase();
-                    modelDevice.className = ragPipeline.device === 'webgpu' ? 'badge badge-success' : 'badge badge-primary';
-                    modelStatus.style.display = 'block';
-                }
-
-                // Show next sections
-                setTimeout(() => {
-                    document.getElementById('document-section').style.display = 'block';
-                    document.getElementById('chunking-section').style.display = 'block';
-                    displayDocuments();
-                }, 500);
-            } catch (error) {
-                initStatus.className = 'status status-error';
-                initStatus.textContent = 'Error initializing: ' + error.message;
-                initBtn.disabled = false;
-            }
-        });
-
-        // Display loaded documents
-        function displayDocuments() {
-            const docList = document.getElementById('document-list');
-            const loadedArticleCount = document.getElementById('loaded-article-count');
-            const docs = ragPipeline.documents;
-
-            // Update document count in header
-            if (loadedArticleCount) loadedArticleCount.textContent = docs.length;
-
-            // Display first 20 articles as a preview
-            const previewDocs = docs.slice(0, 20);
-
-            docList.innerHTML = previewDocs.map(doc => `
-                <div class="document-item">
-                    <div class="document-title">${doc.title}</div>
-                    <div class="document-meta">
-                        <span class="badge badge-primary">${doc.metadata.source}</span>
-                        <span class="badge">${doc.metadata.category}</span>
-                    </div>
-                    <div class="document-preview">${doc.content.substring(0, 300)}${doc.content.length > 300 ? '...' : ''}</div>
-                    ${doc.metadata.url ? `<a href="${doc.metadata.url}" target="_blank" style="font-size: 0.9em; color: var(--primary-color);">View on Wikipedia →</a>` : ''}
-                </div>
-            `).join('');
-
-            if (docs.length > 20) {
-                docList.innerHTML += `<p style="text-align: center; color: var(--text-secondary); margin-top: 20px;">... and ${docs.length - 20} more articles</p>`;
-            }
-        }
-
-        // Tab switching
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                const tabName = tab.dataset.tab;
-
-                // Update active tab
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-
-                // Update active content
-                document.querySelectorAll('.tab-content').forEach(content => {
-                    content.classList.remove('active');
-                });
-                document.getElementById(tabName).classList.add('active');
-            });
-        });
-
-        // Update form visibility based on chunking strategy
-        document.getElementById('chunk-strategy').addEventListener('change', (e) => {
-            const strategy = e.target.value;
-            const chunkSizeGroup = document.getElementById('chunk-size-group');
-            const overlapGroup = document.getElementById('overlap-group');
-
-            if (strategy === 'fixed') {
-                chunkSizeGroup.style.display = 'block';
-                overlapGroup.style.display = 'block';
-            } else if (strategy === 'sentence') {
-                chunkSizeGroup.style.display = 'block';
-                chunkSizeGroup.querySelector('label').textContent = 'Sentences per chunk';
-                document.getElementById('chunk-size').value = 5;
-                overlapGroup.style.display = 'none';
-            } else {
-                chunkSizeGroup.style.display = 'none';
-                overlapGroup.style.display = 'none';
-            }
-        });
-
-        // Process documents
-        document.getElementById('process-btn').addEventListener('click', async () => {
-            const processBtn = document.getElementById('process-btn');
-            const progressDiv = document.getElementById('processing-progress');
-            const progressFill = document.getElementById('processing-progress-fill');
-            const statusText = document.getElementById('processing-status');
-            const statsDiv = document.getElementById('chunking-stats');
-
-            const strategy = document.getElementById('chunk-strategy').value;
-            const chunkSize = parseInt(document.getElementById('chunk-size').value);
-            const overlap = parseInt(document.getElementById('overlap').value);
-
-            processBtn.disabled = true;
-            progressDiv.style.display = 'block';
-            statsDiv.style.display = 'none';
-
-            try {
-                const stats = await ragPipeline.processDocuments(
-                    strategy,
-                    chunkSize,
-                    overlap,
-                    (message, current, total) => {
-                        statusText.textContent = message;
-                        const progress = total > 0 ? (current / total * 100) : 0;
-                        progressFill.style.width = progress + '%';
-                        progressFill.textContent = Math.round(progress) + '%';
-                    }
-                );
-
-                // Display statistics
-                displayChunkingStats(stats);
-                statsDiv.style.display = 'block';
-
-                // Show next sections
-                document.getElementById('visualization-section').style.display = 'block';
-                document.getElementById('query-section').style.display = 'block';
-                document.getElementById('sample-queries-section').style.display = 'block';
-
-                processBtn.disabled = false;
-                progressDiv.style.display = 'none';
-            } catch (error) {
-                statusText.textContent = 'Error: ' + error.message;
-                statusText.className = 'status status-error';
-                processBtn.disabled = false;
-            }
-        });
-
-        // Display chunking statistics
-        function displayChunkingStats(stats) {
-            const container = document.getElementById('stats-container');
-
-            container.innerHTML = `
-                <div class="stat-card">
-                    <div class="stat-value">${stats.totalChunks}</div>
-                    <div class="stat-label">Total Chunks</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">${stats.totalDocuments}</div>
-                    <div class="stat-label">Documents</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">${stats.avgChunkLength}</div>
-                    <div class="stat-label">Avg Words/Chunk</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value">${stats.minChunkLength}-${stats.maxChunkLength}</div>
-                    <div class="stat-label">Min-Max Words</div>
-                </div>
-            `;
-        }
-
-        // Visualization
-        async function visualizeEmbeddings(dimensions = '2d', query = null) {
-            const data = await ragPipeline.getEmbeddingsForVisualization(query);
-
-            const embeddings = dimensions === '2d' ? data.embeddings2D : data.embeddings3D;
-            const queryPoint = dimensions === '2d' ? data.queryPoint2D : data.queryPoint3D;
-
-            // Prepare trace for chunks
-            const trace = {
-                type: dimensions === '2d' ? 'scatter' : 'scatter3d',
-                mode: 'markers',
-                name: 'Document Chunks',
-                text: data.chunks.map(chunk => chunk.documentTitle + '<br>' + chunk.text.substring(0, 100) + '...'),
-                hovertemplate: '<b>%{text}</b><extra></extra>',
-                marker: {
-                    size: 8,
-                    color: data.chunks.map(chunk => parseInt(chunk.documentId.split('-')[1]) || 0),
-                    colorscale: 'Viridis',
-                    showscale: true,
-                    colorbar: {
-                        title: 'Document'
-                    }
-                }
-            };
-
-            if (dimensions === '2d') {
-                trace.x = embeddings.map(e => e[0]);
-                trace.y = embeddings.map(e => e[1]);
-            } else {
-                trace.x = embeddings.map(e => e[0]);
-                trace.y = embeddings.map(e => e[1]);
-                trace.z = embeddings.map(e => e[2]);
-            }
-
-            const traces = [trace];
-
-            // Add query point if provided
-            if (queryPoint) {
-                const queryTrace = {
-                    type: dimensions === '2d' ? 'scatter' : 'scatter3d',
-                    mode: 'markers',
-                    name: 'Query',
-                    text: ['Your Query'],
-                    marker: {
-                        size: 15,
-                        color: 'red',
-                        symbol: 'star'
-                    }
-                };
-
-                if (dimensions === '2d') {
-                    queryTrace.x = [queryPoint[0]];
-                    queryTrace.y = [queryPoint[1]];
-                } else {
-                    queryTrace.x = [queryPoint[0]];
-                    queryTrace.y = [queryPoint[1]];
-                    queryTrace.z = [queryPoint[2]];
-                }
-
-                traces.push(queryTrace);
-            }
-
-            const layout = {
-                title: `Document Embeddings in ${dimensions.toUpperCase()} Space`,
-                height: 480,
-                margin: { t: 40, b: 40, l: 40, r: 120 },
-                hovermode: 'closest',
-                legend: {
-                    x: 1.15,
-                    y: 0.5,
-                    xanchor: 'left'
-                }
-            };
-
-            if (dimensions === '3d') {
-                layout.scene = {
-                    xaxis: { title: 'Dimension 1' },
-                    yaxis: { title: 'Dimension 2' },
-                    zaxis: { title: 'Dimension 3' }
-                };
-            } else {
-                layout.xaxis = { title: 'Dimension 1' };
-                layout.yaxis = { title: 'Dimension 2' };
-            }
-
-            Plotly.newPlot('embedding-canvas', traces, layout);
-        }
-
-        // Visualization controls
-        document.getElementById('viz-2d-btn').addEventListener('click', () => {
-            currentView = '2d';
-            visualizeEmbeddings('2d');
-        });
-
-        document.getElementById('viz-3d-btn').addEventListener('click', () => {
-            currentView = '3d';
-            visualizeEmbeddings('3d');
-        });
-
-        document.getElementById('refresh-viz-btn').addEventListener('click', () => {
-            const query = document.getElementById('query-input').value.trim();
-            visualizeEmbeddings(currentView, query || null);
-        });
-
-        // Query handlers
-        document.getElementById('query-with-rag-btn').addEventListener('click', () => {
-            executeQuery(true);
-        });
-
-        document.getElementById('query-without-rag-btn').addEventListener('click', () => {
-            executeQuery(false);
-        });
-
-        document.getElementById('compare-btn').addEventListener('click', () => {
-            compareQuery();
-        });
-
-        // Execute single query
-        async function executeQuery(useRAG) {
-            const query = document.getElementById('query-input').value.trim();
-            if (!query) {
-                alert('Please enter a question');
-                return;
-            }
-
-            const topK = parseInt(document.getElementById('top-k').value);
-            const progressDiv = document.getElementById('query-progress');
-            const resultsSection = document.getElementById('results-section');
-            const singleResult = document.getElementById('single-result');
-            const comparisonResult = document.getElementById('comparison-result');
-
-            progressDiv.style.display = 'block';
-            resultsSection.style.display = 'none';
-
-            try {
-                const result = await ragPipeline.answerQuery(query, topK, useRAG);
-
-                // Display results
-                displaySingleResult(result);
-
-                singleResult.style.display = 'block';
-                comparisonResult.style.display = 'none';
-                resultsSection.style.display = 'block';
-                progressDiv.style.display = 'none';
-
-                // Update visualization with query
-                visualizeEmbeddings(currentView, query);
-            } catch (error) {
-                console.error('Error executing query:', error);
-                alert('Error executing query: ' + error.message);
-                progressDiv.style.display = 'none';
-            }
-        }
-
-        // Compare RAG vs non-RAG
-        async function compareQuery() {
-            const query = document.getElementById('query-input').value.trim();
-            if (!query) {
-                alert('Please enter a question');
-                return;
-            }
-
-            const topK = parseInt(document.getElementById('top-k').value);
-            const progressDiv = document.getElementById('query-progress');
-            const resultsSection = document.getElementById('results-section');
-            const singleResult = document.getElementById('single-result');
-            const comparisonResult = document.getElementById('comparison-result');
-
-            progressDiv.style.display = 'block';
-            resultsSection.style.display = 'none';
-
-            try {
-                const comparison = await ragPipeline.compareAnswers(query, topK);
-
-                // Display comparison
-                displayComparison(comparison);
-
-                singleResult.style.display = 'none';
-                comparisonResult.style.display = 'block';
-                resultsSection.style.display = 'block';
-                progressDiv.style.display = 'none';
-
-                // Update visualization
-                visualizeEmbeddings(currentView, query);
-            } catch (error) {
-                alert('Error comparing queries: ' + error.message);
-                progressDiv.style.display = 'none';
-            }
-        }
-
-        // Display single result
-        function displaySingleResult(result) {
-            const answerText = document.getElementById('answer-text');
-            const retrievedChunksSection = document.getElementById('retrieved-chunks-section');
-            const retrievedChunks = document.getElementById('retrieved-chunks');
-
-            answerText.textContent = result.answer;
-
-            if (result.useRAG && result.retrievedChunks.length > 0) {
-                retrievedChunksSection.style.display = 'block';
-                retrievedChunks.innerHTML = result.retrievedChunks.map((chunk, index) => `
-                    <div class="chunk-item">
-                        <div class="chunk-header">
-                            <span class="chunk-title">${index + 1}. ${chunk.chunk.documentTitle}</span>
-                            <span class="similarity-score">${(chunk.similarity * 100).toFixed(1)}% match</span>
-                        </div>
-                        <div class="chunk-text">${chunk.chunk.text}</div>
-                        <div class="chunk-metadata">
-                            ${chunk.chunk.metadata.source} | ${chunk.chunk.metadata.category}${chunk.chunk.metadata.url ? ' | <a href="' + chunk.chunk.metadata.url + '" target="_blank">View Source</a>' : ''}
-                        </div>
-                    </div>
-                `).join('');
-            } else {
-                retrievedChunksSection.style.display = 'none';
-            }
-
-            // Display timing
-            document.getElementById('retrieval-time').textContent = result.timing.retrieval.toFixed(0);
-            document.getElementById('generation-time').textContent = result.timing.generation.toFixed(0);
-            document.getElementById('total-time').textContent = result.timing.total.toFixed(0);
-        }
-
-        // Display comparison
-        function displayComparison(comparison) {
-            // With RAG
-            document.getElementById('comparison-rag-answer').textContent = comparison.withRAG.answer;
-            document.getElementById('comparison-rag-retrieval').textContent = comparison.withRAG.timing.retrieval.toFixed(0);
-            document.getElementById('comparison-rag-generation').textContent = comparison.withRAG.timing.generation.toFixed(0);
-            document.getElementById('comparison-rag-total').textContent = comparison.withRAG.timing.total.toFixed(0);
-
-            const ragChunks = document.getElementById('comparison-rag-chunks');
-            ragChunks.innerHTML = comparison.withRAG.retrievedChunks.map((chunk, index) => `
-                <div class="chunk-item">
-                    <div class="chunk-header">
-                        <span class="chunk-title">${index + 1}. ${chunk.chunk.documentTitle}</span>
-                        <span class="similarity-score">${(chunk.similarity * 100).toFixed(1)}%</span>
-                    </div>
-                    <div class="chunk-text">${chunk.chunk.text}</div>
-                </div>
-            `).join('');
-
-            // Without RAG
-            document.getElementById('comparison-no-rag-answer').textContent = comparison.withoutRAG.answer;
-            document.getElementById('comparison-no-rag-generation').textContent = comparison.withoutRAG.timing.generation.toFixed(0);
-            document.getElementById('comparison-no-rag-total').textContent = comparison.withoutRAG.timing.total.toFixed(0);
-        }
-
-        // Sample query buttons
-        document.querySelectorAll('.sample-query-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const query = btn.dataset.query;
-                document.getElementById('query-input').value = query;
-            });
-        });
-    </script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+            <p id="answer-stats" class="stats"></p>
+        </section>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
