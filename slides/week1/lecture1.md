@@ -127,7 +127,7 @@ We will explore how machines can understand and generate human language:
 <div style="display: flex; gap: 1.5em">
 <div class="note-box" data-title="Grading" style="flex: 1;">
 
-- Short projects (4, plus 1 optional): 75%
+- Problem sets (5): 75%
 - Final project: 25%
   - Can work individually or in groups
 - See [syllabus](https://context-lab.com/llm-course/syllabus/) for additional details
