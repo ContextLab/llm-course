@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "accelerate>=1.16.0", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=3.1.2", "scikit-learn>=1.10.0", "seaborn>=0.13.2", "torch>=2.16.0", "transformers>=5.27.1"]
 # ///
 
@@ -397,6 +397,7 @@ def _(mo):
     ### Deployment Scenarios
 
     Which model would you choose for:
+
     - **Mobile email app** (fast inference, small size):
     - **Email server** (high throughput):
     - **Maximum accuracy** (no constraints):

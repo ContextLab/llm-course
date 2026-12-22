@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=3.1.2", "scikit-learn>=1.10.0", "seaborn>=0.13.2", "sentence-transformers>=6.3.0", "torch>=2.16.0"]
 # ///
 
@@ -152,11 +152,11 @@ def _(json):
     urllib.request.urlretrieve(TEST_URL, "test_queries.json")
 
     # Load the data
-    with open("knowledge_base.json", "r") as _f:
-        knowledge_base = json.load(_f)
+    with open("knowledge_base.json", "r") as f:
+        knowledge_base = json.load(f)
 
-    with open("test_queries.json", "r") as _f:
-        test_queries = json.load(_f)
+    with open("test_queries.json", "r") as f:
+        test_queries = json.load(f)
 
     print(f"Loaded {len(knowledge_base)} FAQ entries")
     print(f"Loaded {len(test_queries)} test queries")
@@ -171,11 +171,11 @@ def _(json, knowledge_base):
 
     print("\n=== Categories in Knowledge Base ===")
     categories = {}
-    for _entry in knowledge_base:
-        _cat = _entry["category"]
-        categories[_cat] = categories.get(_cat, 0) + 1
-    for _cat, _count in sorted(categories.items()):
-        print(f"  {_cat}: {_count} entries")
+    for entry in knowledge_base:
+        cat = entry["category"]
+        categories[cat] = categories.get(cat, 0) + 1
+    for cat, count in sorted(categories.items()):
+        print(f"  {cat}: {count} entries")
     return
 
 
@@ -212,7 +212,7 @@ def _():
 
     print("Loading embedding model...")
     embedder = SentenceTransformer("all-MiniLM-L6-v2")
-    print(f"Model loaded with embedding dimension: {embedder.get_embedding_dimension()}")
+    print(f"Model loaded with embedding dimension: {embedder.get_sentence_embedding_dimension()}")
     return (embedder,)
 
 
@@ -380,11 +380,11 @@ def _(Dict, List):
 @app.cell
 def _():
     # Test your implementation (uncomment after implementing)
-    # for _q in ["How do I reset my password?", "Do you sell purple elephants?"]:
-    #     _results = semantic_search(_q, top_k=3)
-    #     _response = generate_response(_q, _results)
-    #     print(f"User: {_q}")
-    #     print(f"Bot: {_response}\n")
+    # for q in ["How do I reset my password?", "Do you sell purple elephants?"]:
+    #     _results = semantic_search(q, top_k=3)
+    #     response = generate_response(q, _results)
+    #     print(f"User: {q}")
+    #     print(f"Bot: {response}\n")
     return
 
 
@@ -524,9 +524,6 @@ def _():
         raise NotImplementedError("Implement chat")
 
     # Uncomment to run: chat()
-    # If chat() uses input(), comment this line out again before you submit, because
-    # input() cannot be answered when the whole notebook is run from top to bottom.
-    # marimo's own chat box does not have this problem: https://docs.marimo.io/api/inputs/chat/
     return
 
 
@@ -585,6 +582,7 @@ def _(mo):
     ## 11. Reflection (300-500 words)
 
     Address these prompts:
+
     1. How does semantic search change the customer service experience compared to keyword matching?
     2. What are the limitations of your system?
     3. How does this compare to the rule-based ELIZA chatbot from Assignment 1?

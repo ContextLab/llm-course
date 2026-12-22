@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "matplotlib>=3.11.2", "numpy>=2.5.5", "torch>=2.16.0", "tqdm>=4.70.2", "transformers>=5.27.1"]
 # ///
 
@@ -122,6 +122,7 @@ def _(mo):
     ## 2. Dataset Selection and Loading
 
     Choose a dataset:
+
     - Shakespeare (small, good for testing)
     - Code (Python from GitHub)
     - Stories/Creative Writing
@@ -137,8 +138,8 @@ def _():
 
     urllib.request.urlretrieve('https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt', 'shakespeare.txt')
 
-    with open('shakespeare.txt', 'r') as _f:
-        text = _f.read()
+    with open('shakespeare.txt', 'r') as f:
+        text = f.read()
 
     print(f"Dataset size: {len(text):,} characters")
     print(f"\nSample text:")
@@ -345,14 +346,12 @@ def _(batch_size, block_size, device, torch, train_data, val_data):
 @app.cell
 def _(learning_rate, model, num_params, torch):
     # TODO: Implement training loop
-    # (there is nothing to optimize until your GPT class has parameters)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate) if num_params > 0 else None
 
     # Your training loop here
     # ...
 
-    # After training, set this to your trained model. Use trained_model (not model) in the
-    # cells below: marimo then runs them after training, and again whenever you retrain.
+    # Set this to your trained model and use it below, so marimo runs those cells after training
     trained_model = None
     return (trained_model,)
 
@@ -449,8 +448,6 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ---
-
     **To submit:** Sign in at the top of this notebook, then press **Submit** below. You can submit again until the deadline.
     """)
     return

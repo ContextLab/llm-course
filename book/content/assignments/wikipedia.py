@@ -1,6 +1,6 @@
 # /// script
-# requires-python = ">=3.11,<3.14"
-# dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "datamapplot>=0.7.3", "gensim>=4.4.0", "hdbscan>=0.8.44", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=3.1.2", "scikit-learn>=1.10.0", "sentence-transformers>=6.3.0", "torch>=2.16.0", "tqdm>=4.70.2", "umap-learn>=0.6.1"]
+# requires-python = ">=3.12,<3.14"
+# dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "datamapplot>=0.7.3", "gensim>=4.4.0", "hdbscan>=0.8.44", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=2.3", "scikit-learn>=1.10.0", "sentence-transformers>=6.3.0", "torch>=2.16.0", "tqdm>=4.70.2", "umap-learn>=0.6.1"]
 # ///
 
 import marimo
@@ -121,8 +121,8 @@ def _(os, pickle, urllib):
 
     # Load the dataset
     print("Loading dataset...")
-    with open(dataset_path, 'rb') as _f:
-        wikipedia_full = pickle.load(_f)
+    with open(dataset_path, 'rb') as f:
+        wikipedia_full = pickle.load(f)
 
     print(f"Total articles available: {len(wikipedia_full):,}")
     return (wikipedia_full,)
@@ -170,6 +170,7 @@ def _(mo):
     Implement **at least 10** different embedding approaches. Store all embeddings in a dictionary for easy comparison.
 
     **Required methods:**
+
     1. LSA (CountVectorizer + TruncatedSVD)
     2. TF-IDF + SVD
     3. Word2Vec (mean pooling)
@@ -455,6 +456,7 @@ def _(mo):
     Create visualizations using UMAP, clustering, and DataMapPlot.
 
     **Required:**
+
     - UMAP reduction to 2D for all embedding methods
     - K-Means and HDBSCAN clustering
     - At least 5 DataMapPlot visualizations
@@ -551,10 +553,10 @@ def _():
 
     # for _name, _emb in embeddings.items():
     #     print(f"Clustering {_name}...")
-    #     kmeans_clusters[_name], _sil = compute_kmeans_clusters(_emb, n_clusters=20)
-    #     print(f"  K-Means silhouette: {_sil:.3f}")
-    #     hdbscan_clusters[_name], _n_clust = compute_hdbscan_clusters(_emb)
-    #     print(f"  HDBSCAN found {_n_clust} clusters")
+    #     kmeans_clusters[_name], sil = compute_kmeans_clusters(_emb, n_clusters=20)
+    #     print(f"  K-Means silhouette: {sil:.3f}")
+    #     hdbscan_clusters[_name], n_clust = compute_hdbscan_clusters(_emb)
+    #     print(f"  HDBSCAN found {n_clust} clusters")
     return
 
 
@@ -678,6 +680,7 @@ def _(mo):
     ## Part 3: Document Matching Evaluation (20 points)
 
     Evaluate embedding quality through a document matching task:
+
     1. Split each document into first and second halves
     2. Embed each half separately
     3. For each first half, find the most similar second half
@@ -767,19 +770,19 @@ def _():
     #
     #     # Compute embeddings for halves using the appropriate method
     #     # (You'll need to adapt this based on your embedding functions)
-    #     # _emb_first = compute_embeddings_for_method(_name, first_halves)
-    #     # _emb_second = compute_embeddings_for_method(_name, second_halves)
+    #     # emb_first = compute_embeddings_for_method(_name, first_halves)
+    #     # emb_second = compute_embeddings_for_method(_name, second_halves)
     #
     #     # Evaluate
-    #     # _acc1, _acc5, _mrr = evaluate_document_matching(_emb_first, _emb_second)
+    #     # acc1, acc5, mrr = evaluate_document_matching(emb_first, emb_second)
     #
     #     # results.append({
     #     #     'Method': _name,
-    #     #     'Accuracy@1': _acc1,
-    #     #     'Accuracy@5': _acc5,
-    #     #     'MRR': _mrr
+    #     #     'Accuracy@1': acc1,
+    #     #     'Accuracy@5': acc5,
+    #     #     'MRR': mrr
     #     # })
-    #     # print(f"  Acc@1: {_acc1:.3f}, Acc@5: {_acc5:.3f}, MRR: {_mrr:.3f}")
+    #     # print(f"  Acc@1: {acc1:.3f}, Acc@5: {acc5:.3f}, MRR: {mrr:.3f}")
     return
 
 
@@ -817,6 +820,7 @@ def _(mo):
     ### Analysis of Document Matching Results
 
     *TODO: Write a brief analysis (3-5 sentences) based on your bar plot:*
+
     - *Which methods performed best? Are the differences statistically significant (non-overlapping error bars)?*
     - *Why do you think some methods outperformed others?*
     - *Were there any surprising results?*

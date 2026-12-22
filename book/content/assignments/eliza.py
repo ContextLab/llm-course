@@ -121,6 +121,7 @@ def _(mo):
     ### 2.1 Parse the Instructions File
 
     Write code to parse `instructions.txt` and extract:
+
     - Initial/final messages
     - Pre-substitutions
     - Post-substitutions
@@ -298,10 +299,10 @@ def chat(rules):
 
 
 @app.cell
-def _(mo, rules):
-    # Talk to your ELIZA here once generate_response works
-    mo.stop(generate_response("hello", rules) is None, mo.md("**Complete `generate_response` first.** A chat box appears here once it returns a reply."))
-    mo.ui.chat(lambda messages, config: generate_response(messages[-1].content, rules))
+def _():
+    # Test your ELIZA implementation
+    # Uncomment the line below to start a conversation
+    # chat(rules)
     return
 
 
@@ -578,7 +579,7 @@ def _(mo):
     - [ ] Modern chatbot comparison is complete with examples
     - [ ] Reflection addresses all required questions (500-1000 words)
     - [ ] Code is well-commented and organized
-    - [ ] Notebook runs without errors from top to bottom
+    - [ ] Notebook runs without errors in a fresh molab session
 
     **To submit:** Sign in at the top of this notebook, then press **Submit** below. You can submit again until the deadline.
     """)

@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = ["marimo>=0.25.2", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=3.1.2", "torch>=2.16.0", "tqdm>=4.70.2"]
 # ///
 
@@ -326,8 +326,6 @@ def _(mo):
     *Document how you used GenAI tools (ChatGPT, Claude, Copilot, etc.).*
 
     TODO: Document your GenAI usage here...
-
-    ---
 
     **To submit:** One person submits for the group, on Canvas: this notebook (download it from the notebook menu as a `.py` file), your writeup, and the link to your video.
     """)
