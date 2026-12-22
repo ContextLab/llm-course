@@ -17,3 +17,12 @@ Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org
 - Replace GitHub Classroom text: the six assignment READMEs, assignments/README.md, admin/canvas-content.md, github-tutorial.md, scripts/build-pages.py (Accept button). Colab links in slides.
 - molab notebooks can be opened by anyone who has the link; GPUs there are granted to verified academic users.
 - Late policy: the grader marks late work but does not apply the 10% per week deduction.
+
+## Backup grader (2026-12-21 night)
+- Plan A: Luke Chang hosts the course (Jeremy has written to him). Plan B: Jeremy's own server with Google sign-in. Last resort: Canvas uploads, already set up.
+- Code: `~/marimo-grader`, branch `google-signin-late-penalty` (local only, not pushed). Setup steps: `docs/content/auth/google.md` there.
+- Google sign-in matches the roster by email. Canvas has a NetID and a name-style address for each student; `grader set-emails` links them.
+- Late work: 10% per week or part of a week. A regrade keeps the lateness of the work it replaces. No per-student extensions yet.
+- Checked: full test suite, database upgrade on PostgreSQL 16, and Assignment 1 published, submitted late, rendered, graded and shown to the student in a browser. Not checked: a live Google sign-in (needs an OAuth client) or a real server.
+- The production files pull Luke's published images; Plan B needs images built from this branch.
+- `grader token NETID --offering ...` makes that person staff. Use the normal sign-in for students.
