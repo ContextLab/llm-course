@@ -79,11 +79,7 @@ Grades will be based on the following components:
 
 Students may work together on all of the assignments, unless otherwise noted in class or in the assignment instructions. However, **each student must submit their own problem set and indicate who they worked with**. Final projects will (typically) be completed in groups of 2--3 students, with the entire group turning in the same project (and receiving the same grade for it).
 
-**Grading scale:** A (93 and up), A- (90 to below 93), B+ (87 to below 90), B (83 to below 87), B- (80 to below 83), C+ (77 to below 80), C (73 to below 77), C- (70 to below 73), D (60 to below 70), E (below 60).
-
-Grades are **not** rounded. If your average is lower than a cutoff by any amount, you receive the next grade down: an 89.999999 is a B+, and a 90.000000 is an A-.
-
-Out of fairness to all students in the course, there are no negotiations about grades. Once the final grade for an assignment is in (including any regrade; see below), that is your grade for that assignment, with no exceptions.
+Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–82), C+ (77–79), C (73–76), C- (70–72), D (60–69), E (0–59). All grades will be rounded to the nearest integer (e.g., a 92.5 average will result in a final grade of "A", whereas a 92.4999 average will result in a final grade of "A-"). Out of fairness to all students in the course, there will be no "negotiations" about grading-- e.g., your grade will be determined solely by the numerical average of your assignment scores.
 
 ### How Your Work Is Graded
 

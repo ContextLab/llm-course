@@ -164,7 +164,7 @@ The complete syllabus including course policies, grading breakdown, and detailed
 - Problem Sets: 75% (4 required assignments, 18.75% each); an optional 5th assignment is available for extra credit
 - Final Project: 25%
 
-**Scale:** A (93 and up), A- (90 to below 93), B+ (87 to below 90), B (83 to below 87), B- (80 to below 83), C+ (77 to below 80), C (73 to below 77), C- (70 to below 73), D (60 to below 70), E (below 60). Grades are **not** rounded: an 89.999999 is a B+, and a 90.000000 is an A-.
+**Scale:** A (93-100), A- (90-92), B+ (87-89), B (83-86), B- (80-82), C+ (77-79), C (73-76), C- (70-72), D (60-69), E (0-59)
 
 **GenAI Policy:** You can (and are expected to) use AI, except where an assignment says not to. You must (1) include an *AI disclaimer statement* with each submission, indicating what you did versus what AI did (when in doubt, disclose); (2) take responsibility for everything you submit, no matter who (or what) generated it; (3) look over everything before you turn it in; and (4) understand what you submit. See the syllabus for the full policy.
 
