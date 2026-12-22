@@ -24,7 +24,7 @@ Winter 2027
 <div class="instructor-header-left">
 <h3 style="color: #001c12 !important; margin: 0;">Jeremy R. Manning, Ph.D.</h3>
 <p>
-Associate Professor | Psychological &amp; Brain Sciences | <img src="../../figures/dartmouth_logo.png" style="height: 1.2em; vertical-align: middle; margin: 0 0.1em;"> | <a href="context-lab.youcanbook.me">Moore 349</a>
+Associate Professor | Psychological &amp; Brain Sciences | <img src="../../figures/dartmouth_logo.png" style="height: 1.2em; vertical-align: middle; margin: 0 0.1em;"> | <a href="https://context-lab.youcanbook.me">Moore 349</a>
 </p>
 </div>
 <div class="instructor-header-right">
@@ -362,7 +362,7 @@ Current evidence points toward the middle: language and thought interact in comp
 
 [**Fedorenko et al. (2024, *Nature*):**](https://www.nature.com/articles/s41586-024-07522-w) The language network as a natural kind
 
-[**Stanford Encyclopdia of Philosophy:**](https://plato.stanford.edu/entries/linguistics/whorfianism.html) Whorfianism
+[**Stanford Encyclopedia of Philosophy:**](https://plato.stanford.edu/entries/linguistics/whorfianism.html) Whorfianism
 
 </div>
 
@@ -384,7 +384,7 @@ Current evidence points toward the middle: language and thought interact in comp
     <span class="label">Reasoning</span>
   </div>
   <div class="emoji-col">
-    <span class="emoji emoji-xl emoji-bg emoji-bg-orange">🤝</span>
+    <span class="emoji emoji-xl emoji-bg emoji-bg-orange"><img src="../../figures/handshake_emoji.png" alt="Handshake" style="width: 1em; height: auto; margin: 0; vertical-align: middle;"></span>
     <span class="label">Social</span>
   </div>
   <div class="emoji-col">
@@ -543,7 +543,7 @@ This is pure pattern matching, not experience-based.
 
 <div class="note-box" data-title="What do you think?">
 
-Can statistical patterns **ever** capture what it *feels like* to drink coffee? Does human learning *not* amount to statistics? Is it about the style of learning per se, our about the kinds of data we are learning from?
+Can statistical patterns **ever** capture what it *feels like* to drink coffee? Does human learning *not* amount to statistics? Is it about the style of learning per se, or about the kinds of data we are learning from?
 
 </div>
 

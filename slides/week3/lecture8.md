@@ -143,7 +143,7 @@ for sent in sentences:
 
 <div class="note-box" data-title="Context helps to disambiguate parts of speech">
 
-Examples: `"to book"` vs `"a book"`.  Preceeding words tell us whether `"book"` is a verb or noun.
+Examples: `"to book"` vs `"a book"`.  Preceding words tell us whether `"book"` is a verb or noun.
 
 </div>
 
@@ -182,6 +182,8 @@ Examples: `"to book"` vs `"a book"`.  Preceeding words tell us whether `"book"` 
 
 ---
 
+<!-- _class: scale-85 -->
+
 # POS tagging is tricky!
 
 <div class="note-box" data-title="Further reading...">
@@ -200,6 +202,7 @@ Examples: `"to book"` vs `"a book"`.  Preceeding words tell us whether `"book"` 
 - Model must identify "key" (singular) as subject
 - Ignore "cabinets" (plural distractor)
 - Predict correct verb form "is" (not "are")
+- [Try it in the demo](https://context-lab.com/llm-course/demos/pos-tagging/?text=The+key+to+the+cabinets+is+on+the+table.&view=structure): load the neural tagger, then follow the "nsubj" arrow from "is"
 
 </div>
 
@@ -431,6 +434,12 @@ Even modern models still struggle with sarcasm and complex negation!
 - Lexicon-based methods: predefined word sentiment scores
 - Machine learning methods: statistical models (traditional or neural)
 
+<div class="example-box" data-title="Try it out!">
+
+Compare two lexicons, Naive Bayes, and a neural network in the [sentiment analysis demo](https://context-lab.com/llm-course/demos/sentiment/). Start with "The movie was good." and then "The movie was not good." Which methods change their minds? Then grade all four on the 36 tricky sentences in part 2.
+
+</div>
+
 ---
 <!-- _class: scale-80 -->
 
@@ -478,8 +487,7 @@ Even modern models still struggle with sarcasm and complex negation!
 <div class="note-box" data-title="Neural network advantages">
 
 - Learn context-dependent representations
-- Capture word order and negation
-- Handle sarcasm better (though still imperfect)
+- Use word order and context, so they often handle negation better; sarcasm is still hard
 - Transfer learning: pre-train on large corpus, fine-tune for sentiment
 
 </div>
@@ -553,7 +561,7 @@ The pre-trained model learns general language patterns, and the classification h
 **Think about**
 - Intuitively, what makes spam different from legitimate emails? Can you codify these differences?
 - How does preprocessing affect accuracy?
-- Can you create compute new features that improve performance?
+- Can you compute new features that improve performance?
 - Can you leverage POS patterns? (e.g., does spam tend to have more imperative verbs?)
 - Which model architectures work best for this task?
 

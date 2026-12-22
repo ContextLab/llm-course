@@ -65,6 +65,7 @@ same(merged('', 'a', 'b'), [], 'empty input');
 }
 
 group('Learning merges (BPE)');
+const SMALL_LIST = 'low low low lower lower newest newest newest newest widest';
 {
     // The word counts from Sennrich, Haddow & Birch (2016), counted by hand.
     const run = new Trainer(TRAINING[0].text);
@@ -77,16 +78,16 @@ group('Learning merges (BPE)');
     same(toEnd(run).encode('lowest').map((t) => t.text), ['low', 'est'], '“lowest” was never seen, and becomes low + est');
 }
 {
-    const run = new Trainer(TRAINING[1].text);
-    same([run.best.a, run.best.b, run.best.count], ['w', 'e', 6], 'in the lecture’s word list the most frequent pair is w + e, 6 times');
+    const run = new Trainer(SMALL_LIST);
+    same([run.best.a, run.best.b, run.best.count], ['w', 'e', 6], 'in a smaller word list the most frequent pair is w + e, 6 times');
 }
 {
     // Whole runs, worked out separately with a literal count in Python; ties go to the pair that comes first.
     const trace = (run) => { const out = []; while (run.best) { const { tied } = run; const m = run.step(); out.push(`${m.a}+${m.b} ${m.count}${tied > 1 ? ` (${tied} tied)` : ''}`); } return out; };
     same(trace(new Trainer(TRAINING[0].text)), ['e+s 9 (2 tied)', 'es+t 9', 'l+o 7 (2 tied)', 'lo+w 7', ' +low 6 (5 tied)', ' +n 6 (4 tied)', ' n+e 6 (3 tied)', ' ne+w 6 (2 tied)', ' new+est 6',
         ' +w 3 (4 tied)', ' w+i 3 (3 tied)', ' wi+d 3 (2 tied)', ' wid+est 3', ' low+e 2 (2 tied)', ' lowe+r 2'], 'every merge of the 2016 example, with ties');
-    same(trace(new Trainer(TRAINING[1].text)), ['w+e 6', 'l+o 5 (2 tied)', 's+t 5', ' +lo 4 (5 tied)', ' +n 4 (4 tied)', ' n+e 4 (3 tied)', ' ne+we 4 (2 tied)', ' newe+st 4',
-        ' lo+w 2 (3 tied)', ' lo+we 2 (2 tied)', ' lowe+r 2'], 'every merge of the lecture’s word list, with ties');
+    same(trace(new Trainer(SMALL_LIST)), ['w+e 6', 'l+o 5 (2 tied)', 's+t 5', ' +lo 4 (5 tied)', ' +n 4 (4 tied)', ' n+e 4 (3 tied)', ' ne+we 4 (2 tied)', ' newe+st 4',
+        ' lo+w 2 (3 tied)', ' lo+we 2 (2 tied)', ' lowe+r 2'], 'every merge of the smaller word list, with ties');
     const wordpiece = new Trainer('aaa aaab baa ab ab', 'wordpiece');
     const scores = [];
     while (wordpiece.best) scores.push([wordpiece.best.joined, wordpiece.best.count, wordpiece.best.score]) && wordpiece.step();
@@ -98,7 +99,7 @@ group('Learning merges (BPE)');
     same(pairs('AaAa'), [['A', 'a', 2]], 'capitals and small letters are different');
     same(pairs('éàéà'), [['é', 'à', 2]], 'accented letters are single characters');
     same(pairs('1212 !?!?'), [['1', '2', 2], ['!', '?', 2]], 'digits and punctuation are counted like letters');
-    same(pairs(TRAINING[2].text), pairs(TRAINING[2].text), 'the same text always gives the same pairs in the same order');
+    same(pairs(TRAINING[1].text), pairs(TRAINING[1].text), 'the same text always gives the same pairs in the same order');
     check(TRAINING.every(({ text }) => new Trainer(text).pairs.every((p, i, all) => !i || all[i - 1].count >= p.count)), 'pairs are listed most frequent first');
     same(cuts(new Trainer('a!1 B')), [['a'], ['!'], ['1'], [' ', 'B']], 'letters, digits and symbols are separate chunks, as in GPT-2');
 }

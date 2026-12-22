@@ -372,6 +372,12 @@ Diagonal = correct predictions. Off-diagonal = errors.
 3. Understand why the model failed
 4. Use insights to improve
 
+<div class="example-box" data-title="Try it out!">
+
+In part 2 of the [sentiment analysis demo](https://contextlab.github.io/llm-course/demos/sentiment/), grade Naive Bayes on all 400 movie reviews. Then choose "Mistakes by Naive Bayes" to read them, most confident first. What do the reviews that fooled it have in common?
+
+</div>
+
 
 ---
 

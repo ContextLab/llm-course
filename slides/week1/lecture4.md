@@ -40,7 +40,7 @@ There are no bad questions. If you're confused about something, others probably 
 <div class="tip-box" data-title="Technical tips" style="flex: 1;">
 
 - You can use raw strings for regular expressions: `r"pattern"`
-- Test patterns on [regex101.com](https://regex101.com) or [https://colab.research.google.com/](Colaboratory)
+- Test patterns on [regex101.com](https://regex101.com) or [Colaboratory](https://colab.research.google.com/)
 - Handle edge cases (empty input, special chars)
 - Print intermediate results for debugging
 
@@ -126,7 +126,7 @@ ELIZA *reflects*; PARRY *models*. ELIZA avoids commitment; PARRY has a coherent 
 
 <div class="note-box" data-title="Historical note">
 
-In 1973, Vint Cerf (one of the "fathers of the Internet") used ARPANET (the precursor to the Internet) to connect ELIZA and PARRY in a text-based conversation! You can read the transcript [here](https://datatracker.ietf.org/doc/html/rfc439).
+In 1972, Vint Cerf (one of the "fathers of the Internet") used ARPANET (the precursor to the Internet) to connect ELIZA and PARRY in a text-based conversation! You can read the transcript [here](https://datatracker.ietf.org/doc/html/rfc439).
 
 </div>
 
@@ -217,17 +217,17 @@ PARRY selects responses from different pools based on current emotional threshol
 
 <div class="example-box" data-title="Response pools by emotional state">
 
-| Emotional level | Response style | Example |
+| Emotional level | Response style | Example (topic: police) |
 |-----------------|----------------|---------|
-| Low (calm) | Cooperative | "I used to gamble on horses." |
-| Medium | Guarded | "I don't want to talk about that." |
-| High (paranoid) | Hostile | "Are you one of THEM?" |
+| Low (calm) | Cooperative | "I have nothing against the police." |
+| Medium | Guarded | "Why do you bring up the police?" |
+| High (paranoid) | Hostile | "Are you with the police?" |
 
 </div>
 
 <div class="note-box" data-title="Try it out!">
 
-Use the [Chatbot Evolution Demo](https://contextlab.github.io/llm-course/demos/chatbot-evolution/) to interact with PARRY. The "Rule Breakdown" tab illustrates the internal state changes and how they affect responses.
+Use the [Chatbot Evolution Demo](https://contextlab.github.io/llm-course/demos/chatbot-evolution/?bot=parry) to interact with PARRY. Ask "Do you like horses?", then "Tell me about the mafia", then ask about horses again. Why does the answer change? The "Rule Breakdown" tab illustrates the internal state changes and how they affect responses.
 
 </div>
 
@@ -268,7 +268,7 @@ Does passing a specialized test mean the system understands anything? What does 
 </div>
 
 - **AIML** (Artificial Intelligence Markup Language)
-- Over **40,000 patterns** (vs ELIZA's ~200)
+- Over **40,000 patterns** (vs ELIZA's 60)
 - Won the [Loebner Prize](https://en.wikipedia.org/wiki/Loebner_Prize) three times (2000, 2001, 2004)
 - Open source, widely studied and extended
 - Very similar to ELIZA, but scaled up to a much larger rule set
@@ -344,7 +344,7 @@ A.L.I.C.E. matches inputs to 40,000+ ranked patterns. Patterns use wildcards (`*
 
 <div class="tip-box" data-title="Sound familiar?">
 
-This is uses essentially the same decomposition/reassembly approach as ELIZA, just in XML format with more extensive coverage.
+This uses essentially the same decomposition/reassembly approach as ELIZA, just in XML format with more extensive coverage.
 
 </div>
 
@@ -388,7 +388,7 @@ The `<srai>` tag redirects processing to another pattern. This allows many input
 
 <div class="note-box" data-title="Try it out!">
 
-Use the [Chatbot Evolution Demo](https://contextlab.github.io/llm-course/demos/chatbot-evolution/) to interact with A.L.I.C.E.
+Use the [Chatbot Evolution Demo](https://contextlab.github.io/llm-course/demos/chatbot-evolution/?bot=alice) to interact with A.L.I.C.E. Say ["Howdy"](https://contextlab.github.io/llm-course/demos/chatbot-evolution/?bot=alice&tab=breakdown&say=Howdy) to watch a real `<srai>` redirect to HELLO.
 
 </div>
 
@@ -465,9 +465,10 @@ where $A$ and $B$ are non-terminal symbols, $a$ and $b$ are terminal symbols, an
 
 <div class="example-box" data-title="Example Type 3 grammar: generate strings with even number of a's and b's">
 
-- $S \rightarrow aA~|~bB$
-- $A \rightarrow aS~|~a$
-- $B \rightarrow bS~|~b$
+- $S \rightarrow aA~|~bB~|~\varepsilon$
+- $A \rightarrow aS~|~bC$
+- $B \rightarrow bS~|~aC$
+- $C \rightarrow aB~|~bA$
 </div>
 
 <div class="tip-box" data-title="Challenge!">
@@ -588,7 +589,7 @@ Instead of writing rules, we'll learn to **extract patterns** from large text co
   </div>
   <div class="emoji-col">
     <span class="emoji emoji-xl emoji-bg emoji-bg-green">&#x1F481;</span>
-    <span class="label">Come to <a href="context-lab.youcanbook.me">office hours</a></span>
+    <span class="label">Come to <a href="https://context-lab.youcanbook.me">office hours</a></span>
   </div>
 </div>
 

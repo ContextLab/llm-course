@@ -153,8 +153,8 @@ def tokenize_word_level(text, vocab):
 text = "Hello! The cat jumped"
 tokens = tokenize_word_level(text, vocab)
 print(tokens)
-# Output: ['hello', 'the', 'cat', '<UNK>']
-# ^^^ "jumped" is unknown!
+# Output: ['<UNK>', 'the', 'cat', '<UNK>']
+# ^^^ "jumped" is unknown...and so is "hello!" (with its "!")
 ```
 
 ---
@@ -165,7 +165,7 @@ print(tokens)
 <div style="display: flex; gap: 1.5em;">
 <div style="flex: 1;">
 
-**Examples:**
+**Examples (idealized):**
 - "unhappiness" = "un" + "happiness"
 - "preprocessing" = "pre" + "process" + "ing"
 - "antiestablishment" = "anti" + "establish" + "ment"
@@ -186,7 +186,7 @@ print(tokens)
 
 <div class="tip-box" data-title="Key insight">
 
-Learn common character sequences from data! Works for any language.
+Learn common character sequences from data! Works for any language. (Real pieces follow frequency, not meaning: GPT-2 cuts "antiestablishment" into "ant" + "iest" + "ablishment", and keeps "running" and "cats" whole.)
 
 </div>
 
@@ -210,7 +210,7 @@ tokenizer = AutoTokenizer.from_pretrained("gpt2")
 # Same difficult sentence:
 tokens = tokenizer.tokenize("supercalifragilisticexpialidocious")
 print(tokens)
-# ['super', 'cal', 'if', 'rag', 'il', 'istic', 'exp', 'ial', 'id', 'ocious']
+# ['super', 'cal', 'if', 'rag', 'il', 'ist', 'ice', 'xp', 'ial', 'id', 'ocious']
 
 # Every word can be tokenized! No information loss.
 # Model can learn that 'super-' often means "very/above"
@@ -222,9 +222,9 @@ print(tokens)
 
 ```flow
 [unhappiness:gray] --> [Word-level:red]
-[unhappiness:gray] --> [un:green] --> [happi:green] --> [ness:green]
+[unhappiness:gray] --> [un:green] --> [h:green] --> [appiness:green]
 ```
-<!-- caption: Word-level (1 token, may be OOV) vs. Subword BPE (3 tokens, always known) -->
+<!-- caption: Word-level (1 token, may be OOV) vs. Subword BPE as in GPT-2 (3 tokens, always known) -->
 
 <div class="note-box" data-title="Trade-off">
 
@@ -263,17 +263,17 @@ Iteratively merge the most frequent pair of characters/subwords.
 
 ---
 
-<!-- _class: scale-70 -->
+<!-- _class: scale-65 -->
 
 # BPE example: Step by step
 
-**Training data:** "low low low lower lower newest newest newest newest widest"
+**Training data:** "low" (5 times), "lower" (2 times), "newest" (6 times), "widest" (3 times)
 
 **Initial tokens (characters):** `l, o, w, e, r, n, s, t, i, d`
 
 <div class="example-box" data-title="Iteration 1">
 
-Most frequent pair = `e, s` (appears 5 times)
+Most frequent pair = `e, s` (appears 9 times; tied with `s, t`, so we take the first one we saw)
 - Merge &rarr; new token: `es`
 - Vocabulary: `l, o, w, e, r, n, s, t, i, d, es`
 
@@ -281,21 +281,21 @@ Most frequent pair = `e, s` (appears 5 times)
 
 <div class="example-box" data-title="Iteration 2">
 
-Most frequent = `o, w` (appears 5 times)
-- Merge &rarr; new token: `ow`
-- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es, ow`
+Most frequent = `es, t` (appears 9 times)
+- Merge &rarr; new token: `est`
+- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es, est`
 
 </div>
 
 <div class="example-box" data-title="Iteration 3">
 
-Most frequent = `␣, n` (space + n; appears 4 times)
-- Merge &rarr; new token: `␣n`
-- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es, ow, ␣n`
+Most frequent = `l, o` (appears 7 times; tied with `o, w`)
+- Merge &rarr; new token: `lo`
+- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es, est, lo`
 
 </div>
 
-...continue until we hit the target vocabulary size (e.g., 30,000) or run out of merges.
+...continue until we hit the target vocabulary size (e.g., 30,000) or run out of merges. [Step through it in the demo](https://contextlab.github.io/llm-course/demos/tokenization/#bpe): how does it cut "lowest", a word it has never seen?
 
 ---
 <!-- _class: scale-75 -->
@@ -345,7 +345,7 @@ $$\text{score}(x, y) = \frac{P(xy)}{P(x) P(y)}$$
 - **Used by:** BERT, DistilBERT, Electra
 - **Special tokens:** `##` prefix for continuation
 
-"playing" → `["play", "##ing"]`
+"tokenization" → `["token", "##ization"]`
 
 ---
 <!-- _class: scale-60 -->
@@ -369,8 +369,8 @@ print("Tokens:", tokens)
 text2 = "unhappiness"
 tokens2 = tokenizer.tokenize(text2)
 print("Tokens:", tokens2)
-# Output: ['un', '##hap', '##pin', '##ess']
-# Breaks into morphological components!
+# Output: ['un', '##ha', '##pp', '##iness']
+# Pieces are frequent strings, not always meaningful parts!
 ```
 
 ---
@@ -416,15 +416,14 @@ text = "I'm learning about tokenization!"
 
 tokens = tokenizer.tokenize(text)
 print("Tokens:", tokens)
-# Output: ['I', "'", 'm', 'learning', 'about', 'token', 'ization', '!']
-# ^^^ Note the for spaces
+# Output: ['▁I', "'", 'm', '▁learning', '▁about', '▁token', 'ization', '!']
+# ^^^ Note the ▁ for spaces
 
-# Works seamlessly with other languages!
-text_chinese = "这是中文"
-tokens_cn = tokenizer.tokenize(text_chinese)
-print("Chinese:", tokens_cn)
-# Output: ['这', '是', '中', '文']
-# Breaks into characters/subwords without needing pre-tokenization
+# Works with other languages too, if the vocabulary was learned from them
+mt5_tokenizer = AutoTokenizer.from_pretrained("google/mt5-small")
+print("Chinese:", mt5_tokenizer.tokenize("这是中文"))
+# Output: ['▁', '这是', '中文']
+# No pre-tokenization needed! (T5 never learned Chinese: it gives <unk>)
 ```
 
 ---
@@ -450,14 +449,16 @@ print("Chinese:", tokens_cn)
 
 Use the [Tokenization Explorer Demo](https://contextlab.github.io/llm-course/demos/tokenization/) to compare tokenizers interactively:
 
-- Explore how different tokenizers split the same text
-- Examine trade-offs between how different methods handle diffrent types of text (e.g., how efficiently they tokenize different passages)
+- Explore how different tokenizers split the same text (e.g., [how many more tokens](https://contextlab.github.io/llm-course/demos/tokenization/#cost) does GPT-2 need for Hindi than for English?)
+- Examine trade-offs between how different methods handle different types of text (e.g., how efficiently they tokenize different passages)
 - Look at each tokenizer's vocabulary and special tokens
 
 </div>
 
 
 ---
+
+<!-- _class: scale-80 -->
 
 # Comparing tokenizers side-by-side (in Python)
 
@@ -475,6 +476,12 @@ for name, model_name in models.items():
 # Observe: Different handling of "unhappiest", spaces, and token counts!
 ```
 
+<div class="tip-box" data-title="Check your predictions">
+
+How many tokens will each one need? Guess first, then [open this sentence in the demo](https://contextlab.github.io/llm-course/demos/tokenization/?text=The%20unhappiest%20researchers%20couldn%27t%20preprocess%20data!#compare).
+
+</div>
+
 ---
 <!-- _class: scale-80 -->
 
@@ -487,7 +494,7 @@ for name, model_name in models.items():
 | [PAD] | Padding to same length | Most models |
 | [UNK] | Unknown/rare tokens | Most models |
 | [MASK] | Masked token for training | BERT |
-| &lt;s&gt;, &lt;/s&gt; | Start/end of sequence | GPT-2, T5 |
+| &lt;s&gt;, &lt;/s&gt; | Start/end of sequence | RoBERTa (T5 only has &lt;/s&gt;) |
 | &lt;\|endoftext\|&gt; | Document boundary | GPT-2 |
 
 <div class="example-box" data-title="Example usage">
@@ -527,7 +534,7 @@ print("Without special:", clean_decode)  # "hello world"
 1. **Tokenizer-model mismatch:** Always use the tokenizer that matches your model! GPT-2 tokenizer &ne; BERT tokenizer
 2. **Maximum sequence length:** BERT: 512 tokens | GPT-2: 1024 | GPT-3: 2048 &mdash; Text gets truncated if too long!
 3. **Case sensitivity:** `bert-base-uncased` lowercases everything; `bert-base-cased` preserves case
-4. **Rare words &rarr; many tokens:** "antidisestablishmentarianism" &rarr; 10+ tokens; can hit sequence limit faster than expected!
+4. **Rare words &rarr; many tokens:** "antidisestablishmentarianism" &rarr; 5 (GPT-2) to 9 (T5) tokens; can hit sequence limit faster than expected!
 5. **Special characters:** Emoji, Unicode, accents may be split unexpectedly
 
 ---

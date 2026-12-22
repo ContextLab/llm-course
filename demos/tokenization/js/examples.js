@@ -75,7 +75,6 @@ const repeat = (counts) => counts.map(([word, n]) => Array(n).fill(word).join(' 
 /** Training texts, each with a word to try afterwards. */
 export const TRAINING = [
     { label: 'low, lower, newest, widest', word: 'lowest', text: repeat([['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]]) },
-    { label: 'The lecture’s word list', word: 'lowest', text: 'low low low lower lower newest newest newest newest widest' },
     { label: 'Rhymes', word: 'chat', text: 'The cat sat on the mat while the rat ran past the hat. That cat sat and sat, and that rat ran and ran.' },
     { label: '-ing and -tion', word: 'motioning', text: 'Reading and writing and talking and thinking are actions. Attention to one action or relation, and the relation of motion to emotion, keeps the reading and the thinking moving.' }
 ];

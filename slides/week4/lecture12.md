@@ -102,6 +102,12 @@ assert vec1 != vec2  # Always True!
 
 </div>
 
+<div class="tip-box" data-title="Try it out!">
+
+Follow the word "bank" through BERT's 12 layers in the [embeddings comparison demo](https://contextlab.github.io/llm-course/demos/embeddings-comparison/#word). At which layer do the money, river, and turning banks separate? What does GloVe's one vector do?
+
+</div>
+
 ---
 
 # Language models as feature extractors
@@ -233,6 +239,8 @@ bank2 = embeddings['elmo_representations'][0][1, 5, :]  # second sentence
 
 Semantic search, question answering, text classification, clustering, duplicate detection.
 
+Try searching for "shipwreck" in the [semantic search demo](https://contextlab.github.io/llm-course/demos/semantic-search/) (it uses a newer sentence encoder, MiniLM). Keyword search finds nothing. What does searching by meaning find?
+
 </div>
 
 ---
@@ -268,7 +276,7 @@ sim_matrix = cosine_similarity(embeddings)
 
 <div class="note-box" data-title="Further reading">
 
-[**Viswani et al. (2017, *NIPS*)**](https://arxiv.org/abs/1706.03762) Attention is All You Need.
+[**Vaswani et al. (2017, *NIPS*)**](https://arxiv.org/abs/1706.03762) Attention is All You Need.
 
 [**Devlin, Chang, Lee, Toutanova (2019, *NAACL*)**](https://aclanthology.org/N19-1423/) BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.
 

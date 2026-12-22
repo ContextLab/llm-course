@@ -91,13 +91,13 @@ Pattern matching can create powerful *illusions* of experience and understanding
 
 <div class="note-box" data-title="The challenge">
 
-How do we bridge this gap? Can we use symbol manipulation create the *appearance* of understanding?
+How do we bridge this gap? Can we use symbol manipulation to create the *appearance* of understanding?
 
 </div>
 
 <div class="warning-box" data-title="Keep in mind">
 
-The illusion of understanding comes from the programmer's skill at designing clever pattern matching rules, along with the *user* having understanding and experience (and a tendancy to anthropomorphize), not from any *actual* understanding on the part of the machine.
+The illusion of understanding comes from the programmer's skill at designing clever pattern matching rules, along with the *user* having understanding and experience (and a tendency to anthropomorphize), not from any *actual* understanding on the part of the machine.
 
 </div>
 
@@ -338,20 +338,18 @@ Have a [conversation with ELIZA](https://contextlab.github.io/llm-course/demos/e
 
 ```
 User:   I am feeling sad today
-ELIZA:  Why are you feeling sad today?
-
+ELIZA:  I am sorry to hear that you are sad.
 User:   My mother doesn't understand me
 ELIZA:  Tell me more about your family.
-
 User:   She always criticizes everything I do
-ELIZA:  Your mother?
-
+ELIZA:  Can you think of a specific example?
 User:   Yes, and my father too
-ELIZA:  What else comes to mind when you think of your father?
-
+ELIZA:  You seem to be quite positive.
 User:   I don't know
-ELIZA:  Why don't you know?
+ELIZA:  Don't you really know?
 ```
+
+These are real replies: try it with the [ELIZA demo](https://contextlab.github.io/llm-course/demos/eliza/)!
 
 </div>
 <div style="flex: 1;">
@@ -361,7 +359,7 @@ ELIZA:  Why don't you know?
 <span class="warning-title">Notice how ELIZA:</span>
 <span class="warning-text">
 
-- Picks up on keywords ("mother", "father")
+- Picks up on keywords ("mother", "yes")
 - Reflects statements back as questions
 - Uses generic prompts when stuck
 - Never makes specific claims about the world
@@ -377,13 +375,14 @@ ELIZA:  Why don't you know?
 ```
 User:   What is 2 + 2?
 ELIZA:  Why do you ask?
-
 User:   I want to know if you're intelligent
-ELIZA:  Does it please you to believe I am intelligent?
+ELIZA:  Do you think its likely that me are intelligent?
 ```
 
 </span>
 
+</div>
+</div>
 </div>
 </div>
 
