@@ -88,13 +88,13 @@ for a,dn in DN.items():
         if f'({rel[a][0][0]} {rel[a][0][1]})' not in row or f'**{due[a][0]} {due[a][1]},' not in row or f'Week {lec[rel[a][1]][0]} ' not in row: fail(f,row)
 # slide day statements vs schedule: (lecture, regex for text, date)
 def dl(a): return D.date(2027,MON[due[a][0].lower()],due[a][1])
-claims=[(1,'Lecture 2 (Friday)',lec[2][1],4),(1,'Lecture 3 (Monday)',lec[3][1],0),(2,'Lecture 3 (Monday)',lec[3][1],0),(3,'Monday, January 25',dl('1'),0),(5,'Monday, January 25',dl('1'),0),(6,'Monday, January 25',dl('1'),0),(7,'Monday, January 25',dl('1'),0),(8,'Assignment 1 (due Monday!)',dl('1'),0),(8,'due February 1',dl('2'),0),(9,'Lecture 10 (Wednesday)',lec[10][1],2),(10,'On **Friday**',lec[11][1],4),(10,'Monday, February 1',dl('2'),0),(11,'Due: February 10',dl('3'),2),(12,'Up next (Wednesday)',lec[13][1],2),(16,'today, Wednesday, February 10',lec[16][1],2),(17,'Monday, February 22',dl('4'),0),(18,'Monday, March 8',dl('Final'),0),(18,'Monday, March 1',dl('5'),0),(20,'due on Monday',dl('4'),0),(21,'today at 11:59',lec[21][1],0),(21,'Monday, March 8',dl('Final'),0),(23,'Monday, March 1',dl('5'),0),(23,'Monday, March 8',dl('Final'),0),(24,'**March 8** (next Monday',dl('Final'),0),(27,'March 8',lec[27][1],0)]
+claims=[(1,'Lecture 2 (Friday)',lec[2][1],4),(1,'Lecture 3 (Monday)',lec[3][1],0),(2,'Lecture 3 (Monday)',lec[3][1],0),(3,'Monday, January 25',dl('1'),0),(5,'Monday, January 25',dl('1'),0),(6,'Monday, January 25',dl('1'),0),(7,'Monday, January 25',dl('1'),0),(8,'Assignment 1 (due Monday!)',dl('1'),0),(8,'due February 1',dl('2'),0),(9,'Lecture 10 (Wednesday)',lec[10][1],2),(10,'On **Friday**',lec[11][1],4),(10,'Monday, February 1',dl('2'),0),(11,'Due: February 10',dl('3'),2),(12,'Up next (Wednesday)',lec[13][1],2),(16,'today, Wednesday, February 10',lec[16][1],2),(14,'Monday, February 15',dl('4'),0),(14,'Friday, February 12',lec[17][1],4),(15,'Monday, February 22',dl('5'),0),(17,'Monday, February 15',dl('4'),0),(18,'Monday, March 8',dl('Final'),0),(18,'today at 11:59',dl('4'),0),(18,'Monday, February 22',dl('5'),0),(20,'due on Monday',dl('5'),0),(21,'today at 11:59',lec[21][1],0),(21,'Monday, March 8',dl('Final'),0),(23,'Monday, March 8',dl('Final'),0),(24,'**March 8** (next Monday',dl('Final'),0),(27,'March 8',lec[27][1],0)]
 for k,t,d,w in claims:
     f=glob.glob(R+f'slides/week*/lecture{k}.md')[0]
     if t not in open(f).read(): fail('claim text',k,t)
     if d.weekday()!=w: fail('claim day',k,t,d)
     q=re.search(r'(January|February|March) (\d+)',t)
     if q and D.date(2027,MON[q[1][:3].lower()],int(q[2]))!=d: fail('claim date',k,t,d)
-assert lec[16][1]==dl('3') and lec[21][1]==dl('4') and lec[24][1]-lec[21][1]==D.timedelta(7) and lec[7][1]-lec[6][1]==D.timedelta(1)==lec[8][1]-lec[7][1]
+assert lec[16][1]==dl('3') and lec[18][1]==dl('4') and lec[21][1]==dl('5') and lec[24][1]-lec[21][1]==D.timedelta(7) and lec[7][1]-lec[6][1]==D.timedelta(1)==lec[8][1]-lec[7][1]
 print('slide claims',len(claims),'FAILURES',bad)
 sys.exit(1 if bad else 0)

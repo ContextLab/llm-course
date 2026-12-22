@@ -30,9 +30,9 @@ Winter 2027
 
 # Roadmap and companion notebook
 
-<div class="warning-box" data-title="Upcoming deadlines">
+<div class="warning-box" data-title="Upcoming deadline">
 
-The optional Assignment 5 (Build GPT) is due **Monday, March 1**, and your **final project** is due **Monday, March 8** (both at 11:59 PM EST).
+Your **final project** is due **Monday, March 8 at 11:59 PM EST**.
 
 </div>
 

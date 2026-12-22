@@ -47,3 +47,14 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Lecture 26, "Strategic dishonesty": Jeremy keeps Motwani et al. 2024 (secret collusion is a form of strategic dishonesty). Do not change it.
 - Deleted, with Jeremy's OK: slides/week10/lecture24.pdf, lecture26.html, lecture26.pdf (earlier versions of the final-project session, now Lecture 27; still in git history).
 - Pull request from winter-2027 to main: merging makes the site live.
+
+## Canvas and other decisions, 2026-12-21 night
+- Canvas site https://canvas.dartmouth.edu/courses/83995 (unpublished): imported the six assignments, project groups and course image from 76824; set dates, points (18.75 each, final 25, Assignment 5 worth 0 as extra credit) and instructions. Left out a student's discussion post and notebook, and old announcements. Submissions are still Canvas file uploads.
+- Grading Scale section restored to last year's text (with rounding) at Jeremy's request.
+- PR 60 not merged: its author runs the linked site and opened near-identical pull requests on dozens of repositories; the link has a tracking code.
+- Marimo pilot is on branch `marimo` (notes/winter-2027/marimo.md there).
+
+## Assignment weights and dates (changed 2026-12-21)
+- Assignment 5 is required. Five problem sets at 15% each, final project 25%.
+- Assignments 4 and 5 moved a week earlier: A4 released Feb 5 (L14), due Feb 15; A5 released Feb 8 (L15), due Feb 22. Canvas matches.
+- Lecture 17 (RAG), which Assignment 4 builds on, is Feb 12, three days before it is due. Jeremy has been told.

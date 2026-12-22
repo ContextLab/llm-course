@@ -299,6 +299,6 @@ When you read a novel and feel sad for a character, are you "really" feeling sad
 
 <div class="tip-box" data-title="Up next...">
 
-Next week: Diffusion models! Also remember **Assignment 4 is due on Monday**!
+Next week: Diffusion models! Also remember **Assignment 5 is due on Monday**!
 
 </div>
