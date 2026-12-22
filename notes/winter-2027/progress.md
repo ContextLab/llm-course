@@ -16,8 +16,9 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 | pos-tagging | yes | yes | yes |
 | bert-mlm | yes | yes | yes |
 | embeddings, sentiment | yes | yes | yes |
-| chatbot-evolution, rag, semantic-search, attention | yes | running | |
-| gpt-playground, embeddings-comparison | running | | |
+| chatbot-evolution, rag, semantic-search, attention | yes | yes | yes |
+| embeddings-comparison | yes | yes | yes |
+| gpt-playground | yes | yes | yes, but its three model files are not online |
 | llm-geometry (external, https://context-lab.com/llm-geometry/) | link from hub, outline, lectures | | |
 
 ## Then
@@ -38,3 +39,10 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - CI: checks out submodules, Node 22. Watch it on the pull request.
 - Old files nothing uses, not deleted (Jeremy's call): demos/FINAL_SUMMARY.md, demos/COMPREHENSIVE_CHATBOT_BUG_REPORT.md, demos/DEMOS_13-15_TEST_REPORT.md, TEST_COVERAGE.md, demos/data, scripts/audit-alice-patterns.py, tests/final-verification-demo15.sh, demos/shared/js/visualization-utils.js.
 - Licenses to know: SICK CC BY-NC-SA 3.0 (embeddings-comparison), LaMini CC BY-NC 4.0 (rag), no license found for the Word2Vec vectors or IMDB reviews.
+
+## State, later on 2026-12-21
+- Slides: all 27 lectures corrected, linked, compiled and looked at.
+- gpt-playground needs contextlab/smollm2-135m-onnx-8bit, smollm2-135m-instruct-onnx-8bit and gpt2-small-onnx-8bit on Hugging Face. Built by demos/gpt-playground/scripts/build_models.py; asked Jeremy for permission to publish. Until then no model loads there and test:gpt fails. The alternative is a patch back to the old files with their error stated.
+- Package updated to Transformers.js 4.3.2; every other test passes.
+- Asked Jeremy: citation for "Strategic dishonesty" (Lecture 26), deleting slides/week10/lecture24.pdf and lecture26.*.
+- Pull request from winter-2027 to main: merging makes the site live.

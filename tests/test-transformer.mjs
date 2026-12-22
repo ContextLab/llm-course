@@ -41,8 +41,8 @@ if (!fs.existsSync(modelPath)) {
     fs.mkdirSync(path.dirname(modelPath), { recursive: true });
     const response = await fetch(`https://huggingface.co/${GPT2.model}/resolve/main/onnx/${GPT2.file}_quantized.onnx`);
     if (!response.ok) throw new Error(`Download failed: ${response.status}`);
-    await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(`${modelPath}.part`));
-    fs.renameSync(`${modelPath}.part`, modelPath);
+    await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(`${modelPath}.${process.pid}.part`));
+    fs.renameSync(`${modelPath}.${process.pid}.part`, modelPath);
 }
 
 const session = await ort.InferenceSession.create(modelPath);

@@ -137,7 +137,7 @@ Labels are simply the input shifted by one position: the label for each token is
 
 <div class="tip-box" data-title="Intuition">
 
-Think of it like a classroom where every student takes the same test at the same time, but each student can only see the questions before theirs. Student 1 sees nothing and guesses the first word. Student 2 sees word 1 and predicts word 2. Student $L$ sees all previous words and predicts the last. All $L$ students learn simultaneously from a single test.
+Think of it like a classroom where every student takes the same test at the same time, but each student can only read up to their own word. Student 1 sees word 1 and predicts word 2. Student 2 sees words 1 and 2 and predicts word 3. Student $L$ sees the whole chunk and predicts the word that comes next. All $L$ students learn simultaneously from a single test.
 
 </div>
 
@@ -239,7 +239,7 @@ where $\eta$ is the **learning rate** — how big a step we take.
 
 <div class="warning-box" data-title="Scale matters">
 
-GPT-3 has 175 billion parameters. Each training step updates *all* of them. Training took ~$4.6 million in compute costs and processed ~300 billion tokens. GPT-4 likely cost over $100 million to train, and GPT-5 (trillions of parameters) was even more expensive to train. Energy consumption and environmental impact are significant concerns at this scale.
+GPT-3 has 175 billion parameters. Each training step updates *all* of them. Training took ~$4.6 million in compute costs and processed ~300 billion tokens. GPT-4 likely cost over $100 million to train, and newer models are thought to cost even more (companies no longer publish these numbers). Energy consumption and environmental impact are significant concerns at this scale.
 
 </div>
 

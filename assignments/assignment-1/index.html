@@ -342,10 +342,10 @@ User: bye
 Chatbot: That will be $200.</code></pre>
 <h3 id="implementation-requirements">Implementation Requirements</h3>
 <ul>
-<li><strong>No hard-coded responses</strong>: You're provided with an example <a href="instructions.txt"><code>instructions.txt</code></a> file. However you should read from the file to generate all of the messages, rules, and patterns <em>when you initialize a new instance of your chatbot</em>. Your code should be able to support other <code>instructions.txt</code> files as long as they follow the same syntax and formatting (even if the numbers of rules are different, the specific words are different, and so on).</li>
-<li><strong>Initial and final messages</strong>: These must be drawn from the predefined options in <a href="instructions.txt"><code>instructions.txt</code></a></li>
-<li><strong>Pre-substitutions, synonym handling, and post-substitutions</strong>: Must be implemented according to the rules in <a href="instructions.txt"><code>instructions.txt</code></a></li>
-<li><strong>Pattern matching</strong>: Must use the decomposition and reassembly rules from <a href="instructions.txt"><code>instructions.txt</code></a> to generate responses</li>
+<li><strong>No hard-coded responses</strong>: You're provided with an example <a href="../eliza-llm-course/instructions.txt"><code>instructions.txt</code></a> file. However you should read from the file to generate all of the messages, rules, and patterns <em>when you initialize a new instance of your chatbot</em>. Your code should be able to support other <code>instructions.txt</code> files as long as they follow the same syntax and formatting (even if the numbers of rules are different, the specific words are different, and so on).</li>
+<li><strong>Initial and final messages</strong>: These must be drawn from the predefined options in <a href="../eliza-llm-course/instructions.txt"><code>instructions.txt</code></a></li>
+<li><strong>Pre-substitutions, synonym handling, and post-substitutions</strong>: Must be implemented according to the rules in <a href="../eliza-llm-course/instructions.txt"><code>instructions.txt</code></a></li>
+<li><strong>Pattern matching</strong>: Must use the decomposition and reassembly rules from <a href="../eliza-llm-course/instructions.txt"><code>instructions.txt</code></a> to generate responses</li>
 <li><strong>Conversation loop</strong>: The chatbot must continue the conversation until the user types a quit word</li>
 <li><strong>Code quality</strong>: Well-organized, commented code with clear function/class structure</li>
 </ul>

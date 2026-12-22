@@ -198,4 +198,4 @@ Explore course concepts hands-on with our collection of 15 browser-based demos:
 
 - **Office Hours:** [Book an appointment](https://context-lab.youcanbook.me)
 - **Discord:** Post questions in the appropriate channel
-- **GitHub Tutorial:** [Step-by-step guide for beginners](https://context-lab.com/llm-course/admin/github-tutorial.html)
+- **GitHub Tutorial:** [Step-by-step guide for beginners](https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md)

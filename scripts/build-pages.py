@@ -854,6 +854,18 @@ def strip_submission_box(markdown_text):
     return "\n".join(result)
 
 
+def link_submodule_files(html, submodule):
+    """Point links to files beside the README (such as instructions.txt) at the submodule folder."""
+
+    def fix(match):
+        path = match.group(1)
+        if "/" not in path and (submodule / path).is_file():
+            return f'href="../{submodule.name}/{path}"'
+        return match.group(0)
+
+    return re.sub(r'href="([^"#?:]+)"', fix, html)
+
+
 def build_individual_assignments():
     """Build individual assignment pages from submodule READMEs."""
     assignments_dir = REPO_ROOT / "assignments"
@@ -875,6 +887,7 @@ def build_individual_assignments():
 
         clean_markdown = strip_submission_box(markdown)
         content = accept_button + parse_markdown_to_html(clean_markdown)
+        content = link_submodule_files(content, assignments_dir / submodule_name)
 
         html = get_page_template(title, "assignments", content, depth=2)
 

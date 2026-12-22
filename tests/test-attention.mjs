@@ -183,8 +183,8 @@ for (const spec of Object.values(MODELS)) {
             fs.mkdirSync(path.dirname(target), { recursive: true });
             const response = await fetch(`https://huggingface.co/${spec.id}/resolve/main/onnx/${file}`);
             if (!response.ok) throw new Error(`Download failed: ${response.status}`);
-            await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(`${target}.part`));
-            fs.renameSync(`${target}.part`, target);
+            await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(`${target}.${process.pid}.part`));
+            fs.renameSync(`${target}.${process.pid}.part`, target);
         }
         const names = attentionNames(spec);
         const session = await ort.InferenceSession.create(spec.key === 'gpt2'

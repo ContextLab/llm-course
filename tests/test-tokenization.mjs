@@ -37,8 +37,8 @@ async function cached(url, file) {
         const response = await fetch(url);
         if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
         await mkdir(dirname(path), { recursive: true });
-        await writeFile(`${path}.part`, Buffer.from(await response.arrayBuffer()));
-        await rename(`${path}.part`, path);
+        await writeFile(`${path}.${process.pid}.part`, Buffer.from(await response.arrayBuffer()));
+        await rename(`${path}.${process.pid}.part`, path);
     }
     return path;
 }
