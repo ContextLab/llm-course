@@ -1,10 +1,11 @@
 # /// script
 # requires-python = ">=3.12,<3.14"
 # dependencies = [
-#     "marimo>=0.25.2",
 #     "gensim>=4.4",
+#     "marimo>=0.25.2",
 #     "matplotlib>=3.11",
 #     "numpy>=2.5",
+#     "pandas>=3.1",
 #     "scikit-learn>=1.10",
 #     "seaborn>=0.13.2",
 #     "umap-learn>=0.6.1",
@@ -47,8 +48,6 @@ def _(mo):
     6. Understand semantic relationships captured by embeddings
 
     ## Setup
-
-    Read this page as is, or press **Open in molab** at the top to run and change the code. Nothing to install. The first run downloads the dataset (about 14 MB), and the whole notebook takes a couple of minutes to run.
     """)
     return
 
@@ -56,17 +55,16 @@ def _(mo):
 @app.cell
 def _():
     import numpy as np
+    import pandas as pd
     import matplotlib.pyplot as plt
     import seaborn as sns
     from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
     from sklearn.decomposition import TruncatedSVD, LatentDirichletAllocation
+    from sklearn.manifold import TSNE
     from sklearn.metrics.pairwise import cosine_similarity
     from gensim.models import Word2Vec
     from gensim.utils import simple_preprocess
     import umap
-    import contextlib
-    import io
-    import textwrap
     import warnings
     warnings.filterwarnings('ignore')
 
@@ -84,13 +82,10 @@ def _():
         TfidfVectorizer,
         TruncatedSVD,
         Word2Vec,
-        contextlib,
         cosine_similarity,
-        io,
         np,
         plt,
         simple_preprocess,
-        textwrap,
         umap,
     )
 
@@ -131,7 +126,7 @@ def _(mo):
 
 
 @app.cell
-def _(textwrap):
+def _():
     from sklearn.datasets import fetch_20newsgroups
 
     # Load a larger subset for better embeddings
@@ -161,7 +156,7 @@ def _(textwrap):
 
     print(f"\n✓ Loaded {len(documents)} documents")
     print(f"✓ Categories: {len(categories)}")
-    print(textwrap.fill(f"Categories: {', '.join(label_names)}", 80))
+    print(f"\nCategories: {label_names}")
     return documents, label_names, labels
 
 
@@ -231,17 +226,9 @@ def _(TfidfVectorizer, documents):
 
 
 @app.cell
-def _(mo):
-    # Choose the embedding dimension
-    n_components_choice = mo.ui.dropdown(options=[50, 100, 200], value=100, label="Number of LSA components")
-    n_components_choice
-    return (n_components_choice,)
-
-
-@app.cell
-def _(TruncatedSVD, n_components_choice, tfidf_matrix):
+def _(TruncatedSVD, tfidf_matrix):
     # Apply LSA (SVD)
-    n_components = n_components_choice.value
+    n_components = 100
 
     print(f"Applying LSA with {n_components} components...")
     lsa = TruncatedSVD(n_components=n_components, random_state=42)
@@ -251,14 +238,14 @@ def _(TruncatedSVD, n_components_choice, tfidf_matrix):
     print(f"\n✓ Document embeddings shape: {doc_embeddings_lsa.shape}")
     print(f"✓ Word embeddings shape: {word_embeddings_lsa.shape}")
     print(f"✓ Explained variance: {lsa.explained_variance_ratio_.sum():.3f}")
-    return lsa, n_components, word_embeddings_lsa
+    return lsa, word_embeddings_lsa
 
 
 @app.cell
-def _(lsa, n_components, np, plt):
+def _(lsa, np, plt):
     # Plot explained variance
     plt.figure(figsize=(10, 5))
-    plt.plot(range(1, n_components + 1), np.cumsum(lsa.explained_variance_ratio_))
+    plt.plot(np.cumsum(lsa.explained_variance_ratio_))
     plt.xlabel('Number of Components')
     plt.ylabel('Cumulative Explained Variance')
     plt.title('LSA: Explained Variance by Number of Components')
@@ -312,7 +299,7 @@ def _(mo):
     mo.md(r"""
     ### 💡 Exercise 1: Exploring LSA
 
-    1. Use the menu above to try different numbers of components (50, 100, 200). How does it affect the results?
+    1. Try different numbers of components (50, 100, 200). How does it affect the results?
     2. Find similar words for domain-specific terms. Do the results make sense?
     3. What are the limitations of LSA that you observe?
     """)
@@ -322,7 +309,6 @@ def _(mo):
 @app.cell
 def _():
     # Your experiments here
-    None  # Delete this line when you add your code
     return
 
 
@@ -369,7 +355,8 @@ def _(LatentDirichletAllocation, count_matrix):
         n_components=n_topics,
         max_iter=20,
         learning_method='online',
-        random_state=42
+        random_state=42,
+        n_jobs=-1
     )
 
     doc_topic_dist = lda.fit_transform(count_matrix)
@@ -380,7 +367,7 @@ def _(LatentDirichletAllocation, count_matrix):
 
 
 @app.cell
-def _(count_feature_names, lda, textwrap):
+def _(count_feature_names, lda):
     # Display top words for each topic
     def display_topics(model, feature_names, n_top_words=10):
         """
@@ -390,7 +377,7 @@ def _(count_feature_names, lda, textwrap):
             top_indices = topic.argsort()[-n_top_words:][::-1]
             top_words = [feature_names[i] for i in top_indices]
             print(f"\nTopic {topic_idx}:")
-            print(textwrap.fill(', '.join(top_words), 80, initial_indent='  ', subsequent_indent='  '))
+            print(f"  {', '.join(top_words)}")
 
     print("Top words per topic:")
     print("=" * 80)
@@ -399,14 +386,14 @@ def _(count_feature_names, lda, textwrap):
 
 
 @app.cell
-def _(doc_topic_dist, documents, np, textwrap):
+def _(doc_topic_dist, documents, np):
     # Examine document-topic distributions
     def show_doc_topics(doc_idx, doc_topic_dist, doc_text, n_chars=200):
         """
         Show topic distribution for a document.
         """
         print(f"Document {doc_idx}:")
-        print(textwrap.fill(f"Text: {' '.join(doc_text.split())[:n_chars]}...", 80) + "\n")
+        print(f"Text: {doc_text[:n_chars]}...\n")
     
         dist = doc_topic_dist[doc_idx]
         top_topics = np.argsort(dist)[::-1][:3]
@@ -467,24 +454,22 @@ def _(mo):
 
 
 @app.cell
-def _(Word2Vec, contextlib, io, tokenized_docs, vocab):
+def _(Word2Vec, tokenized_docs, vocab):
     # Train Word2Vec model
-    print("Training Word2Vec model (this may take a minute)...")
+    print("Training Word2Vec model...")
     print(f"Using {len(tokenized_docs)} documents with {len(vocab)} unique words\n")
 
     # Parameters
-    # (redirect_stderr hides harmless "Exception ignored" messages that Gensim prints while training)
-    with contextlib.redirect_stderr(io.StringIO()):
-        w2v_model = Word2Vec(
-            sentences=tokenized_docs,
-            vector_size=100,      # Embedding dimension
-            window=5,             # Context window size
-            min_count=5,          # Minimum word frequency
-            workers=1,            # One thread, so results are the same every time
-            sg=1,                 # Skip-gram (sg=1) vs CBOW (sg=0)
-            epochs=10,
-            seed=42
-        )
+    w2v_model = Word2Vec(
+        sentences=tokenized_docs,
+        vector_size=100,      # Embedding dimension
+        window=5,             # Context window size
+        min_count=5,          # Minimum word frequency
+        workers=4,            # Parallel training
+        sg=1,                 # Skip-gram (sg=1) vs CBOW (sg=0)
+        epochs=10,
+        seed=42
+    )
 
     print(f"✓ Model trained!")
     print(f"✓ Vocabulary size: {len(w2v_model.wv)}")
@@ -534,9 +519,9 @@ def _(w2v_model):
 
     # Test analogies
     analogies = [
-        ('man', 'woman', 'king'),    # Hoping for 'queen'
-        ('baseball', 'bat', 'hockey'),  # Hoping for 'stick' or 'puck'
-        ('doctor', 'hospital', 'teacher'),  # Hoping for 'school'
+        ('man', 'woman', 'king'),    # Should give 'queen'
+        ('baseball', 'bat', 'hockey'),  # Should give 'stick' or 'puck'
+        ('doctor', 'hospital', 'teacher'),  # Should give 'school'
     ]
 
     print("Word Analogies:")
@@ -557,8 +542,6 @@ def _(mo):
     mo.md(r"""
     ### 💡 Exercise 3: Word2Vec Exploration
 
-    Our model learned from only a few thousand posts, so don't expect it to solve every analogy. The famous examples, like "queen", come from models trained on billions of words.
-
     1. Create your own word analogies. What works? What doesn't?
     2. Compare Word2Vec similarities to LSA similarities. Which seems more semantic?
     3. Try training with CBOW instead of Skip-gram (`sg=0`). How do results differ?
@@ -578,10 +561,8 @@ def _():
     #     min_count=5,
     #     sg=0,  # CBOW
     #     epochs=10,
-    #     workers=1,
     #     seed=42
     # )
-    None  # Delete this line when you add your code
     return
 
 
@@ -594,9 +575,9 @@ def _(mo):
 
     **UMAP** (Uniform Manifold Approximation and Projection):
 
-    - Aims to keep more of the global structure than t-SNE does
-    - Usually faster than t-SNE
-    - Preserves local structure well; distances between far-apart clusters are not reliable
+    - Better than t-SNE for preserving global structure
+    - Faster than t-SNE
+    - Preserves both local and global structure
     """)
     return
 
@@ -604,7 +585,7 @@ def _(mo):
 @app.cell
 def _(np, w2v_model):
     # Get word vectors from Word2Vec
-    words = list(w2v_model.wv.index_to_key)[:1500]  # Use top 1500 words
+    words = list(w2v_model.wv.index_to_key)[:1000]  # Use top 1000 words
     word_vectors = np.array([w2v_model.wv[word] for word in words])
 
     print(f"Visualizing {len(words)} words")
@@ -719,7 +700,6 @@ def _():
     }
 
     # visualize_word_clusters(word_vectors_2d, words, custom_clusters)
-    None  # Delete this line when you add your code
     return
 
 
@@ -728,7 +708,7 @@ def _(mo):
     mo.md(r"""
     ## Part 6: Comparing Embedding Methods
 
-    Let's compare LSA and Word2Vec. (LDA is left out: it gives us topics for documents, not similar words.)
+    Let's quantitatively compare LSA, LDA, and Word2Vec.
     """)
     return
 
@@ -821,7 +801,7 @@ def _(np, w2v_model):
         sim_str = f"{sim:.4f}" if sim is not None else "N/A"
         print(f"{_w1:<15} {_w2:<15} {sim_str:<12} {expected}")
 
-    # Compare the averages
+    # Calculate correlation
     high_sims = [sim for _, _, sim, exp in results if exp == 'high' and sim is not None]
     low_sims = [sim for _, _, sim, exp in results if exp == 'low' and sim is not None]
 
@@ -837,8 +817,6 @@ def _(mo):
     ## Part 7: Document Classification with Embeddings
 
     Let's use embeddings for classification and compare to last week's TF-IDF baseline.
-
-    One caution: we trained Word2Vec on all of the documents, including the ones we test on here (but not their labels). TF-IDF only sees the training documents.
     """)
     return
 
@@ -974,7 +952,6 @@ def _():
     #     # Weight word vectors by TF-IDF
     #     # Return weighted average
     #     pass
-    None  # Delete this line when you add your code
     return
 
 
@@ -1028,7 +1005,7 @@ def _(mo):
     **Embeddings capture semantic meaning:**
 
     - Similar words have similar vectors
-    - With enough training data, vector arithmetic works (king - man + woman ≈ queen)
+    - Can perform vector arithmetic (king - man + woman ≈ queen)
     - Clusters emerge naturally in embedding space
 
     **Different methods have different strengths:**

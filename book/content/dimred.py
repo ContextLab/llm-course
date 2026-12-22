@@ -1,13 +1,14 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#     "marimo>=0.25.2",
 #     "bertopic>=0.17.4",
 #     "datamapplot>=0.7.3",
 #     "hdbscan>=0.8.44",
 #     "hypertools>=1.2.1",
+#     "marimo>=0.25.2",
 #     "matplotlib>=3.11",
 #     "numpy>=2.5",
+#     "pandas>=2.3",
 #     "plotly>=7.2",
 #     "scikit-learn>=1.10",
 #     "umap-learn>=0.6.1",
@@ -49,18 +50,14 @@ def _(mo):
     5. Create interactive visualizations with datamapplot
 
     ## Setup
-
-    Read this page as is, or press **Open in molab** at the top to run and change the code. Nothing to install. The first run downloads the dataset (about 14 MB), and the whole notebook takes a few minutes to run.
     """)
     return
 
 
 @app.cell
 def _():
-    import warnings
-    warnings.filterwarnings('ignore')  # First, so it also covers the imports below
-
     import numpy as np
+    import pandas as pd
     import matplotlib.pyplot as plt
     import re
     from sklearn.datasets import fetch_20newsgroups
@@ -70,23 +67,21 @@ def _():
     import umap
     import hdbscan
     from bertopic import BERTopic
-    from bertopic.dimensionality import BaseDimensionalityReduction
     from bertopic.vectorizers import ClassTfidfTransformer
     import hypertools as hyp
     import datamapplot
-    import textwrap
+    import warnings
+    warnings.filterwarnings('ignore')
 
     np.random.seed(42)
 
     print("✓ All imports successful!")
     return (
         BERTopic,
-        BaseDimensionalityReduction,
         ClassTfidfTransformer,
         CountVectorizer,
         LatentDirichletAllocation,
         PCA,
-        TSNE,
         TfidfVectorizer,
         TruncatedSVD,
         datamapplot,
@@ -96,7 +91,6 @@ def _():
         np,
         plt,
         re,
-        textwrap,
         umap,
     )
 
@@ -135,15 +129,15 @@ def _(fetch_20newsgroups):
     )
 
     raw_documents = newsgroups.data
-    all_labels = newsgroups.target
+    raw_labels = newsgroups.target
     label_names = newsgroups.target_names
 
     print(f"\n✓ Loaded {len(raw_documents)} documents across {len(categories)} categories")
-    return all_labels, label_names, raw_documents
+    return label_names, raw_documents, raw_labels
 
 
 @app.cell
-def _(all_labels, np, raw_documents, re, textwrap):
+def _(np, raw_documents, raw_labels, re):
     def clean_text(text):
         """Clean text by removing email artifacts and non-readable content."""
         # Remove email addresses
@@ -171,13 +165,13 @@ def _(all_labels, np, raw_documents, re, textwrap):
     # Filter out empty or very short documents
     valid_mask = np.array([len(doc.split()) >= 10 for doc in documents])
     documents = [doc for doc, valid in zip(documents, valid_mask) if valid]
-    labels = all_labels[valid_mask]
+    labels = raw_labels[valid_mask]
 
     print(f"✓ Cleaned {len(documents)} documents (removed {sum(~valid_mask)} short/empty docs)")
 
     # Show example
     print(f"\nExample document (first 300 chars):")
-    print(textwrap.fill(documents[0][:300] + "...", 80))
+    print(documents[0][:300] + "...")
     return documents, labels
 
 
@@ -248,7 +242,7 @@ def _(CountVectorizer, LatentDirichletAllocation, documents):
 
     print(f"  LDA embeddings shape: {lda_embeddings.shape}")
     print(f"  (Each document is a distribution over {lda.n_components} topics)")
-    return count_vectorizer, lda, lda_embeddings
+    return count_vectorizer, lda
 
 
 @app.cell
@@ -264,18 +258,12 @@ def _(count_vectorizer, lda):
 
 
 @app.cell
-def _(mo):
+def _(lsa_embeddings):
     # Choose which embeddings to use for the rest of the notebook
     # Try switching between LSA and LDA to see the difference!
-    embedding_choice = mo.ui.dropdown(options=['LSA', 'LDA'], value='LSA', label='Embeddings to visualize')
-    embedding_choice
-    return (embedding_choice,)
-
-
-@app.cell
-def _(embedding_choice, lda_embeddings, lsa_embeddings):
-    embeddings = lsa_embeddings if embedding_choice.value == 'LSA' else lda_embeddings
-    print(f"Using {embedding_choice.value} embeddings for visualization {embeddings.shape}")
+    embeddings = lsa_embeddings  # or: embeddings = lda_embeddings
+    print(f"Using LSA embeddings for visualization ({embeddings.shape})")
+    print("(Try changing to 'lda_embeddings' and re-running!)")
     return (embeddings,)
 
 
@@ -307,15 +295,14 @@ def _(mo):
 
 @app.cell
 def _(embeddings, hyp, label_names, labels):
-    # Create category labels for coloring ('talk.politics.misc' becomes 'politics')
-    short_names = [name.removesuffix('.misc').split('.')[-1] for name in label_names]
-    short_labels = [short_names[l] for l in labels]
+    # Create category labels for coloring
+    short_labels = [label_names[l].split('.')[-1] for l in labels]
 
     # HyperTools makes visualization easy - one line for PCA!
     print("Visualizing with HyperTools (PCA)...")
-    hyp.plot(embeddings, '.', hue=short_labels, reduce='PCA', ndims=2,
-             title='20 Newsgroups - PCA via HyperTools', legend=True, show=False)
-    return short_labels, short_names
+    hyp.plot(embeddings, '.', hue=short_labels, reduce='PCA', ndims=2, 
+             title='20 Newsgroups - PCA via HyperTools', legend=True)
+    return (short_labels,)
 
 
 @app.cell
@@ -323,8 +310,7 @@ def _(embeddings, hyp, short_labels):
     # Switch to UMAP with one parameter change
     print("Visualizing with HyperTools (UMAP)...")
     hyp.plot(embeddings, '.', hue=short_labels, reduce='UMAP', ndims=2,
-             title='20 Newsgroups - UMAP via HyperTools', legend=True,
-             random_state=42, show=False)
+             title='20 Newsgroups - UMAP via HyperTools', legend=True)
     return
 
 
@@ -333,8 +319,7 @@ def _(embeddings, hyp, short_labels):
     # 3D visualization
     print("Interactive 3D visualization (rotate with mouse!)...")
     hyp.plot(embeddings, '.', hue=short_labels, reduce='UMAP', ndims=3,
-             title='20 Newsgroups - 3D UMAP', legend=True,
-             random_state=42, backend='plotly', show=False)
+             title='20 Newsgroups - 3D UMAP', legend=True, backend='plotly', show=False)
     return
 
 
@@ -365,27 +350,7 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
-    # UMAP settings to play with (the plots below update when you move a slider):
-    # n_neighbors is how many neighbors each point looks at; min_dist is how tightly points may pack
-    n_neighbors = mo.ui.slider(5, 50, step=5, value=15, label='n_neighbors', show_value=True)
-    min_dist = mo.ui.slider(0.0, 0.9, step=0.1, value=0.1, label='min_dist', show_value=True)
-    mo.vstack([n_neighbors, min_dist])
-    return min_dist, n_neighbors
-
-
-@app.cell
-def _(
-    PCA,
-    TSNE,
-    embeddings,
-    labels,
-    min_dist,
-    n_neighbors,
-    plt,
-    short_names,
-    umap,
-):
+def _(PCA, embeddings, label_names, labels, plt, umap):
     # Apply PCA manually
     print("Applying PCA...")
     pca = PCA(n_components=2, random_state=42)
@@ -393,29 +358,24 @@ def _(
 
     print(f"  Variance explained: {sum(pca.explained_variance_ratio_):.2%}")
 
-    # Apply t-SNE manually
-    print("\nApplying t-SNE...")
-    tsne_2d = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(embeddings)
-    print("  t-SNE complete!")
-
     # Apply UMAP manually
     print("\nApplying UMAP...")
-    reducer = umap.UMAP(n_components=2, n_neighbors=n_neighbors.value, min_dist=min_dist.value,
+    reducer = umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, 
                         metric='cosine', random_state=42)
     umap_2d = reducer.fit_transform(embeddings)
     print(f"  UMAP complete!")
 
     # Compare side-by-side
-    _fig, axes = plt.subplots(1, 3, figsize=(16, 6))
+    _fig, axes = plt.subplots(1, 2, figsize=(14, 6))
 
-    for _ax, coords, title in zip(axes, [pca_2d, tsne_2d, umap_2d], ['PCA', 't-SNE', 'UMAP']):
-        for i, _name in enumerate(short_names):
+    for _ax, coords, title in [(axes[0], pca_2d, 'PCA'), (axes[1], umap_2d, 'UMAP')]:
+        for i, _name in enumerate(label_names):
             mask = labels == i
             _ax.scatter(coords[mask, 0], coords[mask, 1], 
-                       label=_name, alpha=0.6, s=8)
+                       label=_name.split('.')[-1], alpha=0.6, s=20)
         _ax.set_title(title, fontsize=14, fontweight='bold')
+        _ax.legend(bbox_to_anchor=(1.05, 1), loc='upper left', fontsize=8)
 
-    axes[1].legend(loc='upper center', bbox_to_anchor=(0.5, -0.08), ncol=4, fontsize=11, markerscale=3)
     plt.tight_layout()
     plt.show()
     return (umap_2d,)
@@ -424,12 +384,12 @@ def _(
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    ### 💡 Discussion: PCA vs t-SNE and UMAP
+    ### 💡 Discussion: PCA vs UMAP
 
     - **PCA** finds linear projections that maximize variance
-    - **t-SNE** and **UMAP** preserve local neighborhood structure
-    - Notice how t-SNE and UMAP create tighter, more separated clusters
-    - Do similar categories (such as baseball and hockey) end up near each other? UMAP often does this, but not always
+    - **UMAP** preserves local neighborhood structure
+    - Notice how UMAP creates tighter, more separated clusters
+    - UMAP better preserves the relationships between similar categories
     """)
     return
 
@@ -464,11 +424,8 @@ def _(hdbscan, plt, umap_2d):
 
     # Plot clusters
     _fig, _ax = plt.subplots(figsize=(10, 8))
-    noise = cluster_labels == -1
-    _ax.scatter(umap_2d[noise, 0], umap_2d[noise, 1], c='lightgray', alpha=0.6, s=20, label='Noise')
-    scatter = _ax.scatter(umap_2d[~noise, 0], umap_2d[~noise, 1],
-                         c=cluster_labels[~noise], cmap='nipy_spectral', alpha=0.6, s=20)
-    _ax.legend()
+    scatter = _ax.scatter(umap_2d[:, 0], umap_2d[:, 1],
+                         c=cluster_labels, cmap='tab20', alpha=0.6, s=20)
     _ax.set_title(f'HDBSCAN Clusters (n={n_clusters})', fontsize=14, fontweight='bold')
     plt.colorbar(scatter, label='Cluster')
     plt.tight_layout()
@@ -489,13 +446,11 @@ def _(mo):
 @app.cell
 def _(
     BERTopic,
-    BaseDimensionalityReduction,
     ClassTfidfTransformer,
     CountVectorizer,
     clusterer,
     documents,
-    hdbscan,
-    umap_2d,
+    embeddings,
 ):
     # Create a custom vectorizer with strict filtering for clean topic words
     vectorizer = CountVectorizer(
@@ -506,26 +461,24 @@ def _(
         ngram_range=(1, 1)
     )
 
-    # Create BERTopic model. BERTopic normally runs its own UMAP first; we skip that step
-    # and give it our 2D UMAP coordinates, so its topics are the clusters from Part 5.
+    # Create BERTopic model with our pre-computed clusters
     print("Creating BERTopic model...")
     topic_model = BERTopic(
-        umap_model=BaseDimensionalityReduction(),
-        hdbscan_model=hdbscan.HDBSCAN(**clusterer.get_params()),
+        hdbscan_model=clusterer,
         vectorizer_model=vectorizer,
         ctfidf_model=ClassTfidfTransformer(reduce_frequent_words=True),
         calculate_probabilities=False,
         verbose=False
     )
 
-    # Fit with our UMAP coordinates
-    topics, _ = topic_model.fit_transform(documents, embeddings=umap_2d)
+    # Fit with our embeddings
+    topics, _ = topic_model.fit_transform(documents, embeddings=embeddings)
 
     # Get topic info
     topic_info = topic_model.get_topic_info()
     print("\n✓ BERTopic model created!")
     print(f"\nTopic Summary:")
-    print(topic_info[['Topic', 'Count', 'Name']].head(15).to_string(index=False))
+    print(topic_info[['Topic', 'Count', 'Name']].head(15))
     return topic_info, topic_model, topics
 
 
@@ -561,7 +514,7 @@ def _(mo):
     mo.md(r"""
     ## Part 7: Interactive Visualization with datamapplot
 
-    datamapplot creates beautiful, interactive visualizations. Each point is one document, and each label is a BERTopic topic.
+    datamapplot creates beautiful, interactive visualizations. We'll use a subset of documents to keep memory usage manageable.
     """)
     return
 
@@ -601,7 +554,7 @@ def _(datamapplot, documents, hover_texts, topic_names, umap_2d):
         topic_names,
         hover_text=hover_texts,
         title="20 Newsgroups: Interactive Topic Map",
-        sub_title=f"{len(documents)} documents, labeled by topic",
+        sub_title=f"Explore {len(documents)} document clusters",
         enable_search=True,
         noise_label="Noise",
         darkmode=False,
@@ -626,8 +579,8 @@ def _(mo):
     | Method | Pros | Cons | Best For |
     |--------|------|------|----------|
     | **PCA** | Fast, deterministic, interpretable | Linear only, misses clusters | Quick exploration, preprocessing |
-    | **t-SNE** | Beautiful cluster visualizations | Slow, layout depends on the random seed | Publication-quality figures |
-    | **UMAP** | Fast, scalable, keeps some global structure | Less interpretable, layout depends on the random seed | Interactive dashboards, ML pipelines |
+    | **t-SNE** | Beautiful cluster visualizations | Slow, non-deterministic | Publication-quality figures |
+    | **UMAP** | Fast, scalable, global structure | Less interpretable | Interactive dashboards, ML pipelines |
     | **HyperTools** | One-liner code, handles everything | Less customizable | Rapid prototyping, teaching |
 
     ### Best Practice Workflow
@@ -658,9 +611,9 @@ def _(mo):
 
     Try these exercises on your own:
 
-    1. **Hyperparameter tuning**: Change `n_neighbors` and `min_dist` in UMAP with the sliders in Part 4. How do the clusters change?
+    1. **Hyperparameter tuning**: Change `n_neighbors` and `min_dist` in UMAP. How do the clusters change?
 
-    2. **Different embeddings**: Use `hyp.plot()` with different `reduce=` options: 'PCA', 'TSNE', 'UMAP', 'MDS', 'Isomap'. (MDS is very slow with this many documents. Try it on the first 1,000: `embeddings[:1000]` and `short_labels[:1000]`.)
+    2. **Different embeddings**: Use `hyp.plot()` with different `reduce=` options: 'PCA', 'TSNE', 'UMAP', 'MDS', 'Isomap'
 
     3. **3D exploration**: Use HyperTools' 3D mode to explore the data from different angles
 

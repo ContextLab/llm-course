@@ -22,18 +22,18 @@
       "buffers": [],
       "cell_errors": [],
       "images": [
-        "0e8c80a97e02746fbb789466d236c975df4f5ee1212df7b9e6ac1f66fc523c33.webp",
-        "11c679a097de20bb5b1828ffe19f7059cbb39949c32e6d9114d3ac46ae17767b.webp",
+        "1064d65c2b84e80bc14dc6ee828ba37bb643495b8e64850029d6e34e221958c5.webp",
         "7e99f648286db23dd93b264033ea03ff7d0371657ba68ecb429ebb32db11ce73.webp",
+        "84db85e35c1958366c465f5675b749943c48cf4cff752f42eb6a58dff2b6ca99.webp",
         "9058549728fdd7b3a702ec0127ebaa87f846bd46387efab77b3e1ed7b4bb80c0.webp",
-        "a67ab3c3c9da28c2f9f3cf43c840b67d2405e8191272ed3d0a1ceca02ff86792.webp",
         "c1e0c3dbde1f5c3931ee2e604aa64b6b5871023af9f05b85b97a07f61817b21a.webp",
-        "c95981e14facf99b5995f38625485ff2c638645bfa23b90577ced2d59e4eef69.webp",
-        "e725dffc979b0298d9f7450811338bb6e1b9e1a534589d06f9e87cee6f58998c.webp"
+        "cd7a1f79b179b7308480858e892310d22e25e78be1ff70db9fcf3c4e217ad09f.webp",
+        "d87fe0c168db102169bfeaf99c1f9b0902389ad19cc324fc5f67162eea0d12cb.webp",
+        "ffae7b6c3c3fdd0d9e6c8fa3042b0e9c444e22880c0ef8e7d7ab78a298d5b9dd.webp"
       ],
       "marimo_book_version": "0.1.48",
-      "rendered_at": "2026-12-22T05:42:51+00:00",
-      "src_hash": "58a0ffd8e7f27c55b963b114a86756148731c7a1477b0e58aa20837f07f9dc8a"
+      "rendered_at": "2026-12-22T06:00:31+00:00",
+      "src_hash": "51d0f7ee29b5499956b0e3ab293fd2713f32a1f940e58fec8687e4a6003ffe1c"
     },
     "content/dimred.py": {
       "body_path": "content/dimred.md",
@@ -41,15 +41,15 @@
       "buffers": [],
       "cell_errors": [],
       "images": [
+        "0b5da70c3e28c87f648813a6e2994094ac7e670cec67ed9e98e82e6b7032afe2.webp",
+        "332a64d5fedef3e584d98ac21b7f1adaec3ea8e53af55e6a15a5333fd036ba40.webp",
         "455d1927eaf915c8c46e793f2807ba66569e216cf96dfee8dcaa0631833747e6.gif",
-        "7327bffa9d07fe347357f00c4fcefe85ebfa6b3a8e506d924a301f43f91fb36b.webp",
-        "7a30817a244b61fe670a15fd819477074a5b3f48119729b89b758bd4a463dfd5.webp",
-        "8235bbe4e1504ebfa9d5a2a44f22dd05a2c0896fc503903f38d3ce8ae90864ce.webp",
-        "8cbc5df0c1a8b5c7bb7c57b6e44dd05f129c1753edf7e9d2bfc7701efdeb72a0.webp"
+        "487ce7c1b3eef376b5b55ff69034f938f0a05b51edc52024da6077aef96a4f79.webp",
+        "8f3d6fa386c1866dc126d3d9495f5ad561e4d812586ef2457d02d48bedc5a317.webp"
       ],
       "marimo_book_version": "0.1.48",
-      "rendered_at": "2026-12-22T05:44:02+00:00",
-      "src_hash": "29fe4ce8758b5e41a09e9757f672e54b93344afb1e2492ea6b333141f83f08b6"
+      "rendered_at": "2026-12-22T06:00:56+00:00",
+      "src_hash": "5abd7a351ffdf169af4ef4a8eeaef4b377611a53ed5bb25a5a43e7a9760f8ae7"
     },
     "content/eliza.py": {
       "body_path": "content/eliza.md",
@@ -67,13 +67,13 @@
       "buffers": [],
       "cell_errors": [],
       "images": [
-        "0505a612fbb954573e4f791ff2fa8bc7f8b7a31eb949fd6594fbfadf0e1e60d2.webp",
-        "388bc2b03963b91748182e2564cebb805ee5634a4db51d024b7a39054e380232.webp",
-        "416559107c634cf9bf890f0787b949e8440f0d0e6580bb858727c2ecb673a9ae.webp"
+        "03106a5636f13338019f3c08fa4ea82f5bf095006d96607a5cfb6ad8b3b2fe88.webp",
+        "d6491a253b3bce574c6ca8b55479286b1a8751f2f34ee94751a403cc2724e12d.webp",
+        "fb8ecc861a7f2694fdcfdd4d393f7b9aa670f8269e047028e61789f7e750bc47.webp"
       ],
       "marimo_book_version": "0.1.48",
-      "rendered_at": "2026-12-22T05:43:39+00:00",
-      "src_hash": "3bc664962e10baff6c3dc58c8032a38cddaa8e5c78fb01609e19864a5e23f5c9"
+      "rendered_at": "2026-12-22T06:01:07+00:00",
+      "src_hash": "aed04c665704d4c036ad09320732a9169515074047b0d6447070311743f29175"
     },
     "content/encoder_applications.py": {
       "body_path": "content/encoder_applications.md",

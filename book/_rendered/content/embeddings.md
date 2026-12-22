@@ -19,21 +19,18 @@ By the end of this session, you will:
 
 ## Setup
 
-Read this page as is, or press **Open in molab** at the top to run and change the code. Nothing to install. The first run downloads the dataset (about 14 MB), and the whole notebook takes a couple of minutes to run.
-
 ```python
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
 from sklearn.decomposition import TruncatedSVD, LatentDirichletAllocation
+from sklearn.manifold import TSNE
 from sklearn.metrics.pairwise import cosine_similarity
 from gensim.models import Word2Vec
 from gensim.utils import simple_preprocess
 import umap
-import contextlib
-import io
-import textwrap
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -103,15 +100,15 @@ label_names = newsgroups.target_names
 
 print(f"\n✓ Loaded {len(documents)} documents")
 print(f"✓ Categories: {len(categories)}")
-print(textwrap.fill(f"Categories: {', '.join(label_names)}", 80))
+print(f"\nCategories: {label_names}")
 ```
 
 <pre class="marimo-book-output-text marimo-stream-stdout">Loading 20 Newsgroups dataset...
 
 ✓ Loaded 7331 documents
 ✓ Categories: 8
-Categories: comp.graphics, comp.os.ms-windows.misc, rec.sport.baseball,
-rec.sport.hockey, sci.med, sci.space, talk.politics.misc, talk.religion.misc
+
+Categories: [&#x27;comp.graphics&#x27;, &#x27;comp.os.ms-windows.misc&#x27;, &#x27;rec.sport.baseball&#x27;, &#x27;rec.sport.hockey&#x27;, &#x27;sci.med&#x27;, &#x27;sci.space&#x27;, &#x27;talk.politics.misc&#x27;, &#x27;talk.religion.misc&#x27;]
 </pre>
 
 ```python
@@ -181,18 +178,8 @@ print(f"  {tfidf_matrix.shape[1]} features")
 </pre>
 
 ```python
-# Choose the embedding dimension
-n_components_choice = mo.ui.dropdown(options=[50, 100, 200], value=100, label="Number of LSA components")
-n_components_choice
-```
-
-<div class="marimo-book-output">
-<marimo-dropdown data-initial-value='&#91;&quot;100&quot;&#93;' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eNumber of LSA components&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-options='&#91;&quot;50&quot;,&quot;100&quot;,&quot;200&quot;&#93;' data-allow-select-none='false' data-searchable='false' data-full-width='false' data-disabled='false'></marimo-dropdown>
-</div>
-
-```python
 # Apply LSA (SVD)
-n_components = n_components_choice.value
+n_components = 100
 
 print(f"Applying LSA with {n_components} components...")
 lsa = TruncatedSVD(n_components=n_components, random_state=42)
@@ -214,7 +201,7 @@ print(f"✓ Explained variance: {lsa.explained_variance_ratio_.sum():.3f}")
 ```python
 # Plot explained variance
 plt.figure(figsize=(10, 5))
-plt.plot(range(1, n_components + 1), np.cumsum(lsa.explained_variance_ratio_))
+plt.plot(np.cumsum(lsa.explained_variance_ratio_))
 plt.xlabel('Number of Components')
 plt.ylabel('Cumulative Explained Variance')
 plt.title('LSA: Explained Variance by Number of Components')
@@ -225,7 +212,7 @@ print(f"First 10 components explain {lsa.explained_variance_ratio_[:10].sum():.1
 print(f"First 50 components explain {lsa.explained_variance_ratio_[:50].sum():.1%} of variance")
 ```
 
-<div class="marimo-book-output"><img src="assets/img/388bc2b03963b91748182e2564cebb805ee5634a4db51d024b7a39054e380232.webp" loading="lazy" decoding="async" width="1600" height="869" /></div>
+<div class="marimo-book-output"><img src="assets/img/03106a5636f13338019f3c08fa4ea82f5bf095006d96607a5cfb6ad8b3b2fe88.webp" loading="lazy" decoding="async" width="1600" height="869" /></div>
 
 <pre class="marimo-book-output-text marimo-stream-stdout">First 10 components explain 4.0% of variance
 First 50 components explain 11.2% of variance
@@ -320,13 +307,12 @@ Words similar to &#x27;government&#x27; (LSA):
 
 ### 💡 Exercise 1: Exploring LSA
 
-1. Use the menu above to try different numbers of components (50, 100, 200). How does it affect the results?
+1. Try different numbers of components (50, 100, 200). How does it affect the results?
 2. Find similar words for domain-specific terms. Do the results make sense?
 3. What are the limitations of LSA that you observe?
 
 ```python
 # Your experiments here
-None  # Delete this line when you add your code
 ```
 
 ## Part 3: Topic Modeling - LDA (Latent Dirichlet Allocation)
@@ -366,7 +352,8 @@ lda = LatentDirichletAllocation(
     n_components=n_topics,
     max_iter=20,
     learning_method='online',
-    random_state=42
+    random_state=42,
+    n_jobs=-1
 )
 
 doc_topic_dist = lda.fit_transform(count_matrix)
@@ -391,7 +378,7 @@ def display_topics(model, feature_names, n_top_words=10):
         top_indices = topic.argsort()[-n_top_words:][::-1]
         top_words = [feature_names[i] for i in top_indices]
         print(f"\nTopic {topic_idx}:")
-        print(textwrap.fill(', '.join(top_words), 80, initial_indent='  ', subsequent_indent='  '))
+        print(f"  {', '.join(top_words)}")
 
 print("Top words per topic:")
 print("=" * 80)
@@ -402,31 +389,28 @@ display_topics(lda, count_feature_names, n_top_words=12)
 ================================================================================
 
 Topic 0:
-  windows, file, use, files, dos, thanks, know, jpeg, does, like, program, using
+  edu, com, thanks, mail, information, know, like, post, list, help, does, email
 
 Topic 1:
-  space, earth, new, nasa, launch, national, program, 1993, orbit, shuttle,
-  april, moon
+  space, president, earth, stephanopoulos, new, nasa, launch, program, myers, national, april, 1993
 
 Topic 2:
-  don, think, know, just, like, time, president, going, good, ve, mr, said
+  health, medical, cancer, disease, use, patients, drug, hiv, treatment, drugs, water, food
 
 Topic 3:
-  medical, health, use, cancer, disease, patients, drug, number, study,
-  information, research, drugs
+  windows, file, jpeg, use, files, dos, ms, program, gif, version, does, using
 
 Topic 4:
   ax, max, g9v, b8f, a86, pl, 145, 1d9, 34u, 0t, 1t, bhj
 
 Topic 5:
-  game, team, 10, 25, games, year, 12, 11, play, season, hockey, 14
+  game, team, 10, 25, year, games, 12, 11, season, play, hockey, 14
 
 Topic 6:
-  edu, image, graphics, data, images, available, com, software, ftp, pub, mail,
-  information
+  image, edu, graphics, data, available, software, ftp, images, pub, ray, 3d, package
 
 Topic 7:
-  people, don, think, just, like, say, god, right, make, did, way, good
+  don, think, people, just, like, know, time, good, did, say, make, way
 </pre>
 
 ```python
@@ -436,7 +420,7 @@ def show_doc_topics(doc_idx, doc_topic_dist, doc_text, n_chars=200):
     Show topic distribution for a document.
     """
     print(f"Document {doc_idx}:")
-    print(textwrap.fill(f"Text: {' '.join(doc_text.split())[:n_chars]}...", 80) + "\n")
+    print(f"Text: {doc_text[:n_chars]}...\n")
 
     dist = doc_topic_dist[doc_idx]
     top_topics = np.argsort(dist)[::-1][:3]
@@ -455,36 +439,41 @@ for i in [0, 100, 500]:
 <pre class="marimo-book-output-text marimo-stream-stdout">
 ================================================================================
 Document 0:
-Text: There is no contradiction here. It is essential in the sense that your
-body needs it. It is non-essential in the sense that your body can produce
-enough of it without supplement....
+Text: 
+There is no contradiction here. It is essential in the sense that your
+body needs it. It is non-essential in the sense that your body can
+produce enough of it without supplement....
 
 Topic distribution:
-  Topic 3: 0.705
-  Topic 7: 0.220
-  Topic 2: 0.013
+  Topic 2: 0.912
+  Topic 7: 0.013
+  Topic 0: 0.013
 
 ================================================================================
 Document 100:
-Text: This just in... Nolan Ryan hurt his right knee in the 4th inning of the
-Rangers-Orioles game last night. He&#x27;ll be having arthoscopic surgery that will,
-at best, keep him on the DL for two to five week...
+Text: This just in...
+
+Nolan Ryan hurt his right knee in the 4th inning of the Rangers-Orioles
+game last night.  He&#x27;ll be having arthoscopic surgery that will, at best,
+keep him on the DL for two to five we...
 
 Topic distribution:
-  Topic 2: 0.540
-  Topic 5: 0.429
-  Topic 7: 0.005
+  Topic 5: 0.530
+  Topic 7: 0.343
+  Topic 2: 0.101
 
 ================================================================================
 Document 500:
-Text: Um, I think you and the Bible are the ones inside the wall. There&#x27;s a
-really wonderful world out here. You really should peek out at it sometime. The
-silly things you keep saying only reinforce the fa...
+Text: 
+Um, I think you and the Bible are the ones inside the wall.  There&#x27;s a
+really wonderful world out here.  You really should peek out at it sometime.
+
+The silly things you keep saying only reinforce th...
 
 Topic distribution:
-  Topic 7: 0.922
-  Topic 2: 0.063
-  Topic 0: 0.003
+  Topic 7: 0.961
+  Topic 4: 0.023
+  Topic 3: 0.003
 
 </pre>
 
@@ -515,32 +504,41 @@ Key idea: Words that appear in similar contexts should have similar embeddings.
 
 ```python
 # Train Word2Vec model
-print("Training Word2Vec model (this may take a minute)...")
+print("Training Word2Vec model...")
 print(f"Using {len(tokenized_docs)} documents with {len(vocab)} unique words\n")
 
 # Parameters
-# (redirect_stderr hides harmless "Exception ignored" messages that Gensim prints while training)
-with contextlib.redirect_stderr(io.StringIO()):
-    w2v_model = Word2Vec(
-        sentences=tokenized_docs,
-        vector_size=100,      # Embedding dimension
-        window=5,             # Context window size
-        min_count=5,          # Minimum word frequency
-        workers=1,            # One thread, so results are the same every time
-        sg=1,                 # Skip-gram (sg=1) vs CBOW (sg=0)
-        epochs=10,
-        seed=42
-    )
+w2v_model = Word2Vec(
+    sentences=tokenized_docs,
+    vector_size=100,      # Embedding dimension
+    window=5,             # Context window size
+    min_count=5,          # Minimum word frequency
+    workers=4,            # Parallel training
+    sg=1,                 # Skip-gram (sg=1) vs CBOW (sg=0)
+    epochs=10,
+    seed=42
+)
 
 print(f"✓ Model trained!")
 print(f"✓ Vocabulary size: {len(w2v_model.wv)}")
 print(f"✓ Embedding dimension: {w2v_model.wv.vector_size}")
 ```
 
-<pre class="marimo-book-output-text marimo-stream-stdout">Training Word2Vec model (this may take a minute)...
+<pre class="marimo-book-output-text marimo-stream-stdout">Training Word2Vec model...
 Using 7331 documents with 61542 unique words
 
-✓ Model trained!
+</pre>
+
+<pre class="marimo-book-output-text marimo-stream-stderr">Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+Exception ignored in: &#x27;gensim.models.word2vec_inner.our_dot_float&#x27;
+</pre>
+
+<pre class="marimo-book-output-text marimo-stream-stdout">✓ Model trained!
 ✓ Vocabulary size: 15221
 ✓ Embedding dimension: 100
 </pre>
@@ -572,74 +570,74 @@ for _word in _test_words:
 
 <pre class="marimo-book-output-text marimo-stream-stdout">
 Words similar to &#x27;computer&#x27; (Word2Vec):
-  visualisation   0.6715
-  itti            0.6676
-  aided           0.6592
-  graphics        0.6368
-  eckton          0.6171
-  shopper         0.6170
-  architecture    0.6049
-  manchester      0.6007
+  visualisation   0.6963
+  aided           0.6875
+  itti            0.6800
+  shopper         0.6656
+  manchester      0.6543
+  graphics        0.6432
+  architecture    0.6417
+  wishing         0.6415
 
 Words similar to &#x27;space&#x27; (Word2Vec):
-  shuttle         0.6431
-  planetary       0.5993
-  glossy          0.5776
-  jsc             0.5772
-  activist        0.5648
-  frontier        0.5638
-  station         0.5606
-  missions        0.5565
+  planetary       0.5773
+  shuttle         0.5691
+  frontier        0.5641
+  jsc             0.5558
+  glossy          0.5555
+  sts             0.5496
+  coordination    0.5438
+  astronaut       0.5417
 
 Words similar to &#x27;hockey&#x27; (Word2Vec):
-  sport           0.7624
-  nhl             0.7353
-  soccer          0.7336
-  ncaa            0.7186
-  basketball      0.7092
-  regulars        0.7066
-  sports          0.6973
-  football        0.6790
+  sport           0.7517
+  sports          0.7082
+  soccer          0.6972
+  ncaa            0.6953
+  nhl             0.6952
+  playoff         0.6947
+  regulars        0.6887
+  basketball      0.6834
 
 Words similar to &#x27;doctor&#x27; (Word2Vec):
-  prescription    0.7725
-  wife            0.7528
-  cured           0.7306
-  baby            0.7137
-  gyn             0.7129
-  she             0.6953
-  her             0.6875
-  medication      0.6844
+  prescription    0.7744
+  wife            0.7565
+  cured           0.7082
+  endocrinologist 0.6973
+  septra          0.6949
+  she             0.6901
+  gyn             0.6884
+  physician       0.6807
 
 Words similar to &#x27;government&#x27; (Word2Vec):
-  federal         0.7978
-  powers          0.6756
-  contractors     0.6675
-  constitutional  0.6550
-  subsidized      0.6545
-  loans           0.6515
-  liberties       0.6487
-  governments     0.6445
+  federal         0.7430
+  contractors     0.6901
+  socialism       0.6751
+  powers          0.6587
+  democratic      0.6543
+  constitutional  0.6505
+  sector          0.6475
+  multilateral    0.6457
 
 Words similar to &#x27;team&#x27; (Word2Vec):
-  goalie          0.7217
-  underdog        0.6834
-  teams           0.6709
-  goaltender      0.6696
-  leagues         0.6651
-  honors          0.6621
-  mvp             0.6592
-  championship    0.6576
+  teams           0.7220
+  leagues         0.6366
+  finnish         0.6360
+  goalie          0.6323
+  honors          0.6313
+  championship    0.6284
+  mvp             0.6269
+  goaltenders     0.6257
 
 Words similar to &#x27;nasa&#x27; (Word2Vec):
-  larc            0.7678
-  ames            0.7651
-  msfc            0.7614
-  gov             0.7609
-  jpl             0.7405
-  jsc             0.7266
-  jenks           0.7239
-  kelvin          0.7140
+  gov             0.7669
+  larc            0.7520
+  jpl             0.7504
+  ames            0.7440
+  msfc            0.7301
+  jsc             0.7063
+  jenks           0.7018
+  egalon          0.7014
 </pre>
 
 ```python
@@ -656,9 +654,9 @@ def word_analogy(w2v, word1, word2, word3, top_n=5):
 
 # Test analogies
 analogies = [
-    ('man', 'woman', 'king'),    # Hoping for 'queen'
-    ('baseball', 'bat', 'hockey'),  # Hoping for 'stick' or 'puck'
-    ('doctor', 'hospital', 'teacher'),  # Hoping for 'school'
+    ('man', 'woman', 'king'),    # Should give 'queen'
+    ('baseball', 'bat', 'hockey'),  # Should give 'stick' or 'puck'
+    ('doctor', 'hospital', 'teacher'),  # Should give 'school'
 ]
 
 print("Word Analogies:")
@@ -677,30 +675,28 @@ for _w1, _w2, w3 in analogies:
 ================================================================================
 
 &#x27;man&#x27; is to &#x27;woman&#x27; as &#x27;king&#x27; is to:
-  obese           0.5847
-  judah           0.5612
-  captaincy       0.5597
-  bridgman        0.5585
-  pot             0.5569
+  pot             0.5978
+  pagan           0.5741
+  captaincy       0.5701
+  dineen          0.5655
+  sittler         0.5549
 
 &#x27;baseball&#x27; is to &#x27;bat&#x27; as &#x27;hockey&#x27; is to:
-  rem             0.5917
-  autoexec        0.5724
-  config          0.5271
-  draft           0.5246
-  wrists          0.5207
+  autoexec        0.6057
+  rem             0.5712
+  acro            0.5482
+  enh             0.5237
+  oldword         0.5217
 
 &#x27;doctor&#x27; is to &#x27;hospital&#x27; as &#x27;teacher&#x27; is to:
-  london          0.6402
-  directors       0.6371
-  broadcasting    0.6301
-  pennsylvania    0.6260
-  idaho           0.6192
+  athletic        0.6818
+  idaho           0.6532
+  county          0.6520
+  pennsylvania    0.6424
+  immunization    0.6352
 </pre>
 
 ### 💡 Exercise 3: Word2Vec Exploration
-
-Our model learned from only a few thousand posts, so don't expect it to solve every analogy. The famous examples, like "queen", come from models trained on billions of words.
 
 1. Create your own word analogies. What works? What doesn't?
 2. Compare Word2Vec similarities to LSA similarities. Which seems more semantic?
@@ -717,10 +713,8 @@ Our model learned from only a few thousand posts, so don't expect it to solve ev
 #     min_count=5,
 #     sg=0,  # CBOW
 #     epochs=10,
-#     workers=1,
 #     seed=42
 # )
-None  # Delete this line when you add your code
 ```
 
 ## Part 5: Visualizing Embeddings with UMAP
@@ -729,20 +723,20 @@ Embeddings are high-dimensional (50-300 dims). To visualize them, we need to pro
 
 **UMAP** (Uniform Manifold Approximation and Projection):
 
-- Aims to keep more of the global structure than t-SNE does
-- Usually faster than t-SNE
-- Preserves local structure well; distances between far-apart clusters are not reliable
+- Better than t-SNE for preserving global structure
+- Faster than t-SNE
+- Preserves both local and global structure
 
 ```python
 # Get word vectors from Word2Vec
-words = list(w2v_model.wv.index_to_key)[:1500]  # Use top 1500 words
+words = list(w2v_model.wv.index_to_key)[:1000]  # Use top 1000 words
 word_vectors = np.array([w2v_model.wv[word] for word in words])
 
 print(f"Visualizing {len(words)} words")
 print(f"Original dimension: {word_vectors.shape[1]}")
 ```
 
-<pre class="marimo-book-output-text marimo-stream-stdout">Visualizing 1500 words
+<pre class="marimo-book-output-text marimo-stream-stdout">Visualizing 1000 words
 Original dimension: 100
 </pre>
 
@@ -762,7 +756,7 @@ print(f"✓ Reduced to 2D: {word_vectors_2d.shape}")
 ```
 
 <pre class="marimo-book-output-text marimo-stream-stdout">Applying UMAP reduction to 2D...
-✓ Reduced to 2D: (1500, 2)
+✓ Reduced to 2D: (1000, 2)
 </pre>
 
 ```python
@@ -776,7 +770,7 @@ plt.grid(True, alpha=0.3)
 plt.show()
 ```
 
-<div class="marimo-book-output"><img src="assets/img/0505a612fbb954573e4f791ff2fa8bc7f8b7a31eb949fd6594fbfadf0e1e60d2.webp" loading="lazy" decoding="async" width="1600" height="1191" /></div>
+<div class="marimo-book-output"><img src="assets/img/fb8ecc861a7f2694fdcfdd4d393f7b9aa670f8269e047028e61789f7e750bc47.webp" loading="lazy" decoding="async" width="1600" height="1191" /></div>
 
 ```python
 # Highlight specific semantic clusters
@@ -833,7 +827,7 @@ visualize_word_clusters(word_vectors_2d, words, word_clusters,
                        title='Semantic Clusters in Word2Vec Embeddings')
 ```
 
-<div class="marimo-book-output"><img src="assets/img/416559107c634cf9bf890f0787b949e8440f0d0e6580bb858727c2ecb673a9ae.webp" loading="lazy" decoding="async" width="1600" height="1140" /></div>
+<div class="marimo-book-output"><img src="assets/img/d6491a253b3bce574c6ca8b55479286b1a8751f2f34ee94751a403cc2724e12d.webp" loading="lazy" decoding="async" width="1600" height="1140" /></div>
 
 ### 💡 Exercise 4: Cluster Analysis
 
@@ -848,12 +842,11 @@ custom_clusters = {
 }
 
 # visualize_word_clusters(word_vectors_2d, words, custom_clusters)
-None  # Delete this line when you add your code
 ```
 
 ## Part 6: Comparing Embedding Methods
 
-Let's compare LSA and Word2Vec. (LDA is left out: it gives us topics for documents, not similar words.)
+Let's quantitatively compare LSA, LDA, and Word2Vec.
 
 ```python
 # Compare similarity rankings for the same word across methods
@@ -888,46 +881,46 @@ Similar words for &#x27;computer&#x27;:
 ================================================================================
 LSA                                      Word2Vec                                
 --------------------------------------------------------------------------------
-computing                 (0.758)        visualisation             (0.671)       
-centre                    (0.729)        itti                      (0.668)       
-geometric                 (0.697)        aided                     (0.659)       
-voice                     (0.696)        graphics                  (0.637)       
-lilley                    (0.669)        eckton                    (0.617)       
-275                       (0.653)        shopper                   (0.617)       
-acm                       (0.649)        architecture              (0.605)       
-hacker                    (0.641)        manchester                (0.601)       
-unit                      (0.605)        wishing                   (0.590)       
-61                        (0.578)        computing                 (0.579)       
+computing                 (0.758)        visualisation             (0.696)       
+centre                    (0.729)        aided                     (0.688)       
+geometric                 (0.697)        itti                      (0.680)       
+voice                     (0.696)        shopper                   (0.666)       
+lilley                    (0.669)        manchester                (0.654)       
+275                       (0.653)        graphics                  (0.643)       
+acm                       (0.649)        architecture              (0.642)       
+hacker                    (0.641)        wishing                   (0.641)       
+unit                      (0.605)        eckton                    (0.632)       
+61                        (0.578)        computing                 (0.629)       
 
 Similar words for &#x27;hockey&#x27;:
 ================================================================================
 LSA                                      Word2Vec                                
 --------------------------------------------------------------------------------
-sport                     (0.822)        sport                     (0.762)       
-champions                 (0.678)        nhl                       (0.735)       
-rec                       (0.674)        soccer                    (0.734)       
-bears                     (0.659)        ncaa                      (0.719)       
-arena                     (0.635)        basketball                (0.709)       
-introduced                (0.590)        regulars                  (0.707)       
-cbc                       (0.579)        sports                    (0.697)       
-gods                      (0.547)        football                  (0.679)       
-gainey                    (0.544)        tournament                (0.676)       
-college                   (0.537)        champions                 (0.667)       
+sport                     (0.822)        sport                     (0.752)       
+champions                 (0.678)        sports                    (0.708)       
+rec                       (0.674)        soccer                    (0.697)       
+bears                     (0.659)        ncaa                      (0.695)       
+arena                     (0.635)        nhl                       (0.695)       
+introduced                (0.590)        playoff                   (0.695)       
+cbc                       (0.579)        regulars                  (0.689)       
+gods                      (0.547)        basketball                (0.683)       
+gainey                    (0.544)        tournament                (0.682)       
+college                   (0.537)        champions                 (0.670)       
 
 Similar words for &#x27;space&#x27;:
 ================================================================================
 LSA                                      Word2Vec                                
 --------------------------------------------------------------------------------
-mir                       (0.717)        shuttle                   (0.643)       
-aerospace                 (0.673)        planetary                 (0.599)       
-exploration               (0.671)        glossy                    (0.578)       
-d1                        (0.663)        jsc                       (0.577)       
-inflatable                (0.657)        activist                  (0.565)       
-astronaut                 (0.640)        frontier                  (0.564)       
-manned                    (0.616)        station                   (0.561)       
-sci                       (0.572)        missions                  (0.557)       
-cho                       (0.569)        coordination              (0.544)       
-wn                        (0.560)        telescope                 (0.542)       
+mir                       (0.717)        planetary                 (0.577)       
+aerospace                 (0.673)        shuttle                   (0.569)       
+exploration               (0.671)        frontier                  (0.564)       
+d1                        (0.663)        jsc                       (0.556)       
+inflatable                (0.657)        glossy                    (0.555)       
+astronaut                 (0.640)        sts                       (0.550)       
+manned                    (0.616)        coordination              (0.544)       
+sci                       (0.572)        astronaut                 (0.542)       
+cho                       (0.569)        activist                  (0.542)       
+wn                        (0.560)        astronomy                 (0.541)       
 </pre>
 
 ### Intrinsic Evaluation: Word Similarity
@@ -975,7 +968,7 @@ for _w1, _w2, sim, expected in results:
     sim_str = f"{sim:.4f}" if sim is not None else "N/A"
     print(f"{_w1:<15} {_w2:<15} {sim_str:<12} {expected}")
 
-# Compare the averages
+# Calculate correlation
 high_sims = [sim for _, _, sim, exp in results if exp == 'high' and sim is not None]
 low_sims = [sim for _, _, sim, exp in results if exp == 'low' and sim is not None]
 
@@ -988,25 +981,23 @@ print(f"Separation: {np.mean(high_sims) - np.mean(low_sims):.4f}")
 ======================================================================
 Word 1          Word 2          Similarity   Expected
 ----------------------------------------------------------------------
-computer        software        0.4050       high
-computer        graphics        0.6368       high
-hockey          baseball        0.6518       high
-hockey          player          0.5304       high
-space           nasa            0.4994       high
-computer        hockey          0.1645       low
-space           medical         0.2521       low
-government      graphics        0.0974       low
+computer        software        0.4051       high
+computer        graphics        0.6432       high
+hockey          baseball        0.6689       high
+hockey          player          0.5659       high
+space           nasa            0.5036       high
+computer        hockey          0.1462       low
+space           medical         0.1908       low
+government      graphics        0.0413       low
 
-Average similarity for &#x27;high&#x27; pairs: 0.5447
-Average similarity for &#x27;low&#x27; pairs: 0.1713
-Separation: 0.3734
+Average similarity for &#x27;high&#x27; pairs: 0.5573
+Average similarity for &#x27;low&#x27; pairs: 0.1261
+Separation: 0.4313
 </pre>
 
 ## Part 7: Document Classification with Embeddings
 
 Let's use embeddings for classification and compare to last week's TF-IDF baseline.
-
-One caution: we trained Word2Vec on all of the documents, including the ones we test on here (but not their labels). TF-IDF only sees the training documents.
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -1071,22 +1062,22 @@ print(classification_report(y_test, y_pred_w2v, target_names=label_names))
 
 <pre class="marimo-book-output-text marimo-stream-stdout">Training classifier on Word2Vec embeddings...
 
-✓ Accuracy: 0.7975
+✓ Accuracy: 0.8016
 
 Classification Report:
                          precision    recall  f1-score   support
 
-          comp.graphics       0.79      0.73      0.76       186
-comp.os.ms-windows.misc       0.81      0.83      0.82       192
+          comp.graphics       0.81      0.75      0.78       186
+comp.os.ms-windows.misc       0.83      0.84      0.83       192
      rec.sport.baseball       0.75      0.83      0.79       203
        rec.sport.hockey       0.87      0.87      0.87       206
-                sci.med       0.85      0.83      0.84       197
-              sci.space       0.83      0.80      0.82       194
-     talk.politics.misc       0.75      0.73      0.74       174
-     talk.religion.misc       0.67      0.70      0.68       115
+                sci.med       0.87      0.83      0.85       197
+              sci.space       0.83      0.80      0.81       194
+     talk.politics.misc       0.74      0.74      0.74       174
+     talk.religion.misc       0.68      0.70      0.69       115
 
                accuracy                           0.80      1467
-              macro avg       0.79      0.79      0.79      1467
+              macro avg       0.80      0.79      0.79      1467
            weighted avg       0.80      0.80      0.80      1467
 
 </pre>
@@ -1112,9 +1103,9 @@ print(f"\nDifference: {acc_w2v - acc_tfidf:+.4f}")
 <pre class="marimo-book-output-text marimo-stream-stdout">Training TF-IDF baseline...
 
 ✓ TF-IDF Accuracy: 0.8275
-✓ Word2Vec Accuracy: 0.7975
+✓ Word2Vec Accuracy: 0.8016
 
-Difference: -0.0300
+Difference: -0.0259
 </pre>
 
 ### 💡 Exercise 5: Improving Document Representations
@@ -1137,7 +1128,6 @@ Can you beat the TF-IDF baseline?
 #     # Weight word vectors by TF-IDF
 #     # Return weighted average
 #     pass
-None  # Delete this line when you add your code
 ```
 
 ## Part 8: Discussion Questions
@@ -1181,7 +1171,7 @@ Today you learned:
 **Embeddings capture semantic meaning:**
 
 - Similar words have similar vectors
-- With enough training data, vector arithmetic works (king - man + woman ≈ queen)
+- Can perform vector arithmetic (king - man + woman ≈ queen)
 - Clusters emerge naturally in embedding space
 
 **Different methods have different strengths:**

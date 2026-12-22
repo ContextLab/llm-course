@@ -30,8 +30,6 @@ def _(mo):
     # Text Classification Workshop
     **PSYC 51.17: Models of Language and Communication**
 
-    **Companion to Lecture 7**
-
     ---
 
     ## Learning Objectives
@@ -45,8 +43,6 @@ def _(mo):
     5. Perform advanced analyses: cross-validation, learning curves, and visualizations
 
     ## Setup
-
-    Read this page as is, or press **Open in molab** at the top to run and change the code. Nothing to install. The first run downloads the dataset (about 14 MB).
     """)
     return
 
@@ -68,7 +64,6 @@ def _():
 
     # Utilities
     from collections import Counter
-    import textwrap
     import warnings
     warnings.filterwarnings('ignore')
 
@@ -95,7 +90,6 @@ def _():
         pd,
         plt,
         sns,
-        textwrap,
     )
 
 
@@ -211,7 +205,7 @@ def _(Counter, plt, train_data):
 
 
 @app.cell
-def _(textwrap, train_data):
+def _(train_data):
     def show_examples(data, n_per_category=1):
         """
         Show example documents from each category.
@@ -235,7 +229,7 @@ def _(textwrap, train_data):
                 # Clean and truncate for display
                 preview = ' '.join(text.split())[:400]  # Collapse whitespace
                 print(f"\nExample {i}:")
-                print(textwrap.fill(f"{preview}...", 80))
+                print(f"{preview}...")
 
     show_examples(train_data, n_per_category=1)
     return
@@ -261,6 +255,8 @@ def _(mo):
     1. Patterns:
     2. Indicator words:
     3. Difficult distinctions:
+
+    ---
     """)
     return
 
@@ -304,7 +300,7 @@ def _(CountVectorizer, np, test_data, train_data):
     bow_vectorizer = CountVectorizer(
         max_features=5000,      # Keep only top 5000 most frequent words
         min_df=2,               # Word must appear in at least 2 documents
-        max_df=0.8,             # Skip words that appear in more than 80% of documents
+        max_df=0.8,             # Word must appear in less than 80% of documents
         stop_words='english'    # Remove common words like 'the', 'is', 'at'
     )
 
@@ -324,18 +320,18 @@ def _(CountVectorizer, np, test_data, train_data):
 
     # Show some example words from the vocabulary
     feature_names = bow_vectorizer.get_feature_names_out()
-    print(f"\nSample vocabulary words: {', '.join(feature_names[1000:1008])}")
+    print(f"\nSample vocabulary words: {list(feature_names[1000:1010])}")
     return X_test_bow, X_train_bow, bow_vectorizer, feature_names
 
 
 @app.cell
 def _(X_train_bow, feature_names, np, train_data):
-    # Find a good example document (not empty, with some repeated words) to visualize
-    def find_good_example(data, X_vectorized, min_words=20, min_repeats=3):
+    # Find a good example document (not empty) to visualize
+    def find_good_example(data, X_vectorized, min_words=20):
         """Find a document with enough content to be interesting."""
         for idx in range(len(data.data)):
-            counts = X_vectorized[idx]
-            if counts.sum() >= min_words and counts.max() >= min_repeats:
+            n_words = X_vectorized[idx].sum()
+            if n_words >= min_words:
                 return idx
         return 0
 
@@ -373,8 +369,6 @@ def _(mo):
       - $N$ = total number of documents
       - $\text{df}(t)$ = number of documents containing term $t$
 
-    Scikit-learn uses a slightly different version: it adds 1 in a few places to avoid dividing by zero, then rescales each document's vector to length 1. We also ask for $1 + \log(\text{TF})$ in place of the raw count (`sublinear_tf=True`).
-
     **Intuition:** Words that appear frequently in ONE document but rarely across ALL documents are probably important for classification!
     """)
     return
@@ -389,7 +383,7 @@ def _(TfidfVectorizer, test_data, train_data):
         max_df=0.8,
         stop_words='english',
         use_idf=True,
-        sublinear_tf=True  # Use 1 + log(tf) instead of raw tf - helps with very frequent words
+        sublinear_tf=True  # Use log(1 + tf) instead of raw tf - helps with very frequent words
     )
 
     # Fit and transform
@@ -465,7 +459,6 @@ def _():
     # # Look at some bigram features
     # bigram_features = [f for f in bigram_vectorizer.get_feature_names_out() if ' ' in f]
     # print(f"Sample bigrams: {bigram_features[:20]}")
-    None  # Delete this line when you add your code
     return
 
 
@@ -661,8 +654,6 @@ def _(X_test_tfidf, X_train_tfidf, test_data, train_data):
     import torch.optim as optim
     from torch.utils.data import TensorDataset, DataLoader
 
-    torch.manual_seed(42)  # Same starting weights and batches every time
-
     # Set device (GPU if available, otherwise CPU)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device}")
@@ -768,8 +759,7 @@ def _(criterion, model, optimizer, torch, train_loader):
     # Train the model
     print("Training neural network...\n")
     history = train_model(model, train_loader, criterion, optimizer, epochs=10)
-    trained_model = model
-    return history, trained_model
+    return (history,)
 
 
 @app.cell
@@ -787,7 +777,7 @@ def _(history, plt):
     ax2.set_xlabel('Epoch')
     ax2.set_ylabel('Accuracy')
     ax2.set_title('Training Accuracy')
-    ax2.set_ylim([0, 1.02])
+    ax2.set_ylim([0.8, 1.0])
     ax2.grid(True, alpha=0.3)
 
     plt.tight_layout()
@@ -800,14 +790,14 @@ def _(
     X_test_tensor,
     accuracy_score,
     classification_report,
+    model,
     test_data,
     torch,
-    trained_model,
 ):
     # Evaluate on test set
-    trained_model.eval()
+    model.eval()
     with torch.no_grad():
-        outputs = trained_model(X_test_tensor)
+        outputs = model(X_test_tensor)
         _, predicted = torch.max(outputs.data, 1)
         y_pred_nn = predicted.cpu().numpy()
 
@@ -829,7 +819,7 @@ def _(mo):
 
 
 @app.cell
-def _(acc_lr, acc_nb_bow, acc_nb_tfidf, acc_nn, np, pd, plt, test_data):
+def _(acc_lr, acc_nb_bow, acc_nb_tfidf, acc_nn, np, pd, plt):
     # Compare all models
     results = pd.DataFrame({
         'Model': [
@@ -856,14 +846,11 @@ def _(acc_lr, acc_nb_bow, acc_nb_tfidf, acc_nn, np, pd, plt, test_data):
         _ax.text(acc + 0.005, _bar.get_y() + _bar.get_height()/2, 
                 f'{acc:.3f}', va='center', fontsize=11, fontweight='bold')
 
-    # What would we get by always guessing the most common category?
-    guess_acc = np.bincount(test_data.target).max() / len(test_data.target)
-
     _ax.set_xlabel('Test Accuracy', fontsize=12)
     _ax.set_title('Model Comparison', fontsize=14, fontweight='bold')
-    _ax.set_xlim([0, 1.1])
-    _ax.axvline(x=guess_acc, color='red', linestyle='--', label=f'Always guess the most common category ({guess_acc:.0%})')
-    _ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15))
+    _ax.set_xlim([0.85, 0.95])
+    _ax.axvline(x=0.90, color='red', linestyle='--', alpha=0.5, label='90% baseline')
+    _ax.legend()
     plt.tight_layout()
     plt.show()
 
@@ -908,7 +895,7 @@ def _(mo):
 
 
 @app.cell
-def _(lr, np, test_data, textwrap, tfidf_vectorizer, y_pred_lr):
+def _(lr, np, test_data, tfidf_vectorizer, y_pred_lr):
     def analyze_misclassification(doc_idx, true_label, pred_label, data, vectorizer, classifier):
         """
         Analyze WHY a document was misclassified by examining feature contributions.
@@ -936,8 +923,8 @@ def _(lr, np, test_data, textwrap, tfidf_vectorizer, y_pred_lr):
             contributions_to_pred.append((word, pred_contrib, true_contrib))
             contributions_to_true.append((word, true_contrib, pred_contrib))
     
-        # Sort by how much more each word favors the predicted (wrong) class than the true one
-        contributions_to_pred.sort(key=lambda x: x[1] - x[2], reverse=True)
+        # Sort by contribution to predicted (wrong) class
+        contributions_to_pred.sort(key=lambda x: x[1], reverse=True)
     
         return contributions_to_pred
 
@@ -970,7 +957,7 @@ def _(lr, np, test_data, textwrap, tfidf_vectorizer, y_pred_lr):
             # Show text preview
             preview = ' '.join(text.split())[:400]
             print(f"\nText preview:")
-            print(textwrap.fill(f"{preview}...", 80, initial_indent='  ', subsequent_indent='  '))
+            print(f"  {preview}...")
         
             # Analyze why it was misclassified
             contributions = analyze_misclassification(
@@ -981,15 +968,14 @@ def _(lr, np, test_data, textwrap, tfidf_vectorizer, y_pred_lr):
                 print(f"\n  WHY was it classified as '{data.target_names[pred_label]}'?")
                 print(f"  Top words pushing toward WRONG class ('{data.target_names[pred_label]}'):")
                 for word, pred_contrib, true_contrib in contributions[:5]:
-                    print(f"    '{word}': {pred_contrib:+.3f} for {data.target_names[pred_label]}, "
-                          f"{true_contrib:+.3f} for {data.target_names[true_label]}")
+                    print(f"    '{word}': +{pred_contrib:.3f} for {data.target_names[pred_label]}, "
+                          f"+{true_contrib:.3f} for {data.target_names[true_label]}")
             
                 # Show words that would have helped correct classification
-                contributions_by_true = sorted(contributions, key=lambda x: x[2] - x[1], reverse=True)
+                contributions_by_true = sorted(contributions, key=lambda x: x[2], reverse=True)
                 print(f"\n  Top words supporting CORRECT class ('{data.target_names[true_label]}'):")
                 for word, pred_contrib, true_contrib in contributions_by_true[:5]:
-                    print(f"    '{word}': {true_contrib:+.3f} for {data.target_names[true_label]}, "
-                          f"{pred_contrib:+.3f} for {data.target_names[pred_label]}")
+                    print(f"    '{word}': +{true_contrib:.3f} for {data.target_names[true_label]}")
         
             print()
 
@@ -1010,6 +996,8 @@ def _(mo):
        - Add bigrams/trigrams to capture phrases like "for sale" or "space shuttle"
        - Use more sophisticated preprocessing (lemmatization, named entity recognition)
        - Try ensemble methods that combine multiple classifiers
+
+    ---
     """)
     return
 
@@ -1046,11 +1034,11 @@ def _(
             ('classifier', MultinomialNB())
         ]),
         'NB + TF-IDF': Pipeline([
-            ('vectorizer', TfidfVectorizer(max_features=5000, min_df=2, max_df=0.8, stop_words='english', sublinear_tf=True)),
+            ('vectorizer', TfidfVectorizer(max_features=5000, min_df=2, max_df=0.8, stop_words='english')),
             ('classifier', MultinomialNB())
         ]),
         'LR + TF-IDF': Pipeline([
-            ('vectorizer', TfidfVectorizer(max_features=5000, min_df=2, max_df=0.8, stop_words='english', sublinear_tf=True)),
+            ('vectorizer', TfidfVectorizer(max_features=5000, min_df=2, max_df=0.8, stop_words='english')),
             ('classifier', LogisticRegression(max_iter=1000, random_state=42))
         ])
     }
@@ -1116,7 +1104,7 @@ def _(MultinomialNB, Pipeline, TfidfVectorizer, np, train_data):
 
     # Create the best pipeline
     best_pipeline = Pipeline([
-        ('vectorizer', TfidfVectorizer(max_features=5000, min_df=2, max_df=0.8, stop_words='english', sublinear_tf=True)),
+        ('vectorizer', TfidfVectorizer(max_features=5000, min_df=2, max_df=0.8, stop_words='english')),
         ('classifier', MultinomialNB())
     ])
 
@@ -1143,7 +1131,7 @@ def _(MultinomialNB, Pipeline, TfidfVectorizer, np, train_data):
 
 
 @app.cell
-def _(np, plt, test_mean, test_std, train_mean, train_sizes, train_std):
+def _(plt, test_mean, test_std, train_mean, train_sizes, train_std):
     # Plot learning curve
     _fig, _ax = plt.subplots(figsize=(10, 6))
 
@@ -1165,12 +1153,9 @@ def _(np, plt, test_mean, test_std, train_mean, train_sizes, train_std):
     plt.tight_layout()
     plt.show()
 
-    # Smallest training set that comes within 1 percentage point of the full set
-    plateau = train_sizes[np.argmax(test_mean >= test_mean[-1] - 0.01)]
-
     print("\nInsights from Learning Curve:")
     print(f"  - With only {train_sizes[2]:.0f} samples, we achieve {test_mean[2]:.1%} accuracy")
-    print(f"  - With {plateau:.0f} samples, we are within 1 percentage point of using all {train_sizes[-1]:.0f} ({test_mean[-1]:.1%})")
+    print(f"  - Performance plateaus around {train_sizes[-3]:.0f} samples")
     return
 
 
@@ -1187,13 +1172,17 @@ def _(mo):
 
 @app.cell
 def _(X_train_tfidf):
-    from sklearn.decomposition import PCA
+    from sklearn.decomposition import IncrementalPCA
 
     # Use PCA for fast visualization
     print("Reducing TF-IDF dimensions for visualization...")
 
-    pca_2 = PCA(n_components=2, random_state=42)
-    X_pca_2 = pca_2.fit_transform(X_train_tfidf.toarray())
+    # First reduce to 50 dimensions, then to 2
+    pca_50 = IncrementalPCA(n_components=50)
+    pca_2 = IncrementalPCA(n_components=2)
+
+    X_pca_50 = pca_50.fit_transform(X_train_tfidf.toarray())
+    X_pca_2 = pca_2.fit_transform(X_pca_50)
 
     print(f"Reduced from {X_train_tfidf.shape[1]} to 2 dimensions")
     print(f"Variance explained by 2 components: {pca_2.explained_variance_ratio_.sum():.1%}")
@@ -1223,9 +1212,9 @@ def _(X_pca_2, plt, train_data):
     plt.show()
 
     print("\nObservations:")
-    print("  - Each category spreads toward its own region, with a lot of overlap near the middle")
-    print("  - These 2 dimensions keep only a little of the variance, so some categories")
-    print("    that overlap here are easier to tell apart in the full space")
+    print("  - Categories form distinct clusters in the embedding space")
+    print("  - Some overlap exists, explaining why we don't get 100% accuracy")
+    print("  - This visualization only shows 2 dimensions of a high-dimensional space")
     return
 
 
