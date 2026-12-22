@@ -4,7 +4,7 @@ Jeremy wants marimo-book (https://marimobook.org) for tutorials and marimo-grade
 Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org with Dartmouth sign-in. It serves one course (DartBrains) but supports more.
 
 ## Works
-- `book/`: ELIZA tutorial with Assignment 1 attached. Build with `cd book && marimo-book build` (marimo 0.25.2, marimo-book 0.1.48). Not deployed.
+- `book/`: ELIZA tutorial with Assignment 1 attached. Build with `cd book && marimo-book build` (marimo 0.25.2, marimo-book 0.1.48). Not deployed until the marimo pull request and PR 61 are merged.
 - Tested against a grader run locally from Luke's repository: published Assignment 1, opened the student copy, signed in, submitted. The grading worker was not run.
 - Publish command: `grader publish eliza.py --server URL --offering COURSE/TERM --slug eliza --title "ELIZA chatbot" --no-autograde --notebook-points 100 --due 2027-01-25T23:59:59-05:00`
 - Whole-notebook submission takes a rubric on the assignment page, which suits how these assignments are graded.
@@ -15,7 +15,14 @@ Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org
 - Book pages show saved outputs from `book/_rendered` (`mode: cached`), so the site build runs no notebooks. After changing a notebook: `cd book && marimo-book render`, look at the page, commit `_rendered`. `marimo-book render --check` tells whether they are current.
 - The deploy workflow builds the book into /llm-course/book/.
 
+## Rule for the notebooks (Jeremy, 2026-12-22)
+- Keep the course content as written; change only what the new system needs. No added teaching text, and no solutions to assignments.
+- Suspected errors in the originals are listed in `notebook-findings.md`, not fixed.
+
 ## Traps
+- marimo-book flattens nested lists indented by fewer than four spaces, and does not draw `\boldsymbol` (use `\pmb`).
+- Progress bars fill saved pages: render with `TQDM_DISABLE=1`; diffusers also needs `pipe.set_progress_bar_config(disable=True)`.
+- transformers 5 has no question-answering pipeline, so encoder_applications pins `<5`.
 - marimo-book needs a blank line before a list; without it the list runs into the paragraph (marimo itself does not mind).
 - molab shows "[blocked]" for raw HTML anchors. Link to marimo's own heading ids.
 - gensim does not install on Python 3.14; those notebooks say `<3.14`.

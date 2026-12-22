@@ -43,25 +43,33 @@ def _(mo):
     4. Explore ELECTRA's unique replaced token detection objective
 
     ## Setup
-
-    Read this page as is, or press **Open in molab** at the top to run and change the code. The controls respond only when the notebook is running. The first run downloads about 1.3 GB of models. No GPU is needed.
     """)
     return
 
 
 @app.cell
 def _():
-    import time
-
     import torch
     import numpy as np
     import matplotlib.pyplot as plt
-    from transformers import AutoModel, AutoTokenizer, ElectraForPreTraining, pipeline
-    from transformers.utils import logging
+    import time
+    import warnings
+    from transformers import (
+        pipeline,
+        AutoModel,
+        AutoTokenizer,
+        ElectraForPreTraining,
+        ElectraTokenizer
+    )
 
-    # Hide loading messages and progress bars
+    warnings.filterwarnings('ignore')
+
+    # Hide the loading messages that transformers 5 prints
+    from transformers.utils import logging
     logging.set_verbosity_error()
     logging.disable_progress_bar()
+
+    print("\u2713 All imports successful!")
     return AutoModel, AutoTokenizer, ElectraForPreTraining, np, pipeline, plt, time, torch
 
 
@@ -82,31 +90,33 @@ def _(pipeline):
         "BERT": "bert-base-uncased",
         "RoBERTa": "roberta-base",
         "ALBERT": "albert-base-v2",
-        "DistilBERT": "distilbert-base-uncased",
+        "DistilBERT": "distilbert-base-uncased"
     }
 
-    # Load pipelines (the first run downloads the models, which may take a few minutes)
-    pipelines = {name: pipeline("fill-mask", model=model_id) for name, model_id in model_names.items()}
-    return model_names, pipelines
+    # Load pipelines (this may take a minute to download models)
+    pipelines = {}
+    for _name, _model_id in model_names.items():
+        print(f"Loading {_name}...")
+        pipelines[_name] = pipeline("fill-mask", model=_model_id)
 
-
-@app.cell
-def _(pipelines):
     def compare_predictions(sentence_template):
-        print(f"Sentence: {sentence_template}")
+        print(f"\nSentence: {sentence_template}")
         print(f"{'Model':<12} | {'Top Prediction':<15} | {'Score'}")
         print("-" * 45)
+
         for name, pipe in pipelines.items():
             # Handle different mask tokens (BERT uses [MASK], RoBERTa uses <mask>)
-            result = pipe(sentence_template.replace("[MASK]", pipe.tokenizer.mask_token))[0]
-            print(f"{name:<12} | {result['token_str'].strip():<15} | {result['score']:.4f}")
-        print()
+            mask_token = pipe.tokenizer.mask_token
+            sent = sentence_template.replace("[MASK]", mask_token)
+
+            result = pipe(sent)[0]
+            print(f"{name:<12} | {result['token_str']:<15} | {result['score']:.4f}")
 
     # Compare on a few different contexts
     compare_predictions("The capital of France is [MASK].")
     compare_predictions("The scientist won the Nobel Prize for their work on [MASK].")
     compare_predictions("I went to the [MASK] to buy some bread.")
-    return
+    return (model_names,)
 
 
 @app.cell(hide_code=True)
@@ -134,53 +144,60 @@ def _(mo):
 
 @app.cell
 def _(AutoModel, AutoTokenizer, model_names, time, torch):
-    benchmark_sentences = ["The quick brown fox jumps over the lazy dog."] * 200
+    _sentences = ["The quick brown fox jumps over the lazy dog."] * 200
     benchmarks = {}
 
     for _name, _model_id in model_names.items():
+        print(f"Benchmarking {_name}...")
         _tokenizer = AutoTokenizer.from_pretrained(_model_id)
         _model = AutoModel.from_pretrained(_model_id)
 
         # Count parameters
-        _num_params = sum(p.numel() for p in _model.parameters())
+        num_params = sum(p.numel() for p in _model.parameters())
 
         # Measure inference time
+        start_time = time.time()
         with torch.no_grad():
-            _model(**_tokenizer(benchmark_sentences[0], return_tensors="pt"))  # warm up
-            _start = time.perf_counter()
-            for _sent in benchmark_sentences:
-                _model(**_tokenizer(_sent, return_tensors="pt"))
-            _elapsed = time.perf_counter() - _start
+            for sent in _sentences:
+                _inputs = _tokenizer(sent, return_tensors="pt")
+                _ = _model(**_inputs)
+        end_time = time.time()
 
-        benchmarks[_name] = {"params": _num_params / 1e6, "time": _elapsed}  # params in millions
+        benchmarks[_name] = {
+            "params": num_params / 1e6,  # Millions
+            "time": end_time - start_time
+        }
 
-    print("Benchmark results:")
-    for _name, _data in benchmarks.items():
-        print(f"{_name:<12}: {_data['params']:>6.1f}M params, {_data['time']:>6.2f}s for 200 sentences")
+    print("\nBenchmark Results:")
+    for _name, data in benchmarks.items():
+        print(f"{_name:<12}: {data['params']:>6.1f}M params, {data['time']:>6.2f}s for 200 sentences")
     return (benchmarks,)
 
 
 @app.cell
 def _(benchmarks, plt):
     # Visualize the trade-offs
-    _names = list(benchmarks)
-    _fig, (_ax1, _ax2) = plt.subplots(1, 2, figsize=(11, 4.5))
+    names = list(benchmarks.keys())
+    params = [benchmarks[n]["params"] for n in names]
+    times = [benchmarks[n]["time"] for n in names]
 
-    _bars = _ax1.bar(_names, [benchmarks[n]["params"] for n in _names], color="#00693e")  # Dartmouth Green
-    _ax1.bar_label(_bars, fmt="%.1f")
-    _ax1.margins(y=0.1)
-    _ax1.set_ylabel("Parameters (millions)")
-    _ax1.set_title("Model size")
+    _fig, ax1 = plt.subplots(figsize=(10, 6))
 
-    _bars = _ax2.bar(_names, [benchmarks[n]["time"] for n in _names], color="#267aba")  # Blue
-    _ax2.bar_label(_bars, fmt="%.2f")
-    _ax2.margins(y=0.1)
-    _ax2.set_ylabel("Seconds for 200 sentences")
-    _ax2.set_title("Inference time")
+    color_params = '#00693e' # Dartmouth Green
+    ax1.set_xlabel('Model Architecture')
+    ax1.set_ylabel('Parameters (Millions)', color=color_params)
+    ax1.bar(names, params, color=color_params, alpha=0.6, label='Model Size')
+    ax1.tick_params(axis='y', labelcolor=color_params)
 
-    plt.suptitle("BERT variants: size and speed", fontsize=14)
-    plt.tight_layout()
-    _fig
+    ax2 = ax1.twinx()
+    color_time = '#267aba' # Blue
+    ax2.set_ylabel('Inference Time (seconds)', color=color_time)
+    ax2.plot(names, times, color=color_time, marker='o', linewidth=3, markersize=10, label='Latency')
+    ax2.tick_params(axis='y', labelcolor=color_time)
+
+    plt.title('BERT Variants: Size vs. Speed Trade-off', fontsize=14)
+    _fig.tight_layout()
+    plt.show()
     return
 
 
@@ -202,72 +219,67 @@ def _(mo):
     mo.md(r"""
     ## Part 3: Embedding quality comparison
 
-    We can extract a single vector to represent an entire sentence, but the best method depends on the model. **BERT** was trained with Next Sentence Prediction (NSP), so its **[CLS] token** had to carry some information about the whole sentence. **RoBERTa** dropped NSP, so its `<s>` token never got that training, and **mean pooling** (averaging over all tokens) is the usual choice. Let's compare.
+    We can extract a single vector to represent an entire sentence, but the best method depends on the model. **BERT** was trained with Next Sentence Prediction (NSP), so its **[CLS] token** learns a useful sentence-level summary. **RoBERTa** dropped NSP, so its `<s>` token is not optimized for this — **mean pooling** over all tokens works much better. Let's compare.
     """)
     return
 
 
 @app.cell
-def _(AutoModel, AutoTokenizer, np, torch):
-    similarity_sentences = [
+def _(AutoModel, AutoTokenizer, np, plt, torch):
+    _sentences = [
         "The cat is sleeping on the mat.",
         "A feline is resting on the rug.",
         "The stock market is volatile today.",
         "Financial indices showed high variance.",
         "The recipe calls for two cups of flour.",
-        "Bake the bread at 350 degrees.",
+        "Bake the bread at 350 degrees."
     ]
 
-    def get_embeddings(model_id, sentences, pooling="cls"):
+    def get_embeddings(model_id, sentences, pooling='cls'):
         tokenizer = AutoTokenizer.from_pretrained(model_id)
         model = AutoModel.from_pretrained(model_id)
+
         inputs = tokenizer(sentences, padding=True, truncation=True, return_tensors="pt")
         with torch.no_grad():
-            hidden = model(**inputs).last_hidden_state
-        if pooling == "cls":
-            # Use the first token: [CLS] for BERT, <s> for RoBERTa
-            return hidden[:, 0, :].numpy()
-        # Average over the tokens, leaving out padding
-        mask = inputs["attention_mask"].unsqueeze(-1).float()
-        return ((hidden * mask).sum(dim=1) / mask.sum(dim=1)).numpy()
+            outputs = model(**inputs)
+            if pooling == 'cls':
+                # Use [CLS] token (position 0) — works well for BERT (trained with NSP)
+                embeddings = outputs.last_hidden_state[:, 0, :]
+            else:
+                # Mean-pool over non-padding tokens — better for RoBERTa (no NSP training)
+                mask = inputs['attention_mask'].unsqueeze(-1).float()
+                embeddings = (outputs.last_hidden_state * mask).sum(dim=1) / mask.sum(dim=1)
+        return embeddings.numpy()
 
     def plot_similarity(embeddings, title, ax):
         # Compute cosine similarity
         norm = np.linalg.norm(embeddings, axis=1, keepdims=True)
         sim_matrix = (embeddings @ embeddings.T) / (norm @ norm.T)
 
-        im = ax.imshow(sim_matrix, cmap="YlGnBu", vmin=0.3, vmax=1.0)
-        ax.set_title(title, fontsize=13)
-        labels = [s[:18] + "..." for s in similarity_sentences]
-        ax.set_xticks(range(len(labels)), labels, rotation=45, ha="right", fontsize=9)
-        ax.set_yticks(range(len(labels)), labels, fontsize=9)
-        for i in range(len(labels)):
-            for j in range(len(labels)):
-                ax.text(j, i, f"{sim_matrix[i, j]:.2f}", ha="center", va="center", fontsize=9,
-                        color="white" if sim_matrix[i, j] > 0.7 else "black")
+        im = ax.imshow(sim_matrix, cmap="YlGnBu", vmin=0.5, vmax=1.0)
+        ax.set_title(title, color='#6f42c1') # Purple title
+        ax.set_xticks(range(len(_sentences)))
+        ax.set_yticks(range(len(_sentences)))
+        labels = [s[:15] + "..." for s in _sentences]
+        ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=7)
+        ax.set_yticklabels(labels, fontsize=7)
         return im
-    return get_embeddings, plot_similarity, similarity_sentences
 
+    _fig, axes = plt.subplots(1, 2, figsize=(14, 6))
 
-@app.cell
-def _(mo):
-    bert_pooling = mo.ui.dropdown(["cls", "mean"], value="cls", label="BERT pooling")
-    roberta_pooling = mo.ui.dropdown(["cls", "mean"], value="mean", label="RoBERTa pooling")
-    mo.hstack([bert_pooling, roberta_pooling], justify="start")
-    return bert_pooling, roberta_pooling
+    print("Computing embeddings for BERT...")
+    bert_embs = get_embeddings("bert-base-uncased", _sentences, pooling='cls')
+    im1 = plot_similarity(bert_embs, "BERT [CLS] Similarity", axes[0])
 
+    print("Computing embeddings for RoBERTa...")
+    roberta_embs = get_embeddings("roberta-base", _sentences, pooling='mean')
+    im2 = plot_similarity(roberta_embs, "RoBERTa Mean-Pooled Similarity", axes[1])
 
-@app.cell
-def _(bert_pooling, get_embeddings, plot_similarity, plt, roberta_pooling, similarity_sentences):
-    bert_embs = get_embeddings("bert-base-uncased", similarity_sentences, pooling=bert_pooling.value)
-    roberta_embs = get_embeddings("roberta-base", similarity_sentences, pooling=roberta_pooling.value)
-
-    _fig, _axes = plt.subplots(1, 2, figsize=(11, 5.2), layout="constrained")
-    plot_similarity(bert_embs, f"BERT similarity ({bert_pooling.value} pooling)", _axes[0])
-    _im = plot_similarity(roberta_embs, f"RoBERTa similarity ({roberta_pooling.value} pooling)", _axes[1])
-    _fig.colorbar(_im, ax=_axes, label="Cosine similarity", shrink=0.8)
-    _fig.suptitle("Semantic clustering across variants", fontsize=16)
-    _fig
+    plt.suptitle("Semantic Clustering Across Variants", fontsize=16, color='#00693e')
+    _fig.tight_layout(rect=[0, 0, 0.88, 0.95])
+    cbar_ax = _fig.add_axes([0.90, 0.15, 0.02, 0.7])
+    _fig.colorbar(im2, cax=cbar_ax)
+    plt.show()
     return
 
 
@@ -278,7 +290,7 @@ def _(mo):
 
     - Do both models successfully group the pairs of similar sentences (cat/feline, market/finance, recipe/bake)?
     - Which model shows higher "contrast" between similar and dissimilar pairs?
-    - We used [CLS] pooling for BERT but mean pooling for RoBERTa. Try switching them — what happens to RoBERTa with `cls`? Why does the matrix become nearly all 1s?
+    - We used [CLS] pooling for BERT but mean pooling for RoBERTa. Try switching them — what happens to RoBERTa with `pooling='cls'`? Why does the matrix become nearly all 1s?
     - Try adding a sentence that is syntactically similar but semantically different (e.g., "The stock is sleeping on the mat"). How does the model handle it?
     """)
     return
@@ -298,71 +310,67 @@ def _(mo):
 def _(AutoTokenizer, ElectraForPreTraining, torch):
     # Load ELECTRA discriminator
     electra_name = "google/electra-small-discriminator"
-    electra_tokenizer = AutoTokenizer.from_pretrained(electra_name)
-    electra = ElectraForPreTraining.from_pretrained(
-        electra_name,
-        # The main version stores its weights in an old format that current PyTorch refuses to open.
-        # This version of the same repository has the same weights in the safetensors format.
-        revision="7964615d0e87d3862556bbac0a8f531a3e9f694f",
-    )
-
-    def fake_probabilities(sentence):
-        """Return the tokens and each one's probability of being fake, without [CLS] and [SEP]."""
-        inputs = electra_tokenizer(sentence, return_tensors="pt")
-        tokens = electra_tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
-        with torch.no_grad():
-            logits = electra(**inputs).logits[0]
-        return tokens[1:-1], torch.sigmoid(logits).numpy()[1:-1]
+    tokenizer = AutoTokenizer.from_pretrained(electra_name)
+    # (this revision holds the same weights in a format that current PyTorch can open)
+    model = ElectraForPreTraining.from_pretrained(electra_name, revision="7964615d0e87d3862556bbac0a8f531a3e9f694f")
 
     def detect_fake_tokens(sentence):
+        inputs = tokenizer(sentence, return_tensors="pt")
+        tokens = tokenizer.convert_ids_to_tokens(inputs["input_ids"][0])
+
+        with torch.no_grad():
+            outputs = model(**inputs)
+            logits = outputs.logits[0] # Probability of being 'fake'
+            probs = torch.sigmoid(logits).numpy()
+
         print(f"Sentence: {sentence}")
         print(f"{'Token':<12} | {'Fake Prob':<10} | {'Status'}")
         print("-" * 40)
-        for token, prob in zip(*fake_probabilities(sentence)):
-            print(f"{token:<12} | {prob:<10.4f} | {'FAKE' if prob > 0.5 else 'REAL'}")
-        print()
+
+        for token, prob in zip(tokens, probs):
+            if token in ['[CLS]', '[SEP]']: continue
+            status = "FAKE" if prob > 0.5 else "REAL"
+            print(f"{token:<12} | {prob:<10.4f} | {status}")
 
     # Example 1: A natural sentence (all tokens should be marked REAL)
     detect_fake_tokens("The company announced record profits for the third quarter.")
 
+    print("\n" + "="*40 + "\n")
+
     # Example 2: 'quarter' replaced with 'half' — grammatical but semantically wrong
-    # (a year has only two halves)
+    # (companies report in quarters, not halves)
     detect_fake_tokens("The company announced record profits for the third half.")
+
+    print("\n" + "="*40 + "\n")
 
     # Example 3: 'case' replaced with 'mystery' — creates redundancy with 'mysterious'
     detect_fake_tokens("The detective solved the mysterious mystery in just two days.")
-    return (fake_probabilities,)
+    return model, tokenizer
 
 
 @app.cell
-def _(mo):
-    # Let's visualize the discriminator's confidence.
-    # 'painted' has been swapped to 'created': a plausible synonym, but ELECTRA
-    # flags 'landscape' as suspicious.
-    electra_sentence = mo.ui.text(
-        value="The artist created a beautiful landscape of the countryside.",
-        label="Sentence",
-        full_width=True,
-    )
-    electra_sentence
-    return (electra_sentence,)
+def _(model, plt, tokenizer, torch):
+    # Let's visualize the discriminator's confidence
+    # 'painted' has been swapped to 'created' — plausible synonym, but ELECTRA
+    # flags 'landscape' as suspicious (you 'paint' a landscape, not 'create' one)
+    sentence = "The artist created a beautiful landscape of the countryside."
+    _inputs = tokenizer(sentence, return_tensors="pt")
+    tokens = tokenizer.convert_ids_to_tokens(_inputs["input_ids"][0])[1:-1] # Remove CLS/SEP
 
+    with torch.no_grad():
+        logits = model(**_inputs).logits[0][1:-1]
+        probs = torch.sigmoid(logits).numpy()
 
-@app.cell
-def _(electra_sentence, fake_probabilities, plt):
-    _tokens, _probs = fake_probabilities(electra_sentence.value)
-
-    _fig, _ax = plt.subplots(figsize=(12, 5))
-    _colors = ["#9d162e" if p > 0.5 else "#00693e" for p in _probs]  # Red for fake, green for real
-    _ax.bar(range(len(_tokens)), _probs, color=_colors)
-    _ax.set_xticks(range(len(_tokens)), _tokens, rotation=45, ha="right", fontsize=12)
-    _ax.axhline(y=0.5, color="gray", linestyle="--", label="Decision boundary")
-    _ax.set_ylabel("Probability of being 'FAKE'", fontsize=12)
-    _ax.set_title("ELECTRA discriminator: identifying 'fake' tokens", fontsize=14)
-    _ax.set_ylim(0, 1)
-    _ax.legend()
+    plt.figure(figsize=(12, 5))
+    colors = ['#9d162e' if p > 0.5 else '#00693e' for p in probs] # Red for fake, Green for real
+    plt.bar(tokens, probs, color=colors)
+    plt.axhline(y=0.5, color='gray', linestyle='--', label='Decision boundary')
+    plt.ylabel("Probability of being 'FAKE'", color='#9d162e')
+    plt.title("ELECTRA Discriminator: Identifying 'Fake' Tokens", fontsize=14)
+    plt.ylim(0, 1)
+    plt.legend()
     plt.tight_layout()
-    _fig
+    plt.show()
     return
 
 
@@ -388,9 +396,8 @@ def _(mo):
     | Part | What we explored | Key insight |
     |------|-----------------|-------------|
     | Part 1 | Fill-mask comparison | Different tokenizers and training objectives lead to different predictions. |
-    | Part 2 | Benchmarking | DistilBERT is smaller and faster than BERT. ALBERT is far smaller, but it does as much computation as BERT, so it is not faster. |
-    | Part 3 | Embedding quality | Pooling strategy matters: RoBERTa's first token puts every sentence in nearly the same place, and mean pooling separates them slightly. |
-    | Part 4 | ELECTRA | Replaced token detection is a more efficient pre-training task than MLM. |
+    | Part 2 | Benchmarking | DistilBERT and ALBERT offer significant speed/size advantages with minimal quality loss. |
+    | Part 3 | Embedding quality | Pooling strategy matters: [CLS] works for BERT (NSP-trained), mean pooling for RoBERTa. |\n| Part 4 | ELECTRA | Replaced token detection is a more efficient pre-training task than MLM. |
 
     ## Further exploration
 

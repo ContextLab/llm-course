@@ -53,3 +53,17 @@ Found while converting the notebooks to marimo. Jeremy asked for compatibility f
 - Assignment 2: the rubric headings add up to 115 points (40+45+10+5+15), but the rubric says 100. The assignment's parts add up to 100 (40+25+20+10+5).
 - Assignment 5: two different weightings, Deliverables (40/20/15/15/10) and Evaluation Criteria (30/25/25/10/10).
 - Assignment 3 says FastText handles unknown words; gensim's download probably can't (not tested).
+
+## moe_efficiency
+- Part 4: "MoE reaches lower loss" did not hold: dense 1.29-1.30, MoE 1.30-1.35 (4 seeds).
+- Part 2: no collapse is shown, because the router starts balanced. "Attention we used here": there is none.
+
+## thinking
+- Part 4: the chance line is 1/101; it should be 1/41.
+- Part 5: "more thinking = better" is not supported; one run gave 27/41/7/49/4% for 0/1/3/5/10 steps.
+- Part 6: the pattern needs `<think>`, which is in the prompt, so it reports "no final answer". "Wait" gave 50 to 57% on AIME24; 27% is s1 against o1-preview.
+- Part 2: thinking that is cut off counts as length 0. Objective 3 has no section. Claude's `budget_tokens` is deprecated.
+
+## agents
+- Part 3 says "same tools", but the code agent lacks Wikipedia. The Wikipedia test returns React the software.
+- OSWorld 72.0% here, 72.5% in the slides. Google's deep research launched in December 2024. smolagents is over 1,000 lines. HuggingFaceEmbeddings prints deprecation warnings.

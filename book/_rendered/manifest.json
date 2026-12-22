@@ -1,20 +1,44 @@
 {
   "entries": {
+    "content/agents.py": {
+      "body_path": "content/agents.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:16:41+00:00",
+      "src_hash": "49f67da17aa29b9f952d0f912291313b7a72b70fbee98f259f994c0a78a0d52a"
+    },
     "content/bert.py": {
       "body_path": "content/bert.md",
       "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
       "buffers": [],
       "cell_errors": [],
       "images": [
-        "34687a7f417bc94ef44908929fbfc651fa8447c3a52351b0b3fc8e456b373d31.webp",
-        "37a31b8ae32ba6997a3ef12e20df480c1bc568fc4dbfceb90b4e24f52e2d76cc.webp",
-        "72fc571953baba42660a17f83a7e813a419c75bc107e4ee85479f7bd8d7d3f1e.webp",
-        "d0cce52dc9ba0b69c08dbe87f40815dff108b999668bde484bdabdaa10f10917.webp",
-        "d57a48646c9100e1b12856317346c755850684f3287f1b7af569bff4242cc381.webp"
+        "61f1421ece978228b566ef59234c6995297c57558e6be23d571c1ec43857be6f.webp",
+        "74ba3b733f8b88d66a9328d2d5b343730bd2dbfb3c1ee0e27f4b3a2342b4ccf0.webp",
+        "90dfafacd43680e45d986c317744c39eabe08d5bc23adca5d080dc4246aff8a2.webp",
+        "962c2f44c41077a92c2ccc2b851964ca6f6ff93b34bbbf3e55cdf7bda5bae4ef.webp",
+        "e222112b24c2fb24dbf0ca363132f8d71c151128f122dd9bcbb923b9ca45a410.webp"
       ],
       "marimo_book_version": "0.1.48",
-      "rendered_at": "2026-12-22T05:43:07+00:00",
-      "src_hash": "2da7a9e8c2664e8246860404f16522fe9768c9c6597dc993d74cfcfc020fdb23"
+      "rendered_at": "2026-12-22T06:09:30+00:00",
+      "src_hash": "76e0323c2827cdaca4bdff17ef0a27fa5c56a43a4a88e3377b8e2e45cc526704"
+    },
+    "content/bert_variants.py": {
+      "body_path": "content/bert_variants.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [
+        "5cc7582520c4918eb42195d21b81389074cd87866dc0edaed55073f2d61dcffa.webp",
+        "b4646a750a2fba73c6eda23825b2bf9cb8d9b37b555688b16fd7ad5e84f73a89.webp",
+        "fb2d814135914cbf5fbddac08de08e9797e63d1c84354b7ccc5955c3c0259e52.webp"
+      ],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:15:22+00:00",
+      "src_hash": "c1fccefc66111b2224dc0c526c2c9ca2c07cbfd033dc8a3e2154d47d1f0441ae"
     },
     "content/classification.py": {
       "body_path": "content/classification.md",
@@ -34,6 +58,23 @@
       "marimo_book_version": "0.1.48",
       "rendered_at": "2026-12-22T06:00:31+00:00",
       "src_hash": "51d0f7ee29b5499956b0e3ab293fd2713f32a1f940e58fec8687e4a6003ffe1c"
+    },
+    "content/diffusion.py": {
+      "body_path": "content/diffusion.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [
+        "247699e98173f8af7b8199c924a03d9270d5a2fc1b1bc171fe6690955c2965a6.webp",
+        "6e5b0e7a4e4966ab07747c46258cde160e30b33e902eb5bdebd8526b28d2ce6c.webp",
+        "8b2308de0d3190fde873bbc6ee9952c6748e20b3a1ce2b4c3c7c6acfb4e1a41d.webp",
+        "9e4bc5cd7bbdf52412f761dda54b3183569496f89e33d14ea394fe7ca3f52e52.webp",
+        "be2a216e062696b0df1ca6d3085563c7ce814680a89f352169f0ad6ec23a310a.webp",
+        "f2e372732c2b9384eb79dfbebcdafa5355ddfdfff9a7ae250aab3a77c00eeb61.webp"
+      ],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:19:22+00:00",
+      "src_hash": "c875496829e5198ae71239b2972cb4a763c73b5634ce13c2a9333706f050cd4a"
     },
     "content/dimred.py": {
       "body_path": "content/dimred.md",
@@ -81,11 +122,62 @@
       "buffers": [],
       "cell_errors": [],
       "images": [
-        "592e5cab12909d9d914c52ee8b2ce2c6f48793697bdb8fa590c3513d1ceb063c.webp"
+        "797992e3b7c5e511cacc0ae7299d92dc70b8b4c372d58c9197a2c6e2861ad130.webp"
       ],
       "marimo_book_version": "0.1.48",
-      "rendered_at": "2026-12-22T05:43:52+00:00",
-      "src_hash": "cb1c89211386a755b6d205a1d59325437a8b432ca5a32f9b0b305e90fdb3afd0"
+      "rendered_at": "2026-12-22T06:16:46+00:00",
+      "src_hash": "c943a62082f5e3c97892b31867441b6eab6c9124067bf47cda67958a0b2c10b8"
+    },
+    "content/gpt_from_scratch.py": {
+      "body_path": "content/gpt_from_scratch.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:10:43+00:00",
+      "src_hash": "b637be2caddf26397f0a3d3d7854024bbe096b6c50eccdcebddc13e5b3f38a54"
+    },
+    "content/moe_efficiency.py": {
+      "body_path": "content/moe_efficiency.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [
+        "04dc4220d47eb143178203c04615b96a818e4fde168e1475feb85eeaf7d600d4.webp",
+        "6cecf2e703e19440d8270bb5db09c30d9902eea5b58e6d4e6e8184e994891b76.webp",
+        "7afd2c8b9959eae09f51f8f52c5931339d6338f36bfbaa1edd991a473f2fa76e.webp",
+        "8b6efbd8947c16b6308fbfc945206c2babedb08828341080f2d38d3a6080ed36.webp",
+        "b1c2e50fc1dc53523773fb18a57806431e7db1b0ffb5f4c4719e87770bd0159d.webp"
+      ],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:12:50+00:00",
+      "src_hash": "50007315921c41dddcfdde80398ee52f8b1869de93589c547d0a593e0253f430"
+    },
+    "content/thinking.py": {
+      "body_path": "content/thinking.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [
+        "592797a79dcc703a6963ae4099911c3abf38614d88b03eb99b81682055032507.webp",
+        "7a2f9180821b489e58a10b1852a78922123aee2a3872bacb2a3ab8982335d636.webp",
+        "84b8e1599b075e95603b2ecdfa03d3b9abdc267ad571e27f82a8756bdd301056.webp",
+        "e43b039077b7852cae518e76d59d6a6ed3f2959d682fd83af7652f05362ba890.webp"
+      ],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:14:42+00:00",
+      "src_hash": "e3933027e200c10c4fff8e27612aab076ff54a59601f29adb7a0f46eb5cd86ab"
+    },
+    "content/video_audio_diffusion.py": {
+      "body_path": "content/video_audio_diffusion.md",
+      "body_sig": "sha256:784190257e01e14fea1a151ef1762130e89fd55993c5ed9c44b7fb60272b5b98",
+      "buffers": [],
+      "cell_errors": [],
+      "images": [],
+      "marimo_book_version": "0.1.48",
+      "rendered_at": "2026-12-22T06:16:37+00:00",
+      "src_hash": "fc25c0ee0e6c6bcd49184ad62669a37e6e7080d2b423197bf47ba4ec15190814"
     }
   },
   "schema_version": 2
