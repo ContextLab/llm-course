@@ -232,7 +232,7 @@
         
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="https://classroom.github.com/a/IFw74DY7" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>
+    <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/final_project.py" target="_blank" class="open-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Open the Notebook</a>
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: March 8, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="final-project-your-llm-research-capstone">Final Project: Your LLM Research Capstone</h1>
@@ -393,9 +393,9 @@ Investigate critical issues around AI safety, bias, fairness, or societal impact
 <h2 id="requirements">Requirements</h2>
 <p>Your final project must include three key deliverables:</p>
 <h3 id="1-code-implementation-due-week-10">1. Code Implementation (Due Week 10)</h3>
-<p>Submit a <strong>well-documented Jupyter notebook</strong> that:</p>
+<p>Submit a <strong>well-documented marimo notebook</strong> that:</p>
 <ul>
-<li><strong>Runs completely in Google Colaboratory</strong> without errors</li>
+<li><strong>Runs completely in molab</strong> without errors</li>
 <li>Includes clear markdown explanations of your approach, decisions, and findings</li>
 <li>Contains all code necessary to reproduce your results</li>
 <li>Automatically downloads/loads any required datasets, models, or resources</li>
@@ -481,7 +481,7 @@ Write clearly and concisely. Think of this as a mini research paper suitable for
 <li><strong>Technical quality</strong>: Is the code well-written, documented, and reproducible?</li>
 <li><strong>Sophistication</strong>: Does it demonstrate mastery of course concepts?</li>
 <li><strong>Functionality</strong>: Does it work as intended?</li>
-<li><strong>Reproducibility</strong>: Can results be replicated in Colab?</li>
+<li><strong>Reproducibility</strong>: Can results be replicated in molab?</li>
 </ul>
 <h3 id="results-and-analysis-25">Results and Analysis (25%)</h3>
 <ul>
@@ -594,46 +594,26 @@ Choose a project you're genuinely excited about. Passion and curiosity will sust
 </ul>
 Your project can match or exceed these examples. With modern tools and GenAI assistance, sophisticated projects are within reach.
 <h2 id="submission-guidelines">Submission Guidelines</h2>
-<h3 id="github-classroom-submission">GitHub Classroom Submission</h3>
-<p>This assignment is submitted via <strong>GitHub Classroom</strong>. Follow these steps:</p>
+<h3 id="how-to-submit">How to Submit</h3>
 <ol>
-<li><strong>Accept the assignment</strong>: Click the assignment link provided in Canvas or by your instructor
-<ul>
-<li>Repository: <a href="https://github.com/ContextLab/final-project-llm-course" target="_blank">github.com/ContextLab/final-project-llm-course</a></li>
-<li>This creates your own private repository for the assignment</li>
-</ul>
-</li>
-<li><strong>Clone your repository</strong>: </li>
+<li><strong>Open the template</strong>: <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/final_project.py" target="_blank">open it in molab</a> and sign in with a Google or GitHub account. Press <strong>Fork</strong> so your group has its own copy, and share that copy's link with your group.</li>
+<li><strong>Do the work</strong> in the notebook. Your writeup can be part of the notebook or a separate file.</li>
+<li><strong>Submit on Canvas</strong> before the deadline: the notebook (use the notebook menu to download it as a <code>.py</code> file), your writeup, and the link to your video. One person submits for the group.</li>
 </ol>
-<pre><code class="language-bash">   git clone https://github.com/ContextLab/final-project-llm-course-YOUR_USERNAME.git</code></pre>
-<ol>
-<li><strong>Complete your work</strong>: 
-<ul>
-<li>Work in Google Colab, Jupyter, or your preferred environment</li>
-<li>Save your notebook, writeup, and presentation materials to the repository</li>
-</ul>
-</li>
-<li><strong>Commit and push your changes</strong>:</li>
-</ol>
-<pre><code class="language-bash">   git add .
-   git commit -m "Complete final project"
-   git push</code></pre>
-<ol>
-<li><strong>Verify submission</strong>: Check that your latest commit appears in your GitHub repository before the deadline</li>
-</ol>
+molab notebooks can be seen by anyone who has the link, so don't put private data in them.
 <h3 id="deadlines">Deadlines</h3>
 <ul>
 <li><strong>In-class presentation</strong>: Monday, March 8, 2027, during class</li>
 <li><strong>Final versions of everything (code, writeup, video link)</strong>: March 8, 2027 at 11:59 PM EST</li>
 </ul>
 <h2 id="technical-requirements">Technical Requirements</h2>
-<h3 id="google-colaboratory-compatibility">Google Colaboratory Compatibility</h3>
-Your project <strong>must run in Google Colab</strong>. This means:
+<h3 id="running-in-molab">Running in molab</h3>
+Your project <strong>must run in <a href="https://molab.marimo.io/" target="_blank">molab</a></strong>. This means:
 <ul>
 <li>Use publicly accessible datasets (or include download code)</li>
-<li>Include all installation commands in the notebook (<code>!pip install ...</code>)</li>
+<li>List every package in the notebook's package panel, so molab installs them</li>
 <li>Don't rely on local files or proprietary data</li>
-<li>Test in a fresh Colab session before submission</li>
+<li>Restart the notebook and run it from the top before you submit</li>
 <li>Consider compute constraints (RAM, GPU availability)</li>
 <li>Use <code>!nvidia-smi</code> to check GPU allocation if needed</li>
 </ul>

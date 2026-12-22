@@ -232,7 +232,7 @@
         
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="https://classroom.github.com/a/0ofsYcmO" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>
+    <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/wikipedia.py" target="_blank" class="open-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Open the Notebook</a>
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 10, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-3-exploring-document-embeddings">Assignment 3: Exploring Document Embeddings</h1>
@@ -478,17 +478,18 @@ Reflect on the deeper questions:
 </ul>
 <hr>
 <h2 id="submission-guidelines">Submission Guidelines</h2>
-<h3 id="github-classroom-submission">GitHub Classroom Submission</h3>
+<h3 id="how-to-submit">How to Submit</h3>
 <ol>
-<li><strong>Accept the assignment</strong> via the GitHub Classroom link above</li>
-<li><strong>Clone your repository</strong></li>
-<li><strong>Complete your work</strong> in Google Colab</li>
-<li><strong>Push your notebook</strong> to the repository before the deadline</li>
+<li><strong>Open the starter notebook</strong>: <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/wikipedia.py" target="_blank">open it in molab</a> and sign in with a Google or GitHub account. Press <strong>Fork</strong> to make your own copy, which molab saves for you.</li>
+<li><strong>Do the work</strong> in that notebook.</li>
+<li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
+If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p><strong>Deadline</strong>: February 10, 2027 at 11:59 PM EST</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
 Your notebook should:
 <ul>
-<li>Run completely in Google Colab with GPU runtime</li>
+<li>Run completely in molab (a GPU helps with the transformer models)</li>
 <li>Include all code to download data and install dependencies</li>
 <li>Have clear markdown sections matching the assignment parts</li>
 <li>Show all visualizations inline</li>
@@ -550,7 +551,7 @@ Your notebook should:
 </ul>
 <h3 id="computational-efficiency">Computational Efficiency</h3>
 <ul>
-<li>Use GPU runtime in Colab for transformer models</li>
+<li>Use a GPU for transformer models if you have one</li>
 <li>Process documents in batches</li>
 <li>For large models, consider <code>float16</code> precision</li>
 </ul>

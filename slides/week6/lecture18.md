@@ -66,7 +66,7 @@ Work in **teams of 2-3(ish)** to build an ambitious, open-ended project over **W
 <div class="tip-box" data-title="Get started">
 
 - Full instructions: [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/)
-- Accept the assignment: [GitHub Classroom](https://classroom.github.com/a/IFw74DY7)
+- Open the template: [final project notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/final_project.py)
 - 20+ project ideas on the assignment page to inspire you!
 
 </div>
@@ -403,7 +403,7 @@ Does BERT "understand" language like we do? Probably not — but it may have dis
 
 <div class="example-box" data-title="Exploring BERT interactively">
 
-Check out this lecture's [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb):
+Check out this lecture's [companion notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/bert.py):
 1. **Fill-in-the-blank predictions** — Probe BERT's world knowledge and uncover gender biases
 2. **Attention visualization** — See which tokens attend to which across layers and heads
 3. **Layer-by-layer embeddings** — Watch word senses diverge from surface form to semantics

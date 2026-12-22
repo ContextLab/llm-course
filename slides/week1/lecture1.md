@@ -135,7 +135,7 @@ We will explore how machines can understand and generate human language:
 </div>
 <div class="tip-box" data-title="Tools" style="flex: 1;">
 
-- Google Colaboratory
+- molab (marimo notebooks)
 - HuggingFace
 - GitHub / Discord
 - GenAI (Claude, ChatGPT, Gemini)

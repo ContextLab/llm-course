@@ -62,7 +62,7 @@ Classes will include:
 
 ## Platforms and Tools
 
-- [**Google Colaboratory**](https://colab.research.google.com/): For developing and running Python code.
+- [**molab**](https://molab.marimo.io/): For opening, running and editing the course notebooks, which are written in [marimo](https://marimo.io).
 - [**Hugging Face Models**](https://huggingface.co/models): We will use pre-trained models available through [Hugging Face](https://huggingface.co)'s model hub.
 - [**GitHub**](https://github.com/): Used for managing and sharing code, data, and project work.
 - [**Discord**](https://discord.gg/sftEk9Ygdw): To facilitate discussions outside of class, share ideas, and collaborate on projects.
@@ -73,7 +73,7 @@ Grades will be based on the following components:
 
 - **Problem Sets** (75%): A total of 5 problem sets designed to reinforce key concepts (each is worth 15% of the final course grade).
 - **Final Project** (25%): You will carry out a larger scale (relative to the problem sets) "research" project on a topic of your choosing. This will include:
-  - Python code, organized as a Colaboratory notebook
+  - Python code, organized as a marimo notebook
   - A "presentation" to the class (also submitted as a YouTube video), along with an in-class discussion of your project
   - A brief (2--5 page) writeup of the main approach and key findings or takeaways
 
@@ -245,7 +245,7 @@ All assignments are due at 11:59 PM EST.
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
 | Mon Mar 1 | Lecture 24 | The Thinking Revolution | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture24.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture24.pdf) | [Wei et al. (2022)](https://arxiv.org/abs/2201.11903), [Merrill & Sabharwal (2024)](https://arxiv.org/abs/2310.07923), [Snell et al. (2024)](https://arxiv.org/abs/2408.03314), [DeepSeek-AI (2025)](https://arxiv.org/abs/2501.12948), [Muennighoff et al. (2025)](https://arxiv.org/abs/2501.19393), [Shazeer et al. (2017)](https://arxiv.org/abs/1701.06538) |
-| Wed Mar 3 | Lecture 25 | Agents, Tools, and the Agentic Era | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture25.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture25.pdf) | [Yao et al. (2023)](https://arxiv.org/abs/2210.03629), [Jimenez et al. (2024)](https://arxiv.org/abs/2310.06770), [Anthropic (2025)](https://www.anthropic.com/research/measuring-agent-autonomy), [IAISR (2026)](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026), [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/agents_demo.ipynb) |
+| Wed Mar 3 | Lecture 25 | Agents, Tools, and the Agentic Era | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture25.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture25.pdf) | [Yao et al. (2023)](https://arxiv.org/abs/2210.03629), [Jimenez et al. (2024)](https://arxiv.org/abs/2310.06770), [Anthropic (2025)](https://www.anthropic.com/research/measuring-agent-autonomy), [IAISR (2026)](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026), [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/agents.py) |
 | Fri Mar 5 | Lecture 26 | The Reckoning | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture26.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture26.pdf) | [Greenblatt et al. (2024)](https://arxiv.org/abs/2412.14093), [Lindsey et al. (2025)](https://transformer-circuits.pub/2025/attribution-graphs/methods.html), [Denison et al. (2024)](https://www.anthropic.com/research/reward-tampering), [Bengio, Hinton et al. (2024)](https://www.science.org/doi/10.1126/science.adn0117), [Grace et al. (2025)](https://arxiv.org/abs/2502.14870) |
 
 \needspace{2in}

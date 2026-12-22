@@ -232,7 +232,7 @@
         
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="https://classroom.github.com/a/8Wsa-bUG" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>
+    <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/gpt.py" target="_blank" class="open-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Open the Notebook</a>
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 22, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-5-build-and-train-a-gpt-model">Assignment 5: Build and Train a GPT Model</h1>
@@ -458,7 +458,7 @@ Your model should have at minimum:
 <li>Monitor both training and validation loss</li>
 <li>Implement early stopping or checkpointing based on validation performance</li>
 <li>Track key metrics: loss, perplexity, tokens/second</li>
-<li>Should be trainable on Google Colab with GPU (use gradient accumulation if needed for larger effective batch sizes)</li>
+<li>Should be trainable on a single GPU (use gradient accumulation if needed for larger effective batch sizes)</li>
 </ul>
 <h3 id="code-quality">Code Quality</h3>
 <ul>
@@ -469,14 +469,14 @@ Your model should have at minimum:
 <li>Memory-efficient (handle large datasets, consider gradient checkpointing if needed)</li>
 </ul>
 <h2 id="deliverables">Deliverables</h2>
-<p>Submit a <strong>Google Colaboratory notebook</strong> that includes:</p>
+<p>Submit a <strong>marimo notebook</strong> that includes:</p>
 <h3 id="1-implementation-40">1. Implementation (40%)</h3>
 <ul>
 <li>Complete, working implementation of the GPT model</li>
 <li>All transformer components clearly implemented and explained</li>
 <li>Training pipeline with proper data loading, optimization, and checkpointing</li>
 <li>Text generation functions with multiple sampling strategies</li>
-<li>Code should run without errors on a fresh Colab instance</li>
+<li>Code should run without errors from a fresh start</li>
 </ul>
 <h3 id="2-training-results-20">2. Training Results (20%)</h3>
 <ul>
@@ -722,38 +722,18 @@ Your model should have at minimum:
 <li><strong>Have fun</strong>: This is a challenging but incredibly rewarding assignment!</li>
 </ol>
 <h2 id="submission">Submission</h2>
-<h3 id="github-classroom-submission">GitHub Classroom Submission</h3>
-<p>This assignment is submitted via <strong>GitHub Classroom</strong>. Follow these steps:</p>
+<h3 id="how-to-submit">How to Submit</h3>
 <ol>
-<li><strong>Accept the assignment</strong>: Click the assignment link provided in Canvas or by your instructor
-<ul>
-<li>Repository: <a href="https://github.com/ContextLab/gpt-llm-course" target="_blank">github.com/ContextLab/gpt-llm-course</a></li>
-<li>This creates your own private repository for the assignment</li>
-</ul>
-</li>
-<li><strong>Clone your repository</strong>: </li>
+<li><strong>Open the starter notebook</strong>: <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/gpt.py" target="_blank">open it in molab</a> and sign in with a Google or GitHub account. Press <strong>Fork</strong> to make your own copy, which molab saves for you.</li>
+<li><strong>Do the work</strong> in that notebook.</li>
+<li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
-<pre><code class="language-bash">   git clone https://github.com/ContextLab/gpt-llm-course-YOUR_USERNAME.git</code></pre>
-<ol>
-<li><strong>Complete your work</strong>: 
-<ul>
-<li>Work in Google Colab, Jupyter, or your preferred environment</li>
-<li>Save your notebook to the repository</li>
-</ul>
-</li>
-<li><strong>Commit and push your changes</strong>:</li>
-</ol>
-<pre><code class="language-bash">   git add .
-   git commit -m "Complete GPT assignment"
-   git push</code></pre>
-<ol>
-<li><strong>Verify submission</strong>: Check that your latest commit appears in your GitHub repository before the deadline</li>
-</ol>
-<strong>Deadline</strong>: February 22, 2027 at 11:59 PM EST
+If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p><strong>Deadline</strong>: February 22, 2027 at 11:59 PM EST</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
-<p>Submit a <strong>single Google Colaboratory notebook</strong> that:</p>
+<p>Submit a <strong>single marimo notebook</strong> that:</p>
 <ol>
-<li>Runs without errors on a clean Colab instance with GPU runtime</li>
+<li>Runs without errors from a fresh start on a machine with a GPU</li>
 <li>Automatically downloads/installs any required dependencies</li>
 <li>Can load your trained model checkpoint (upload to Google Drive or HuggingFace Hub)</li>
 <li>Contains comprehensive markdown cells explaining every step</li>

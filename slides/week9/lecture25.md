@@ -47,7 +47,7 @@ A chatbot *responds to prompts*. An agent *takes actions in the world*.
 
 <div class="tip-box" data-title="Try it yourself!">
 
-Follow along in Colaboratory using this lecture's [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/agents_demo.ipynb).
+Follow along in your browser using this lecture's [companion notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/agents.py).
 
 </div>
 

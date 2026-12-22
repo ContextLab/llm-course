@@ -47,7 +47,7 @@ This is our final week of new material. Three (content) lectures remain:
 
 **Final Project** presentations are on **March 8** (next Monday, our final day of class). Deliverables:
 
- - A **notebook** containing your project's code, results, and analysis (should run in Google Colab)
+ - A **notebook** containing your project's code, results, and analysis (should run in molab)
  - A **presentation** (presented *in class* on March 8) summarizing what you did, what you found, and why it matters. You should also upload your slides to Canvas.
  - A **final report** (roughly 2&mdash;5 pages) describing your project in detail
 
@@ -78,7 +78,7 @@ A smaller model that "thinks longer" can (sometimes) outperform a larger model t
 
 <div class="tip-box" data-title="Follow along!">
 
-Check out some interactive examples in the [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/thinking_demo.ipynb).
+Check out some interactive examples in the [companion notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/thinking.py).
 
 </div>
 

@@ -15,7 +15,7 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 MON=dict(jan=1,feb=2,mar=3); WD=['mon','tue','wed','thu','fri','sat','sun']; bad=0
 def fail(*a):
     global bad; bad+=1; print('FAIL',*a)
-src=[R+x for x in ['admin/syllabus.md','admin/canvas-content.md','admin/github-tutorial.md','slides/README.md','index.html','syllabus/index.html','assignments/README.md','assignments/index.html','scripts/build-pages.py','demos/README.md','notes/winter-2027/schedule.md']]
+src=[R+x for x in ['admin/syllabus.md','admin/canvas-content.md','admin/notebook-guide.md','slides/README.md','index.html','syllabus/index.html','assignments/README.md','assignments/index.html','scripts/build-pages.py','demos/README.md','notes/winter-2027/schedule.md']]
 for g in ['assignments/*/README.md','assignments/*/*.ipynb','assignments/*/index.html','slides/week*/*.md','slides/week*/*.ipynb']: src+=glob.glob(R+g)
 n=0
 for f in src:

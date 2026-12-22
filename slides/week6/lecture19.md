@@ -29,7 +29,7 @@ Winter 2027
 
 <div class="tip-box" data-title="Try it out!">
 
-Play around with different BERT variants in our [companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_variants_demo.ipynb)!
+Play around with different BERT variants in our [companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/bert_variants.py)!
 
 </div>
 

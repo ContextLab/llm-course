@@ -39,14 +39,15 @@ We will investigate what these models can and cannot do from cognitive, philosop
 
 ### Assignment Overview
 
-All assignments are submitted via GitHub Classroom. Each assignment page has an "Accept Assignment" button that creates your personal repository.
+Each assignment is a notebook that you open, edit and run in your browser. There is nothing to install.
 
 **How to Submit:**
-1. Click "Accept Assignment" on the assignment page
-2. Clone your repository or open in Google Colab
-3. Complete the work following the instructions
-4. Commit and push your changes before the deadline
-5. Your latest commit at the deadline is your submission
+1. Open the notebook with the button on the assignment page and press **Fork** to make your own copy
+2. Complete the work following the instructions
+3. Sign in at the top of the notebook, then press **Submit** at the bottom
+4. You can submit again until the deadline; your last submission counts
+
+If the Submit button doesn't work, download the notebook (a `.py` file) and upload it to the assignment here on Canvas before the deadline.
 
 **Late Policy:** 10% deduction per week late (rounded up). Final project must be on time.
 
@@ -68,7 +69,7 @@ Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program (19
 - Master regular expressions for pattern matching
 - Implement text transformation rules
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-1/) | [Accept Assignment](https://classroom.github.com/a/SC1jeftp)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-1/) | [Open the Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/eliza.py)
 
 ---
 
@@ -83,7 +84,7 @@ Develop a text classification system to identify spam messages. You will explore
 - Engineer features for text classification
 - Evaluate models using precision, recall, and F1 score
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-2/) | [Accept Assignment](https://classroom.github.com/a/ttYZnDoc)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-2/) | [Open the Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/spam.py)
 
 ---
 
@@ -98,7 +99,7 @@ Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia arti
 - Apply dimensionality reduction for visualization
 - Evaluate embedding quality quantitatively
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-3/) | [Accept Assignment](https://classroom.github.com/a/0ofsYcmO)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-3/) | [Open the Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/wikipedia.py)
 
 ---
 
@@ -113,7 +114,7 @@ Create a context-aware customer service chatbot using transformer-based models. 
 - Implement retrieval-augmented generation (RAG)
 - Handle multi-turn conversations with context
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-4/) | [Accept Assignment](https://classroom.github.com/a/RYMMhVAL)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-4/) | [Open the Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/customer_service.py)
 
 ---
 
@@ -128,7 +129,7 @@ Implement and train a small GPT model from scratch. You will build the transform
 - Understand attention mechanisms deeply
 - Train a language model and generate text
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-5/) | [Accept Assignment](https://classroom.github.com/a/8Wsa-bUG)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-5/) | [Open the Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/gpt.py)
 
 ---
 
@@ -139,7 +140,7 @@ Implement and train a small GPT model from scratch. You will build the transform
 Conduct an independent research project applying concepts from the course to a question of your choosing. Work in groups of 2-3 to explore a novel application of language models.
 
 **Deliverables:**
-- Python code as a Colab notebook
+- Python code as a marimo notebook
 - Class presentation (also submitted as YouTube video)
 - Written report (2-5 pages)
 
@@ -148,7 +149,7 @@ Conduct an independent research project applying concepts from the course to a q
 - Conduct independent research
 - Communicate findings effectively
 
-[View Project Guidelines](https://context-lab.com/llm-course/assignments/final-project/) | [Accept Assignment](https://classroom.github.com/a/IFw74DY7)
+[View Project Guidelines](https://context-lab.com/llm-course/assignments/final-project/) | [Open the Template](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/final_project.py)
 
 ---
 
@@ -189,13 +190,13 @@ Explore course concepts hands-on with our collection of 15 browser-based demos:
 
 ### Tools We Use
 
-- [Google Colaboratory](https://colab.research.google.com/) - Python notebooks in the cloud
+- [molab](https://molab.marimo.io/) - Python notebooks in the cloud
 - [Hugging Face](https://huggingface.co/) - Pre-trained models and datasets
-- [GitHub](https://github.com/) - Version control and assignment submission
+- [GitHub](https://github.com/) - Course materials and code
 - [Discord](https://discord.gg/sftEk9Ygdw) - Class discussions and Q&A
 
 ### Getting Help
 
 - **Office Hours:** [Book an appointment](https://context-lab.youcanbook.me)
 - **Discord:** Post questions in the appropriate channel
-- **GitHub Tutorial:** [Step-by-step guide for beginners](https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md)
+- **Notebook Guide:** [Step-by-step guide for beginners](https://github.com/ContextLab/llm-course/blob/main/admin/notebook-guide.md)

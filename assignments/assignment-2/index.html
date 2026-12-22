@@ -232,7 +232,7 @@
         
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="https://classroom.github.com/a/ttYZnDoc" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>
+    <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/spam.py" target="_blank" class="open-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Open the Notebook</a>
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 1, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-2-advanced-spam-classifier-with-multi-method-comparison">Assignment 2: Advanced SPAM Classifier with Multi-Method Comparison</h1>
@@ -413,13 +413,13 @@ Given different constraints, which model would you choose?
 </ul>
 Justify your recommendations with evidence from your experiments.
 <h2 id="deliverables">Deliverables</h2>
-<p>Submit a <strong>single Jupyter notebook</strong> that includes:</p>
+<p>Submit a <strong>single marimo notebook</strong> that includes:</p>
 <h3 id="1-code-implementation">1. Code Implementation</h3>
 <ul>
 <li>All classifier implementations with clear documentation</li>
 <li>Training and evaluation code</li>
 <li>Utility functions for metrics, visualization, etc.</li>
-<li>Must run in a clean Google Colab instance without errors</li>
+<li>Must run from a fresh start in molab without errors</li>
 </ul>
 <h3 id="2-markdown-documentation">2. Markdown Documentation</h3>
 Your notebook must include well-written markdown sections:
@@ -739,43 +739,24 @@ If your models aren't performing well:
 </ul>
 If you use external datasets, you must cite them clearly in your notebook.
 <h2 id="submission-guidelines">Submission Guidelines</h2>
-<h3 id="github-classroom-submission">GitHub Classroom Submission</h3>
-<p>This assignment is submitted via <strong>GitHub Classroom</strong>. Follow these steps:</p>
+<h3 id="how-to-submit">How to Submit</h3>
 <ol>
-<li><strong>Accept the assignment</strong>: Click the <a href="https://classroom.github.com/a/ttYZnDoc" target="_blank">assignment link</a> to create your private fork of the repository.
-<ul>
-<li>Assignment repository: <a href="https://github.com/ContextLab/spam-classifier-llm-course" target="_blank">github.com/ContextLab/spam-classifier-llm-course</a></li>
-</ul>
-</li>
-<li><strong>Clone your repository</strong>: </li>
+<li><strong>Open the starter notebook</strong>: <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/spam.py" target="_blank">open it in molab</a> and sign in with a Google or GitHub account. Press <strong>Fork</strong> to make your own copy, which molab saves for you.</li>
+<li><strong>Do the work</strong> in that notebook.</li>
+<li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
-<pre><code class="language-bash">   git clone https://github.com/ContextLab/spam-classifier-llm-course-YOUR_USERNAME.git</code></pre>
-<ol>
-<li><strong>Complete your work</strong>: 
-<ul>
-<li>Work in Google Colab, Jupyter, or your preferred environment</li>
-<li>Save your notebook to the repository</li>
-</ul>
-</li>
-<li><strong>Commit and push your changes (if working locally)</strong>:</li>
-</ol>
-<pre><code class="language-bash">   git add .
-   git commit -m "Complete SPAM classifier assignment"
-   git push</code></pre>
-<ol>
-<li><strong>Verify submission</strong>: Check that your latest commit appears in your GitHub repository before the deadline</li>
-</ol>
-<strong>Deadline</strong>: February 1, 2027 at 11:59 PM EST
+If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p><strong>Deadline</strong>: February 1, 2027 at 11:59 PM EST</p>
 <h3 id="what-to-submit">What to Submit</h3>
-Submit <strong>one Jupyter notebook</strong> (.ipynb file) in your GitHub Classroom repository.
+Submit <strong>one marimo notebook</strong>, as described above.
 <h3 id="notebook-requirements">Notebook Requirements</h3>
 Your notebook must:
 <ol>
-<li><strong>Run from top to bottom without errors</strong> in a clean Google Colab environment</li>
+<li><strong>Run from top to bottom without errors</strong> from a fresh start in molab</li>
 <li><strong>Include all necessary code</strong> for training, evaluation, and analysis</li>
 <li><strong>Download any required data/models</strong> within the notebook (don't assume files are present)</li>
 <li><strong>Set random seeds</strong> for reproducibility (e.g., <code>np.random.seed(42)</code>)</li>
-<li><strong>Have a reasonable runtime</strong>: Full execution should complete in under 60 minutes on Colab (use DistilBERT instead of BERT-base to stay within this constraint)</li>
+<li><strong>Have a reasonable runtime</strong>: Full execution should complete in under 60 minutes (use DistilBERT instead of BERT-base to stay within this constraint)</li>
 </ol>
 <h3 id="organization">Organization</h3>
 Structure your notebook with clear sections:
@@ -845,12 +826,12 @@ Structure your notebook with clear sections:
 <li>Use <strong>tables</strong> for metric comparisons</li>
 </ul>
 <h3 id="file-naming">File Naming</h3>
-Name your file: <code>LastName_FirstName_Assignment2.ipynb</code>
-<p>Example: <code>Smith_Jane_Assignment2.ipynb</code></p>
+Name your file: <code>LastName_FirstName_Assignment2.py</code>
+<p>Example: <code>Smith_Jane_Assignment2.py</code></p>
 <h3 id="pre-submission-checklist">Pre-Submission Checklist</h3>
 Before submitting, verify:
 <ul>
-<li><input type="checkbox" class="task-checkbox"> Notebook runs completely in a fresh Colab instance</li>
+<li><input type="checkbox" class="task-checkbox"> Notebook runs completely from a fresh start</li>
 <li><input type="checkbox" class="task-checkbox"> All required components are implemented (3+ models, evaluation, error analysis, adversarial testing)</li>
 <li><input type="checkbox" class="task-checkbox"> All metrics are reported for all models</li>
 <li><input type="checkbox" class="task-checkbox"> At least 20 error cases are analyzed</li>
@@ -903,7 +884,7 @@ The best submissions will show:
 <ol>
 <li>GenAI can generate boilerplate code (training loops, metrics, visualizations)</li>
 <li>DistilBERT trains faster than BERT-base</li>
-<li>You can run many experiments in parallel on Colab's GPUs</li>
+<li>You can run many experiments in parallel on a GPU</li>
 <li>The most valuable insights come from <em>analysis</em>, not <em>implementation time</em></li>
 </ol>
 Good luck, and enjoy building your spam classifier in a week!

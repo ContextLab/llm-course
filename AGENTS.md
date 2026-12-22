@@ -19,7 +19,7 @@ llm-course/
 │   ├── week1-10/    # Each week symlinks to template_deck/themes/
 │   └── template_deck/  # Build engine (compile.sh, autoscale.js)
 ├── tests/           # Demo tests, plain Node (no framework)
-├── assignments/     # Assignment web pages + GitHub Classroom submodules
+├── assignments/     # Assignment web pages + assignment repositories (submodules)
 │   ├── assignment-X/    # Rendered HTML instruction pages
 │   └── *-llm-course/    # Submodules (template repos with notebooks)
 ├── notes/           # Internal debugging logs (not student-facing)
@@ -39,7 +39,7 @@ Assignment template repositories are git submodules under `assignments/`:
 | `gpt-llm-course` | Assignment5_GPT.ipynb | - |
 | `final-project-llm-course` | FinalProject_Template.ipynb | - |
 
-Each notebook has an "Open in Colab" badge. Students fork via GitHub Classroom, not direct clone.
+Each notebook has an "Open in Colab" badge. Students use the marimo versions in `book/content/`, opened in molab.
 
 **Assignment instruction pages** (GitHub Pages):
 - Pattern: `https://contextlab.github.io/llm-course/assignments/assignment-X/`
@@ -62,7 +62,7 @@ git submodule update --remote            # Pull latest from submodule remotes
 | Compile slides | `slides/template_deck/compile.sh` | Run from week dir: `../template_deck/compile.sh lecture.md` |
 | Edit slide theme | `slides/template_deck/themes/cdl-theme.css` | Propagates via symlinks |
 | Run tests | `npm test` or `npm run test:<name>` | Names are in `package.json` |
-| CI workflows | `.github/workflows/` | test-demos, deploy-demos, build-pages, sync-classroom |
+| CI workflows | `.github/workflows/` | test-demos, deploy-demos, build-pages |
 
 ## CONVENTIONS
 

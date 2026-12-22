@@ -49,7 +49,7 @@ Hands-on coding with the 20 Newsgroups dataset
 
 <div class="note-box" data-title="Companion notebook">
 
-[`xhour_classification_demo.ipynb`](https://colab.research.google.com/github/contextlab/llm-course/blob/main/slides/week2/xhour_classification_demo.ipynb) (click to open in Colab!)
+[text classification notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/classification.py) (click to open in molab!)
 
 </div>
 
@@ -413,7 +413,7 @@ In part 2 of the [sentiment analysis demo](https://contextlab.github.io/llm-cour
 
 <div class="note-box" data-title="Open the companion notebook">
 
-[`xhour_classification_demo.ipynb`](https://colab.research.google.com/github/contextlab/llm-course/blob/main/slides/week2/xhour_classification_demo.ipynb)
+[text classification notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/classification.py)
 
 </div>
 

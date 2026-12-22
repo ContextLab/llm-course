@@ -38,7 +38,7 @@ Your **final project** is due **Monday, March 8 at 11:59 PM EST**.
 
 <div class="tip-box" data-title="Companion notebook">
 
-📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/video_audio_diffusion_demo.ipynb) — generate video from text, create audio with AudioLDM 2, and visualize spectrograms.
+📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/video_audio_diffusion.py) — generate video from text, create audio with AudioLDM 2, and visualize spectrograms.
 
 </div>
 

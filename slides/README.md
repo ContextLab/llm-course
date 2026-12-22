@@ -62,7 +62,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - ELIZA algorithm pipeline: pre-substitutions, pattern match, decompose, reassemble, post-substitutions
 - Keywords, synonyms, patterns, memory, and rankings
 - Assignment 1 tips and vibe coding best practices
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week1/xhour_eliza_demo.ipynb) | [HTML version](https://contextlab.github.io/llm-course/slides/week1/xhour_eliza_demo.html)
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/eliza.py) | [HTML version](https://contextlab.github.io/llm-course/slides/week1/xhour_eliza_demo.html)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html)
 
 **Wednesday (Lecture 4):** Rules-Based Chatbots
@@ -111,7 +111,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Classifiers: Naive Bayes, Logistic Regression, Neural Network (PyTorch)
 - Evaluation metrics: accuracy, precision, recall, F1, confusion matrix, error analysis
 - Hands-on: text classification with the 20 Newsgroups dataset
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week2/xhour_classification_demo.ipynb)
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/classification.py)
 - **Assignment 2 Released:** [SPAM Classifier](https://contextlab.github.io/llm-course/assignments/assignment-2/) (Due: Feb 1, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html)
 
@@ -190,7 +190,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [van der Maaten & Hinton (2008)](https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf) - t-SNE
 - Reading: [McInnes & Healy (2018)](https://arxiv.org/abs/1802.03426) - UMAP
 - Reference: [HyperTools](https://github.com/ContextLab/hypertools) ([paper](https://www.jmlr.org/papers/v18/17-434.html))
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb)
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/dimred.py)
 - 🎮 **Try it:** [Text embeddings explorer](https://contextlab.github.io/llm-course/demos/embeddings/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture13.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture13.html)
 
@@ -273,7 +273,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Michaelov et al. (2023)](https://doi.org/10.1109/TCDS.2022.3176783) - Strong Prediction in Language Model Representations
 - HuggingFace: [Chapter 1](https://huggingface.co/learn/nlp-course/chapter1)
 - 🎮 **Try it:** [Fill in the blank with BERT](https://contextlab.github.io/llm-course/demos/bert-mlm/)
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb)
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/bert.py)
 - **Final Project Released:** [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) (Due: Mar 8, 11:59 PM EST)
 - **📝 Assignment 4 Due (Feb 15, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture18.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture18.html)
@@ -297,7 +297,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Muennighoff et al. (2024)](https://arxiv.org/abs/2402.09906) - GritLM
 - Reading: [Warner et al. (2024)](https://arxiv.org/abs/2412.13663) - ModernBERT
 - Reading: [Google (2025)](https://arxiv.org/abs/2503.02656) - Gemma Encoder
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_variants_demo.ipynb)
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/bert_variants.py)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture19.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture19.html)
 
 **Friday (Lecture 20):** Language, Thought, and Other Brains
@@ -383,7 +383,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Yang et al. (2024)](https://arxiv.org/abs/2409.00587) - Diffusion Models Survey
 - Reading: [OpenAI (2024)](https://openai.com/research/video-generation-models-as-world-simulators) - Sora
 - Reference: [Wan 2.1](https://github.com/Wan-Video/Wan2.1) - Open-source video generation
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/video_audio_diffusion_demo.ipynb) — Generate video and audio with diffusion models
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/video_audio_diffusion.py) — Generate video and audio with diffusion models
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week7/lecture23.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week7/lecture23.html)
 
 ---
@@ -415,8 +415,8 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Hendrycks et al. (2021)](https://arxiv.org/abs/2103.03874) - MATH benchmark
 - Reading: [Rein et al. (2024)](https://arxiv.org/abs/2311.12022) - GPQA
 - Reading: [Humanity's Last Exam (2025)](https://arxiv.org/abs/2501.14249) - Benchmark
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/thinking_demo.ipynb) — Implement CoT prompting, extended thinking, and simplified GRPO
-- 📓 [MoE Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/moe_efficiency_demo.ipynb) — Explore Mixture of Experts routing and efficiency
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/thinking.py) — Implement CoT prompting, extended thinking, and simplified GRPO
+- 📓 [MoE Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/moe_efficiency.py) — Explore Mixture of Experts routing and efficiency
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week9/lecture24.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week9/lecture24.html)
 
 **Wednesday (Lecture 25):** Agents, Tools, and the Agentic Era
@@ -436,7 +436,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Anthropic (2025)](https://www.anthropic.com/research/measuring-agent-autonomy) - Measuring Agent Autonomy
 - Reading: [International AI Safety Report (2026)](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) - Agent risks
 - Reference: [Model Context Protocol](https://modelcontextprotocol.io)
-- 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/agents_demo.ipynb) — Build agents with real tools using smolagents
+- 📓 [Companion Notebook](https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/agents.py) — Build agents with real tools using smolagents
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week9/lecture25.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week9/lecture25.html)
 
 **Friday (Lecture 26):** The Reckoning

@@ -4,15 +4,18 @@ Welcome to the assignments for PSYC 51.17: Models of Language and Communication.
 
 ## Submission Instructions
 
-All assignments are submitted via GitHub Classroom. Click the "Accept Assignment" button on each assignment page to get started. This will create a personal repository where you'll complete your work.
+Each assignment is a [marimo](https://marimo.io) notebook that you open, edit and run in your browser. There is nothing to install.
 
-**Submission Process:**
+1. **Open** the notebook with the button at the top of the assignment page, and sign in to molab with a Google or GitHub account
+2. Press **Fork** to make your own copy, which molab saves for you
+3. **Do the work** in your copy, following the instructions on the assignment page
+4. **Submit** before the deadline: sign in with the button at the top of the notebook, then press **Submit** at the bottom. You can submit again until the deadline; your last submission counts
 
-1. Click "Accept Assignment" to create your repository
-2. Clone the repository to your local machine or open in Google Colab
-3. Complete the assignment following the instructions
-4. Commit and push your changes before the deadline
-5. Your latest commit before the deadline will be graded
+If the Submit button doesn't work, download the notebook from the notebook menu (a `.py` file) and upload it to the assignment on Canvas before the deadline. The final project is always submitted on Canvas.
+
+molab notebooks can be seen by anyone who has the link. Don't share the link to your problem sets, and don't put private information in a notebook.
+
+New to marimo? See the [notebook guide](https://github.com/ContextLab/llm-course/blob/main/admin/notebook-guide.md).
 
 ## Assignment Schedule
 
@@ -41,7 +44,7 @@ Each assignment is graded on:
 
 - **Office Hours**: By appointment
 - **Discord**: Join our class server for discussions
-- **GitHub Issues**: Report bugs or ask questions on the assignment repositories
+- **GitHub Issues**: Report mistakes in the course materials
 
 ---
 

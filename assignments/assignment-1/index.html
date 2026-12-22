@@ -232,7 +232,7 @@
         
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="https://classroom.github.com/a/SC1jeftp" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>
+    <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/eliza.py" target="_blank" class="open-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Open the Notebook</a>
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: January 25, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-1-building-the-eliza-chatbot">Assignment 1: Building the ELIZA Chatbot</h1>
@@ -503,7 +503,7 @@ Create a hybrid system that combines:
 </ul>
 Document design decisions and performance improvements.
 <h2 id="deliverables">Deliverables</h2>
-<p>Submit a <strong>single Jupyter notebook</strong> that includes:</p>
+<p>Submit a <strong>single marimo notebook</strong> that includes:</p>
 <h3 id="1-implementation-40">1. Implementation (40%)</h3>
 <ul>
 <li>Complete, working ELIZA chatbot implementation following the template notebook</li>
@@ -537,7 +537,7 @@ Document design decisions and performance improvements.
 <li>Well-organized notebook structure</li>
 <li>Clear markdown explanations throughout</li>
 <li>Proper formatting and readability</li>
-<li>Runs without errors in Google Colab</li>
+<li>Runs without errors in molab</li>
 </ul>
 <h3 id="optional-bonus">Optional Bonus</h3>
 <ul>
@@ -631,7 +631,7 @@ Document design decisions and performance improvements.
 <li><strong>Days 1-2</strong>: Implement core ELIZA functionality (pattern matching, pre/post-substitutions, synonym handling, conversation loop)</li>
 <li><strong>Days 3-4</strong>: Conduct conversation testing and analysis (at least 5 diverse conversation scenarios, ELIZA effect analysis, pattern effectiveness analysis)</li>
 <li><strong>Days 5-6</strong>: Complete comparison with modern chatbots and write your reflections and discussions</li>
-<li><strong>Day 7</strong>: Polish your notebook, test it in a fresh Colab session, and prepare for submission</li>
+<li><strong>Day 7</strong>: Polish your notebook, restart it and check that every cell runs, and prepare for submission</li>
 </ul>
 <strong>Key tip</strong>: These phases can overlap! While implementing, you can begin testing. While analyzing, you can refine your implementation. The daily breakdown above represents the primary focus for each phase, but iterating and moving between phases is normal and expected. Start early in the week and test incrementally as you build each component.
 <h2 id="resources-and-references">Resources and References</h2>
@@ -673,10 +673,10 @@ Document design decisions and performance improvements.
 <li>[context-lab.com/llm-course/demos/eliza]](https://context-lab.com/llm-course/demos/eliza/)</li>
 </ul>
 </li>
-<li><strong>Google Colaboratory</strong>: Setup-free resource for writing and running code on Google Cloud machines
+<li><strong>molab</strong>: a free website for running marimo notebooks
 <ul>
-<li><a href="https://colab.research.google.com/" target="_blank">Link</a></li>
-<li>Your assignment <strong>must</strong> run in Google Colaboratory: to test it, press the "Run all" button, or select "Runtime" > "Run all" from the menu. Make sure that <em>all</em> parts of the notebook run without crashing before you submit!!</li>
+<li><a href="https://molab.marimo.io/" target="_blank">Link</a></li>
+<li>Your assignment <strong>must</strong> run in molab. To test it, restart the notebook and make sure that <em>all</em> parts run without errors.</li>
 </ul>
 </li>
 <li><strong>Dartmouth GenAI</strong>: Free access to powerful LLMs that can help with coding (only for Dartmouth students, faculty, and staff)
@@ -733,34 +733,17 @@ Document design decisions and performance improvements.
 <li><a href="https://aclanthology.org/2020.acl-main.463.pdf" target="_blank"><strong>Bender & Koller (2020)</strong></a>. "Climbing towards NLU: On Meaning, Form, and Understanding in the Age of Data"</li>
 </ul>
 <h2 id="submission-guidelines">Submission Guidelines</h2>
-<h3 id="github-classroom-submission">GitHub Classroom Submission</h3>
-<p>This assignment is submitted via <strong>GitHub Classroom</strong>. Follow these steps:</p>
+<h3 id="how-to-submit">How to Submit</h3>
 <ol>
-<li><strong>Accept the assignment</strong>: Click the <a href="https://classroom.github.com/a/SC1jeftp" target="_blank">accept assignment link</a>
-<ul>
-<li>This creates your own private repository for the assignment (note the repository name!)</li>
-<li>Template repository (your private version will be based on this template): <a href="https://github.com/ContextLab/eliza-llm-course" target="_blank">github.com/ContextLab/eliza-llm-course</a></li>
-</ul>
-</li>
-<li>Click the notebook (<code>.ipynb</code> file) to view it in GitHub</li>
-<li>Click the "Open in Colab" badge at the top.  This will open a new Colaboratory session.</li>
-<li>Click the Copy to Drive button (at the top) to create an editable copy that you can work on.</li>
-<li>Make your edits to the notebook file in Google Colaboratory.</li>
-<li>Save your changes back to GitHub using File > Save a copy in GitHub:
-<ul>
-<li>Select the repository for your assignment from the dropdown menu</li>
-<li>Change the File path to "Assignment1_ELIZA.ipynb" (i.e., remove the "Copy_of_" text at the beginning)</li>
-<li>Add a note to the Commit message field, or leave it as the default</li>
-<li>Make sure the "Include a link to Colab" box is checked</li>
-<li>Press the "OK" button. This will sync your changes back to your GitHub repository.</li>
-</ul>
-</li>
-<li><strong>Verify submission</strong>: Check that your latest commit appears in your GitHub repository before the deadline</li>
+<li><strong>Open the starter notebook</strong>: <a href="https://molab.marimo.io/github/ContextLab/llm-course/blob/main/book/content/assignments/eliza.py" target="_blank">open it in molab</a> and sign in with a Google or GitHub account. Press <strong>Fork</strong> to make your own copy, which molab saves for you.</li>
+<li><strong>Do the work</strong> in that notebook.</li>
+<li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
-<strong>Deadline</strong>: January 25, 2027 at 11:59 PM EST
+If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p><strong>Deadline</strong>: January 25, 2027 at 11:59 PM EST</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
 <ol>
-<li><strong>Runtime</strong>: The notebook must run from start to finish without errors in a fresh Colab session</li>
+<li><strong>Runtime</strong>: The notebook must run from start to finish without errors after a restart</li>
 <li><strong>Dependencies</strong>: Include all imports and installations in the notebook</li>
 <li><strong>Data</strong>: The <code>instructions.txt</code> file should be loaded in your notebook (code for doing this is in the template notebook provided with the assignment)</li>
 <li><strong>Output</strong>: Keep cell outputs visible in your submission</li>
@@ -775,7 +758,7 @@ Document design decisions and performance improvements.
 <li><input type="checkbox" class="task-checkbox"> Reflection addresses all required questions</li>
 <li><input type="checkbox" class="task-checkbox"> Code is well-commented and organized</li>
 <li><input type="checkbox" class="task-checkbox"> All markdown cells provide clear explanations</li>
-<li><input type="checkbox" class="task-checkbox"> Notebook runs without errors in fresh Colab session</li>
+<li><input type="checkbox" class="task-checkbox"> Notebook runs without errors after a restart</li>
 <li><input type="checkbox" class="task-checkbox"> Cell outputs are visible and meaningful</li>
 <li><input type="checkbox" class="task-checkbox"> Formatting is clean and professional</li>
 </ul>

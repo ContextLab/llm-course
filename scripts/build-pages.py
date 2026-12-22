@@ -726,19 +726,6 @@ def get_page_template(title, nav_active, content, depth=1):
 </html>'''
 
 
-ACCEPT_ASSIGNMENT_BUTTON = """
-<div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
-    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="#" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
-        <i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment
-    </a>
-    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
-        GitHub Classroom link coming soon
-    </p>
-</div>
-"""
-
-
 def build_syllabus():
     """Build the syllabus page from markdown."""
     source = REPO_ROOT / "admin" / "syllabus.md"
@@ -789,10 +776,10 @@ ASSIGNMENT_DIRS = [
 ]
 
 
-def extract_github_classroom_link(markdown_text):
-    """Extract GitHub Classroom link from the submission box in README."""
+def extract_notebook_link(markdown_text):
+    """Extract the starter notebook link from the box at the top of the README."""
     match = re.search(
-        r"\[GitHub Classroom Link\]\((https://classroom\.github\.com/[^)]+)\)",
+        r"\[Open the notebook\]\((https://molab\.marimo\.io/[^)]+)\)",
         markdown_text,
     )
     if match:
@@ -808,18 +795,18 @@ def extract_due_date(markdown_text):
     return None
 
 
-def create_accept_button(classroom_link, due_date):
-    """Create the Accept Assignment button HTML with actual link."""
-    if classroom_link:
-        link_html = f'<a href="{classroom_link}" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 4px 12px rgba(99,102,241,0.4)\';" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'\';">'
-        link_html += '<i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>'
+def create_open_button(notebook_link, due_date):
+    """Create the "Open the Notebook" button."""
+    if notebook_link:
+        link_html = f'<a href="{notebook_link}" target="_blank" class="open-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 4px 12px rgba(99,102,241,0.4)\';" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'\';">'
+        link_html += '<i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Open the Notebook</a>'
         due_html = (
             f'<p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: {due_date}</p>'
             if due_date
             else ""
         )
     else:
-        link_html = '<span style="color: var(--text-secondary);">GitHub Classroom link coming soon</span>'
+        link_html = '<span style="color: var(--text-secondary);">Notebook link coming soon</span>'
         due_html = ""
 
     return f"""
@@ -881,12 +868,12 @@ def build_individual_assignments():
 
         markdown = source.read_text()
 
-        classroom_link = extract_github_classroom_link(markdown)
+        notebook_link = extract_notebook_link(markdown)
         due_date = extract_due_date(markdown)
-        accept_button = create_accept_button(classroom_link, due_date)
+        open_button = create_open_button(notebook_link, due_date)
 
         clean_markdown = strip_submission_box(markdown)
-        content = accept_button + parse_markdown_to_html(clean_markdown)
+        content = open_button + parse_markdown_to_html(clean_markdown)
         content = link_submodule_files(content, assignments_dir / submodule_name)
 
         html = get_page_template(title, "assignments", content, depth=2)
@@ -906,15 +893,18 @@ Welcome to the assignments for PSYC 51.17: Models of Language and Communication.
 
 ## Submission Instructions
 
-All assignments are submitted via GitHub Classroom. Click the "Accept Assignment" button on each assignment page to get started. This will create a personal repository where you'll complete your work.
+Each assignment is a [marimo](https://marimo.io) notebook that you open, edit and run in your browser. There is nothing to install.
 
-**Submission Process:**
+1. **Open** the notebook with the button at the top of the assignment page, and sign in to molab with a Google or GitHub account
+2. Press **Fork** to make your own copy, which molab saves for you
+3. **Do the work** in your copy, following the instructions on the assignment page
+4. **Submit** before the deadline: sign in with the button at the top of the notebook, then press **Submit** at the bottom. You can submit again until the deadline; your last submission counts
 
-1. Click "Accept Assignment" to create your repository
-2. Clone the repository to your local machine or open in Google Colab
-3. Complete the assignment following the instructions
-4. Commit and push your changes before the deadline
-5. Your latest commit before the deadline will be graded
+If the Submit button doesn't work, download the notebook from the notebook menu (a `.py` file) and upload it to the assignment on Canvas before the deadline. The final project is always submitted on Canvas.
+
+molab notebooks can be seen by anyone who has the link. Don't share the link to your problem sets, and don't put private information in a notebook.
+
+New to marimo? See the [notebook guide](https://github.com/ContextLab/llm-course/blob/main/admin/notebook-guide.md).
 
 ## Assignment Schedule
 
@@ -943,7 +933,7 @@ Each assignment is graded on:
 
 - **Office Hours**: By appointment
 - **Discord**: Join our class server for discussions
-- **GitHub Issues**: Report bugs or ask questions on the assignment repositories
+- **GitHub Issues**: Report mistakes in the course materials
 
 ---
 
