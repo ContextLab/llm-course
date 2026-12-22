@@ -50,11 +50,11 @@ def _(mo):
 
     ## Table of Contents
 
-    1. [Setup and Data Loading](#setup)
-    2. [Part 1: Implementation](#part1)
-    3. [Part 2: Analysis and Exploration](#part2)
-    4. [Part 3: Reflection](#part3)
-    5. [Part 4: Extensions (Optional)](#part4)
+    1. [Setup and Data Loading](#1-setup-and-data-loading)
+    2. [Part 1: Implementation](#2-part-1-implementation-40)
+    3. [Part 2: Analysis and Exploration](#3-part-2-analysis-and-exploration-25)
+    4. [Part 3: Reflection](#4-part-3-reflection-10)
+    5. [Part 4: Extensions (Optional)](#5-part-4-extensions-optional-bonus)
     """)
     return
 
@@ -62,7 +62,6 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <a id='setup'></a>
     ## 1. Setup and Data Loading
 
     First, let's download the instructions file that contains ELIZA's rules.
@@ -101,7 +100,6 @@ def _(instructions_path):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <a id='part1'></a>
     ## 2. Part 1: Implementation (40%)
 
     Implement your ELIZA chatbot below. Your implementation should include:
@@ -310,7 +308,6 @@ def _(mo, rules):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <a id='part2'></a>
     ## 3. Part 2: Analysis and Exploration (25%)
 
     Test your ELIZA on at least 5 different conversation scenarios and analyze the results.
@@ -513,7 +510,6 @@ def _():
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <a id='part3'></a>
     ## 4. Part 3: Reflection (10%)
 
     Write a thoughtful reflection (500-1000 words) addressing the questions below.
@@ -548,7 +544,6 @@ def _(mo):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    <a id='part4'></a>
     ## 5. Part 4: Extensions (Optional Bonus)
 
     Choose one or more extensions to enhance your ELIZA for extra credit.

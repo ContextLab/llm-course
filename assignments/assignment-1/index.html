@@ -271,9 +271,9 @@
 <li><strong>Template Responses</strong>: Using predefined templates to generate replies</li>
 <li><strong>Almost No Context</strong>: One simple memory rule (patterns marked with <code>$</code>), no learning, no real understanding</li>
 </ol>
-Despite this simplicity, ELIZA can create surprisingly convincing conversational experiences, especially when mimicking a Rogerian psychotherapist who reflects questions back to the patient.
+<p>Despite this simplicity, ELIZA can create surprisingly convincing conversational experiences, especially when mimicking a Rogerian psychotherapist who reflects questions back to the patient.</p>
 <h3 id="why-this-matters">Why This Matters</h3>
-Understanding ELIZA is crucial for understanding modern AI:
+<p>Understanding ELIZA is crucial for understanding modern AI:</p>
 <ul>
 <li>It demonstrates the difference between <strong>appearing intelligent</strong> and <strong>being intelligent</strong></li>
 <li>It shows how simple rules can create compelling illusions</li>
@@ -301,7 +301,7 @@ Before matching patterns, the chatbot should perform <strong>pre-substitutions</
 <li><code>dont</code> → <code>don't</code></li>
 <li><code>recollect</code> → <code>remember</code></li>
 </ul>
-You should implement a function that performs these substitutions on the user’s input before further processing.
+<p>You should implement a function that performs these substitutions on the user’s input before further processing.</p>
 <h3 id="5-synonym-handling">5. Synonym Handling</h3>
 Your chatbot should also handle <strong>synonym substitution</strong>. The rules file provides sets of synonyms that the chatbot should treat as equivalent for pattern matching purposes. For example, the words "sad", "unhappy", and "depressed" are considered synonymous.
 <p>You will need to implement synonym substitution, where the input is normalized before attempting to match any patterns. For example, if a user says, "I am unhappy," the chatbot should recognize that "unhappy" is synonymous with "sad."</p>
@@ -311,8 +311,8 @@ Your chatbot needs to match user input against a set of predefined patterns (as 
 <li><strong>Decomposition rules</strong>: These define how to break down a sentence into components.</li>
 <li><strong>Reassembly rules</strong>: These dictate how to form a response based on the decomposed parts of the sentence.</li>
 </ul>
-For example, if the user says, "I am feeling sad," the decomposition rule <code><em> i am </em> @sad *</code> matches, and its first reassembly rule responds with, "I am sorry to hear that you are sad."
-You should:
+<p>For example, if the user says, "I am feeling sad," the decomposition rule <code><em> i am </em> @sad *</code> matches, and its first reassembly rule responds with, "I am sorry to hear that you are sad."</p>
+<p>You should:</p>
 <ul>
 <li>Match user input to the most relevant pattern.</li>
 <li>Decompose the input according to the matched pattern.</li>
@@ -324,7 +324,7 @@ Once the chatbot has generated a response, it should perform <strong>post-substi
 <li><code>i</code> → <code>you</code></li>
 <li><code>your</code> → <code>my</code></li>
 </ul>
-For instance, if the user says, "My dog hates me," the reassembly rule <code>Your (2) ?</code> reflects the captured words "dog hates me" back. Post-substitution changes "me" to "you" in those words, so the chatbot responds with, "Your dog hates you?"
+<p>For instance, if the user says, "My dog hates me," the reassembly rule <code>Your (2) ?</code> reflects the captured words "dog hates me" back. Post-substitution changes "me" to "you" in those words, so the chatbot responds with, "Your dog hates you?"</p>
 <h3 id="8-generate-responses-and-continue-the-loop">8. Generate Responses and Continue the Loop</h3>
 Once the chatbot generates a response, it should display the response and continue the conversation until the user types a quit command. The chatbot should have default responses if no patterns match the user input, such as:
 <pre><code>I'm not sure I understand you fully. Can you elaborate?</code></pre>
@@ -358,7 +358,7 @@ Chatbot: That will be $200.</code></pre>
 <p>c) <strong>Casual conversation</strong>: Try small talk about weather, hobbies, or daily life</p>
 <p>d) <strong>Adversarial testing</strong>: Try to "break" ELIZA with unusual inputs, edge cases, or nonsense</p>
 <p>e) <strong>Emotional depth</strong>: Explore a single topic in depth across multiple turns</p>
-For each conversation:
+<p>For each conversation:</p>
 <ul>
 <li>Include the full transcript in your notebook</li>
 <li>Describe what worked and what didn't</li>
@@ -367,19 +367,19 @@ For each conversation:
 </ul>
 <h3 id="2-the-eliza-effect-analysis-required">2. The ELIZA Effect Analysis (Required)</h3>
 <p>Reflect on the psychological aspects of interacting with ELIZA (500-1000 words in total:</p>
-a) <strong>When does ELIZA feel human?</strong>
+<p>a) <strong>When does ELIZA feel human?</strong></p>
 <ul>
 <li>What specific responses create the illusion of understanding?</li>
 <li>Which conversational techniques (reflection, questions) are most effective?</li>
 <li>How does the psychotherapist framing affect perception?</li>
 </ul>
-b) <strong>When does the illusion break?</strong>
+<p>b) <strong>When does the illusion break?</strong></p>
 <ul>
 <li>What inputs expose ELIZA's limitations?</li>
 <li>What types of context does ELIZA fail to maintain?</li>
 <li>How do repetitive responses affect the experience?</li>
 </ul>
-c) <strong>Modern parallels</strong>
+<p>c) <strong>Modern parallels</strong></p>
 <ul>
 <li>How do modern chatbots create similar illusions?</li>
 <li>What techniques do they use beyond pattern matching?</li>
@@ -387,19 +387,19 @@ c) <strong>Modern parallels</strong>
 </ul>
 <h3 id="3-pattern-analysis-required">3. Pattern Analysis (Required)</h3>
 <p>Analyze ELIZA's rule system (500-1000 words in total):</p>
-a) <strong>Pattern effectiveness</strong>
+<p>a) <strong>Pattern effectiveness</strong></p>
 <ul>
 <li>Which patterns in <code>instructions.txt</code> are most useful?</li>
 <li>Which keywords have priority (higher rank numbers)?</li>
 <li>Why might certain patterns be prioritized over others?</li>
 </ul>
-b) <strong>Coverage gaps</strong>
+<p>b) <strong>Coverage gaps</strong></p>
 <ul>
 <li>What topics or conversation types are not covered?</li>
 <li>What patterns would improve ELIZA's performance?</li>
 <li>How would you extend the rule set?</li>
 </ul>
-c) <strong>Substitution impact</strong>
+<p>c) <strong>Substitution impact</strong></p>
 <ul>
 <li>How do pre- and post-substitutions affect responses?</li>
 <li>Find examples where substitutions are critical</li>
@@ -407,20 +407,20 @@ c) <strong>Substitution impact</strong>
 </ul>
 <h3 id="4-comparison-with-modern-chatbots-required">4. Comparison with Modern Chatbots (Required)</h3>
 <p>Compare your ELIZA implementation with a modern chatbot (500-1000 words in total, excluding conversation excerpts):</p>
-a) <strong>Choose a comparison system</strong>
+<p>a) <strong>Choose a comparison system</strong></p>
 <ul>
 <li>ChatGPT (or similar LLM-based chatbot)</li>
 <li>A simple chatbot library (ChatterBot, Rasa, etc.)</li>
 <li>Another student's enhanced ELIZA (if available)</li>
 <li>Another <a href="https://context-lab.com/llm-course/demos/chatbot-evolution/" target="_blank">demo model</a> from this course</li>
 </ul>
-b) <strong>Side-by-side testing</strong>
+<p>b) <strong>Side-by-side testing</strong></p>
 <ul>
 <li>Use the same prompts with both systems</li>
 <li>Compare response quality, coherence, and relevance</li>
 <li>Document at least 3 example conversations (10+ turns each). Try to really find the limits of each model and <em>also</em> find what each model does especially well.</li>
 </ul>
-c) <strong>Analysis</strong>
+<p>c) <strong>Analysis</strong></p>
 <ul>
 <li>What capabilities does the modern system have that ELIZA lacks?</li>
 <li>Are there any scenarios where ELIZA performs comparably well?</li>
@@ -461,15 +461,15 @@ c) <strong>Analysis</strong>
 <h2 id="part-4-extensions-optional-bonus">Part 4: Extensions (Optional Bonus)</h2>
 <p>Choose one or more extensions to enhance your ELIZA:</p>
 <h3 id="extension-1-advanced-pattern-matching">Extension 1: Advanced Pattern Matching</h3>
-Implement improved pattern matching using:
+<p>Implement improved pattern matching using:</p>
 <ul>
 <li><strong>Regular expressions</strong> instead of simple wildcards</li>
 <li><strong>Part-of-speech tagging</strong> to match grammatical patterns</li>
 <li><strong>Named entity recognition</strong> to identify people, places, etc.</li>
 </ul>
-Compare the enhanced version with your original implementation.
+<p>Compare the enhanced version with your original implementation.</p>
 <h3 id="extension-2-emotional-state-tracking">Extension 2: Emotional State Tracking</h3>
-Add a simple emotion tracking system:
+<p>Add a simple emotion tracking system:</p>
 <ul>
 <li>Detect emotional words (happy, sad, angry, etc.)</li>
 <li>Track emotional state across conversation turns</li>
@@ -477,16 +477,16 @@ Add a simple emotion tracking system:
 <li>Visualize emotional trajectory of the conversation</li>
 </ul>
 <h3 id="extension-3-conversation-analytics">Extension 3: Conversation Analytics</h3>
-Build analytics for ELIZA conversations:
+<p>Build analytics for ELIZA conversations:</p>
 <ul>
 <li>Track which patterns match most frequently</li>
 <li>Measure conversation length and depth</li>
 <li>Identify common conversation topics</li>
 <li>Detect when users disengage or get frustrated</li>
 </ul>
-Create visualizations of these metrics across multiple conversations.
+<p>Create visualizations of these metrics across multiple conversations.</p>
 <h3 id="extension-4-simple-transformer-comparison">Extension 4: Simple Transformer Comparison</h3>
-Implement a minimal transformer-based chatbot:
+<p>Implement a minimal transformer-based chatbot:</p>
 <ul>
 <li>Fine-tune a small model (GPT-2, DistilGPT-2) on therapy conversations</li>
 <li>Compare with ELIZA on the same test conversations</li>
@@ -494,14 +494,14 @@ Implement a minimal transformer-based chatbot:
 <li>Measure computational costs vs. performance gains</li>
 </ul>
 <h3 id="extension-5-hybrid-system">Extension 5: Hybrid System</h3>
-Create a hybrid system that combines:
+<p>Create a hybrid system that combines:</p>
 <ul>
 <li>ELIZA's pattern matching for structure</li>
 <li>Modern NLU for understanding</li>
 <li>Template responses with learned variations</li>
 <li>Memory of conversation context</li>
 </ul>
-Document design decisions and performance improvements.
+<p>Document design decisions and performance improvements.</p>
 <h2 id="deliverables">Deliverables</h2>
 <p>Submit a <strong>single marimo notebook</strong> that includes:</p>
 <h3 id="1-implementation-40">1. Implementation (40%)</h3>
@@ -739,7 +739,7 @@ Document design decisions and performance improvements.
 <li><strong>Do the work</strong> in that notebook.</li>
 <li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
-If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p>If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.</p>
 <p><strong>Deadline</strong>: January 25, 2027 at 11:59 PM EST</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
 <ol>
@@ -763,14 +763,14 @@ If the Submit button doesn't work, download the notebook from the notebook menu 
 <li><input type="checkbox" class="task-checkbox"> Formatting is clean and professional</li>
 </ul>
 <h2 id="academic-integrity">Academic Integrity</h2>
-You are encouraged to:
+<p>You are encouraged to:</p>
 <ul>
 <li>Use generative AI tools (ChatGPT, Claude, Copilot) to help write and debug code</li>
 <li>Discuss concepts and approaches with classmates</li>
 <li>Search for online tutorials and ELIZA resources</li>
 <li>Ask questions in class, office hours, or discussion forums</li>
 </ul>
-You must:
+<p>You must:</p>
 <ul>
 <li>Write your own code and analysis (even if AI-assisted)</li>
 <li>Understand every line of code you submit</li>
@@ -778,9 +778,9 @@ You must:
 <li>Cite any significant code snippets adapted from external sources</li>
 <li>Submit original conversation examples and analysis (do <em>not</em> use generative AI to come up with your conversation examples)</li>
 </ul>
-Violations of academic integrity will result in a failing grade for the assignment.
+<p>Violations of academic integrity will result in a failing grade for the assignment.</p>
 <h2 id="questions">Questions?</h2>
-If you have questions about the assignment:
+<p>If you have questions about the assignment:</p>
 <ol>
 <li>Review this README and the Weizenbaum paper</li>
 <li>Check the Weeks 1–2 lecture materials</li>

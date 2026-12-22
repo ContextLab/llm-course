@@ -238,7 +238,7 @@
 <h1 id="assignment-2-advanced-spam-classifier-with-multi-method-comparison">Assignment 2: Advanced SPAM Classifier with Multi-Method Comparison</h1>
 <h2 id="overview">Overview</h2>
 <p>Spam detection is one of the most successful and widely-deployed applications of machine learning. In this assignment, you will build a comprehensive spam classification system that not only achieves high performance but also provides deep insights into what makes spam detection work—and what makes it fail.</p>
-Unlike a simple "build a classifier" task, this assignment requires you to:
+<p>Unlike a simple "build a classifier" task, this assignment requires you to:</p>
 <ol>
 <li><strong>Implement multiple classification approaches</strong> (traditional ML and neural methods)</li>
 <li><strong>Conduct rigorous comparative analysis</strong> across methods</li>
@@ -246,10 +246,10 @@ Unlike a simple "build a classifier" task, this assignment requires you to:
 <li><strong>Test adversarial robustness</strong> by trying to fool your own classifier</li>
 <li><strong>Consider real-world deployment constraints</strong> (speed, memory, class imbalance)</li>
 </ol>
-This assignment mirrors real-world ML engineering: you'll make architecture decisions, justify trade-offs, and demonstrate that you understand not just how to build models, but why they work.
+<p>This assignment mirrors real-world ML engineering: you'll make architecture decisions, justify trade-offs, and demonstrate that you understand not just how to build models, but why they work.</p>
 <p><strong>Timeline:</strong> This assignment is designed to be completed in <strong>1 week (7 days)</strong> while remaining comprehensive in scope. By using GenAI tools to accelerate implementation, you can focus your time on the deeper analytical work—error analysis, robustness testing, and deriving insights—that separates excellent work from good work.
 <h2 id="learning-objectives">Learning Objectives</h2></p>
-By completing this assignment, you will:
+<p>By completing this assignment, you will:</p>
 <ul>
 <li>Understand the full pipeline of text classification from feature engineering to deployment</li>
 <li>Compare traditional ML vs. neural approaches on the same task</li>
@@ -259,12 +259,12 @@ By completing this assignment, you will:
 <li>Make informed decisions about model selection based on performance/efficiency trade-offs</li>
 </ul>
 <h2 id="dataset">Dataset</h2>
-A sample dataset is provided (<a href="../spam-classifier-llm-course/training.zip"><code>training.zip</code></a>), consisting of two folders:
+<p>A sample dataset is provided (<a href="../spam-classifier-llm-course/training.zip"><code>training.zip</code></a>), consisting of two folders:</p>
 <ul>
 <li><strong>spam/</strong>: Contains spam emails in plain text format.</li>
 <li><strong>ham/</strong>: Contains ham emails in plain text format.</li>
 </ul>
-You can use this dataset to develop, train, and test your classifiers. When evaluating your solution, a new dataset—structured in the same way (with "spam" and "ham" folders)—will be used. Your models should generalize well to this unseen data.
+<p>You can use this dataset to develop, train, and test your classifiers. When evaluating your solution, a new dataset—structured in the same way (with "spam" and "ham" folders)—will be used. Your models should generalize well to this unseen data.</p>
 <strong>Important Notes:</strong>
 <ul>
 <li>You may split the provided data however you like (train/val/test)</li>
@@ -283,7 +283,7 @@ Implement <strong>two</strong> of the following with proper feature engineering:
 <li><strong>Logistic Regression</strong> with engineered features</li>
 <li><strong>Random Forest</strong> with custom feature extraction</li>
 </ul>
-For traditional methods, you must:
+<p>For traditional methods, you must:</p>
 <ul>
 <li>Document your feature engineering choices (TF-IDF parameters, n-grams, custom features)</li>
 <li>Explain preprocessing decisions (lowercasing, stemming, stop words, etc.)</li>
@@ -304,7 +304,7 @@ Implement at least one neural approach:
 <li><strong>RoBERTa</strong> or other transformer variant</li>
 <li><strong>Custom neural architecture</strong> (LSTM/GRU with embeddings)</li>
 </ul>
-For neural methods, you must:
+<p>For neural methods, you must:</p>
 <ul>
 <li>Use appropriate pre-trained models and fine-tune on spam data</li>
 <li>Document training procedures (learning rate, epochs, batch size)</li>
@@ -318,7 +318,7 @@ Create an ensemble that combines predictions from your best models:
 <li><strong>Stacking</strong> (meta-classifier on top of base models)</li>
 <li><strong>Boosting</strong> (if using multiple traditional classifiers)</li>
 </ul>
-Document your ensemble strategy and show whether it improves over individual models.
+<p>Document your ensemble strategy and show whether it improves over individual models.</p>
 <h3 id="part-2-comprehensive-evaluation-25-points">Part 2: Comprehensive Evaluation (25 points)</h3>
 <p>For each classifier, you must report:</p>
 <h4 id="quantitative-metrics-15-points">Quantitative Metrics (15 points)</h4>
@@ -339,7 +339,7 @@ For each model, measure and report:
 <li><strong>Model size</strong>: Memory footprint of saved model</li>
 <li><strong>Throughput</strong>: Emails classified per second</li>
 </ul>
-This helps understand deployment trade-offs.
+<p>This helps understand deployment trade-offs.</p>
 <h4 id="statistical-significance-5-points">Statistical Significance (5 points)</h4>
 <ul>
 <li>Use <strong>cross-validation</strong> (at least 5-fold) to get confidence intervals</li>
@@ -386,7 +386,7 @@ Manually craft at least <strong>5 emails</strong> that:
 <li>Should be classified as spam but try to evade detection</li>
 <li>Use techniques spammers actually use: character substitution (V1agra), adding legitimate text, etc.</li>
 </ul>
-Test these on all your classifiers. Which models are most robust?
+<p>Test these on all your classifiers. Which models are most robust?</p>
 <h4 id="robustness-analysis-5-points">Robustness Analysis (5 points)</h4>
 Test your classifier against:
 <ul>
@@ -395,7 +395,7 @@ Test your classifier against:
 <li><strong>Synonym replacement</strong>: Replace words with synonyms</li>
 <li><strong>Content injection</strong>: Add benign text to spam emails</li>
 </ul>
-How much does performance degrade? Which models are most robust?
+<p>How much does performance degrade? Which models are most robust?</p>
 <h3 id="part-5-real-world-considerations-5-points">Part 5: Real-World Considerations (5 points)</h3>
 <p>Discuss the following:</p>
 <h4 id="class-imbalance-2-points">Class Imbalance (2 points)</h4>
@@ -411,7 +411,7 @@ Given different constraints, which model would you choose?
 <li><strong>Email server</strong>: Can use larger models, needs high throughput</li>
 <li><strong>Maximum accuracy</strong>: No constraints, best possible performance</li>
 </ul>
-Justify your recommendations with evidence from your experiments.
+<p>Justify your recommendations with evidence from your experiments.</p>
 <h2 id="deliverables">Deliverables</h2>
 <p>Submit a <strong>single marimo notebook</strong> that includes:</p>
 <h3 id="1-code-implementation">1. Code Implementation</h3>
@@ -556,7 +556,7 @@ For each classifier:
 <li><strong>Deployment-ready code</strong> with API endpoint or containerization (+5 pts)</li>
 <li><strong>Interactive demo</strong> or visualization tool (+3 pts)</li>
 </ul>
-Note: Maximum score is capped at 110/100.
+<p>Note: Maximum score is capped at 110/100.</p>
 <h2 id="evaluation-metrics">Evaluation Metrics</h2>
 <p>While your grade is based on the rubric above, your model's performance will also be tested on a held-out dataset. This serves as a sanity check—if your models perform poorly (e.g., below 0.85 AUC), you may lose points even if other components are complete.</p>
 <strong>Expected Performance Benchmarks:</strong>
@@ -565,7 +565,7 @@ Note: Maximum score is capped at 110/100.
 <li><strong>Good performance</strong>: AUC > 0.92 on held-out data</li>
 <li><strong>Excellent performance</strong>: AUC > 0.96 on held-out data</li>
 </ul>
-The following code can be used to evaluate your classifiers during development:
+<p>The following code can be used to evaluate your classifiers during development:</p>
 <pre><code class="language-python">import os
 import zipfile
 import shutil
@@ -737,7 +737,7 @@ If your models aren't performing well:
 <li><a href="https://www.cs.cmu.edu/~enron/" target="_blank">Enron Email Dataset</a></li>
 <li><a href="https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset" target="_blank">SMS Spam Collection</a></li>
 </ul>
-If you use external datasets, you must cite them clearly in your notebook.
+<p>If you use external datasets, you must cite them clearly in your notebook.</p>
 <h2 id="submission-guidelines">Submission Guidelines</h2>
 <h3 id="how-to-submit">How to Submit</h3>
 <ol>
@@ -745,7 +745,7 @@ If you use external datasets, you must cite them clearly in your notebook.
 <li><strong>Do the work</strong> in that notebook.</li>
 <li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
-If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p>If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.</p>
 <p><strong>Deadline</strong>: February 1, 2027 at 11:59 PM EST</p>
 <h3 id="what-to-submit">What to Submit</h3>
 Submit <strong>one marimo notebook</strong>, as described above.
@@ -846,25 +846,25 @@ Before submitting, verify:
 <strong>February 1, 2027 at 11:59 PM EST</strong>
 <p>Late submissions will be penalized according to the course late policy.</p>
 <h2 id="academic-integrity">Academic Integrity</h2>
-While you are encouraged to use AI coding assistants and discuss concepts with peers:
+<p>While you are encouraged to use AI coding assistants and discuss concepts with peers:</p>
 <ul>
 <li><strong>Your submission must be your own work</strong></li>
 <li><strong>Understand every line of code</strong> you submit</li>
 <li><strong>Do not copy code</strong> from other students or online sources without attribution</li>
 <li><strong>Cite all external resources</strong> (papers, datasets, significant code snippets)</li>
 </ul>
-You may be asked to explain your implementation decisions in office hours or during grading. Make sure you can justify your choices.
+<p>You may be asked to explain your implementation decisions in office hours or during grading. Make sure you can justify your choices.</p>
 <h2 id="getting-help">Getting Help</h2>
-If you're stuck:
+<p>If you're stuck:</p>
 <ol>
 <li><strong>Review the tips and resources</strong> in this document</li>
 <li><strong>Ask specific questions</strong> in office hours or on the course forum</li>
 <li><strong>Debug systematically</strong>: Isolate the problem, test components individually</li>
 <li><strong>Start simple</strong>: Get a basic version working before adding complexity</li>
 </ol>
-Remember: The goal is to learn about text classification, evaluation, and error analysis. Don't get lost in trying to achieve the highest possible score—focus on understanding the concepts deeply.
+<p>Remember: The goal is to learn about text classification, evaluation, and error analysis. Don't get lost in trying to achieve the highest possible score—focus on understanding the concepts deeply.</p>
 <h2 id="final-notes">Final Notes</h2>
-This assignment is designed to be challenging but achievable <strong>within 1 week</strong>. You're expected to:
+<p>This assignment is designed to be challenging but achievable <strong>within 1 week</strong>. You're expected to:</p>
 <ul>
 <li>Think critically about model selection and evaluation</li>
 <li>Go beyond "does it work?" to "why does it work?"</li>
@@ -872,7 +872,7 @@ This assignment is designed to be challenging but achievable <strong>within 1 we
 <li>Demonstrate both technical skills and analytical thinking</li>
 <li><strong>Use GenAI tools strategically</strong> to manage time constraints without sacrificing rigor</li>
 </ul>
-The best submissions will show:
+<p>The best submissions will show:</p>
 <ul>
 <li>Deep understanding of classification fundamentals</li>
 <li>Thoughtful comparison across methods</li>
@@ -887,7 +887,7 @@ The best submissions will show:
 <li>You can run many experiments in parallel on a GPU</li>
 <li>The most valuable insights come from <em>analysis</em>, not <em>implementation time</em></li>
 </ol>
-Good luck, and enjoy building your spam classifier in a week!
+<p>Good luck, and enjoy building your spam classifier in a week!</p>
     </main>
 
     <footer>

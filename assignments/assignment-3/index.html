@@ -240,16 +240,16 @@
 <h2 id="overview">Overview</h2>
 <p><strong>"You shall know a word by the company it keeps."</strong> - J.R. Firth, 1957</p>
 <p>In this assignment, you will explore how machines represent the meaning of documents. Working with Wikipedia articles, you will implement and compare embedding methods spanning five decades of computational linguistics—from classical statistical techniques to modern transformer-based models.</p>
-You will:
+<p>You will:</p>
 <ul>
 <li>Implement ~10 different embedding approaches</li>
 <li>Create beautiful visualizations using UMAP, clustering, and DataMapPlot</li>
 <li>Evaluate embeddings through a document matching task</li>
 <li>Reflect critically on what different methods capture about meaning</li>
 </ul>
-This is a <strong>1-week assignment</strong> designed to be achievable with GenAI assistance. Focus on understanding the trade-offs between methods rather than exhaustive implementation details.
+<p>This is a <strong>1-week assignment</strong> designed to be achievable with GenAI assistance. Focus on understanding the trade-offs between methods rather than exhaustive implementation details.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
-By completing this assignment, you will:
+<p>By completing this assignment, you will:</p>
 <ul>
 <li>Understand the evolution of semantic representation from classical to modern NLP</li>
 <li>Implement and compare diverse embedding methods</li>
@@ -274,7 +274,7 @@ dataset_path = 'wikipedia.pkl'
 with open(dataset_path, 'rb') as f:
     wikipedia = pickle.load(f)
 <p>print(f"Loaded {len(wikipedia)} articles")</code></pre></p>
-Each article is a dictionary with:
+<p>Each article is a dictionary with:</p>
 <ul>
 <li><code>'title'</code>: Article title (string)</li>
 <li><code>'text'</code>: Full article text (string)</li>
@@ -364,7 +364,7 @@ Each article is a dictionary with:
 <h2 id="part-2-visualization-25-points">Part 2: Visualization (25 points)</h2>
 <p>Create visualizations to understand the structure of your embedding spaces.</p>
 <h3 id="21-dimensionality-reduction-with-umap">2.1 Dimensionality Reduction with UMAP</h3>
-For each embedding method:
+<p>For each embedding method:</p>
 <ol>
 <li>Apply UMAP to reduce to 2D: <code>umap.UMAP(n_neighbors=15, min_dist=0.1, metric='cosine')</code></li>
 <li>Store the 2D coordinates for visualization</li>
@@ -402,7 +402,7 @@ fig, ax = datamapplot.create_plot(
 <li>Include cluster labels that are meaningful (e.g., use article titles or LLM-generated descriptions)</li>
 </ol>
 <h3 id="24-comparison-visualizations">2.4 Comparison Visualizations</h3>
-Create at least one visualization that directly compares methods:
+<p>Create at least one visualization that directly compares methods:</p>
 <ul>
 <li>Side-by-side DataMapPlots of different embedding methods</li>
 <li>Or overlay showing how the same articles cluster differently</li>
@@ -418,14 +418,14 @@ Create at least one visualization that directly compares methods:
 <h2 id="part-3-document-matching-evaluation-20-points">Part 3: Document Matching Evaluation (20 points)</h2>
 <p>Evaluate embedding quality through a document matching task.</p>
 <h3 id="the-task">The Task</h3>
-For each document:
+<p>For each document:</p>
 <ol>
 <li>Split it into two halves (first half and second half of the text)</li>
 <li>Embed each half separately</li>
 <li>For the first half, find the most similar embedding among all second halves</li>
 <li>A "match" is correct if the retrieved second half belongs to the same original document</li>
 </ol>
-This tests whether embeddings capture document-level semantics consistently.
+<p>This tests whether embeddings capture document-level semantics consistently.</p>
 <h3 id="implementation">Implementation</h3>
 <pre><code class="language-python">def evaluate_document_matching(embeddings_first_half, embeddings_second_half):
     """
@@ -437,7 +437,7 @@ This tests whether embeddings capture document-level semantics consistently.
     # Your implementation here
     pass</code></pre>
 <h3 id="metrics-to-report">Metrics to Report</h3>
-For each embedding method, report:
+<p>For each embedding method, report:</p>
 <ol>
 <li><strong>Accuracy@1</strong>: Fraction where the correct second half is the top match</li>
 <li><strong>Accuracy@5</strong>: Fraction where the correct second half is in the top 5 matches</li>
@@ -455,7 +455,7 @@ For each embedding method, report:
 <h2 id="part-4-reflection-essays-15-points">Part 4: Reflection Essays (15 points)</h2>
 <p>Write <strong>1-2 short essays</strong> (each 300-500 words) reflecting on your findings.</p>
 <h3 id="essay-1-trade-offs-between-methods-required">Essay 1: Trade-offs Between Methods (Required)</h3>
-Discuss the trade-offs you observed:
+<p>Discuss the trade-offs you observed:</p>
 <ul>
 <li><strong>Speed vs. Quality</strong>: Which methods are fast but lower quality? Which are slow but excellent?</li>
 <li><strong>Interpretability</strong>: Can you understand what LSA dimensions or clusters represent? How about transformer embeddings?</li>
@@ -463,7 +463,7 @@ Discuss the trade-offs you observed:
 <li><strong>Practical recommendations</strong>: When would you use each method in a real application?</li>
 </ul>
 <h3 id="essay-2-what-is-meaning-choose-this-or-your-own-topic">Essay 2: What Is Meaning? (Choose this OR your own topic)</h3>
-Reflect on the deeper questions:
+<p>Reflect on the deeper questions:</p>
 <ul>
 <li>What does it mean for a machine to "understand" meaning?</li>
 <li>Do embeddings truly capture semantics, or just statistical patterns?</li>
@@ -484,10 +484,10 @@ Reflect on the deeper questions:
 <li><strong>Do the work</strong> in that notebook.</li>
 <li><strong>Submit</strong>: sign in with the button at the top of the notebook, then press <strong>Submit</strong> at the bottom. You can submit again until the deadline; your last submission counts.</li>
 </ol>
-If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.
+<p>If the Submit button doesn't work, download the notebook from the notebook menu (a <code>.py</code> file) and upload it to this assignment on Canvas before the deadline. <a href="https://context-lab.com/llm-course/assignments/" target="_blank">More about submitting</a>.</p>
 <p><strong>Deadline</strong>: February 10, 2027 at 11:59 PM EST</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
-Your notebook should:
+<p>Your notebook should:</p>
 <ul>
 <li>Run completely in molab (a GPU helps with the transformer models)</li>
 <li>Include all code to download data and install dependencies</li>
@@ -585,13 +585,13 @@ Your notebook should:
 </tbody>
 </table>
 <h3 id="using-genai-effectively">Using GenAI Effectively</h3>
-You're encouraged to use ChatGPT, Claude, or Copilot to:
+<p>You're encouraged to use ChatGPT, Claude, or Copilot to:</p>
 <ul>
 <li>Debug errors and understand library APIs</li>
 <li>Generate boilerplate code</li>
 <li>Explain concepts from papers</li>
 </ul>
-You must:
+<p>You must:</p>
 <ul>
 <li>Understand all code you submit</li>
 <li>Write your own analysis and essays</li>
@@ -622,7 +622,7 @@ You must:
 <li>Attend office hours</li>
 <li>Email the instructor</li>
 </ul>
-Good luck exploring the semantic space!
+<p>Good luck exploring the semantic space!</p>
     </main>
 
     <footer>

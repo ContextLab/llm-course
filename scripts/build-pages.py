@@ -370,6 +370,9 @@ def convert_horizontal_rules(html):
 
 def wrap_paragraphs(html):
     """Wrap plain text blocks in paragraph tags."""
+    # A line of text directly before or after a list is its own paragraph
+    html = re.sub(r"(</[uo]l>)\n(?=[^<\s])", r"\1\n\n", html)
+    html = re.sub(r"^([^<\s][^\n]*)\n(?=<[uo]l>)", r"\1\n\n", html, flags=re.M)
     paragraphs = re.split(r"\n\n+", html)
     formatted = []
 
