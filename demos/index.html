@@ -3,12 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Models of Language and Conversation - Interactive Demos</title>
-    <meta name="description" content="Interactive demonstrations exploring language models, transformers, and NLP concepts">
+    <title>Interactive demos - Models of Language and Communication</title>
+    <meta name="description" content="Interactive demos for PSYC 51.17, Models of Language and Communication: chatbots, tokenizers, embeddings, transformers and more, running in the browser">
     <link rel="stylesheet" href="shared/css/demo-styles.css">
 
     <style>
-        /* Navigation - matching ELIZA demo style */
+        /* The brand green is too dark to read on the dark background, so text uses this instead */
+        :root { --link: #5fd3a0; --muted: #a8b5c7; }
+        [data-theme="light"] { --link: #00693e; --muted: #526075; }
+
+        a:focus-visible, button:focus-visible {
+            outline: 3px solid var(--link);
+            outline-offset: 3px;
+            border-radius: var(--radius-sm);
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        /* Navigation */
         .demo-nav {
             position: fixed;
             top: 0;
@@ -32,10 +51,7 @@
         .demo-nav .logo {
             font-size: 1.5rem;
             font-weight: 700;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
         }
 
         .demo-nav .nav-links {
@@ -45,14 +61,15 @@
         }
 
         .demo-nav .nav-links a {
-            color: var(--text-secondary);
+            color: var(--muted);
             text-decoration: none;
             font-weight: 500;
             transition: color 0.3s ease;
         }
 
-        .demo-nav .nav-links a:hover {
-            color: var(--primary-color);
+        .demo-nav .nav-links a:hover,
+        .demo-nav .nav-links a.active {
+            color: var(--link);
         }
 
         .demo-nav .theme-toggle {
@@ -71,14 +88,12 @@
 
         .demo-nav .theme-toggle:hover {
             background: var(--surface-hover);
-            border-color: var(--primary-color);
+            border-color: var(--link);
             transform: scale(1.05);
         }
 
-        /* Hero Section - matching ELIZA demo hero-header style */
         .hero {
-            margin-top: 70px;
-            padding: 3rem 0 2rem;
+            padding: 3rem 1.5rem 2rem;
             text-align: center;
             background: linear-gradient(180deg, var(--surface-color) 0%, var(--bg-color) 100%);
         }
@@ -87,32 +102,27 @@
             font-size: clamp(2rem, 4vw, 3rem);
             font-weight: 800;
             margin-bottom: 1rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: fadeInUp 0.8s ease;
+            color: var(--link);
         }
 
         .hero p {
-            font-size: clamp(1rem, 2vw, 1.25rem);
-            color: var(--text-secondary);
-            max-width: 600px;
-            margin: 0 auto 2rem;
-            animation: fadeInUp 0.8s ease 0.2s both;
+            font-size: clamp(1rem, 2vw, 1.15rem);
+            color: var(--muted);
+            max-width: 680px;
+            margin: 0 auto 1rem;
         }
 
         /* Search and Filter Section */
         .search-filter-section {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 0 var(--spacing-xl) var(--spacing-xl);
+            padding: 0 var(--spacing-xl);
         }
 
         .search-container {
             position: relative;
             max-width: 600px;
-            margin: 0 auto var(--spacing-xl);
+            margin: 0 auto;
         }
 
         .search-input {
@@ -128,12 +138,12 @@
 
         .search-input:focus {
             outline: none;
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            border-color: var(--link);
+            box-shadow: 0 0 0 3px rgba(0, 105, 62, 0.3);
         }
 
         .search-input::placeholder {
-            color: var(--text-secondary);
+            color: var(--muted);
         }
 
         .search-icon {
@@ -141,7 +151,7 @@
             left: 1rem;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--text-secondary);
+            color: var(--muted);
             font-size: 1.1rem;
             pointer-events: none;
         }
@@ -151,12 +161,12 @@
             justify-content: center;
             align-items: center;
             gap: var(--spacing-md);
-            margin-top: var(--spacing-lg);
+            margin-top: var(--spacing-sm);
             min-height: 40px;
         }
 
         .filter-status-text {
-            color: var(--text-secondary);
+            color: var(--muted);
             font-size: 0.9rem;
         }
 
@@ -185,12 +195,12 @@
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 2rem 2rem 4rem;
+            padding: 1rem 2rem 4rem;
         }
 
         .demo-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(350px, 100%), 1fr));
             gap: 2rem;
             margin-bottom: 4rem;
         }
@@ -201,9 +211,11 @@
             border-radius: 16px;
             padding: 2rem;
             transition: all 0.3s ease;
-            cursor: pointer;
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
         }
 
         .demo-card::before {
@@ -223,85 +235,96 @@
         }
 
         .demo-card:hover {
-            transform: translateY(-8px);
+            transform: translateY(-4px);
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-            border-color: var(--primary-color);
+            border-color: var(--link);
         }
 
         .demo-card.hidden {
             display: none;
         }
 
-        .demo-number {
-            display: inline-block;
-            background: var(--gradient-primary);
-            color: white;
-            padding: 0.25rem 0.75rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
+        .demo-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            color: var(--link);
+            background: none;
+            -webkit-text-fill-color: currentColor;
         }
 
-        .demo-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
+        .external-note {
+            margin-bottom: 0.75rem;
+            padding: 0.1rem 0.6rem;
+            border: 1px solid var(--link);
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
             color: var(--text-primary);
         }
 
         .demo-description {
-            color: var(--text-secondary);
-            margin-bottom: 1.5rem;
-            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
         }
 
-        .demo-link {
-            display: inline-block;
-            margin-top: 1rem;
-            padding: 0.75rem 1.5rem;
-            background: var(--gradient-primary);
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
+        .demo-download {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
         }
 
-        .demo-link:hover {
-            transform: translateX(4px);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
-        }
-
+        /* Pushes the lectures and the button to the bottom, so that they line up in a row of cards */
         .lecture-links {
-            margin-top: 1rem;
+            width: 100%;
+            margin-top: auto;
             padding-top: 1rem;
             border-top: 1px solid var(--border-color);
-            font-size: 0.85rem;
+            font-size: 0.9rem;
         }
 
         .lecture-links-title {
-            color: var(--text-secondary);
-            margin-bottom: 0.5rem;
-            font-weight: 500;
+            color: var(--muted);
+            margin-right: 0.5rem;
         }
 
         .lecture-links a {
-            color: var(--primary-color);
-            text-decoration: none;
+            /* above the .demo-link area that covers the card */
+            position: relative;
+            z-index: 1;
+            color: var(--link);
             margin-right: 0.75rem;
-            transition: color 0.3s ease;
+            white-space: nowrap;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .demo-link {
+            margin-top: 1rem;
+            padding: 0.6rem 1.25rem;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .demo-link:hover {
+            color: white;
+        }
+
+        /* The whole card opens the demo */
+        .demo-link::after {
+            content: '';
+            position: absolute;
+            inset: 0;
         }
 
         .lecture-links a:hover {
-            color: var(--secondary-color);
-            text-decoration: underline;
+            text-decoration-thickness: 2px;
         }
 
         .no-results {
             text-align: center;
             padding: 4rem 2rem;
-            color: var(--text-secondary);
+            color: var(--muted);
             display: none;
             grid-column: 1 / -1;
         }
@@ -310,7 +333,7 @@
             display: block;
         }
 
-        .no-results h3 {
+        .no-results h2 {
             font-size: 1.5rem;
             margin-bottom: 1rem;
             color: var(--text-primary);
@@ -329,286 +352,257 @@
             margin: 0 auto;
         }
 
-        .footer-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .footer-links a {
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.3s ease;
-        }
-
-        .footer-links a:hover {
-            color: var(--primary-color);
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-
-        /* Beta Badge */
-        .beta-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            -webkit-background-clip: padding-box;
-            background-clip: padding-box;
-            color: white;
-            -webkit-text-fill-color: white;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-left: 8px;
-            vertical-align: middle;
-            box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
-        }
+        footer p { color: var(--muted); }
+        footer a { color: var(--link); text-decoration: underline; }
 
         @media (max-width: 768px) {
-            .nav-links { gap: 1rem; }
-            .demo-grid { grid-template-columns: 1fr; }
+            body:has(.demo-nav) { padding-top: 0; }
+            .demo-nav { position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }
+            .demo-nav .nav-links { gap: 0.5rem 1rem; flex-wrap: wrap; }
+            .search-filter-section, .container { padding-left: 1rem; padding-right: 1rem; }
+            .demo-card { padding: 1.5rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .demo-card, .demo-card::before { transition: none; }
+            .demo-card:hover { transform: none; }
         }
     </style>
 </head>
 <body>
-    <nav class="demo-nav" id="navbar">
-        <div class="logo">Interactive Demonstrations</div>
+    <nav class="demo-nav" id="navbar" aria-label="Course">
+        <div class="logo">PSYC 51.17</div>
         <div class="nav-links">
             <a href="../">Outline</a>
             <a href="../syllabus/">Syllabus</a>
-            <a href="./" class="active">Demos</a>
+            <a href="./" class="active" aria-current="page">Demos</a>
             <a href="../assignments/">Assignments</a>
-            <a href="https://github.com/ContextLab/llm-course" target="_blank">GitHub</a>
+            <a href="https://github.com/ContextLab/llm-course" target="_blank" rel="noopener">GitHub</a>
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <span id="themeIcon">&#127769;</span>
             </button>
         </div>
     </nav>
 
-    <section class="hero">
-        <h1>Models of Language and Conversation</h1>
-        <p>Explore the building blocks of modern language models through hands-on, interactive visualizations. From basic tokenization to advanced transformer architectures.</p>
-    </section>
+    <header class="hero">
+        <h1>Interactive demos</h1>
+        <p>Models of Language and Communication, in the order of the course. Every demo runs in your browser, with nothing to install. Look for “Try this” on a page for experiments to start with.</p>
+        <p>Some demos download a neural network when you ask for it. Your browser usually keeps the files, so the second visit is faster.</p>
+    </header>
 
     <section class="search-filter-section">
         <div class="search-container">
-            <span class="search-icon">&#128269;</span>
-            <input type="text" class="search-input" id="searchInput" placeholder="Search demos by title or description...">
+            <span class="search-icon" aria-hidden="true">&#128269;</span>
+            <input type="search" class="search-input" id="searchInput" aria-label="Search the demos" placeholder="Search: BERT, chatbot, Lecture 15…" autocomplete="off">
         </div>
 
         <div class="filter-status">
-            <span class="filter-status-text" id="filterStatusText"></span>
-            <button class="clear-filters-btn" id="clearFiltersBtn">Clear Filters</button>
+            <span class="filter-status-text" id="filterStatusText" role="status"></span>
+            <button type="button" class="clear-filters-btn" id="clearFiltersBtn">Clear search</button>
         </div>
     </section>
 
     <section class="container" id="demos">
         <div class="demo-grid" id="demoGrid">
-            <!-- Lecture 2: ELIZA & Chatbot Evolution -->
-            <div class="demo-card">
-                <h3 class="demo-title">ELIZA Chatbot</h3>
-                <p class="demo-description">Experience the historic ELIZA chatbot from 1966. Explore pattern matching, rule-based responses, and the foundations of conversational AI.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">ELIZA</h2>
+                <p class="demo-description">Talk to the 1966 chatbot that plays a therapist, and see every rule behind each reply. Edit the rules, or load your own from Assignment 1.</p>
+                <p class="demo-download"><strong>Download:</strong> none.</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
+                    <span class="lecture-links-title">Goes with</span>
                     <a href="../slides/week1/lecture2.html">Lecture 2</a>
                     <a href="../slides/week1/lecture3.html">Lecture 3</a>
+                </div>
+                <a href="eliza/" class="demo-link">Open demo<span class="visually-hidden">: ELIZA</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Chatbot evolution</h2>
+                <p class="demo-description">Send one message to five chatbots: ELIZA (1966), PARRY (1972), A.L.I.C.E. (1995), BlenderBot (2020) and SmolLM2 (2024). Then open a reply to see how each one came up with it.</p>
+                <p class="demo-download"><strong>Download:</strong> The first three need no download. BlenderBot is 118 MB; SmolLM2 is 118 MB on a GPU or 137 MB on a CPU.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
                     <a href="../slides/week1/lecture4.html">Lecture 4</a>
                 </div>
-                <a href="eliza/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="chatbot-evolution/" class="demo-link">Open demo<span class="visually-hidden">: Chatbot evolution</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
-            <div class="demo-card">
-                <h3 class="demo-title">Chatbot Evolution Timeline</h3>
-                <p class="demo-description">Journey through 60 years of chatbot history from ELIZA (1966) to GPT. Chat with implementations from each era.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">Tokenization explorer</h2>
+                <p class="demo-description">See how the real tokenizers of GPT-2, BERT and T5 cut up any text, and add GPT-4o or Qwen3. Compare the cost of different languages, train BPE one merge at a time, and search the vocabularies.</p>
+                <p class="demo-download"><strong>Download:</strong> The first three tokenizers (5 MB) load with the page. GPT-4o and Qwen3 are 9 to 10 MB each.</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week1/lecture2.html">Lecture 2</a>
-                    <a href="../slides/week1/lecture3.html">Lecture 3</a>
-                    <a href="../slides/week1/lecture4.html">Lecture 4</a>
-                </div>
-                <a href="chatbot-evolution/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 6: Tokenization -->
-            <div class="demo-card">
-                <h3 class="demo-title">Text Tokenization</h3>
-                <p class="demo-description">Visualize how text is broken down into tokens. Compare different tokenization strategies and understand their impact on language models.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
+                    <span class="lecture-links-title">Goes with</span>
                     <a href="../slides/week2/lecture6.html">Lecture 6</a>
                 </div>
-                <a href="tokenization/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="tokenization/" class="demo-link">Open demo<span class="visually-hidden">: Tokenization explorer</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
-            <!-- Lecture 8: POS Tagging, Sentiment -->
-            <div class="demo-card">
-                <h3 class="demo-title">POS Tagging & Parsing</h3>
-                <p class="demo-description">Analyze sentence structure with Part-of-Speech tagging and dependency parsing. Visualize parse trees and grammatical relationships.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">Part-of-speech tagging and parsing</h2>
+                <p class="demo-description">Tag a sentence with hand-written rules and with a neural network, and see where they disagree. Also draws how the words of a sentence depend on each other, and finds names.</p>
+                <p class="demo-download"><strong>Download:</strong> The rules need no download. The neural tagger and parser is 30 MB; the neural name finder is 66 MB.</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week2/lecture8.html">Lecture 8</a>
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week3/lecture8.html">Lecture 8</a>
                 </div>
-                <a href="pos-tagging/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="pos-tagging/" class="demo-link">Open demo<span class="visually-hidden">: Part-of-speech tagging and parsing</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
-            <div class="demo-card">
-                <h3 class="demo-title">Sentiment Analysis Dashboard</h3>
-                <p class="demo-description">Analyze sentiment in movie reviews using multiple models. Explore the IMDB dataset and visualize prediction confidence and feature contributions.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">Sentiment analysis</h2>
+                <p class="demo-description">Score the same sentence with two word lists (AFINN and VADER), Naive Bayes and a neural network, and see which words decided it. Then grade all four on movie reviews and on tricky sentences.</p>
+                <p class="demo-download"><strong>Download:</strong> The first three methods need no download. The neural network (DistilBERT) is about 70 MB.</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week2/lecture8.html">Lecture 8</a>
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week3/lecture8.html">Lecture 8</a>
                 </div>
-                <a href="sentiment/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="sentiment/" class="demo-link">Open demo<span class="visually-hidden">: Sentiment analysis</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
-            <!-- Lecture 9: Embeddings Comparison, Topic Modeling -->
-            <div class="demo-card">
-                <h3 class="demo-title">Embeddings Comparison Lab</h3>
-                <p class="demo-description">Benchmark multiple embedding models on similarity, analogy, and categorization tasks. Compare speed vs quality trade-offs.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">Topic modeling studio</h2>
+                <p class="demo-description">Find the themes in 3,000 Wikipedia articles with LSA, LDA and BERTopic. Watch topics form, look inside an article, and change the settings to see what they do.</p>
+                <p class="demo-download"><strong>Download:</strong> The built-in collections need no model. BERTopic on your own text needs one of 23 MB (CPU) or 45 MB (GPU).</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week3/lecture9.html">Lecture 9</a>
-                    <a href="../slides/week3/lecture11.html">Lecture 11</a>
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week3/lecture10.html">Lecture 10</a>
+                </div>
+                <a href="topic-modeling/" class="demo-link">Open demo<span class="visually-hidden">: Topic modeling studio</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Word analogy explorer</h2>
+                <p class="demo-description">Solve analogies such as man : king :: woman : ? with real GloVe and Word2Vec vectors. Find out when the arithmetic works, when it fails, and which stereotypes the vectors picked up.</p>
+                <p class="demo-download"><strong>Download:</strong> GloVe (9 MB) loads with the page. Word2Vec is another 9 MB.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week4/lecture11.html">Lecture 11</a>
+                </div>
+                <a href="analogies/" class="demo-link">Open demo<span class="visually-hidden">: Word analogy explorer</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Text embeddings explorer</h2>
+                <p class="demo-description">Maps of sentence embeddings in 2D and 3D. Switch between PCA, t-SNE and UMAP, measure what each map gets wrong, group the texts into clusters, and add your own text.</p>
+                <p class="demo-download"><strong>Download:</strong> The built-in collections need no model. Your own text needs one of 23 MB (CPU) or 46 MB (GPU).</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week4/lecture11.html">Lecture 11</a>
+                    <a href="../slides/week4/lecture13.html">Lecture 13</a>
+                </div>
+                <a href="embeddings/" class="demo-link">Open demo<span class="visually-hidden">: Text embeddings explorer</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Four kinds of embeddings, side by side</h2>
+                <p class="demo-description">Which of two sentences is closer in meaning to a third? Compare word counts (TF-IDF), GloVe, BERT and MiniLM on tricky examples, on words with several meanings, and against the ratings of people.</p>
+                <p class="demo-download"><strong>Download:</strong> The examples need no download. New sentences need GloVe (9 MB), MiniLM (23 to 46 MB) and BERT (97 MB), each on request.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week4/lecture11.html">Lecture 11</a>
                     <a href="../slides/week4/lecture12.html">Lecture 12</a>
+                    <a href="../slides/week4/lecture14.html">Lecture 14</a>
                 </div>
-                <a href="embeddings-comparison/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="embeddings-comparison/" class="demo-link">Open demo<span class="visually-hidden">: Four kinds of embeddings, side by side</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
-            <div class="demo-card">
-                <h3 class="demo-title">Topic Modeling Studio</h3>
-                <p class="demo-description">Discover hidden topics in documents using Latent Dirichlet Allocation (LDA). Explore 3000 Wikipedia articles and visualize topic distributions.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">Semantic search</h2>
+                <p class="demo-description">Search 3,000 Wikipedia articles by keyword (BM25), by meaning, and with a hybrid of the two. See why each result scored as it did, and measure which engine is better on which kind of query.</p>
+                <p class="demo-download"><strong>Download:</strong> The examples need no model. Your own query needs one of 23 MB (CPU) or 46 MB (GPU).</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week3/lecture9.html">Lecture 9</a>
-                </div>
-                <a href="topic-modeling/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 11: Word Analogies, Word Embeddings -->
-            <div class="demo-card">
-                <h3 class="demo-title">Word Analogies Explorer</h3>
-                <p class="demo-description">Solve word analogies using vector arithmetic. Explore relationships like "king - man + woman = queen" in embedding space.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week3/lecture11.html">Lecture 11</a>
-                </div>
-                <a href="analogies/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <div class="demo-card">
-                <h3 class="demo-title">Word Embeddings Explorer</h3>
-                <p class="demo-description">Interactive 3D visualization of word embeddings. Explore semantic relationships and discover how words cluster in vector space.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week3/lecture11.html">Lecture 11</a>
-                </div>
-                <a href="embeddings/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 12: Semantic Search -->
-            <div class="demo-card">
-                <h3 class="demo-title">Semantic Search Engine</h3>
-                <p class="demo-description">Compare semantic, keyword (BM25), and hybrid search methods on the same corpus. See how embeddings improve search relevance.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
+                    <span class="lecture-links-title">Goes with</span>
                     <a href="../slides/week4/lecture12.html">Lecture 12</a>
-                    <a href="../slides/week9/lecture24.html">Lecture 24</a>
-                </div>
-                <a href="semantic-search/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 15: Attention -->
-            <div class="demo-card">
-                <h3 class="demo-title">Attention Mechanism</h3>
-                <p class="demo-description">Visualize how attention mechanisms work. See how models learn to focus on relevant parts of the input sequence.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week5/lecture15.html">Lecture 15</a>
-                    <a href="../slides/week5/lecture16.html">Lecture 16</a>
-                </div>
-                <a href="attention/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 16: Transformer -->
-            <div class="demo-card">
-                <h3 class="demo-title">Transformer Architecture</h3>
-                <p class="demo-description">Step through the transformer architecture layer by layer. Understand encoder-decoder interactions and multi-head attention.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week5/lecture15.html">Lecture 15</a>
-                    <a href="../slides/week5/lecture16.html">Lecture 16</a>
                     <a href="../slides/week5/lecture17.html">Lecture 17</a>
                 </div>
-                <a href="transformer/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="semantic-search/" class="demo-link">Open demo<span class="visually-hidden">: Semantic search</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
-            <!-- Lecture 18: BERT -->
-            <div class="demo-card">
-                <h3 class="demo-title">BERT Masked Language Modeling</h3>
-                <p class="demo-description">Experiment with BERT's masked language modeling. See how BERT predicts masked words using bidirectional context.</p>
+            <article class="demo-card">
+                <h2 class="demo-title">Inside a transformer</h2>
+                <p class="demo-description">Follow one sentence through GPT-2 step by step: tokens, embeddings, attention, feed-forward network, all 12 blocks, and the next-token prediction. Then switch parts off and see what breaks.</p>
+                <p class="demo-download"><strong>Download:</strong> Needs GPT-2 (133 MB).</p>
                 <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week5/lecture15.html">Lecture 15</a>
+                </div>
+                <a href="transformer/" class="demo-link">Open demo<span class="visually-hidden">: Inside a transformer</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Attention, up close</h2>
+                <p class="demo-description">Work out attention by hand on four words. Then look at every head in MiniLM, BERT and GPT-2, find heads with particular jobs, and test whether attention explains a prediction.</p>
+                <p class="demo-download"><strong>Download:</strong> The stored sentences need no model. Your own sentence needs one: MiniLM 24 MB, BERT 97 MB, GPT-2 129 MB.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week5/lecture15.html">Lecture 15</a>
+                    <a href="../slides/week6/lecture18.html">Lecture 18</a>
+                </div>
+                <a href="attention/" class="demo-link">Open demo<span class="visually-hidden">: Attention, up close</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">LLM geometry</h2>
+                <p class="external-note">On a separate site: context-lab.com</p>
+                <p class="demo-description">Three views of a transformer: every operation of a real language model as a clickable diagram; a tiny model whose word vectors are points on a sphere, with weights you can edit; and a model you train in your browser on a vocabulary of a few hundred words.</p>
+                <p class="demo-download"><strong>Download:</strong> The diagrams and the tiny models need no large download. Chatting with a real model does: 136 MB for the smallest.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week5/lecture15.html">Lecture 15</a>
+                </div>
+                <a href="https://context-lab.com/llm-geometry/" class="demo-link" target="_blank" rel="noopener">Open demo<span class="visually-hidden">: LLM geometry (opens in a new tab)</span> <span aria-hidden="true">&#8599;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">GPT playground</h2>
+                <p class="demo-description">See how a language model picks its next token, and how temperature, top-k and top-p change the odds. Then write one token at a time, teach by example, and compare a model before and after instruction tuning.</p>
+                <p class="demo-download"><strong>Download:</strong> The first activity needs no download. The others need SmolLM2 (120 MB); GPT-2 is another 130 MB.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week5/lecture15.html">Lecture 15</a>
+                    <a href="../slides/week5/lecture16.html">Lecture 16</a>
+                </div>
+                <a href="gpt-playground/" class="demo-link">Open demo<span class="visually-hidden">: GPT playground</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Retrieval augmented generation (RAG)</h2>
+                <p class="demo-description">Follow a question through all five steps: query, embed, retrieve, augment, generate. Uses the handbook of an invented makerspace, 60 Wikipedia articles, or your own text, with experiments that show how it goes wrong.</p>
+                <p class="demo-download"><strong>Download:</strong> Built-in questions need no download up to the prompt. Your own questions need a 23 MB model. Answers need a 95 MB model on the CPU, or a better one of 570 MB on the GPU.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
+                    <a href="../slides/week5/lecture17.html">Lecture 17</a>
+                </div>
+                <a href="rag/" class="demo-link">Open demo<span class="visually-hidden">: Retrieval augmented generation (RAG)</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
+
+            <article class="demo-card">
+                <h2 class="demo-title">Fill in the blank with BERT</h2>
+                <p class="demo-description">Hide words in a sentence and see what BERT guesses. Compare left and right context, fill several blanks, turn a masked model into a text diffusion model, and look at jobs and pronouns.</p>
+                <p class="demo-download"><strong>Download:</strong> Needs BERT (97 MB). ModernBERT is 142 MB.</p>
+                <div class="lecture-links">
+                    <span class="lecture-links-title">Goes with</span>
                     <a href="../slides/week6/lecture18.html">Lecture 18</a>
                     <a href="../slides/week6/lecture19.html">Lecture 19</a>
-                </div>
-                <a href="bert-mlm/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 21: GPT -->
-            <div class="demo-card">
-                <h3 class="demo-title">GPT Playground</h3>
-                <p class="demo-description">Experiment with a mini GPT model. Adjust parameters, see predictions, and understand autoregressive text generation.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
                     <a href="../slides/week7/lecture21.html">Lecture 21</a>
-                    <a href="../slides/week7/lecture22.html">Lecture 22</a>
-                    <a href="../slides/week7/lecture23.html">Lecture 23</a>
                 </div>
-                <a href="gpt-playground/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
-
-            <!-- Lecture 24: RAG -->
-            <div class="demo-card">
-                <h3 class="demo-title">RAG System Demo</h3>
-                <p class="demo-description">Build a retrieval-augmented generation system. Query a corpus of 2000 Wikipedia articles and see how context enhances responses.</p>
-                <div class="lecture-links">
-                    <div class="lecture-links-title">Related Lectures</div>
-                    <a href="../slides/week9/lecture24.html">Lecture 24</a>
-                </div>
-                <a href="rag/" class="demo-link">Launch Demo &#8594;</a>
-            </div>
+                <a href="bert-mlm/" class="demo-link">Open demo<span class="visually-hidden">: Fill in the blank with BERT</span> <span aria-hidden="true">&#8594;</span></a>
+            </article>
 
             <div class="no-results" id="noResults">
-                <h3>No demos found</h3>
-                <p>Try adjusting your search terms or clearing the filters.</p>
+                <h2>No demos found</h2>
+                <p>Try another word, or clear the search.</p>
             </div>
         </div>
     </section>
 
     <footer>
         <div class="footer-content">
-            <p style="color: var(--text-secondary);">
-                &copy; 2026 <a href="https://www.context-lab.com" target="_blank" style="color: var(--primary-color);">Contextual Dynamics Lab</a>
+            <p>
+                &copy; 2027 <a href="https://www.context-lab.com" target="_blank" rel="noopener">Contextual Dynamics Lab</a>
             </p>
-            <p style="color: var(--text-secondary);">
+            <p>
                 PSYC 51.17: Models of Language and Communication
             </p>
         </div>
@@ -660,12 +654,8 @@
             let visibleCount = 0;
 
             demoCards.forEach(card => {
-                const title = card.querySelector('.demo-title').textContent.toLowerCase();
-                const description = card.querySelector('.demo-description').textContent.toLowerCase();
-
-                const matchesSearch = !searchLower ||
-                    title.includes(searchLower) ||
-                    description.includes(searchLower);
+                const text = card.textContent.toLowerCase().replace(/\s+/g, ' ');
+                const matchesSearch = !searchLower || text.includes(searchLower);
 
                 if (matchesSearch) {
                     card.classList.remove('hidden');
@@ -694,6 +684,7 @@
             searchInput.value = '';
             searchTerm = '';
             filterDemos();
+            searchInput.focus();
         }
 
         searchInput.addEventListener('input', (e) => {
@@ -702,37 +693,6 @@
         });
 
         clearFiltersBtn.addEventListener('click', clearFilters);
-
-        // Animation
-        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -100px 0px' };
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry, index) => {
-                if (entry.isIntersecting) {
-                    setTimeout(() => {
-                        entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
-                    }, index * 50);
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.demo-card').forEach(card => {
-            card.style.opacity = '0';
-            observer.observe(card);
-        });
-
-        // Make entire demo card clickable
-        document.querySelectorAll('.demo-card').forEach(card => {
-            card.addEventListener('click', (e) => {
-                // Don't navigate if clicking on a link inside the card
-                if (e.target.tagName === 'A') return;
-
-                const link = card.querySelector('.demo-link');
-                if (link) {
-                    window.location.href = link.href;
-                }
-            });
-        });
     </script>
 </body>
 </html>

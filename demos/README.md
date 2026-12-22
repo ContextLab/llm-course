@@ -1,386 +1,91 @@
-# LLM Interactive Demos
+# Interactive demos
 
-Welcome to the interactive demonstrations for the **Models of Language and Communication** course! This collection of web-based demos provides hands-on exploration of core concepts in natural language processing and large language models.
+Fifteen demos for PSYC 51.17, Models of Language and Communication. They run in the browser: there is no server program and no build step. The gallery is at https://contextlab.github.io/llm-course/demos/.
 
-## Overview
+## The demos
 
-These interactive demos complement the course lectures and assignments, allowing you to visualize and experiment with key concepts in modern NLP and language models. Each demo is self-contained and can run directly in your web browser.
+| Folder | Demo | Lectures | Downloads on request |
+|-|-|-|-|
+| [eliza](eliza/) | ELIZA: chat, trace of each reply, rule editor | 2, 3 | none |
+| [chatbot-evolution](chatbot-evolution/) | Five chatbots, from ELIZA (1966) to SmolLM2 (2024) | 4 | 118 MB, 118 to 137 MB |
+| [tokenization](tokenization/) | Tokenizers of GPT-2, BERT, T5, GPT-4o, and Qwen3; how BPE learns | 6 | 9 to 10 MB each for GPT-4o and Qwen3 |
+| [pos-tagging](pos-tagging/) | Part-of-speech tags, sentence structure, and names | 8 | 30 MB, 66 MB |
+| [sentiment](sentiment/) | AFINN, VADER, Naive Bayes, and DistilBERT compared | 8 | about 70 MB |
+| [topic-modeling](topic-modeling/) | LSA, LDA, and BERTopic on 3,000 Wikipedia articles | 10 | 23 to 45 MB |
+| [analogies](analogies/) | Word analogies with GloVe and Word2Vec | 11 | 9 MB for Word2Vec |
+| [embeddings](embeddings/) | Maps of sentence embeddings: PCA, t-SNE, UMAP | 11, 13 | 23 to 46 MB |
+| [embeddings-comparison](embeddings-comparison/) | TF-IDF, GloVe, BERT, and MiniLM compared | 11, 12, 14 | 9 MB, 23 to 46 MB, 97 MB |
+| [semantic-search](semantic-search/) | Keyword, meaning-based, and hybrid search | 12, 17 | 23 to 46 MB |
+| [transformer](transformer/) | One sentence through GPT-2, step by step | 15 | 133 MB (needed) |
+| [attention](attention/) | Attention by hand, and the heads of three models | 15, 18 | 24 to 129 MB |
+| [gpt-playground](gpt-playground/) | Sampling, few-shot prompts, instruction tuning, perplexity | 15, 16 | 120 to 130 MB per model |
+| [rag](rag/) | Retrieval augmented generation | 17 | 23 MB, 95 MB, 570 MB |
+| [bert-mlm](bert-mlm/) | Masked language modeling with BERT and ModernBERT | 18, 19, 21 | 97 MB (needed), 142 MB |
 
-## Quick Start
+The gallery also links to [LLM geometry](https://context-lab.com/llm-geometry/) (Lecture 15), which has its own [repository](https://github.com/ContextLab/llm-geometry).
 
-### View Demos Locally
+Most folders have a README with details: what is computed, known limits, and sources.
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/ContextLab/llm-course.git
-   cd llm-course/demos
-   ```
-
-2. Start a local web server:
-   ```bash
-   # Using Python 3
-   python -m http.server 8000
-
-   # Or using Node.js
-   npx http-server -p 8000
-   ```
-
-3. Open your browser and navigate to:
-   ```
-   http://localhost:8000
-   ```
-
-### GitHub Pages Deployment
-
-The demos are automatically deployed to GitHub Pages when changes are pushed to the main branch. Visit the live demos at:
-```
-https://contextlab.github.io/llm-course/demos/
-```
-
-## Demo Catalog
-
-### Available Demos
-
-| Demo | Title | Topics | Status |
-|------|-------|--------|--------|
-| 01 | [ELIZA Chatbot](01-eliza/) | Pattern matching, Rule-based systems | ✅ Available |
-| 02 | [Chatbot Evolution Timeline](02-chatbot-evolution/) | ELIZA, PARRY, ALICE, Seq2Seq, GPT | ✅ Available |
-| 03 | [Text Tokenization](03-tokenization/) | BPE, WordPiece, Tokenization strategies | ✅ Available |
-| 04 | [Word Embeddings Explorer](04-embeddings/) | Word2Vec, 3D visualization, Semantic space | ✅ Available |
-| 05 | [Attention Mechanism](05-attention/) | Self-attention, Query-Key-Value, Attention weights | ✅ Available |
-| 06 | [Transformer Architecture](06-transformer/) | Encoder-decoder, Multi-head attention | ✅ Available |
-| 07 | [GPT Playground](07-gpt-playground/) | Autoregressive generation, GPT architecture | ✅ Available |
-| 08 | [RAG System Demo](08-rag/) | Retrieval-augmented generation, Wikipedia corpus | ✅ Available |
-| 09 | [Topic Modeling Studio](09-topic-modeling/) | LDA, Unsupervised learning, Wikipedia articles | ✅ Available |
-| 10 | [Sentiment Analysis Dashboard](10-sentiment/) | Sentiment classification, IMDB dataset, Feature visualization | ✅ Available |
-| 11 | [POS Tagging & Parsing](11-pos-tagging/) | Part-of-speech tagging, Dependency parsing, Syntax trees | ✅ Available |
-| 12 | [Word Analogies Explorer](12-analogies/) | Vector arithmetic, Word2Vec, Semantic relationships | ✅ Available |
-| 13 | [Semantic Search Engine](13-semantic-search/) | BM25, Embeddings, Hybrid search | ✅ Available |
-| 14 | [BERT Masked Language Modeling](14-bert-mlm/) | BERT, MLM, Bidirectional context | ✅ Available |
-| 15 | [Embeddings Comparison Lab](15-embeddings-comparison/) | Benchmarking, Model comparison, Quality vs speed | ✅ Available |
-
-## Architecture
-
-### Directory Structure
-
-```
-demos/
-├── index.html              # Main landing page
-├── README.md              # This file
-├── shared/                # Shared resources
-│   ├── css/
-│   │   └── demo-styles.css        # Common styles
-│   └── js/
-│       └── visualization-utils.js # Utility functions
-├── 01-eliza/              # Individual demo directories
-├── 02-chatbot-evolution/
-├── 03-tokenization/
-├── 04-embeddings/
-└── ...
-```
-
-### Shared Resources
-
-#### CSS (`shared/css/demo-styles.css`)
-
-The shared stylesheet provides:
-- **Theme System**: Dark/light mode with CSS variables
-- **Component Library**: Buttons, cards, forms, alerts
-- **Layout Utilities**: Grid, flexbox helpers
-- **Typography**: Consistent text styles
-- **Visualization Components**: Canvas, legend, charts
-- **Responsive Design**: Mobile-first approach
-
-Usage in your demo:
-```html
-<link rel="stylesheet" href="../shared/css/demo-styles.css">
-```
-
-#### JavaScript (`shared/js/visualization-utils.js`)
-
-Utility modules include:
-- **ThemeManager**: Theme switching and persistence
-- **CanvasUtils**: Canvas setup, drawing helpers
-- **ColorUtils**: Color interpolation, palette generation
-- **AnimationUtils**: Easing functions, spring animations
-- **MatrixUtils**: Matrix operations, softmax, normalization
-- **TextUtils**: Tokenization, text processing
-- **DOMUtils**: Element creation, debounce, throttle
-
-Usage in your demo:
-```html
-<script src="../shared/js/visualization-utils.js"></script>
-<script>
-  // Initialize theme
-  ThemeManager.init();
-
-  // Create animated visualization
-  AnimationUtils.animate({
-    from: 0,
-    to: 100,
-    duration: 1000,
-    easing: 'easeInOutQuad',
-    onUpdate: (value) => {
-      console.log('Current value:', value);
-    }
-  });
-</script>
-```
-
-## Creating a New Demo
-
-### Step 1: Create Demo Directory
+## Run them on your computer
 
 ```bash
-mkdir demos/XX-demo-name
-cd demos/XX-demo-name
+git clone https://github.com/ContextLab/llm-course.git
+cd llm-course
+python3 -m http.server 8000
 ```
 
-### Step 2: Create HTML Structure
+Then open http://localhost:8000/demos/. Opening the HTML files directly (`file://`) does not work. An internet connection is needed for the neural models, which come from Hugging Face, and for libraries from jsDelivr.
 
-Create `index.html`:
+A recent version of Chrome, Edge, Firefox, or Safari is enough. Models use the graphics card where the browser offers WebGPU with 16-bit numbers, and the CPU otherwise. Add `?device=wasm` to the address of a demo to use the CPU.
 
-```html
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Demo Title</title>
+## Link to a place in a demo
 
-    <!-- Shared CSS -->
-    <link rel="stylesheet" href="../shared/css/demo-styles.css">
+| Demo | Add to the address |
+|-|-|
+| eliza | `?tab=breakdown&say=I+am+sad`; tabs `chat`, `breakdown`, `editor` |
+| chatbot-evolution | `?bot=parry&tab=breakdown&say=Do+you+like+horses%3F`, or `?ask=Hello` for all five |
+| tokenization | `#compare`, `#cost`, `#bpe`, `#vocabulary`; `?text=...` |
+| pos-tagging | `?text=I+saw+her+duck&view=structure`; views `tags`, `structure`, `entities` |
+| embeddings | `?data=noise&method=tsne&dims=2&perplexity=2` |
+| embeddings-comparison | `#closer`, `#word`, `#people`, `#choose` |
+| transformer | `#tokens`, `#embeddings`, `#attention`, `#heads`, `#feedforward`, `#blocks`, `#prediction`, `#break` |
+| attention | `#arithmetic`, `#heads`, `#compare`, `#jobs`, `#caution` |
+| gpt-playground | `#choose`, `#write`, `#tries`, `#examples`, `#compare`, `#surprise` |
+| bert-mlm | `#hide`, `#sides`, `#swap`, `#several`, `#steps`, `#jobs`, `#models` |
 
-    <!-- Demo-specific CSS -->
-    <style>
-        /* Your custom styles */
-    </style>
-</head>
-<body>
-    <div class="demo-container">
-        <header class="demo-header">
-            <h1 class="demo-title">Your Demo Title</h1>
-            <p class="demo-description">Brief description of your demo</p>
-        </header>
+## Test them
 
-        <section class="demo-section">
-            <!-- Your demo content -->
-        </section>
-    </div>
+From the top folder of the repository, with Node.js:
 
-    <!-- Shared utilities -->
-    <script src="../shared/js/visualization-utils.js"></script>
-
-    <!-- Demo-specific JavaScript -->
-    <script>
-        // Initialize theme
-        ThemeManager.init();
-
-        // Your demo code
-    </script>
-</body>
-</html>
+```bash
+npm install
+git submodule update --init assignments/eliza-llm-course   # the ELIZA test reads the assignment's rules
+npm run test:tokenization                                  # one demo
+npm test                                                   # all of them
 ```
 
-### Step 3: Add to Landing Page
+`package.json` lists the test names. The tests run the demos' own code, and several run the real model files, which are downloaded the first time.
 
-Edit `demos/index.html` and add a demo card:
+## Change one, or add one
 
-```html
-<div class="demo-card">
-    <span class="demo-number">Demo XX</span>
-    <h3 class="demo-title">Your Demo Title</h3>
-    <p class="demo-description">Description of what the demo does.</p>
-    <div class="demo-tags">
-        <span class="tag">Tag1</span>
-        <span class="tag">Tag2</span>
-    </div>
-    <div class="demo-status">
-        <span class="status-dot"></span>
-        <span>Available</span>
-    </div>
-    <a href="XX-demo-name/" class="demo-link">Launch Demo →</a>
-</div>
-```
+Each demo is a folder with `index.html`, `css/`, and `js/`; most have `data/`. Edit the files and reload the page. For a new demo, add a folder, a card in `index.html`, a row in the table above, and a test in `tests/` with a line in `package.json`. [AGENTS.md](AGENTS.md) lists the shared files and which demos use files of others.
 
-### Step 4: Create Demo README
+Pushing to `main` publishes the demos (`.github/workflows/deploy-demos.yml`).
 
-Create `XX-demo-name/README.md`:
+## Licenses
 
-```markdown
-# Demo XX: Your Demo Title
+The code in this repository is under the [MIT License](../LICENSE). Some of the data and code that come with the demos have their own terms:
 
-## Overview
-Brief description of the demo.
+| What | Where | License |
+|-|-|-|
+| A.L.I.C.E. rules | `chatbot-evolution/data/`, `chatbot-evolution/alice-aiml-original/` | GNU General Public License |
+| Wikipedia text | `topic-modeling/data/` (also used by semantic-search), `embeddings/data/`, `rag/data/`, `pos-tagging/data/` | [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Texts from the DBpedia classification dataset | `embeddings/data/things.json` | CC BY-SA 3.0 |
+| Sentence pairs from SICK | `embeddings-comparison/data/` | [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/) (noncommercial) |
+| AFINN and VADER word lists | `sentiment/data/` | Apache 2.0 and MIT; see [LICENSES.txt](sentiment/data/LICENSES.txt) |
+| Movie reviews written by IMDB users (Large Movie Review Dataset) | `sentiment/data/` | no license recorded; source in [LICENSES.txt](sentiment/data/LICENSES.txt) |
+| GloVe vectors | `analogies/data/` | Public Domain Dedication and License (PDDL) |
+| Word2Vec vectors (Google News) | `analogies/data/` | none found in the gensim-data catalog |
+| umap-js | `topic-modeling/js/vendor/` | Apache 2.0 |
 
-## Learning Objectives
-- Objective 1
-- Objective 2
-
-## How to Use
-1. Step 1
-2. Step 2
-
-## Technical Details
-Implementation details, algorithms used, etc.
-
-## References
-- Link to relevant papers
-- Link to course materials
-```
-
-## Design Guidelines
-
-### Visual Design
-
-- **Color Scheme**: Use CSS variables from `demo-styles.css`
-- **Typography**: System fonts for performance
-- **Spacing**: Use spacing variables (`--spacing-*`)
-- **Responsive**: Mobile-first, test on different screen sizes
-
-### User Experience
-
-- **Progressive Disclosure**: Show simple options first
-- **Immediate Feedback**: Respond to user actions quickly
-- **Error Handling**: Provide clear error messages
-- **Loading States**: Show spinners during processing
-- **Accessibility**: Use semantic HTML, ARIA labels
-
-### Performance
-
-- **Lazy Loading**: Load resources only when needed
-- **Debouncing**: Debounce expensive operations
-- **Canvas**: Use `CanvasUtils.createCanvas()` for retina displays
-- **Animations**: Use `requestAnimationFrame` for smooth animations
-
-## Testing
-
-### Local Testing
-
-1. **Visual Testing**: Check in Chrome, Firefox, Safari
-2. **Responsive Testing**: Test mobile, tablet, desktop
-3. **Theme Testing**: Verify dark/light mode
-4. **Performance Testing**: Check loading time and interactions
-
-### Cross-Browser Compatibility
-
-The demos are designed to work in modern browsers:
-- Chrome/Edge 90+
-- Firefox 88+
-- Safari 14+
-
-### Accessibility
-
-- Use semantic HTML elements
-- Provide alt text for images
-- Ensure keyboard navigation works
-- Test with screen readers
-
-## Deployment
-
-### Automatic Deployment
-
-Demos are automatically deployed via GitHub Actions when changes are pushed to the `main` branch:
-
-1. Workflow: `.github/workflows/deploy-demos.yml`
-2. Trigger: Push to `main` with changes in `demos/`
-3. Target: GitHub Pages
-
-### Manual Deployment
-
-To manually trigger deployment:
-
-1. Go to GitHub repository
-2. Navigate to "Actions" tab
-3. Select "Deploy Demos to GitHub Pages"
-4. Click "Run workflow"
-
-### Enabling GitHub Pages
-
-First-time setup:
-
-1. Go to repository Settings
-2. Navigate to Pages section
-3. Under "Build and deployment":
-   - Source: GitHub Actions
-4. Save changes
-
-## Troubleshooting
-
-### Common Issues
-
-**Demo not loading**
-- Check browser console for errors
-- Verify file paths are correct (use relative paths)
-- Ensure local server is running
-
-**Styles not applying**
-- Clear browser cache
-- Check CSS link path
-- Verify CSS variables are defined
-
-**JavaScript errors**
-- Check that `visualization-utils.js` is loaded
-- Verify function names match exported utilities
-- Check for typos in variable names
-
-**GitHub Pages 404**
-- Verify file paths use correct case (case-sensitive)
-- Check that `.nojekyll` file exists
-- Wait a few minutes after deployment
-
-## Resources
-
-### Documentation
-
-- [MDN Web Docs](https://developer.mozilla.org/)
-- [Canvas API](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API)
-- [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API)
-
-### Visualization Libraries
-
-While demos use vanilla JavaScript, you may find these libraries helpful:
-- [D3.js](https://d3js.org/) - Data visualization
-- [Three.js](https://threejs.org/) - 3D graphics
-- [Chart.js](https://www.chartjs.org/) - Simple charts
-- [Plotly.js](https://plotly.com/javascript/) - Interactive plots
-
-### Course Materials
-
-- [Course Repository](https://github.com/ContextLab/llm-course)
-- [Lecture Notes](../lectures/)
-- [Assignments](../assignments/)
-
-## Contributing
-
-We welcome contributions! To contribute a new demo:
-
-1. Fork the repository
-2. Create a new branch: `git checkout -b demo/your-demo-name`
-3. Create your demo following the guidelines above
-4. Test thoroughly
-5. Submit a pull request
-
-### Code Style
-
-- Use consistent indentation (2 spaces)
-- Add comments for complex logic
-- Follow existing naming conventions
-- Keep files organized and modular
-
-## License
-
-This project is part of the PSYC 51.17 course materials.
-
-## Contact
-
-For questions or issues:
-- Course: PSYC 51.17 - Models of Language and Communication
-- Instructor: [Course website](https://www.dartmouth.edu/~psyc50/)
-- Repository: [GitHub](https://github.com/ContextLab/llm-course)
-
----
-
-**Last Updated**: December 2025
-**Course**: Winter 2027
-**Copyright**: Jeremy R. Manning
+The neural models are not in this repository. Each has the license given on its Hugging Face page. LaMini-Flan-T5, in the RAG demo, is for noncommercial use only (CC BY-NC 4.0).

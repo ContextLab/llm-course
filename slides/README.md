@@ -8,23 +8,24 @@ This directory contains slides for the 27 lectures of the 10-week course. We nor
 
 ## Interactive Web Demos
 
-Explore concepts hands-on with our interactive web demos! Each demo runs directly in your browser and provides real-time visualization of the concepts covered in lectures.
+These demos run in your browser, in the order of the course. Some download a neural network when you ask for it; the demo gallery gives the sizes.
 
-1. **[ELIZA Chatbot](https://contextlab.github.io/llm-course/demos/eliza/)** - Experience the original pattern-matching chatbot
-2. **[Chatbot Evolution](https://contextlab.github.io/llm-course/demos/chatbot-evolution/)** - Journey from ELIZA to modern LLMs
-3. **[Tokenization Explorer](https://contextlab.github.io/llm-course/demos/tokenization/)** - Visualize BPE, WordPiece, and SentencePiece tokenization
-4. **[Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/)** - Interactive 3D exploration of word embeddings
-5. **[Attention Mechanism](https://contextlab.github.io/llm-course/demos/attention/)** - See how attention weights work in real-time
-6. **[Transformer Explorer](https://contextlab.github.io/llm-course/demos/transformer/)** - Step through transformer architecture layer by layer
-7. **[GPT Playground](https://contextlab.github.io/llm-course/demos/gpt-playground/)** - Experiment with autoregressive text generation
-8. **[RAG System Demo](https://contextlab.github.io/llm-course/demos/rag/)** - Explore Retrieval-Augmented Generation
-9. **[Topic Modeling](https://contextlab.github.io/llm-course/demos/topic-modeling/)** - Visualize LSA, LDA, and BERTopic
-10. **[Sentiment Analysis](https://contextlab.github.io/llm-course/demos/sentiment/)** - Classify text sentiment in real-time
-11. **[POS Tagging](https://contextlab.github.io/llm-course/demos/pos-tagging/)** - Interactive part-of-speech tagging
-12. **[Word Analogies](https://contextlab.github.io/llm-course/demos/analogies/)** - Explore semantic relationships in word embeddings
-13. **[Semantic Search](https://contextlab.github.io/llm-course/demos/semantic-search/)** - Search by meaning, not just keywords
-14. **[BERT Masked Language Model](https://contextlab.github.io/llm-course/demos/bert-mlm/)** - See how BERT predicts masked words
-15. **[Embeddings Comparison](https://contextlab.github.io/llm-course/demos/embeddings-comparison/)** - Compare Word2Vec, GloVe, and FastText
+1. **[ELIZA](https://contextlab.github.io/llm-course/demos/eliza/)** - Talk to the 1966 chatbot, see the rules behind each reply, and edit them
+2. **[Chatbot evolution](https://contextlab.github.io/llm-course/demos/chatbot-evolution/)** - Compare five chatbots, from ELIZA (1966) to SmolLM2 (2024)
+3. **[Tokenization explorer](https://contextlab.github.io/llm-course/demos/tokenization/)** - Compare the tokenizers of GPT-2, BERT, T5, GPT-4o, and Qwen3, and train BPE step by step
+4. **[Part-of-speech tagging and parsing](https://contextlab.github.io/llm-course/demos/pos-tagging/)** - Compare a rule-based tagger with a neural one, and see how words depend on each other
+5. **[Sentiment analysis](https://contextlab.github.io/llm-course/demos/sentiment/)** - Compare AFINN, VADER, Naive Bayes, and DistilBERT on the same sentence
+6. **[Topic modeling studio](https://contextlab.github.io/llm-course/demos/topic-modeling/)** - Find topics in 3,000 Wikipedia articles with LSA, LDA, and BERTopic
+7. **[Word analogy explorer](https://contextlab.github.io/llm-course/demos/analogies/)** - Solve analogies with GloVe and Word2Vec vectors, and see when they fail
+8. **[Text embeddings explorer](https://contextlab.github.io/llm-course/demos/embeddings/)** - Map sentence embeddings with PCA, t-SNE, and UMAP, and measure what each map gets wrong
+9. **[Four kinds of embeddings, side by side](https://contextlab.github.io/llm-course/demos/embeddings-comparison/)** - Compare TF-IDF, GloVe, BERT, and MiniLM on the same sentences
+10. **[Semantic search](https://contextlab.github.io/llm-course/demos/semantic-search/)** - Compare keyword, meaning-based, and hybrid search on 3,000 Wikipedia articles
+11. **[Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/)** - Follow one sentence through GPT-2 step by step
+12. **[Attention, up close](https://contextlab.github.io/llm-course/demos/attention/)** - Work out attention by hand, then look at every head in MiniLM, BERT, and GPT-2
+13. **[LLM geometry](https://context-lab.com/llm-geometry/)** - See every operation of a language model, and explore and train tiny transformers (on a separate site)
+14. **[GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/)** - See how a model picks its next token, and how temperature, top-k, and top-p change the odds
+15. **[Retrieval augmented generation (RAG)](https://contextlab.github.io/llm-course/demos/rag/)** - Follow a question through retrieval to an answer, using documents you can change
+16. **[Fill in the blank with BERT](https://contextlab.github.io/llm-course/demos/bert-mlm/)** - Hide words in a sentence and see what BERT guesses
 
 **Browse all demos:** [https://contextlab.github.io/llm-course/demos/](https://contextlab.github.io/llm-course/demos/)
 
@@ -49,7 +50,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Live demo of ELIZA in action
 - The ELIZA effect: why users anthropomorphize chatbots
 - Reading: [Weizenbaum (1966)](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf) - ELIZA: A Computer Program For Natural Language Communication
-- 🎮 **Try it:** [ELIZA Demo](https://contextlab.github.io/llm-course/demos/eliza/)
+- 🎮 **Try it:** [ELIZA](https://contextlab.github.io/llm-course/demos/eliza/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture2.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture2.html)
 
 ---
@@ -74,7 +75,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Colby et al. (1972)](https://www.sciencedirect.com/science/article/abs/pii/0004370272900495) - Turing-like indistinguishability tests for PARRY
 - Reading: [Chomsky (1956)](https://ieeexplore.ieee.org/abstract/document/1056813) - Three Models for the Description of Language
 - Reference: [ALICE/AIML Foundation](https://www.alicebot.org/) | [ELIZA-PARRY transcript (RFC 439)](https://datatracker.ietf.org/doc/html/rfc439)
-- 🎮 **Try it:** [ELIZA Demo](https://contextlab.github.io/llm-course/demos/eliza/) | [Chatbot Evolution](https://contextlab.github.io/llm-course/demos/chatbot-evolution/)
+- 🎮 **Try it:** [ELIZA](https://contextlab.github.io/llm-course/demos/eliza/) | [Chatbot evolution](https://contextlab.github.io/llm-course/demos/chatbot-evolution/)
 - **Assignment 1 Released:** [Building the ELIZA Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-1/) (Due: Jan 25, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture4.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture4.html)
 
@@ -102,7 +103,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Provilkov et al. (2019)](https://arxiv.org/abs/1910.13267) - BPE-Dropout
 - Reading: [Saffran et al. (1996)](https://www.science.org/doi/10.1126/science.274.5294.1926) - Statistical Learning by 8-Month-Old Infants
 - HuggingFace: [Chapter 2.4: Tokenizers](https://huggingface.co/learn/nlp-course/chapter2/4) | [Chapter 6: Tokenizers](https://huggingface.co/learn/nlp-course/chapter6)
-- 🎮 **Try it:** [Tokenization Explorer](https://contextlab.github.io/llm-course/demos/tokenization/)
+- 🎮 **Try it:** [Tokenization explorer](https://contextlab.github.io/llm-course/demos/tokenization/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html)
 
 **Thursday X-hour (Lecture 7):** Text Classification Workshop
@@ -119,7 +120,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Sentiment analysis: lexicon-based (AFINN, VADER, SentiWordNet) and neural; sarcasm and negation challenges
 - Reading: [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) - Assessing LSTMs on Syntax-Sensitive Dependencies
 - HuggingFace: [Chapter 7.2: Token Classification](https://huggingface.co/learn/nlp-course/chapter7/2)
-- 🎮 **Try it:** [POS Tagging](https://contextlab.github.io/llm-course/demos/pos-tagging/) | [Sentiment Analysis](https://contextlab.github.io/llm-course/demos/sentiment/)
+- 🎮 **Try it:** [Part-of-speech tagging and parsing](https://contextlab.github.io/llm-course/demos/pos-tagging/) | [Sentiment analysis](https://contextlab.github.io/llm-course/demos/sentiment/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture8.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture8.html)
 
 ---
@@ -144,7 +145,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Miller (1995)](https://dl.acm.org/doi/abs/10.1145/219717.219748) - WordNet: A Lexical Database for English
 - Reading: [Deerwester et al. (1990)](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9) - Indexing by Latent Semantic Analysis
 - Reading: [Blei et al. (2003)](https://www.jmlr.org/papers/volume3/blei03a/blei03a.pdf) - Latent Dirichlet Allocation
-- 🎮 **Try it:** [Topic Modeling](https://contextlab.github.io/llm-course/demos/topic-modeling/)
+- 🎮 **Try it:** [Topic modeling studio](https://contextlab.github.io/llm-course/demos/topic-modeling/)
 - **Assignment 3 Released:** [Wikipedia Embeddings](https://contextlab.github.io/llm-course/assignments/assignment-3/) (Due: Feb 10, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture10.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture10.html)
 
@@ -157,7 +158,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Mikolov et al. (2013)](https://arxiv.org/abs/1301.3781) - Word2Vec
 - Reading: [Pennington et al. (2014)](https://aclanthology.org/D14-1162/) - GloVe
 - Reading: [Bojanowski et al. (2017)](https://aclanthology.org/Q17-1010/) - FastText
-- 🎮 **Try it:** [Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/) | [Word Analogies](https://contextlab.github.io/llm-course/demos/analogies/)
+- 🎮 **Try it:** [Text embeddings explorer](https://contextlab.github.io/llm-course/demos/embeddings/) | [Word analogy explorer](https://contextlab.github.io/llm-course/demos/analogies/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture11.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture11.html)
 
 ---
@@ -176,7 +177,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Cer et al. (2018)](https://arxiv.org/abs/1803.11175) - Universal Sentence Encoder
 - Reading: [Vaswani et al. (2017)](https://arxiv.org/abs/1706.03762) - Attention is All You Need
 - Reading: [Devlin et al. (2019)](https://aclanthology.org/N19-1423/) - BERT: Pre-training of Deep Bidirectional Transformers
-- 🎮 **Try it:** [Semantic Search](https://contextlab.github.io/llm-course/demos/semantic-search/)
+- 🎮 **Try it:** [Semantic search](https://contextlab.github.io/llm-course/demos/semantic-search/)
 - **📝 Assignment 2 Due (Feb 1, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture12.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture12.html)
 
@@ -190,7 +191,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [McInnes & Healy (2018)](https://arxiv.org/abs/1802.03426) - UMAP
 - Reference: [HyperTools](https://github.com/ContextLab/hypertools) ([paper](https://www.jmlr.org/papers/v18/17-434.html))
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb)
-- 🎮 **Try it:** [Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/)
+- 🎮 **Try it:** [Text embeddings explorer](https://contextlab.github.io/llm-course/demos/embeddings/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture13.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture13.html)
 
 **Friday (Lecture 14):** Cognitive Models of Semantic Representation
@@ -205,7 +206,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Bender et al. (2021)](https://dl.acm.org/doi/10.1145/3442188.3445922) - On the Dangers of Stochastic Parrots
 - Reading: [Rozenblit & Keil (2002)](https://doi.org/10.1207/s15516709cog2605_1) - The Illusion of Explanatory Depth
 - Reading: [McGinn (1989)](https://www.jstor.org/stable/pdf/2254848.pdf) - Can We Solve the Mind-Body Problem?
-- 🎮 **Try it:** [Embeddings Comparison](https://contextlab.github.io/llm-course/demos/embeddings-comparison/)
+- 🎮 **Try it:** [Four kinds of embeddings, side by side](https://contextlab.github.io/llm-course/demos/embeddings-comparison/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture14.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture14.html)
 
 ---
@@ -219,7 +220,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Multi-head attention, causal masking, feed-forward networks
 - Stacking blocks, autoregressive generation, context length
 - Reference: [The Animated Transformer](https://prvnsmpth.github.io/animated-transformer/) | [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) | [nanoGPT](https://github.com/karpathy/nanoGPT)
-- 🎮 **Try it:** [Transformer Explorer](https://contextlab.github.io/llm-course/demos/transformer/)
+- 🎮 **Try it:** [Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/) | [LLM geometry](https://context-lab.com/llm-geometry/)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture15.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture15.html)
 
 **Wednesday (Lecture 16):** Training Transformers
@@ -246,7 +247,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Lewis et al. (2020)](https://arxiv.org/abs/2005.11401) - Retrieval-Augmented Generation
 - Reading: [Borgeaud et al. (2022)](https://arxiv.org/abs/2112.04426) - RETRO
 - Reading: [Gao et al. (2024)](https://arxiv.org/abs/2312.10997) - RAG Survey
-- 🎮 **Try it:** [RAG System Demo](https://contextlab.github.io/llm-course/demos/rag/)
+- 🎮 **Try it:** [Retrieval augmented generation (RAG)](https://contextlab.github.io/llm-course/demos/rag/)
 - **Assignment 4 Released:** [Customer Service Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-4/) (Due: Feb 22, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture17.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture17.html)
 
@@ -270,7 +271,7 @@ Explore concepts hands-on with our interactive web demos! Each demo runs directl
 - Reading: [Goldstein et al. (2022)](https://doi.org/10.1038/s41593-022-01026-4) - Shared Computational Principles for Language Processing in Humans and Deep Language Models
 - Reading: [Michaelov et al. (2023)](https://doi.org/10.1109/TCDS.2022.3176783) - Strong Prediction in Language Model Representations
 - HuggingFace: [Chapter 1](https://huggingface.co/learn/nlp-course/chapter1)
-- 🎮 **Try it:** [BERT Masked Language Model](https://contextlab.github.io/llm-course/demos/bert-mlm/)
+- 🎮 **Try it:** [Fill in the blank with BERT](https://contextlab.github.io/llm-course/demos/bert-mlm/)
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb)
 - **Final Project Released:** [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) (Due: Mar 8, 11:59 PM EST)
 - **Assignment 5 Released (Optional/Extra Credit):** [Build GPT](https://contextlab.github.io/llm-course/assignments/assignment-5/) (Due: Mar 1, 11:59 PM EST)
