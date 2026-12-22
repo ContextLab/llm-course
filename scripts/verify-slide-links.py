@@ -47,12 +47,13 @@ def verify_links(repo_root, links):
     warnings = []
 
     for link_type, path, position in links:
-        # Lectures are Marp slides: the linked .html or .pdf and its .md source must all be there
+        # The page itself must be there, and its source: Marp slides (.md) or a notebook (.ipynb)
         if path.endswith(('.html', '.pdf')):
-            source = f"{path.rsplit('.', 1)[0]}.md"
-            for needed in (path, source):
-                if not (repo_root / needed).exists():
-                    errors.append(f"Missing file: {needed}")
+            base = path.rsplit('.', 1)[0]
+            if not (repo_root / path).exists():
+                errors.append(f"Missing file: {path}")
+            if not any((repo_root / f"{base}{ext}").exists() for ext in ('.md', '.ipynb')):
+                errors.append(f"Missing source: {base}.md or .ipynb")
         elif path.endswith('.ipynb'):
             full_path = repo_root / path
             if not full_path.exists():
