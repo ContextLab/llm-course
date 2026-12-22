@@ -1,7 +1,7 @@
 # Marimo book and grader: pilot (2026-12-21)
 
 Jeremy wants marimo-book (https://marimobook.org) for tutorials and marimo-grader (https://marimograder.org) for assignments, replacing GitHub Classroom.
-Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org with Dartmouth sign-in and holds several courses.
+Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org with Dartmouth sign-in. It serves one course (DartBrains) but supports more.
 
 ## Works
 - `book/`: ELIZA tutorial with Assignment 1 attached. Build with `cd book && marimo-book build` (marimo 0.25.2, marimo-book 0.1.48). Not deployed.
