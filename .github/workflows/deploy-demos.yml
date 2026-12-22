@@ -12,6 +12,7 @@ on:
       - 'figures/**'
       - 'fonts/**'
       - 'index.html'
+      - 'book/**'
       - '.github/workflows/deploy-demos.yml'
 
   workflow_run:
@@ -46,6 +47,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Validate HTML files
         run: |
@@ -161,6 +165,12 @@ jobs:
           EOF
 
           echo "Build artifact created successfully!"
+
+      - name: Build the tutorial book
+        run: |
+          # Uses the saved outputs in book/_rendered, so no notebook runs here
+          cd book
+          uvx --python 3.13 marimo-book@0.1.48 build --strict --output ../_site/book
 
       - name: List build contents
         run: |

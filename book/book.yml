@@ -23,9 +23,44 @@ launch_buttons:
 #   course: llm-course
 #   term: 2027-winter
 
+# Pages show saved outputs, so building the site runs no notebooks.
+# After changing a notebook: marimo-book render, then commit _rendered/.
+defaults:
+  mode: cached
+  suppress_warnings: true
+  execution_timeout: 1800
+dependencies:
+  mode: sandbox
+
 toc:
   - file: content/intro.md
-  - section: "Week 2: rules and patterns"
+  - section: "Rules and patterns"
     children:
       - file: content/eliza.py
         assignment: content/assignments/eliza.py
+  - section: "Text classification"
+    children:
+      - file: content/classification.py
+        assignment: content/assignments/spam.py
+  - section: "Embeddings"
+    children:
+      - file: content/embeddings.py
+        assignment: content/assignments/wikipedia.py
+      - file: content/dimred.py
+  - section: "Encoder models"
+    children:
+      - file: content/bert.py
+        assignment: content/assignments/customer_service.py
+      - file: content/bert_variants.py
+      - file: content/encoder_applications.py
+  - section: "Generative models"
+    children:
+      - file: content/gpt_from_scratch.py
+        assignment: content/assignments/gpt.py
+      - file: content/diffusion.py
+      - file: content/video_audio_diffusion.py
+  - section: "Reasoning, efficiency and agents"
+    children:
+      - file: content/thinking.py
+      - file: content/moe_efficiency.py
+      - file: content/agents.py

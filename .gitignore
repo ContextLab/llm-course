@@ -217,3 +217,8 @@ book/_site/
 book/_site_src/
 book/.marimo_book_cache/
 __marimo__/
+# Files the notebooks download when they run
+book/content/**
+!book/content/**/
+!book/content/**/*.py
+!book/content/**/*.md
