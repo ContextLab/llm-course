@@ -29,6 +29,7 @@ def _(mo):
     ## Learning Objectives
 
     By the end of this session, you will:
+
     1. Understand how ELIZA's pattern matching works
     2. Implement and extend ELIZA's conversation engine
     3. Debug common issues in rule-based dialogue systems
@@ -47,6 +48,7 @@ def _(mo):
     ## Part 1: Understanding ELIZA's Core Mechanism
 
     ELIZA (1966) by Joseph Weizenbaum was one of the first chatbots. It simulated a Rogerian psychotherapist using:
+
     - **Pattern matching**: Regular expressions to detect keywords and phrases
     - **Transformation rules**: Converting "I am" to "you are", etc.
     - **Response templates**: Canned responses with placeholders
@@ -126,6 +128,7 @@ def _(mo):
     ### 💡 Exercise 1: Test Reflections
 
     Try these inputs and predict the output before running:
+
     1. "I think my father hates me"
     2. "you are not listening to me"
     3. "I've been feeling lonely"
@@ -155,6 +158,7 @@ def _(mo):
     ### Step 2: Pattern-Response Pairs
 
     ELIZA's power comes from its pattern-response database. Each pattern has:
+
     - A regex to match user input
     - One or more response templates
     - A priority (some patterns are more specific than others)
@@ -485,11 +489,13 @@ def _(mo):
     ### 💡 Exercise 2: Debug These Inputs
 
     Use `debug_pattern_match()` to see which patterns match these inputs:
+
     1. "I think I need help"
     2. "My father was very strict"
     3. "Why am I always so anxious?"
 
     For each, identify:
+
     - Which pattern matched first?
     - What groups were captured?
     - How were the groups reflected?
@@ -519,6 +525,7 @@ def _(mo):
     ### 💡 Exercise 3: Add New Patterns
 
     Add patterns for these scenarios:
+
     1. **Work/job related**: Detect mentions of "work", "job", "boss", "colleague"
     2. **Relationships**: Detect "friend", "boyfriend", "girlfriend", "relationship"
     3. **Anxiety/worry**: Detect "worried", "anxious", "scared", "afraid"
@@ -682,6 +689,7 @@ def _(mo):
     ### 💡 Exercise 5: Breaking ELIZA
 
     Find inputs that expose ELIZA's limitations:
+
     1. **Repetition**: What happens if you repeat the same input?
     2. **Nonsense**: Does ELIZA handle gibberish well?
     3. **Complex syntax**: Try long, complex sentences
@@ -750,12 +758,14 @@ def _(mo):
     ### Build a Domain-Specific ELIZA
 
     Create an ELIZA-style chatbot for a different domain:
+
     - **Tech support bot**: Helps with computer problems
     - **Fitness coach**: Motivates and advises on exercise
     - **Study buddy**: Helps with homework and studying
     - **Career counselor**: Gives career advice
 
     Requirements:
+
     1. At least 15 domain-specific patterns
     2. Appropriate reflections for your domain
     3. Test with realistic conversations
@@ -793,6 +803,7 @@ def _(mo):
     5. ✅ **Limitations**: Understanding what rule-based systems can't do
 
     ### Key Insights:
+
     - ELIZA demonstrates that simple pattern matching can create surprisingly engaging conversations
     - The "ELIZA effect" shows humans are predisposed to read intelligence into systems
     - Pattern-based approaches are brittle and don't scale well

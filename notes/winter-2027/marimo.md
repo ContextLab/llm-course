@@ -9,14 +9,24 @@ Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org
 - Publish command: `grader publish eliza.py --server URL --offering COURSE/TERM --slug eliza --title "ELIZA chatbot" --no-autograde --notebook-points 100 --due 2027-01-25T23:59:59-05:00`
 - Whole-notebook submission takes a rubric on the assignment page, which suits how these assignments are graded.
 
+## Converted (2026-12-22)
+- All 13 tutorials (`book/content/`) and all six assignment notebooks (`book/content/assignments/`). Originals (.ipynb) are kept.
+- GitHub Classroom and Colab instructions replaced in the READMEs, assignment pages, syllabus, Canvas text, slides and `admin/notebook-guide.md`. The sync-classroom workflow is removed. The six assignment repositories have a matching `marimo` branch.
+- Book pages show saved outputs from `book/_rendered` (`mode: cached`), so the site build runs no notebooks. After changing a notebook: `cd book && marimo-book render`, look at the page, commit `_rendered`. `marimo-book render --check` tells whether they are current.
+- The deploy workflow builds the book into /llm-course/book/.
+
+## Traps
+- marimo-book needs a blank line before a list; without it the list runs into the paragraph (marimo itself does not mind).
+- molab shows "[blocked]" for raw HTML anchors. Link to marimo's own heading ids.
+- gensim does not install on Python 3.14; those notebooks say `<3.14`.
+- datamapplot below 0.7.3 draws a blank map.
+
 ## Left
-- An offering on a grading server, with https://context-lab.com among its allowed origins (needed to submit from inside the book page). Only a platform administrator can create one.
-- `marimo convert` handles the other 17 notebooks; diffusion_demo has 3 cells it cannot parse. After converting: return names that later cells use, guard cells that run before the student's answer exists (`mo.stop`), replace `input()` loops, remove Colab text.
+- An offering on a grading server, with https://context-lab.com among its allowed origins. Until then the sign-in and submit cells show "No grader server configured". Then add the server to each assignment's header and to `book.yml`.
+- molab itself is not tested with these notebooks. Watch the 788 MB file in Assignment 3. GPUs there are granted to verified academic users.
+- The Canvas site still has the old submission text; update it from admin/canvas-content.md if marimo is adopted.
 - Instructor notebooks with solutions or hidden tests belong in a private repository.
-- Tutorials that need a GPU or large models: build without running them, or save outputs first.
-- Replace GitHub Classroom text: the six assignment READMEs, assignments/README.md, admin/canvas-content.md, github-tutorial.md, scripts/build-pages.py (Accept button). Colab links in slides.
-- molab notebooks can be opened by anyone who has the link; GPUs there are granted to verified academic users.
-- Late policy: the grader marks late work but does not apply the 10% per week deduction.
+- Material for MkDocs, which marimo-book uses, gets no fixes after May 5, 2027.
 
 ## Backup grader (2026-12-21 night)
 - Plan A: Luke Chang hosts the course (Jeremy has written to him). Plan B: Jeremy's own server with Google sign-in. Last resort: Canvas uploads, already set up.

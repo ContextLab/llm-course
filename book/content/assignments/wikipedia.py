@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11,<3.14"
-# dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "datamapplot>=0.2.2", "gensim>=4.4.0", "hdbscan>=0.8.44", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=3.1.2", "scikit-learn>=1.10.0", "sentence-transformers>=6.3.0", "torch>=2.16.0", "tqdm>=4.70.2", "umap-learn>=0.6.1"]
+# dependencies = ["marimo>=0.25.2", "marimo-grader-client>=0.2.4", "mograder>=0.3.28", "datamapplot>=0.7.3", "gensim>=4.4.0", "hdbscan>=0.8.44", "matplotlib>=3.11.2", "numpy>=2.5.5", "pandas>=3.1.2", "scikit-learn>=1.10.0", "sentence-transformers>=6.3.0", "torch>=2.16.0", "tqdm>=4.70.2", "umap-learn>=0.6.1"]
 # ///
 
 import marimo
