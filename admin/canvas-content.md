@@ -104,7 +104,7 @@ Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia arti
 
 ### Assignment 4: Customer Service Chatbot
 
-**Due: February 22, 11:59 PM EST | Weight: 15%**
+**Due: February 15, 11:59 PM EST | Weight: 15%**
 
 Create a context-aware customer service chatbot using transformer-based models. You will implement retrieval-augmented generation to answer questions based on a knowledge base.
 
@@ -119,7 +119,7 @@ Create a context-aware customer service chatbot using transformer-based models. 
 
 ### Assignment 5: Build GPT
 
-**Due: March 1, 11:59 PM EST | Weight: 15%**
+**Due: February 22, 11:59 PM EST | Weight: 15%**
 
 Implement and train a small GPT model from scratch. You will build the transformer architecture piece by piece, including self-attention, positional encoding, and autoregressive text generation.
 

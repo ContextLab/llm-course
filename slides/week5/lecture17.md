@@ -17,11 +17,11 @@ Winter 2027
 
 # Announcements
 
-<div class="note-box" data-title="Assignment 4 released">
+<div class="note-box" data-title="Assignment 4 due Monday">
 
 [**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/) — build a context-aware chatbot using retrieval and generation techniques.
 
-Due: **Monday, February 22 at 11:59 PM EST**.
+Due: **Monday, February 15 at 11:59 PM EST**.
 
 </div>
 
@@ -336,7 +336,7 @@ Explore our interactive [RAG demo](https://contextlab.github.io/llm-course/demos
 
 <div class="tip-box" data-title="Assignment 4 connection">
 
-Your next assignment asks you to build a **Customer Service Chatbot** that uses retrieval and generation techniques. The RAG concepts from today's lecture are directly applicable!
+Assignment 4 (due Monday) asks you to build a **Customer Service Chatbot** that uses retrieval and generation techniques. The RAG concepts from today's lecture are directly applicable!
 
 </div>
 

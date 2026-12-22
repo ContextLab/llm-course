@@ -31,15 +31,14 @@ Winter 2027
 
 # Announcements
 
-<div class="important-box" data-title="Assignment 4 due today!">
+<div class="important-box" data-title="Assignment 5 due today!">
 
-**Assignment 4** (Customer Service Chatbot) is due **today at 11:59 PM EST**.
+**Assignment 5** (Build GPT) is due **today at 11:59 PM EST**.
 
 </div>
 
 <div class="note-box" data-title="Also coming up">
 
-- **Assignment 5** (Build GPT) is due **Monday, March 1, 11:59 PM EST**
 - **Final Project** is due **Monday, March 8, 11:59 PM EST**
 
 </div>

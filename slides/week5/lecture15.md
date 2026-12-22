@@ -15,6 +15,18 @@ Winter 2027
 
 ---
 
+# Announcements
+
+<div class="note-box" data-title="Assignment 5 released">
+
+[**Build GPT**](https://contextlab.github.io/llm-course/assignments/assignment-5/): build and train a small GPT model from scratch, starting from the transformer architecture we cover today.
+
+Due: **Monday, February 22 at 11:59 PM EST**.
+
+</div>
+
+---
+
 # Learning objectives
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">

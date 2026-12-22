@@ -207,6 +207,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Rozenblit & Keil (2002)](https://doi.org/10.1207/s15516709cog2605_1) - The Illusion of Explanatory Depth
 - Reading: [McGinn (1989)](https://www.jstor.org/stable/pdf/2254848.pdf) - Can We Solve the Mind-Body Problem?
 - 🎮 **Try it:** [Four kinds of embeddings, side by side](https://contextlab.github.io/llm-course/demos/embeddings-comparison/)
+- **Assignment 4 Released:** [Customer Service Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-4/) (Due: Feb 15, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week4/lecture14.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week4/lecture14.html)
 
 ---
@@ -221,6 +222,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Stacking blocks, autoregressive generation, context length
 - Reference: [The Animated Transformer](https://prvnsmpth.github.io/animated-transformer/) | [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) | [nanoGPT](https://github.com/karpathy/nanoGPT)
 - 🎮 **Try it:** [Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/) | [LLM geometry](https://context-lab.com/llm-geometry/)
+- **Assignment 5 Released:** [Build GPT](https://contextlab.github.io/llm-course/assignments/assignment-5/) (Due: Feb 22, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture15.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture15.html)
 
 **Wednesday (Lecture 16):** Training Transformers
@@ -248,7 +250,6 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Borgeaud et al. (2022)](https://arxiv.org/abs/2112.04426) - RETRO
 - Reading: [Gao et al. (2024)](https://arxiv.org/abs/2312.10997) - RAG Survey
 - 🎮 **Try it:** [Retrieval augmented generation (RAG)](https://contextlab.github.io/llm-course/demos/rag/)
-- **Assignment 4 Released:** [Customer Service Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-4/) (Due: Feb 22, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture17.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture17.html)
 
 ---
@@ -274,7 +275,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - 🎮 **Try it:** [Fill in the blank with BERT](https://contextlab.github.io/llm-course/demos/bert-mlm/)
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb)
 - **Final Project Released:** [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) (Due: Mar 8, 11:59 PM EST)
-- **Assignment 5 Released:** [Build GPT](https://contextlab.github.io/llm-course/assignments/assignment-5/) (Due: Mar 1, 11:59 PM EST)
+- **📝 Assignment 4 Due (Feb 15, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture18.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture18.html)
 
 **Wednesday (Lecture 19):** BERT Variants
@@ -344,7 +345,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Lou et al. (2024)](https://arxiv.org/abs/2310.16834) - SEDD: Score Entropy Discrete Diffusion
 - Reading: [Sahoo et al. (2024)](https://arxiv.org/abs/2406.07524) - MDLM: Simple and Effective Masked Diffusion Language Models
 - Reading: [Nie et al. (2025)](https://arxiv.org/abs/2502.09992) - LLaDA: Large Language Diffusion Models
-- **📝 Assignment 4 Due (Feb 22, 11:59 PM EST)**
+- **📝 Assignment 5 Due (Feb 22, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week7/lecture21.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week7/lecture21.html)
 
 **Wednesday (Lecture 22):** Image Diffusion and Multimodal Generation
@@ -416,7 +417,6 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Humanity's Last Exam (2025)](https://arxiv.org/abs/2501.14249) - Benchmark
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/thinking_demo.ipynb) — Implement CoT prompting, extended thinking, and simplified GRPO
 - 📓 [MoE Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/moe_efficiency_demo.ipynb) — Explore Mixture of Experts routing and efficiency
-- **📝 Assignment 5 Due (Mar 1, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week9/lecture24.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week9/lecture24.html)
 
 **Wednesday (Lecture 25):** Agents, Tools, and the Agentic Era

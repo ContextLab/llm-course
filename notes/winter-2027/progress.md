@@ -53,3 +53,8 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Grading Scale section restored to last year's text (with rounding) at Jeremy's request.
 - PR 60 not merged: its author runs the linked site and opened near-identical pull requests on dozens of repositories; the link has a tracking code.
 - Marimo pilot is on branch `marimo` (notes/winter-2027/marimo.md there).
+
+## Assignment weights and dates (changed 2026-12-21)
+- Assignment 5 is required. Five problem sets at 15% each, final project 25%.
+- Assignments 4 and 5 moved a week earlier: A4 released Feb 5 (L14), due Feb 15; A5 released Feb 8 (L15), due Feb 22. Canvas matches.
+- Lecture 17 (RAG), which Assignment 4 builds on, is Feb 12, three days before it is due. Jeremy has been told.
