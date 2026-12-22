@@ -29,3 +29,12 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - scripts/audit-alice-patterns.py is obsolete; AGENTS.md may name removed files; .github/workflows/deploy-demos.yml has old demo paths.
 - demos/README.md links to old numbered folders (11-, 13-, 14-, 15-) that do not exist.
 - PR #60 (outside link with a tracking parameter): Jeremy's call.
+
+## State, 2026-12-21 evening
+- 14 demos built, checked and committed; gpt-playground is with its checker.
+- GPT-2: accurate 8-bit file is public at https://huggingface.co/contextlab/gpt2-small-onnx-inspect (commit 7f1077bc). transformer uses it (20/20 pass); attention is being moved to it.
+- To do: @huggingface/transformers ^3.8.1 -> ^4.3.2 in package.json (tested in a copy: all model tests pass except one gpt-playground value, being settled); then npm install and all tests.
+- Slides: two agents working (Lectures 1-14, 15-27), brief in slides-brief.md. Then my own look at every changed slide.
+- CI: checks out submodules, Node 22. Watch it on the pull request.
+- Old files nothing uses, not deleted (Jeremy's call): demos/FINAL_SUMMARY.md, demos/COMPREHENSIVE_CHATBOT_BUG_REPORT.md, demos/DEMOS_13-15_TEST_REPORT.md, TEST_COVERAGE.md, demos/data, scripts/audit-alice-patterns.py, tests/final-verification-demo15.sh, demos/shared/js/visualization-utils.js.
+- Licenses to know: SICK CC BY-NC-SA 3.0 (embeddings-comparison), LaMini CC BY-NC 4.0 (rag), no license found for the Word2Vec vectors or IMDB reviews.
