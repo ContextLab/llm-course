@@ -48,7 +48,7 @@ All assignments are submitted via GitHub Classroom. Each assignment page has an 
 4. Commit and push your changes before the deadline
 5. Your latest commit at the deadline is your submission
 
-**Late Policy:** 10% deduction per week late (rounded up). Final project must be on time.
+**Late Policy:** 10 points off per week late (rounded up). Final project must be on time.
 
 **Grading Criteria:**
 - Correctness (does your code work?)

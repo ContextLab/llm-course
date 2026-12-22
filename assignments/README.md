@@ -27,7 +27,7 @@ All assignments are submitted via GitHub Classroom. Click the "Accept Assignment
 
 ## Late Policy
 
-Assignments receive a 10% deduction for each week late, rounded up to the nearest whole week. The final project must be submitted on time.
+Assignments lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The final project must be submitted on time.
 
 ## Grading
 

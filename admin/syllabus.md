@@ -105,7 +105,7 @@ If you feel that any aspect of a grading report (manual or automatic) is inaccur
 
 ### Late Policy
 
-Problem sets will receive a 10% deduction for each week late, rounded **up** to the nearest whole week (e.g., from a grading standpoint submitting an assignment 1 minute late is the same as submitting it 1 day late, is the same as submitting it 6 days late).
+Problem sets will lose 10 points (out of 100) for each week late, rounded **up** to the nearest whole week (e.g., from a grading standpoint submitting an assignment 1 minute late is the same as submitting it 1 day late, is the same as submitting it 6 days late).
 
 Your final project **must be submitted on time** in order to receive credit for it.
 
