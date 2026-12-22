@@ -17,7 +17,7 @@ Fifteen demos for PSYC 51.17, Models of Language and Communication. They run in 
 | [embeddings-comparison](embeddings-comparison/) | TF-IDF, GloVe, BERT, and MiniLM compared | 11, 12, 14 | 9 MB, 23 to 46 MB, 97 MB |
 | [semantic-search](semantic-search/) | Keyword, meaning-based, and hybrid search | 12, 17 | 23 to 46 MB |
 | [transformer](transformer/) | One sentence through GPT-2, step by step | 15 | 133 MB (needed) |
-| [attention](attention/) | Attention by hand, and the heads of three models | 15, 18 | 24 to 129 MB |
+| [attention](attention/) | Attention by hand, and the heads of three models | 15, 18 | 24 to 133 MB |
 | [gpt-playground](gpt-playground/) | Sampling, few-shot prompts, instruction tuning, perplexity | 15, 16 | 120 to 130 MB per model |
 | [rag](rag/) | Retrieval augmented generation | 17 | 23 MB, 95 MB, 570 MB |
 | [bert-mlm](bert-mlm/) | Masked language modeling with BERT and ModernBERT | 18, 19, 21 | 97 MB (needed), 142 MB |

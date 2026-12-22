@@ -6,7 +6,8 @@
  * Runs the reference weights of each model (GPT-2 at 32 bits, BERT and MiniLM at 16 bits) on the 24
  * sentences, then the smaller file that the page downloads, and records how far apart they are.
  * Needs about 1.2 GB of downloads, kept in node_modules/.cache/llm-course. Set MODEL_DIR to use copies
- * you already have (laid out as MODEL_DIR/Xenova/gpt2/resolve/main/onnx/…).
+ * you already have (laid out as MODEL_DIR/Xenova/gpt2/resolve/main/onnx/…). Needs onnxruntime-node 1.30 or
+ * newer (part of Transformers.js 4.3.2).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,17 +20,20 @@ import { FLOAT16, FLOAT32, attentionNames, outputBytes } from '../js/graph.js';
 import { AttentionMaps, difference } from '../js/maps.js';
 import { SENTENCES } from '../js/sentences.js';
 import { MODELS } from '../js/specs.js';
+import { GPT2, SWITCHES } from '../../transformer/js/inspect-graph.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const data = path.join(here, '../data');
 const modelDir = process.env.MODEL_DIR || path.join(here, '../../../node_modules/.cache/llm-course');
 
+/** The precise weights. For GPT-2 they are in another repository than the file the page downloads. */
 const REFERENCE = {
-    minilm: { file: 'model_fp16.onnx', type: FLOAT16 },
-    bert: { file: 'model_fp16.onnx', type: FLOAT16 },
-    gpt2: { file: 'decoder_model.onnx', type: FLOAT32 }
+    minilm: { ...MODELS.minilm, file: 'model_fp16.onnx', type: FLOAT16 },
+    bert: { ...MODELS.bert, file: 'model_fp16.onnx', type: FLOAT16 },
+    gpt2: { ...MODELS.gpt2, id: 'Xenova/gpt2', file: 'decoder_model.onnx', type: FLOAT32 }
 };
-const SMALL = { ...MODELS, gpt2: { ...MODELS.gpt2, file: 'decoder_model_quantized.onnx' } };
+/** The files that the page downloads. GPT-2's already lists its attention weights as outputs. */
+const SMALL = { ...MODELS, gpt2: { ...MODELS.gpt2, file: `${GPT2.file}_quantized.onnx`, reports: true } };
 
 /** Sentences in which BERT fills a gap, for "attention is not explanation". */
 const GAPS = [
@@ -53,13 +57,16 @@ async function modelFile(id, file) {
     return fs.readFileSync(target);
 }
 
-async function open(spec, file, type) {
+async function open(spec) {
     const names = attentionNames(spec);
-    const session = await ort.InferenceSession.create(Buffer.concat([await modelFile(spec.id, file), outputBytes(names, type)]));
+    const file = await modelFile(spec.id, spec.file);
+    const session = await ort.InferenceSession.create(spec.reports ? file : Buffer.concat([file, outputBytes(names, spec.type)]));
     return async (ids, visible = ids.map(() => 1)) => {
         const tensor = (values) => new ort.Tensor('int64', BigInt64Array.from(values, BigInt), [1, ids.length]);
-        const feeds = { input_ids: tensor(ids), attention_mask: tensor(visible) };
+        const feeds = { input_ids: tensor(ids) };
+        if (session.inputNames.includes('attention_mask')) feeds.attention_mask = tensor(visible);
         if (session.inputNames.includes('token_type_ids')) feeds.token_type_ids = tensor(ids.map(() => 0));
+        for (const name of SWITCHES) if (session.inputNames.includes(name)) feeds[name] = new ort.Tensor('float32', [1], [1]);
         const output = await session.run(feeds);
         const weights = new Float32Array(spec.layers * spec.heads * ids.length ** 2);
         names.forEach((name, i) => weights.set(output[name].data, i * spec.heads * ids.length ** 2));
@@ -114,12 +121,12 @@ for (const spec of Object.values(SMALL)) {
     const encoded = SENTENCES.map(({ text }) => Array.from(tokenizer.encode(text)));
     const words = encoded.map((ids) => ids.map((id) => tokenizer.decode([id])));
 
-    const runReference = await open(spec, reference.file, reference.type);
+    const runReference = await open(reference);
     const exact = [];
     for (const [i, ids] of encoded.entries()) exact.push(new AttentionMaps(spec, words[i], (await runReference(ids)).weights));
     const gaps = spec.key === 'bert' ? await gapExperiment(runReference, tokenizer, spec) : undefined;
 
-    const runSmall = await open(spec, spec.file, spec.type);
+    const runSmall = await open(spec);
     const small = [];
     for (const [i, ids] of encoded.entries()) small.push(new AttentionMaps(spec, words[i], (await runSmall(ids)).weights));
 

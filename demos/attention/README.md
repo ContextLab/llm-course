@@ -13,15 +13,15 @@ Everything but your own sentence works without a model download. Texts are limit
 ## Where the numbers come from
 
 - **Stored maps** (`data/*.u8`, `data/*.json`, `data/gaps.json`): computed by `scripts/build-maps.mjs` from GPT-2's 32-bit weights and the 16-bit weights of BERT and MiniLM, then rounded to 1/255. Run the script again after changing the text of a sentence; labels can change freely.
-- **Your own sentence**: the published ONNX files do not return attention, so `js/graph.js` adds a few bytes to the end of the file that list each layer's softmax result as an output. No weights change, and the browser's cache keeps the original file, which other demos can share. GPT-2 comes from the transformer demo (`../transformer/js/gpt2.js`), so its download is shared too. This demo also uses drawing helpers and `softmax` from that folder.
+- **Your own sentence**: the published ONNX files do not return attention, so `js/graph.js` adds a few bytes to the end of the file that list each layer's softmax result as an output. No weights change, and the browser's cache keeps the original file, which other demos can share. GPT-2 comes from the transformer demo (`../transformer/js/gpt2.js`), whose file already reports its attention weights, so its download is shared too. This demo also uses drawing helpers and `softmax` from that folder.
 
 | Model | Download | Attention that lands elsewhere, compared with the precise weights (average, worst head) |
 |-|-|-|
 | MiniLM, 8-bit | 24 MB | 4%, 8% |
 | BERT, 4-bit (`q4f16`) | 97 MB | 5%, 12% |
-| GPT-2, 8-bit | 129 MB | 6%, 23% |
+| GPT-2, 8-bit (built by `../transformer/scripts/build_gpt2.py`) | 133 MB | 0.4%, 2% |
 
-BERT's 4-bit file is both smaller and closer than its 8-bit file, which badly distorts layer 12. In GPT-2, layer 4 suffers most, and head 5-1's score on “object to its verb” drops from 69% to 50%. The page warns about each head that is off by more than 10%.
+BERT's 4-bit file is both smaller and closer than its 8-bit file, which badly distorts layer 12. The page shows how far each head is off when it reads your own sentence, and warns above 10%.
 
 Known limits: 24 short sentences give only a rough ranking of heads. The labels for the three language jobs (`js/sentences.js`) were written for this demo and compared with a second, independent labeling of 18 sentences. Hiding a token puts BERT in a situation it never met in training.
 

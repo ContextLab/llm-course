@@ -51,10 +51,10 @@
     "url": "https://github.com/ContextLab/llm-course.git"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=20.9.0"
   },
   "devDependencies": {
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "^4.3.2",
     "compromise": "^14.14.5"
   }
 }

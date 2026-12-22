@@ -3,7 +3,7 @@
  * Tests for the "Attention, up close" demo (demos/attention).
  * Run with: npm run test:attention
  *
- * Uses the demo's own modules, its stored maps, and the real model files the page downloads (247 MB for
+ * Uses the demo's own modules, its stored maps, and the real model files the page downloads (251 MB for
  * the three, fetched once and kept in node_modules/.cache). The networks run in onnxruntime-node.
  */
 import assert from 'node:assert/strict';
@@ -21,6 +21,7 @@ import { numbers } from '../demos/attention/js/live.js';
 import { AttentionMaps, difference } from '../demos/attention/js/maps.js';
 import { SENTENCES } from '../demos/attention/js/sentences.js';
 import { MODELS } from '../demos/attention/js/specs.js';
+import { GPT2, SWITCHES } from '../demos/transformer/js/inspect-graph.js';
 import { EXAMPLE, scalingExperiment, softmax, workOut } from '../demos/attention/js/worked.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -171,7 +172,7 @@ await test('only added bytes differ from the published file', async () => {
 const FILES = {
     minilm: ['Xenova/all-MiniLM-L6-v2/onnx/model_quantized.onnx', 'model_quantized.onnx'],
     bert: ['Xenova/bert-base-uncased/onnx/model_q4f16.onnx', 'model_q4f16.onnx'],
-    gpt2: ['gpt2-decoder_model_quantized.onnx', 'decoder_model_quantized.onnx'] // shared with test:transformer
+    gpt2: [`${GPT2.model}/onnx/${GPT2.file}_quantized.onnx`, `${GPT2.file}_quantized.onnx`] // shared with test:transformer
 };
 for (const spec of Object.values(MODELS)) {
     const [local, file] = FILES[spec.key];
@@ -186,7 +187,9 @@ for (const spec of Object.values(MODELS)) {
             fs.renameSync(`${target}.part`, target);
         }
         const names = attentionNames(spec);
-        const session = await ort.InferenceSession.create(Buffer.concat([fs.readFileSync(target), outputBytes(names, spec.type)]));
+        const session = await ort.InferenceSession.create(spec.key === 'gpt2'
+            ? target // reports its attention weights as it is
+            : Buffer.concat([fs.readFileSync(target), outputBytes(names, spec.type)]));
         const tokenizer = await AutoTokenizer.from_pretrained(spec.id);
         const { info, survey } = stored[spec.key];
         const live = [];
@@ -194,8 +197,10 @@ for (const spec of Object.values(MODELS)) {
             const ids = Array.from(tokenizer.encode(sentence.text));
             assert.deepEqual(ids.map((id) => tokenizer.decode([id])), maps.tokens);
             const tensor = (value) => new ort.Tensor('int64', new BigInt64Array(ids.length).fill(value), [1, ids.length]);
-            const feeds = { input_ids: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]), attention_mask: tensor(1n) };
+            const feeds = { input_ids: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]) };
+            if (session.inputNames.includes('attention_mask')) feeds.attention_mask = tensor(1n);
             if (session.inputNames.includes('token_type_ids')) feeds.token_type_ids = tensor(0n);
+            for (const switchName of SWITCHES) if (session.inputNames.includes(switchName)) feeds[switchName] = new ort.Tensor('float32', [1], [1]);
             const output = await session.run(feeds);
             live.push({ sentence, maps: new AttentionMaps(spec, maps.tokens, Float32Array.from(names.flatMap((n) => Array.from(numbers(output[n].data))))) });
         }
@@ -203,7 +208,7 @@ for (const spec of Object.values(MODELS)) {
         for (let layer = 0; layer < spec.layers; layer++) {
             for (let head = 0; head < spec.heads; head++) {
                 const off = sum(survey.map(({ maps }, i) => difference(maps, live[i].maps, layer, head))) / survey.length;
-                close(off, info.off[layer][head], 0.03, `share moved in layer ${layer + 1}, head ${head + 1}`);
+                close(off, info.off[layer][head], spec.key === 'gpt2' ? 0.005 : 0.03, `share moved in layer ${layer + 1}, head ${head + 1}`);
             }
         }
         for (const job of JOBS.filter((j) => !(spec.causal && j.ahead))) {
@@ -211,9 +216,8 @@ for (const spec of Object.values(MODELS)) {
             if (exact[0].score < 0.5) continue; // no clear specialist to keep
             const rounded = scoreHeads(job, live);
             const rank = rounded.findIndex((r) => name(r) === name(exact[0]));
-            // The 8-bit GPT-2 file rounds more coarsely: its object head 5-1 drops from 69% to 50%.
             // Several heads may tie for a job, so the best one only has to stay among the best.
-            close(rounded[rank].score, exact[0].score, spec.key === 'gpt2' ? 0.2 : 0.12, `${job.name}, head ${name(exact[0])}`);
+            close(rounded[rank].score, exact[0].score, spec.key === 'gpt2' ? 0.01 : 0.12, `${job.name}, head ${name(exact[0])}`);
             assert.ok(rank < 5, `${job.name}: head ${name(exact[0])} dropped to number ${rank + 1}`);
         }
     });

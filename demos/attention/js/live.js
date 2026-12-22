@@ -3,6 +3,7 @@
  *
  * BERT and MiniLM: the published file is stored unchanged in the browser's cache, where the course's other
  * demos can use it too. A few bytes that list the attention weights as outputs are added on the way in.
+ * GPT-2: the transformer demo's file, which reports its attention weights as it is.
  */
 import { getTransformers, loadModel, unloadModel } from '../../shared/js/model-loader.js';
 import { loadGpt2 } from '../../transformer/js/gpt2.js';
@@ -51,7 +52,6 @@ async function install(env) {
             env.useWasmCache = false;
         }
     }
-    // The transformer demo's GPT-2 loader installs its own cache, so ours may need to go around it again.
     if (!env.useBrowserCache || (ourCache && env.customCache === ourCache)) return;
     const inner = env.customCache ?? defaultCache(env);
     env.useCustomCache = true;

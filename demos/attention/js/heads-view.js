@@ -47,7 +47,7 @@ function habit(spec, survey, layer, head) {
 function fidelityNote(spec, off, layer, head, live) {
     if (!live) return null;
     const amount = off[layer][head];
-    return h('p', { className: `small${amount > 0.1 ? ' notice' : ''}` }, `${amount > 0.1 ? 'Take this head with a grain of salt. ' : ''}Your sentence ran on a smaller file with rounded weights. For this head, that moves about ${percent(amount)} of the attention somewhere else, compared with the precise weights.`);
+    return h('p', { className: `small${amount > 0.1 ? ' notice' : ''}` }, `${amount > 0.1 ? 'Take this head with a grain of salt. ' : ''}Your sentence ran on a smaller file with rounded weights. For this head, that moves ${amount < 0.005 ? 'less than 1%' : `about ${percent(amount)}`} of the attention somewhere else, compared with the precise weights.`);
 }
 
 /**

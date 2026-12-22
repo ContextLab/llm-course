@@ -3,8 +3,10 @@
  * Tests for the "Inside a transformer" demo (demos/transformer).
  * Run with: npm run test:transformer
  *
- * Uses the demo's own modules and the real GPT-2 file the page downloads (127 MB, fetched once
+ * Uses the demo's own modules and the real GPT-2 file the page downloads (131 MB, fetched once
  * and kept in node_modules/.cache). The network runs in onnxruntime-node instead of the browser.
+ * transformer-reference.json holds values of full-precision GPT-2, computed without ONNX by
+ * demos/transformer/scripts/check_gpt2.py.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,11 +16,11 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import ort from 'onnxruntime-node';
 import { AutoTokenizer } from '@huggingface/transformers';
-import { GPT2, LENS_TOP_K, SWITCHES, TENSORS, appendedBytes, inspectStream, renameSwitched } from '../demos/transformer/js/inspect-graph.js';
+import { GPT2, LENS_TOP_K, SWITCHES, TENSORS } from '../demos/transformer/js/inspect-graph.js';
 import { Trace, dot, softmax, vectorLength, visibleToken } from '../demos/transformer/js/trace.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const modelPath = path.join(root, 'node_modules/.cache/llm-course/gpt2-decoder_model_quantized.onnx');
+const modelPath = path.join(root, 'node_modules/.cache/llm-course', GPT2.model, 'onnx', `${GPT2.file}_quantized.onnx`);
 
 let passed = 0, failed = 0;
 async function test(name, body) {
@@ -35,7 +37,7 @@ const close = (actual, expected, tolerance, what) =>
     assert.ok(Math.abs(actual - expected) <= tolerance, `${what}: ${actual} is not within ${tolerance} of ${expected}`);
 
 if (!fs.existsSync(modelPath)) {
-    console.log('Downloading GPT-2 (127 MB, first run only)…');
+    console.log('Downloading GPT-2 (131 MB, first run only)…');
     fs.mkdirSync(path.dirname(modelPath), { recursive: true });
     const response = await fetch(`https://huggingface.co/${GPT2.model}/resolve/main/onnx/${GPT2.file}_quantized.onnx`);
     if (!response.ok) throw new Error(`Download failed: ${response.status}`);
@@ -43,53 +45,12 @@ if (!fs.existsSync(modelPath)) {
     fs.renameSync(`${modelPath}.part`, modelPath);
 }
 
-async function inspect(bytes, chunkSize) {
-    const source = new ReadableStream({
-        start(controller) {
-            for (let i = 0; i < bytes.length; i += chunkSize) controller.enqueue(new Uint8Array(bytes.subarray(i, i + chunkSize)));
-            controller.close();
-        }
-    });
-    const chunks = [];
-    for await (const chunk of source.pipeThrough(inspectStream())) chunks.push(chunk);
-    return Buffer.concat(chunks);
-}
-
-const original = fs.readFileSync(modelPath);
-const inspected = await inspect(original, 1 << 20);
-
-console.log('\nEditing the model file');
-await test('only the switched names change; everything else is appended', () => {
-    assert.equal(inspected.length, original.length + appendedBytes().length);
-    let changed = 0;
-    for (let i = 0; i < original.length; i++) if (original[i] !== inspected[i]) changed++;
-    assert.equal(changed, 1 + 12 + 11); // positions, 12 attention layers, 11 feed-forward networks
-});
-await test('the result does not depend on how the download is split up', async () => {
-    assert.ok(inspected.equals(await inspect(original, 70001)));
-});
-await test('an incomplete list of operations is reported as incomplete', () => {
-    assert.equal(renameSwitched(new Uint8Array(original.subarray(0, 100000))), false);
-});
-await test('a different model is refused, not silently mislabeled', () => {
-    const other = Buffer.from(original.subarray(0, 4 << 20));
-    for (let at = other.indexOf('/transformer/wpe/Gather_output_0'); at >= 0; at = other.indexOf('/transformer/wpe/Gather_output_0', at)) other[at + 13] = 0x71;
-    assert.throws(() => renameSwitched(new Uint8Array(other)), /has changed/);
-});
-await test('a download that stops early is an error', async () => {
-    await assert.rejects(inspect(original.subarray(0, 100000), 5000), /ended early/);
-});
-
-const session = await ort.InferenceSession.create(inspected);
+const session = await ort.InferenceSession.create(modelPath);
 const tokenizer = await AutoTokenizer.from_pretrained(GPT2.model);
 
-const baseInputs = (ids) => ({
-    input_ids: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
-    attention_mask: new ort.Tensor('int64', new BigInt64Array(ids.length).fill(1n), [1, ids.length])
-});
 async function run(text, switches = {}) {
     const ids = Array.from(tokenizer.encode(text));
-    const inputs = baseInputs(ids);
+    const inputs = { input_ids: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]) };
     for (const name of SWITCHES) inputs[name] = new ort.Tensor('float32', [switches[name] ?? 1], [1]);
     const outputs = await session.run(inputs);
     const trace = new Trace(ids, ids.map((id) => tokenizer.decode([id])), (name) => outputs[name].data);
@@ -102,19 +63,28 @@ console.log('\nThe page shows what GPT-2 really computes');
 const mary = await run('When Mary and John went to the store, John gave a drink to');
 const { trace } = mary;
 
-await test('with everything on, the edited model gives the same scores as the published one', async () => {
-    // ONNX Runtime merges operations for speed, and the extra outputs limit which ones it may merge. That
-    // shifts 8-bit rounding a little, so compare the two graphs exactly as written.
-    const asWritten = { graphOptimizationLevel: 'disabled' };
-    const plain = await ort.InferenceSession.create(original, asWritten);
-    const edited = await ort.InferenceSession.create(inspected, asWritten);
-    const on = Object.fromEntries(SWITCHES.map((name) => [name, new ort.Tensor('float32', [1], [1])]));
-    const expected = (await plain.run(baseInputs(mary.ids))).logits.data;
-    const actual = (await edited.run({ ...baseInputs(mary.ids), ...on })).logits.data;
-    await Promise.all([plain.release(), edited.release()]);
-    let worst = 0;
-    for (let i = 0; i < expected.length; i++) worst = Math.max(worst, Math.abs(expected[i] - actual[i]));
-    assert.ok(worst === 0, `largest difference ${worst}`);
+await test('the file reports every value the page asks for', () => {
+    for (const name of Object.values(TENSORS)) {
+        const names = typeof name === 'function' ? Array.from({ length: GPT2.layers }, (_, i) => name(i)) : [name];
+        for (const n of names) assert.ok(session.outputNames.includes(n), n);
+    }
+    for (const name of SWITCHES) assert.ok(session.inputNames.includes(name), name);
+});
+const reference = JSON.parse(fs.readFileSync(path.join(root, 'tests/transformer-reference.json'), 'utf8'));
+await test('probabilities, early guesses and attention match full-precision GPT-2', async () => {
+    let early = 0, same = 0;
+    for (const { text, ids, top, early: guesses, previousTokenHead } of reference) {
+        const { trace: t, ids: ours, outputs } = await run(text);
+        assert.deepEqual(ours, ids, text);
+        const scores = Array.from(outputs.logits.data.slice(last(t) * GPT2.vocabulary));
+        const highest = scores.reduce((a, b) => Math.max(a, b));
+        const total = scores.reduce((sum, s) => sum + Math.exp(s - highest), 0);
+        for (const [id, p] of top) close(Math.exp(scores[id] - highest) / total, p, 0.03, `${text}: ${tokenizer.decode([id])}`);
+        assert.equal(t.guesses(GPT2.layers, last(t))[0].id, top[0][0], `${text}: first choice`);
+        guesses.forEach(([id], state) => { early++; same += t.guesses(state, last(t))[0].id === id; });
+        previousTokenHead.forEach((p, i) => close(t.attention(4, 11, i + 1)[i], p, 0.06, `${text}: block 5 head 12, token ${i + 2}`));
+    }
+    assert.ok(same / early > 0.95, `${same} of ${early} early guesses agree`);
 });
 await test('the last row of the lens is the real prediction', () => {
     const scores = Array.from(mary.outputs.logits.data.slice(last(trace) * GPT2.vocabulary, (last(trace) + 1) * GPT2.vocabulary));
@@ -202,10 +172,10 @@ await test('the head shown first (block 5, head 12) attends to the previous toke
     assert.deepEqual([best.layer, best.head], [4, 11]);
 });
 await test('in every example sentence, block 5, head 12 is the strongest previous-token head, as in full-precision GPT-2', async () => {
-    // The 8-bit rounding breaks this head for some sentences ("I think the dog saw the cat"): do not offer those as examples.
     const page = fs.readFileSync(path.join(root, 'demos/transformer/js/app.js'), 'utf8');
     const examples = [...page.match(/const EXAMPLES = \[([\s\S]*?)\n\];/)[1].matchAll(/'(.+)'/g)].map((m) => m[1]);
     assert.ok(examples.length >= 5);
+    for (const text of examples) assert.ok(reference.some((r) => r.text === text), `${text}: missing from the reference values; run check_gpt2.py --write-reference`);
     for (const text of examples) {
         const { trace: t } = await run(text);
         const best = t.strongestHead((l, h) => t.headPattern(l, h).previous);

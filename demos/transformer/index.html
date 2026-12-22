@@ -26,7 +26,7 @@
                 <label for="prompt-text">Text for GPT-2 to continue</label>
                 <div class="prompt-row">
                     <input id="prompt-text" class="form-input" type="text" value="Monday, Tuesday, Wednesday," autocomplete="off" spellcheck="false">
-                    <button id="run" class="btn btn-primary" type="submit">Download GPT-2 and run (129 MB)</button>
+                    <button id="run" class="btn btn-primary" type="submit">Download GPT-2 and run (133 MB)</button>
                 </div>
             </form>
             <div class="examples" id="examples" role="group" aria-label="Example sentences"></div>
@@ -134,7 +134,7 @@
         <details class="demo-guide">
             <summary>What this page leaves out, and how it gets its numbers</summary>
             <p>Two details are not shown. <strong>Layer normalization</strong> rescales each vector before attention, before the feed-forward network, and before the final guess. And after the 12 heads' results are laid side by side, one more learned matrix mixes them.</p>
-            <p>The model is GPT-2 small (124 million parameters, 12 blocks, 12 heads), with its weights stored as 8-bit numbers to keep the download small. The rounding matters. For the example sentences, the first choice is the same as in full-precision GPT-2 except for “the robots will bring”, where full precision finds several words about equally likely. But probabilities are off by up to 18 percentage points. About 3 in 10 of the early guesses in step 6 differ, some heads attend to other tokens, and some small position embedding values become exactly zero. The page asks the model to report its inner values as it runs.</p>
+            <p>The model is GPT-2 small (124 million parameters, 12 blocks, 12 heads), with its weights stored as 8-bit numbers to keep the download small. Compared with the original 32-bit weights on 72 varied texts, no next-token probability is off by more than 2.2 percentage points, and the first choice is the same in 71 of them. The file was made for this course: it also returns the model's inner values, which is what the pictures show.</p>
         </details>
 
         <section class="panel next">

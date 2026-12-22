@@ -7,7 +7,7 @@
  * bytes added to the end of the file are enough to list those results as extra outputs. No weight
  * and no operation changes.
  *
- * (GPT-2 uses the edited file of the transformer demo, which works the same way.)
+ * (GPT-2 needs none of this: the file it shares with the transformer demo already reports them.)
  */
 
 const encoder = new TextEncoder();
