@@ -211,3 +211,9 @@ mdlm-slide.png
 .omc/project-memory.json
 .omc/state/agent-replay-34471421-9de1-40a1-a2e5-40af10d31ce0.jsonl
 .omc/state/subagent-tracking.json
+
+# marimo-book build output
+book/_site/
+book/_site_src/
+book/.marimo_book_cache/
+__marimo__/

@@ -1,0 +1,31 @@
+title: "Models of Language and Communication: tutorials"
+description: Notebooks for PSYC 51.17 at Dartmouth College
+authors:
+  - name: Jeremy R. Manning
+    affiliation: Dartmouth College
+repo: https://github.com/ContextLab/llm-course
+branch: main
+url: https://context-lab.com/llm-course/book/
+
+theme:
+  palette:
+    primary: "#00693E"  # Dartmouth green
+    accent: "#A5D75F"
+
+launch_buttons:
+  molab: true
+  github: true
+  download: true
+
+# When the course exists on a grading server, add this and name each assignment by its slug:
+# grader:
+#   server: https://grader.example.edu
+#   course: llm-course
+#   term: 2027-winter
+
+toc:
+  - file: content/intro.md
+  - section: "Week 2: rules and patterns"
+    children:
+      - file: content/eliza.py
+        assignment: content/assignments/eliza.py
