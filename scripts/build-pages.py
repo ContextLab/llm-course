@@ -429,6 +429,16 @@ def parse_markdown_to_html(markdown_text):
     html = convert_latex_table(html)
 
     html = convert_code_blocks(html)
+
+    # Set code blocks aside so that nothing below changes the code in them
+    code_blocks = []
+
+    def set_aside(match):
+        code_blocks.append(match.group(0))
+        return f"<pre>{len(code_blocks) - 1}</pre>"
+
+    html = re.sub(r"<pre><code.*?</code></pre>", set_aside, html, flags=re.S)
+
     html = convert_headers(html)
     html = convert_inline_formatting(html)
     html = convert_inline_code(html)
@@ -438,7 +448,7 @@ def parse_markdown_to_html(markdown_text):
     html = convert_links(html)
     html = wrap_paragraphs(html)
 
-    return html
+    return re.sub(r"<pre>(\d+)</pre>", lambda m: code_blocks[int(m.group(1))], html)
 
 
 def get_page_template(title, nav_active, content, depth=1):
