@@ -71,8 +71,8 @@ def _(mo):
     6. [Evaluation](#6-evaluation)
     7. [Error Analysis and Examples](#7-error-analysis-and-examples)
     8. [Interactive Demo](#8-interactive-demo)
-    9. [Bonus: Multi-Turn Conversation](#9-bonus-multi-turn-conversation-optional-5-points) (Optional)
-    10. [Bonus: LLM-Based Generation](#10-bonus-llm-based-generation-optional-5-points) (Optional)
+    9. [Bonus: Multi-Turn Conversation](#9-bonus-multi-turn-conversation-optional-1-point) (Optional)
+    10. [Bonus: LLM-Based Generation](#10-bonus-llm-based-generation-optional-1-point) (Optional)
     11. [Reflection](#11-reflection-300-500-words)
     """)
     return
@@ -535,7 +535,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## 9. Bonus: Multi-Turn Conversation (Optional, +5 points)
+    ## 9. Bonus: Multi-Turn Conversation (Optional, +1 point)
     """)
     return
 
@@ -559,7 +559,7 @@ def _(mo):
     mo.md(r"""
     ---
 
-    ## 10. Bonus: LLM-Based Generation (Optional, +5 points)
+    ## 10. Bonus: LLM-Based Generation (Optional, +1 point)
     """)
     return
 

@@ -546,7 +546,7 @@ def _(mo):
     mo.md(r"""
     ## 5. Part 4: Extensions (Optional Bonus)
 
-    Choose one or more extensions to enhance your ELIZA for extra credit.
+    Choose one or more extensions to enhance your ELIZA. Each is worth +1 point, up to +5 in total.
     """)
     return
 
