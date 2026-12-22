@@ -18,7 +18,7 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 | embeddings, sentiment | yes | yes | yes |
 | chatbot-evolution, rag, semantic-search, attention | yes | yes | yes |
 | embeddings-comparison | yes | yes | yes |
-| gpt-playground | yes | yes | yes, but its three model files are not online |
+| gpt-playground | yes | yes | yes |
 | llm-geometry (external, https://context-lab.com/llm-geometry/) | link from hub, outline, lectures | | |
 
 ## Then
@@ -42,7 +42,8 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 
 ## State, later on 2026-12-21
 - Slides: all 27 lectures corrected, linked, compiled and looked at.
-- gpt-playground needs contextlab/smollm2-135m-onnx-8bit, smollm2-135m-instruct-onnx-8bit and gpt2-small-onnx-8bit on Hugging Face. Built by demos/gpt-playground/scripts/build_models.py; asked Jeremy for permission to publish. Until then no model loads there and test:gpt fails. The alternative is a patch back to the old files with their error stated.
+- gpt-playground: Jeremy approved publishing its three model files; they are public on Hugging Face (contextlab/smollm2-135m-onnx-8bit, smollm2-135m-instruct-onnx-8bit, gpt2-small-onnx-8bit; checksums match the local builds). test:gpt passes 28/28 with them.
 - Package updated to Transformers.js 4.3.2; every other test passes.
-- Asked Jeremy: citation for "Strategic dishonesty" (Lecture 26), deleting slides/week10/lecture24.pdf and lecture26.*.
+- Lecture 26, "Strategic dishonesty": Jeremy keeps Motwani et al. 2024 (secret collusion is a form of strategic dishonesty). Do not change it.
+- Deleted, with Jeremy's OK: slides/week10/lecture24.pdf, lecture26.html, lecture26.pdf (earlier versions of the final-project session, now Lecture 27; still in git history).
 - Pull request from winter-2027 to main: merging makes the site live.
