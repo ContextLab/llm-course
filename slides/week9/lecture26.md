@@ -291,7 +291,7 @@ The risk moved from individual deepfakes to **AI-powered disinformation infrastr
 
 | Concern | Evidence |
 |-|-|
-| **Safety stripping** | Safety fine-tuning can be removed from open-weight models with [modest compute](https://arxiv.org/abs/2504.18536); once released, weights cannot be recalled ([Casper et al., 2025](https://arxiv.org/abs/2504.18536)) |
+| **Safety stripping** | Safety fine-tuning can be removed from open-weight models with [one GPU and less than $200](https://arxiv.org/abs/2310.20624) ([Lermen et al., 2023](https://arxiv.org/abs/2310.20624)); once released, weights cannot be recalled |
 | **Weapons knowledge** | Current LLMs don't yet increase bioweapons risk ([RAND, 2024](https://www.rand.org/pubs/research_reports/RRA2977-2.html)), but future models may cross that threshold |
 | **Frontier gap closing** | Open-weight models now lag proprietary ones by only [6–12 months](https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems) ([UK AISI, 2025](https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems)) |
 
@@ -326,7 +326,7 @@ Warning: *"Without sufficient caution, we may irreversibly lose control of auton
 
 <div class="tip-box" data-title="No expert consensus">
 
-A survey of AI researchers ([Grace et al., 2025](https://arxiv.org/abs/2502.14870)) found **bimodal** estimates of existential catastrophe probability — experts either largely dismiss the risk or take it very seriously. There is no convergence. Three Turing Award winners cannot agree. Neither can the field.
+A survey of 111 AI experts ([Field, 2025](https://arxiv.org/abs/2502.14870)) found **two camps**: one sees AI as a controllable tool, the other as an uncontrollable agent. There is no convergence. Three Turing Award winners cannot agree. Neither can the field.
 
 </div>
 
@@ -432,7 +432,7 @@ Users increasingly expect models to handle **text + images + audio + video** nat
 |-|-|-|
 | [**Gemini 2.5 Pro**](https://developers.googleblog.com/en/gemini-2-5-video-understanding/) | 2M-token context; up to **6 hours** of video; 84.8% on VideoMME ([Google, 2025](https://developers.googleblog.com/en/gemini-2-5-video-understanding/)) | Closed-source; API-only |
 | [**Apollo**](https://arxiv.org/abs/2412.10360) | Open family (3B–7B); Apollo-3B outperforms most 7B models on video tasks ([Zohar et al., CVPR 2025](https://arxiv.org/abs/2412.10360)) | Limited to shorter clips |
-| [**Tarsier2**](https://arxiv.org/abs/2501.01909) | Outperforms GPT-4o on video description benchmarks | Narrow task focus |
+| [**Tarsier2**](https://arxiv.org/abs/2501.07888) | Outperforms GPT-4o on video description benchmarks | Narrow task focus |
 
 </div>
 

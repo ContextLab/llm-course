@@ -131,7 +131,7 @@ Padding wastes compute — every `[PAD]` token is a wasted FLOP. Concatenation e
 
 Within each chunk, the **causal attention mask** (a lower-triangular matrix) ensures position $t$ can only attend to positions $1, 2, \ldots, t$. This means every position simultaneously predicts its next token — one forward pass through a chunk of length $L$ produces $L$ training signals.
 
-Labels are simply the input shifted right by one position. The model handles this internally during the forward pass.
+Labels are simply the input shifted by one position: the label for each token is the token that comes after it. The model handles this internally during the forward pass.
 
 </div>
 
@@ -190,7 +190,7 @@ Loss = -log(0.85) = 0.16  ← much lower!
 </div>
 
 ---
-<!-- _class: scale-85 -->
+<!-- _class: scale-80 -->
 
 # Perplexity
 
@@ -206,9 +206,10 @@ A perplexity of $k$ means the model is, on average, as uncertain as if it were c
 
 <div class="note-box" data-title="Perplexity in practice">
 
-- **Model comparison**: Lower PPL = better model. GPT-2 Small (PPL $\approx$ 27) vs. GPT-2 XL (PPL $\approx$ 17) vs. GPT-3 (PPL $\approx$ 11)
+- **Model comparison**: Lower PPL = better model. On WikiText-103, [GPT-2 Small gets 37.5 and GPT-2 XL gets 17.5](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)
 - **Training monitoring**: Plot PPL over training steps; it should decrease. Spikes indicate instability.
-- **Evaluation**: Standard metric on held-out test sets (e.g., WikiText-103)
+- **Evaluation**: Standard metric on held-out test sets
+- **Try it!** How surprised is a model by *your* writing? Find out in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/)
 
 </div>
 
@@ -274,7 +275,7 @@ GPT-3 has 175 billion parameters. Each training step updates *all* of them. Trai
 Language model performance follows predictable **power laws**: smooth, straight lines on log-log plots when you increase model size, dataset size, or compute budget.
 
 - **Kaplan et al. (2020)**: Discovered these relationships across seven orders of magnitude
-- **Hoffmann et al. (2022, "Chinchilla")**: Showed optimal training balances model size and data — a smaller model trained on more data can match a larger undertrained model (Chinchilla 70B matched GPT-3 175B)
+- **Hoffmann et al. (2022, "Chinchilla")**: Showed optimal training balances model size and data — a smaller model trained on more data can match a larger undertrained model (Chinchilla 70B outperformed GPT-3 175B)
 
 Key takeaway: you can predict model performance before training by running small-scale experiments first.
 
@@ -295,26 +296,31 @@ Key takeaway: you can predict model performance before training by running small
 
 <div class="example-box" data-title="Pre-training a language model">
 
-<!-- split: 22 -->
+<!-- split: 15 -->
 ```python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from transformers import Trainer, TrainingArguments
+from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
+from transformers import DataCollatorForLanguageModeling, Trainer, TrainingArguments
 from datasets import load_dataset
 
-model = AutoModelForCausalLM.from_pretrained("gpt2")
+config = AutoConfig.from_pretrained("gpt2")       # GPT-2's architecture...
+model = AutoModelForCausalLM.from_config(config)  # ...with random weights
 tokenizer = AutoTokenizer.from_pretrained("gpt2")
+tokenizer.pad_token = tokenizer.eos_token
 
-dataset = load_dataset("wikitext", "wikitext-2-raw-v1")
+dataset = load_dataset("Salesforce/wikitext", "wikitext-2-raw-v1", split="train")
+dataset = dataset.filter(lambda x: x["text"].strip())  # drop empty lines
 def tokenize(examples):
     return tokenizer(examples["text"], truncation=True, max_length=512)
-tokenized = dataset.map(tokenize, batched=True)
+tokenized = dataset.map(tokenize, batched=True, remove_columns=["text"])
 
 args = TrainingArguments(
     output_dir="./results", num_train_epochs=3,
     per_device_train_batch_size=8, learning_rate=5e-5,
     warmup_steps=500, weight_decay=0.01,
 )
-trainer = Trainer(model=model, args=args, train_dataset=tokenized["train"])
+# The collator adds the labels
+collator = DataCollatorForLanguageModeling(tokenizer, mlm=False)
+trainer = Trainer(model=model, args=args, train_dataset=tokenized, data_collator=collator)
 trainer.train()
 ```
 
@@ -336,7 +342,7 @@ trainer.train()
 </div>
 
 ---
-<!-- _class: scale-90 -->
+<!-- _class: scale-80 -->
 
 # Why instruction tuning matters
 
@@ -348,11 +354,17 @@ A foundation model has vast knowledge but no "manners" — it will complete any 
 
 </div>
 
+<div class="example-box" data-title="Before and after">
+
+Ask the same question to a small model before and after instruction tuning in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/). Which one *answers* it?
+
+</div>
+
 <div class="note-box" data-title="Further reading">
 
 [**Ouyang et al. (2022, *NeurIPS*)**](https://arxiv.org/abs/2203.02155) "Training language models to follow instructions with human feedback" — The InstructGPT paper that launched the instruction-tuning revolution.
 
-[**Bai et al. (2022, *arXiv*)**](https://arxiv.org/abs/2204.05862) "Constitutional AI: Harmlessness from AI Feedback" — An alternative to human feedback.
+[**Bai et al. (2022, *arXiv*)**](https://arxiv.org/abs/2212.08073) "Constitutional AI: Harmlessness from AI Feedback" — An alternative to human feedback.
 
 </div>
 
@@ -383,27 +395,27 @@ The pre-trained model already understands language, facts, and reasoning. Fine-t
 
 <div class="example-box" data-title="Fine-tuning for sentiment classification">
 
-<!-- split: 24 -->
+<!-- split: 10 -->
 ```python
-from transformers import AutoModelForSequenceClassification
+from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from transformers import Trainer, TrainingArguments
 from datasets import load_dataset
 
-model = AutoModelForSequenceClassification.from_pretrained(
-    "bert-base-uncased", num_labels=2
-)
-dataset = load_dataset("imdb")
+name = "bert-base-uncased"
+model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2)
+tokenizer = AutoTokenizer.from_pretrained(name)
+dataset = load_dataset("stanfordnlp/imdb")
+dataset = dataset.map(lambda x: tokenizer(x["text"], truncation=True), batched=True)
 
 args = TrainingArguments(
     output_dir="./sentiment-model", num_train_epochs=3,
     per_device_train_batch_size=16, learning_rate=2e-5,
-    warmup_ratio=0.1, weight_decay=0.01,
-    evaluation_strategy="epoch",
+    warmup_steps=500, weight_decay=0.01,
+    eval_strategy="epoch",
 )
 trainer = Trainer(
-    model=model, args=args,
-    train_dataset=dataset["train"], eval_dataset=dataset["test"],
-)
+    model=model, args=args, processing_class=tokenizer,
+    train_dataset=dataset["train"], eval_dataset=dataset["test"])
 trainer.train()
 ```
 

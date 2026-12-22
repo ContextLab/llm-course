@@ -105,7 +105,7 @@ You already know that embeddings map text to vectors where **semantic similarity
 
 For RAG, we use **sentence** or **document** embedding models (not word-level) that produce a single vector for an entire passage. Some free and open-source examples:
 - **Sentence-BERT** (all-MiniLM-L6-v2): fast, good quality, 384 dimensions
-- **BGE** (BAAI/bge-small-en-v1.5): state-of-the-art for retrieval
+- **BGE** (BAAI/bge-small-en-v1.5): tuned for retrieval, 384 dimensions
 
 </div>
 
@@ -130,7 +130,7 @@ Real documents are long. We can't embed an entire book as a single vector (too m
 
 <div class="tip-box" data-title="Size tradeoffs">
 
-Too small = lost context. Too large = diluted relevance. In practice, it often works well to use **256-512 tokens** per chunk with **50-100 token overlap** between adjacent chunks.
+Too small = lost context. Too large = diluted relevance. In practice, it often works well to use **256-512 tokens** per chunk with **50-100 token overlap** between adjacent chunks. Check your embedding model's limit, too: [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) ignores everything after the first 256 tokens!
 
 </div>
 
@@ -175,23 +175,24 @@ for idx in top_indices:
 
 <div class="example-box" data-title="Step 3: augment the prompt and generate an answer">
 
-<!-- split: 17 -->
+<!-- split: 9 -->
 ```python
-from transformers import pipeline
-generator = pipeline("text2text-generation", model="google/flan-t5-base")
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+tokenizer = AutoTokenizer.from_pretrained("google/flan-t5-base")
+model = AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-base")
+
+def generate(prompt):
+    inputs = tokenizer(prompt, return_tensors="pt")
+    output = model.generate(**inputs, max_new_tokens=128)
+    return tokenizer.decode(output[0], skip_special_tokens=True)
 
 def rag_answer(query, documents, doc_embeddings, top_k=3):
-    """Answer a question using RAG."""
     query_emb = embedder.encode(query, convert_to_tensor=True)
     scores = util.cos_sim(query_emb, doc_embeddings)[0]
     top_idx = scores.argsort(descending=True)[:top_k]
     context = "\n".join([documents[i] for i in top_idx])
-    prompt = f"""Answer based on context. Say "I don't know" if unsure.
-Context: {context}
-Question: {query}
-Answer:"""
-    return generator(prompt, max_new_tokens=128)[0]["generated_text"]
-
+    prompt = f"Answer based on context. Say 'I don't know' if unsure.\nContext: {context}\nQuestion: {query}\nAnswer:"
+    return generate(prompt)
 print(rag_answer("What is BERT?", documents, doc_embeddings))
 ```
 
@@ -199,7 +200,7 @@ print(rag_answer("What is BERT?", documents, doc_embeddings))
 
 <div class="tip-box" data-title="For better performance...">
 
-FLAN-T5 runs locally in Colab. For better quality, try `google/flan-t5-large` (requires GPU).
+Try `google/flan-t5-large` (slower without a GPU). To show sources, print the documents in `top_idx`.
 
 </div>
 
@@ -221,7 +222,7 @@ Brute-force search over $n$ vectors takes $O(n)$ time. For 10 million chunks, th
 
 <div class="tip-box" data-title="Keep it local!">
 
-**ChromaDB** works great in practice: no server setup, no API key, just `pip install chromadb`. For production scale, check out [FAISS](https://github.com/facebookresearch/faiss) (Meta) and [Pinecone](https://www.pinecone.io/) (cloud).
+**ChromaDB** works great in practice: no server setup, no API key, just `pip install chromadb`. For production scale, check out [FAISS](https://github.com/facebookresearch/faiss) (Meta), which also runs locally, or a cloud service like [Pinecone](https://www.pinecone.io/). To see HNSW skip most of the comparisons, open "Faster search" in our [semantic search demo](https://contextlab.github.io/llm-course/demos/semantic-search/).
 
 </div>
 
@@ -233,10 +234,9 @@ Brute-force search over $n$ vectors takes $O(n)$ time. For 10 million chunks, th
 
 <div class="example-box" data-title="A complete mini RAG system">
 
-<!-- split: 16 -->
+<!-- split: 15 -->
 ```python
-import chromadb
-from transformers import pipeline
+import chromadb  # generate() is defined in the previous example
 
 # Set up ChromaDB (handles embedding automatically)
 client = chromadb.Client()
@@ -256,9 +256,8 @@ results = collection.query(query_texts=["How does attention work?"], n_results=2
 context = "\n".join(results["documents"][0])
 
 # Generate answer using retrieved context
-generator = pipeline("text2text-generation", model="google/flan-t5-base")
 prompt = f"Answer based on context.\nContext: {context}\nQuestion: How does attention work?\nAnswer:"
-print(generator(prompt, max_new_tokens=128)[0]["generated_text"])
+print(generate(prompt))
 ```
 
 </div>
@@ -295,7 +294,7 @@ Many production systems use *both*: fine-tune the model for the domain's style a
 <div class="note-box" data-title="Advanced techniques">
 
 1. **Re-ranking**: after initial retrieval, use a cross-encoder model to re-score and re-order results for better precision (cross-encoders jointly embed pairs of queries and documents)
-2. **Hybrid search**: combine vector similarity (semantic) with keyword matching (e.g., [BM25](https://en.wikipedia.org/wiki/Okapi_BM25)) for more robust retrieval
+2. **Hybrid search**: combine vector similarity (semantic) with keyword matching (e.g., [BM25](https://en.wikipedia.org/wiki/Okapi_BM25)) for more robust retrieval. Try searching for "shipwreck" in our [semantic search demo](https://contextlab.github.io/llm-course/demos/semantic-search/): which of the three methods find anything?
 3. **Query expansion**: rewrite or expand the user's query using an LLM before retrieval to improve recall
 
 </div>
@@ -314,7 +313,7 @@ Many production systems use *both*: fine-tune the model for the domain's style a
 
 <div class="tip-box" data-title="Making RAG work well">
 
-1. **Chunk wisely**: experiment with chunk sizes (256-512 tokens is a good start). Use overlap between chunks.
+1. **Chunk wisely**: experiment with chunk sizes (256-512 tokens is a good start, if your embedding model can read that many). Use overlap between chunks.
 2. **Choose the right embedding model**: test multiple models on your specific domain. General-purpose models may not capture domain-specific semantics.
 3. **Evaluate retrieval separately**: before blaming the LLM, check if the retriever is finding the right documents.
 4. **Include metadata**: store source, date, and section info with chunks so the LLM can cite sources.
@@ -328,7 +327,10 @@ Many production systems use *both*: fine-tune the model for the domain's style a
 
 <div class="note-box" data-title="Interactive demo">
 
-Explore our interactive [RAG demo](https://contextlab.github.io/llm-course/demos/rag/) to see retrieval augmented generation in action!
+Explore our interactive [RAG demo](https://contextlab.github.io/llm-course/demos/rag/) to see retrieval augmented generation in action! It answers questions about a makerspace that doesn't exist, so no model could have learned the answers in training. Start with two of the "Experiments":
+
+1. **An exact code**: compare retrieval by meaning and by keyword. Which one finds "E-714"? Why does the other one miss it?
+2. **A document with a false claim**: a fake flyer has been slipped into the documents. Where does it end up in the prompt?
 
 </div>
 

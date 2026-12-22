@@ -15,7 +15,7 @@ Winter 2027
 
 ---
 
-From engineering to understanding
+# From engineering to understanding
 
 <div class="tip-box" data-title="From earlier this week...">
 
@@ -266,9 +266,9 @@ LLMs have **attention** (the mechanism) but may lack an **attention schema** —
 
 <div class="note-box" data-title="References">
 
-[**Shanahan (2024, *CACM*)**](https://doi.org/10.1145/3624724): "Talking about large language models" — LLMs as role-play engines simulating plausible speakers.
+[**Shanahan, McDonell, & Reynolds (2023, *Nature*)**](https://doi.org/10.1038/s41586-023-06647-8): "Role play with large language models" — LLMs as role-play engines simulating plausible speakers.
 
-[**Farrell, Graziano et al. (2025, *arXiv*)**](https://arxiv.org/abs/2411.00983): "Attention schema in LLMs" — LLMs lack an internal model of their own attentional states.
+[**Farrell, Graziano et al. (2025, *arXiv*)**](https://arxiv.org/abs/2411.00983): "Testing components of the attention schema theory in artificial neural networks" — Adding an attention schema helped transformer-based agents judge and cooperate with each other.
 
 </div>
 

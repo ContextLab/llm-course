@@ -175,6 +175,8 @@ By converting audio to a spectrogram, we turn a 1D temporal signal into a 2D ima
 
 ---
 
+<!-- _class: scale-90 -->
+
 # Mel spectrograms: turning sound into images
 
 <div class="definition-box" data-title="The representation that makes audio diffusion possible">
@@ -335,7 +337,7 @@ Training data is scraped from the internet without explicit consent. Artists arg
 
 - **[EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng) (2024)**: Requires labeling of AI-generated content, transparency about training data, risk classification for generative systems
 - **[C2PA](https://c2pa.org/) (Coalition for Content Provenance and Authenticity)**: Technical standard for embedding provenance metadata in images and videos — "nutrition labels" for digital content
-- **[US Executive Order 14110](https://www.federalregister.gov/documents/2023/11/01/2023-24283/safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence) (Oct 2023)**: Requires watermarking of AI-generated content from government contractors
+- **[US Executive Order 14110](https://www.federalregister.gov/documents/2023/11/01/2023-24283/safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence) (Oct 2023)**: Asked for federal guidance on labeling and watermarking AI-generated content ([revoked in January 2025](https://www.whitehouse.gov/presidential-actions/2025/01/removing-barriers-to-american-leadership-in-artificial-intelligence/))
 - **[China's deep synthesis regulations](https://www.chinalawtranslate.com/en/deep-synthesis/) (2023)**: Mandatory labeling and registration of deepfake services
 
 </div>
@@ -389,7 +391,7 @@ Regulation works when enforced. But technical solutions (watermarking, detection
 
 [**Hong et al. (2024)**](https://arxiv.org/abs/2408.06072) "CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer" — Open-source text-to-video with 3D causal VAE.
 
-[**Yang et al. (2024, *ACM Computing Surveys*)**](https://arxiv.org/abs/2409.00587) "Diffusion Models: A Comprehensive Survey of Methods and Applications" — Broad overview of diffusion across modalities.
+[**Yang et al. (2024, *ACM Computing Surveys*)**](https://arxiv.org/abs/2209.00796) "Diffusion Models: A Comprehensive Survey of Methods and Applications" — Broad overview of diffusion across modalities.
 
 </div>
 

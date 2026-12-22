@@ -39,9 +39,9 @@ Play around with different BERT variants in our [companion Notebook](https://col
 
 <div class="warning-box" data-title="BERT's key limitations (from Lecture 18)">
 
-**Training procedure:** NSP may hurt performance; static masking reuses the same masks every epoch; only 15% of tokens provide training signal (recall the 80/10/10 MLM procedure).
+**Training procedure:** NSP may hurt performance; static masking reuses the same few masks; only 15% of tokens provide training signal (recall the 80/10/10 MLM procedure).
 
-**Scale:** Trained on only 3.3B words with 100K steps — modern datasets are 100× larger (and often train for much longer).
+**Scale:** Trained on only 3.3B words — modern datasets are 100× larger (and often train for much longer).
 
 **Efficiency:** 110M parameters are all active for every input. Large memory footprint for deployment.
 
@@ -56,8 +56,8 @@ Play around with different BERT variants in our [companion Notebook](https://col
 [RoBERTa](https://arxiv.org/abs/1907.11692) (Liu et al., 2019) keeps BERT's architecture but fixes the training recipe:
 
 1. **Remove NSP** — Next Sentence Prediction hurt performance. Use only MLM with full sentences.
-2. **Dynamic masking** — Generate a new masking pattern every time a sequence is seen, instead of reusing the same mask.
-3. **Larger batches, more data** — Batch size 8K sequences (vs BERT's 256), 160GB text (vs 16GB), 500K steps (vs 100K).
+2. **Dynamic masking** — Generate a new masking pattern every time a sequence is seen, instead of reusing the same few masks.
+3. **Larger batches, more data** — 500K steps with 8K sequences each (vs BERT's 1M steps with 256 each), 160GB text (vs 16GB).
 4. **Longer sequences** — Train on longer contiguous text for better long-range understanding.
 
 </div>
@@ -74,13 +74,13 @@ Training procedure matters as much as architecture. RoBERTa shows that BERT was 
 
 <div class="note-box" data-title="RoBERTa's key innovation">
 
-BERT used **static masking** — the same mask positions every epoch, risking memorization. RoBERTa generates **new masks on-the-fly** during training:
+BERT used **static masking** — each sequence got 10 fixed masks, so it was seen about 4 times with each one. RoBERTa generates **new masks on-the-fly** during training:
 
 - Epoch 1: "My [MASK] is cute"
 - Epoch 2: "My dog [MASK] cute"
 - Epoch 3: "My dog is [MASK]"
 
-More diverse training signal → better generalization. Combined with removing NSP and training longer on more data, this alone accounts for most of RoBERTa's gains.
+More diverse training signal → better generalization. On its own, this only helps a little (SQuAD F1: 78.3 → 78.7). Most of RoBERTa's gains come from the full recipe: no NSP, bigger batches, more data, and longer training.
 
 </div>
 
@@ -108,7 +108,7 @@ More diverse training signal → better generalization. Combined with removing N
 
 <div class="important-box" data-title="Key findings">
 
-- Dynamic masking consistently outperforms static masking
+- Dynamic masking matches or slightly beats static masking
 - More data + longer training = substantial gains
 - Removing NSP improves downstream task performance
 - Some tasks see enormous gains (RACE: +11.2 points!)
@@ -132,7 +132,7 @@ More diverse training signal → better generalization. Combined with removing N
 **2. Cross-layer parameter sharing:**
 - All 12 transformer layers share the *same* weights
 - Like running the same layer 12 times (iterative refinement)
-- **89% fewer transformer parameters**
+- **92% fewer transformer parameters**
 
 **3. Sentence Order Prediction (SOP):**
 - Replaces NSP with a harder task: are sentences A, B in the correct order?
@@ -230,7 +230,7 @@ class ALBERT:
     def __init__(self):
         # Single shared layer
         self.shared_layer = TransformerLayer()
-        # 1 × 7M params = 7M params (89% reduction!)
+        # 1 × 7M params = 7M params (92% reduction!)
 
     def forward(self, x):
         for _ in range(12):
@@ -242,7 +242,7 @@ class ALBERT:
 
 <div class="note-box" data-title="Trade-off">
 
-ALBERT has 89% fewer parameters but the **same compute cost** — it still performs 12 forward passes through the transformer layer. The savings are in memory, not speed.
+ALBERT has 89% fewer parameters overall, but the **same compute cost** — it still performs 12 forward passes through the transformer layer. The savings are in memory, not speed.
 
 </div>
 
@@ -334,13 +334,13 @@ BERT's MLM replaces tokens with `[MASK]` — an obvious tell that never appears 
 </div>
 
 ---
-<!-- _class: scale-50 -->
+<!-- _class: scale-60 -->
 
 # ELECTRA in Python
 
 <div class="example-box" data-title="Complete example — paste into Colab and run!">
 
-<!-- split: 30 -->
+<!-- split: 20 -->
 ```python
 import torch
 from transformers import AutoTokenizer, AutoModelForMaskedLM, ElectraForPreTraining
@@ -374,6 +374,7 @@ for tok, pred in zip(tokens, predictions):
     print(f"  {tok:12s} → {'REPLACED' if pred else 'original'}")
 ```
 
+</div>
 
 
 ---
@@ -382,7 +383,7 @@ for tok, pred in zip(tokens, predictions):
 
 <div class="note-box" data-title="Learning from every token">
 
-ELECTRA learns from **100% of tokens** (every position gets a real/replaced label), compared to BERT's 15%. This 6.7× increase in training signal means ELECTRA reaches BERT-level performance with **4× less compute**.
+ELECTRA learns from **100% of tokens** (every position gets a real/replaced label), compared to BERT's 15%. This 6.7× increase in training signal means ELECTRA reaches RoBERTa-level performance with **4× less compute**.
 
 </div>
 
@@ -396,6 +397,7 @@ ELECTRA is ideal when you have limited compute budget:
 </div>
 
 ---
+<!-- _class: scale-75 -->
 
 # ModernBERT: 6 years of decoder tricks, applied to encoders
 
@@ -415,7 +417,7 @@ ELECTRA is ideal when you have limited compute budget:
 
 <div class="note-box" data-title="Results">
 
-SOTA on [GLUE](https://gluebenchmark.com/), retrieval ([MTEB](https://huggingface.co/spaces/mteb/leaderboard)), and code understanding. Available as `answerdotai/ModernBERT-base` and `answerdotai/ModernBERT-large`. Proves that the encoder architecture still has room to grow.
+SOTA on [GLUE](https://gluebenchmark.com/), retrieval ([MTEB](https://huggingface.co/spaces/mteb/leaderboard)), and code understanding. Available as `answerdotai/ModernBERT-base` and `answerdotai/ModernBERT-large`. Proves that the encoder architecture still has room to grow. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#models).
 
 </div>
 
@@ -516,7 +518,7 @@ Why fine-tune six BERT models for six tasks when one decoder does them all via p
 
 <div class="note-box" data-title="Google bets on encoders again (2025)">
 
-[Gemma Encoder](https://arxiv.org/abs/2503.02656) (2025) repurposes Gemma's decoder weights for **bidirectional** encoding — Google's first encoder-only model since BERT. Competitive with ModernBERT on sentence embedding tasks.
+[Gemma Encoder](https://arxiv.org/abs/2503.02656) (2025) repurposes Gemma's decoder weights for **bidirectional** encoding — Google's return to encoder-only models, years after BERT, ALBERT, and ELECTRA. Competitive with ModernBERT on sentence embedding tasks.
 
 </div>
 

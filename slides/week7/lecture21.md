@@ -293,6 +293,17 @@ Unlike GPT, which can only see tokens to the **left**, the diffusion model sees 
 
 </div>
 
+
+---
+
+# Try it! Can BERT generate text?
+
+<div class="example-box" data-title="From all blanks to a sentence">
+
+BERT was never trained to generate text. Hide 100% of the words in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#steps), then fill in the blanks all at once vs one at a time. Which one reads better? In what order do the blanks get filled in?
+
+</div>
+
 ---
 <!-- _class: scale-90 -->
 
@@ -349,8 +360,8 @@ MDLM uses **absorbing** noise because it's the simplest and most effective for t
 
 [LLaDA](https://arxiv.org/abs/2502.09992) asks: can discrete diffusion compete with autoregressive models **at scale**? They trained an 8 billion parameter masked diffusion model on 2.3 trillion tokens and found:
 
-- On [**MMLU**](https://arxiv.org/abs/2009.03300), LLaDA-8B (66.6) matches LLaMA 3-8B (66.2)
-- On [**GSM8K**](https://arxiv.org/abs/2110.14168) (math reasoning), LLaDA-8B (74.0) substantially outperforms LLaMA 3-8B (52.8)
+- On [**MMLU**](https://arxiv.org/abs/2009.03300), LLaDA-8B (65.9) matches LLaMA 3-8B (65.4)
+- On [**GSM8K**](https://arxiv.org/abs/2110.14168) (math reasoning), LLaDA-8B (70.3) substantially outperforms LLaMA 3-8B (48.7)
 - LLaDA handles instruction following, reasoning, and long-form generation
 - It naturally solves the **reversal curse** — since it doesn't generate left-to-right, it can answer "Who is A's mother?" even when trained on "B is the mother of A"
 

@@ -356,7 +356,7 @@ from anthropic import Anthropic
 
 client = Anthropic()  # Reads ANTHROPIC_API_KEY from environment
 response = client.messages.create(
-    model="claude-sonnet-4-6-20250514",
+    model="claude-sonnet-4-6",
     max_tokens=16000,
     thinking={"type": "enabled", "budget_tokens": 10000},
     messages=[{"role": "user", "content": "Prove that √2 is irrational."}]
