@@ -571,7 +571,7 @@ import zipfile
 import shutil
 from pathlib import Path
 from sklearn.metrics import roc_auc_score
-<p>def evaluate_classifier(zip_path: str, classify_email_fn) -&gt; float:
+<p>def evaluate_on_zip(zip_path: str, classify_email_fn) -&gt; float:
     """
     Evaluate a classifier's performance on a dataset contained in a zip archive.</p>
 <p>Parameters:
@@ -589,11 +589,13 @@ from sklearn.metrics import roc_auc_score
         with zipfile.ZipFile(zip_path, 'r') as zip_ref:
             zip_ref.extractall(dataset_dir)
         temp_extracted = True  # Mark that we extracted files</p>
+<p># The spam and ham folders may sit inside another folder in the archive
+    data_root = next(dataset_dir.rglob("spam")).parent</p>
 <p># Step 3: Prepare to collect the data
     emails = []
     labels = []</p>
 <p># Traverse the spam folder
-    spam_folder = dataset_dir / "spam"
+    spam_folder = data_root / "spam"
     for file_path in spam_folder.iterdir():
         if file_path.is_file():
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
@@ -601,7 +603,7 @@ from sklearn.metrics import roc_auc_score
                 emails.append(email_text)
                 labels.append(1)  # Spam is labeled as 1</p>
 <p># Traverse the ham folder
-    ham_folder = dataset_dir / "ham"
+    ham_folder = data_root / "ham"
     for file_path in ham_folder.iterdir():
         if file_path.is_file():
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
@@ -618,7 +620,7 @@ from sklearn.metrics import roc_auc_score
         shutil.rmtree(dataset_dir)</p>
 <p>return auc_score</code></pre></p>
 <p>You can call this function in your notebook to evaluate individual models during development:
-<pre><code class="language-python">auc_score = evaluate_classifier('training.zip', classify_email)
+<pre><code class="language-python">auc_score = evaluate_on_zip('training.zip', classify_email)
 print(f"Model AUC Score: {auc_score:.4f}")</code></pre></p>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="complete-within-1-week-suggested-daily-schedule">Complete Within 1 Week: Suggested Daily Schedule</h3>
