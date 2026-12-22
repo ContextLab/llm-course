@@ -7,6 +7,9 @@ on:
     branches: [ main, develop ]
   workflow_dispatch:
 
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip  # the CPU files come with the package; this skips a GPU download
+
 jobs:
   test:
     name: Run Demo Tests

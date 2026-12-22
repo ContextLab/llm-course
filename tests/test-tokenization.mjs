@@ -223,12 +223,15 @@ group('The same IDs from the Python library');
     const reference = JSON.parse(await readFile(new URL('test-tokenization-reference.json', import.meta.url), 'utf8'));
     // Known differences between the JavaScript and Python libraries, checked as such so that a change is noticed.
     // BERT: Python puts rare Chinese characters beyond U+FFFF into tokens of their own; JavaScript does not.
+    // BERT, on engines with Unicode 18 or later (Node 26): one text contains U+05C8, which older versions, Python's
+    // included, treat as unassigned and drop.
     // T5: a text made only of characters that T5 ignores.
-    const expected = { bert: 2, t5: 1 };
+    const newer = !/\p{Cn}/u.test('\u05c8');
+    const expected = { bert: newer ? 2 : 1, t5: 1 };
     for (const { key, name } of TOKENIZERS) {
         const differ = reference.texts.filter((input, i) => ids(real[key], input).join(' ') !== reference.ids[key][i]);
         same(differ.length, expected[key] || 0, `${name}: Python agrees on ${reference.texts.length - differ.length} of ${reference.texts.length} texts`);
-        if (key === 'bert') check(differ.every((input) => /[\u{20000}-\u{2ffff}]|\p{Script=Han}/u.test(input)), 'BERT: the differences are in Chinese characters', differ);
+        if (key === 'bert') check(differ.every((input) => /[\u{20000}-\u{2ffff}]/u.test(input) || (newer && input.includes('\u05c8'))), 'BERT: the differences are in rare Chinese characters and U+05C8', differ);
     }
 }
 
