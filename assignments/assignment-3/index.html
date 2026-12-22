@@ -263,17 +263,21 @@
 <pre><code class="language-python">import os
 import urllib.request
 import pickle
-<h1 id="download-the-dataset-if-it-doesnt-exist">Download the dataset if it doesn't exist</h1>
+
+# Download the dataset if it doesn't exist
 dataset_url = 'https://www.dropbox.com/s/v4juxkc5v2rd0xr/wikipedia.pkl?dl=1'
 dataset_path = 'wikipedia.pkl'
-<p>if not os.path.exists(dataset_path):
+
+if not os.path.exists(dataset_path):
     print("Downloading dataset (~750MB)...")
     urllib.request.urlretrieve(dataset_url, dataset_path)
-    print("Download complete.")</p>
-<h1 id="load-the-dataset">Load the dataset</h1>
+    print("Download complete.")
+
+# Load the dataset
 with open(dataset_path, 'rb') as f:
     wikipedia = pickle.load(f)
-<p>print(f"Loaded {len(wikipedia)} articles")</code></pre></p>
+
+print(f"Loaded {len(wikipedia)} articles")</code></pre>
 <p>Each article is a dictionary with:</p>
 <ul>
 <li><code>'title'</code>: Article title (string)</li>
@@ -386,7 +390,8 @@ with open(dataset_path, 'rb') as f:
 <h3 id="23-datamapplot-visualizations">2.3 DataMapPlot Visualizations</h3>
 <p>Create publication-quality visualizations using DataMapPlot:</p>
 <pre><code class="language-python">import datamapplot
-<h1 id="create-labeled-visualization">Create labeled visualization</h1>
+
+# Create labeled visualization
 fig, ax = datamapplot.create_plot(
     umap_coords,           # (n_samples, 2) array
     cluster_labels,        # Label for each point

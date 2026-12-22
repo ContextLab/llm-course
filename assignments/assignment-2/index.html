@@ -571,54 +571,66 @@ import zipfile
 import shutil
 from pathlib import Path
 from sklearn.metrics import roc_auc_score
-<p>def evaluate_on_zip(zip_path: str, classify_email_fn) -&gt; float:
+
+def evaluate_on_zip(zip_path: str, classify_email_fn) -&gt; float:
     """
-    Evaluate a classifier's performance on a dataset contained in a zip archive.</p>
-<p>Parameters:
+    Evaluate a classifier's performance on a dataset contained in a zip archive.
+
+    Parameters:
     zip_path (str): Path to the zip archive containing "spam" and "ham" folders.
-    classify_email_fn (function): A function handle to classify_email(email_text: str) -&gt; int.</p>
-<p>Returns:
+    classify_email_fn (function): A function handle to classify_email(email_text: str) -&gt; int.
+
+    Returns:
     float: The AUC (Area Under the Curve) score of the classifier.
     """
     # Step 1: Set up paths and directories
     dataset_dir = Path(zip_path).with_suffix('')  # Create a directory name based on the zip name (without .zip)
-    temp_extracted = False  # Track if we extracted the zip (for cleanup)</p>
-<p># Step 2: Check if the dataset is already extracted
+    temp_extracted = False  # Track if we extracted the zip (for cleanup)
+
+    # Step 2: Check if the dataset is already extracted
     if not dataset_dir.exists():
         print(f"Extracting {zip_path}...")
         with zipfile.ZipFile(zip_path, 'r') as zip_ref:
             zip_ref.extractall(dataset_dir)
-        temp_extracted = True  # Mark that we extracted files</p>
-<p># The spam and ham folders may sit inside another folder in the archive
-    data_root = next(dataset_dir.rglob("spam")).parent</p>
-<p># Step 3: Prepare to collect the data
+        temp_extracted = True  # Mark that we extracted files
+
+    # The spam and ham folders may sit inside another folder in the archive
+    data_root = next(dataset_dir.rglob("spam")).parent
+
+    # Step 3: Prepare to collect the data
     emails = []
-    labels = []</p>
-<p># Traverse the spam folder
+    labels = []
+
+    # Traverse the spam folder
     spam_folder = data_root / "spam"
     for file_path in spam_folder.iterdir():
         if file_path.is_file():
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
                 email_text = file.read()
                 emails.append(email_text)
-                labels.append(1)  # Spam is labeled as 1</p>
-<p># Traverse the ham folder
+                labels.append(1)  # Spam is labeled as 1
+
+    # Traverse the ham folder
     ham_folder = data_root / "ham"
     for file_path in ham_folder.iterdir():
         if file_path.is_file():
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
                 email_text = file.read()
                 emails.append(email_text)
-                labels.append(0)  # Ham is labeled as 0</p>
-<p># Step 4: Classify all emails
-    predictions = [classify_email_fn(email) for email in emails]</p>
-<p># Step 5: Calculate AUC score
-    auc_score = roc_auc_score(labels, predictions)</p>
-<p># Step 6: Clean up if necessary
+                labels.append(0)  # Ham is labeled as 0
+
+    # Step 4: Classify all emails
+    predictions = [classify_email_fn(email) for email in emails]
+
+    # Step 5: Calculate AUC score
+    auc_score = roc_auc_score(labels, predictions)
+
+    # Step 6: Clean up if necessary
     if temp_extracted:
         print(f"Cleaning up extracted files from {dataset_dir}...")
-        shutil.rmtree(dataset_dir)</p>
-<p>return auc_score</code></pre></p>
+        shutil.rmtree(dataset_dir)
+
+    return auc_score</code></pre>
 <p>You can call this function in your notebook to evaluate individual models during development:
 <pre><code class="language-python">auc_score = evaluate_on_zip('training.zip', classify_email)
 print(f"Model AUC Score: {auc_score:.4f}")</code></pre></p>
@@ -763,62 +775,44 @@ Your notebook must:
 <h3 id="organization">Organization</h3>
 Structure your notebook with clear sections:
 <pre><code>1. Introduction and Setup
-<ul>
-<li>Import libraries</li>
-<li>Load data</li>
-<li>Exploratory data analysis</li>
-</ul>
-<ol>
-<li>Data Preprocessing
-<ul>
-<li>Train/val/test split</li>
-<li>Text cleaning functions</li>
-<li>Feature engineering utilities</li>
-</ul>
-</li>
-<li>Model Implementations
-<ul>
-<li>Traditional ML models (separate subsections for each)</li>
-<li>Neural model (BERT/DistilBERT)</li>
-<li>Ensemble method</li>
-</ul>
-</li>
-<li>Evaluation
-<ul>
-<li>Metrics computation</li>
-<li>Comparison tables</li>
-<li>Visualizations</li>
-<li>Statistical tests</li>
-</ul>
-</li>
-<li>Error Analysis
-<ul>
-<li>Failure case examination</li>
-<li>Pattern identification</li>
-<li>Feature importance</li>
-</ul>
-</li>
-<li>Adversarial Testing
-<ul>
-<li>Adversarial examples</li>
-<li>Robustness tests</li>
-</ul>
-</li>
-<li>Discussion and Conclusions
-<ul>
-<li>Model comparison</li>
-<li>Real-world considerations</li>
-<li>Reflection</li>
-</ul>
-</li>
-<li>References
-<ul>
-<li>Papers cited</li>
-<li>Datasets used</li>
-<li>Resources consulted</code></pre></li>
-</ul>
-</li>
-</ol>
+   - Import libraries
+   - Load data
+   - Exploratory data analysis
+
+2. Data Preprocessing
+   - Train/val/test split
+   - Text cleaning functions
+   - Feature engineering utilities
+
+3. Model Implementations
+   - Traditional ML models (separate subsections for each)
+   - Neural model (BERT/DistilBERT)
+   - Ensemble method
+
+4. Evaluation
+   - Metrics computation
+   - Comparison tables
+   - Visualizations
+   - Statistical tests
+
+5. Error Analysis
+   - Failure case examination
+   - Pattern identification
+   - Feature importance
+
+6. Adversarial Testing
+   - Adversarial examples
+   - Robustness tests
+
+7. Discussion and Conclusions
+   - Model comparison
+   - Real-world considerations
+   - Reflection
+
+8. References
+   - Papers cited
+   - Datasets used
+   - Resources consulted</code></pre>
 <h3 id="formatting">Formatting</h3>
 <ul>
 <li>Use <strong>descriptive markdown headers</strong> for each section</li>
