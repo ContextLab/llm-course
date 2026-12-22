@@ -16,7 +16,7 @@ Three ways to find themes in a pile of documents, all computed in the browser: L
 - `js/text.js` words, stop words, stemming, vocabulary; `js/lda.js`, `js/lsa.js`, `js/bertopic.js` the methods; `js/metrics.js` coherence, distances and the topic map
 - `js/worker.js` runs them off the main thread; `js/app.js` the page; `js/charts.js` drawing
 - `js/vendor/umap-js.js` umap-js 1.4.0 (Apache 2.0), kept here so that the page needs no CDN
-- `data/wikipedia-corpus.json` 3,000 Wikipedia articles, each cut at 2,000 characters
+- `data/wikipedia-corpus.json` 3,000 articles by the contributors to Wikipedia ([CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/); titles are in the file), each cut at 2,000 characters
 - `data/sample-docs.js` loads collections and holds three small sets of made-up snippets
 - `data/embeddings.bin` all-MiniLM-L6-v2 embeddings of the built-in collections. After changing a collection, rebuild with `node demos/topic-modeling/scripts/build-embeddings.mjs`
 

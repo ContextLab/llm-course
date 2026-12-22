@@ -206,6 +206,7 @@
             <li>It needs a network that was already trained on a great deal of text. LDA and LSA start from nothing but your collection.</li>
         </ul>
         <p class="tm-hint">These are the steps of the <a href="https://maartengr.github.io/BERTopic/">BERTopic library</a> (<a href="https://arxiv.org/abs/2203.05794">Grootendorst, 2022</a>), rewritten to run in the browser. Two HDBSCAN settings differ from the library's defaults. It keeps the finest clumps that are big enough (“leaf” selection), because the default (“excess of mass”) prefers broad ones: on the Wikipedia articles it merges all the sports, and with some random starts it puts most of the collection in one topic. It also judges how crowded a spot is from 5 neighbors (<code>min_samples</code>), which leaves fewer documents out. The embeddings of the built-in collections were computed ahead of time with the same network; your own text is embedded in your browser.</p>
+        <p class="tm-hint">The Wikipedia articles are by their <a href="https://en.wikipedia.org/">contributors</a>, under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a> license, each cut at 2,000 characters.</p>
     </template>
 
     <script type="module" src="js/app.js"></script>
