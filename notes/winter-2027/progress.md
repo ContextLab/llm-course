@@ -58,3 +58,10 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Assignment 5 is required. Five problem sets at 15% each, final project 25%.
 - Assignments 4 and 5 moved a week earlier: A4 released Feb 5 (L14), due Feb 15; A5 released Feb 8 (L15), due Feb 22. Canvas matches.
 - Lecture 17 (RAG), which Assignment 4 builds on, is Feb 12, three days before it is due. Jeremy has been told.
+
+## 2026-12-22
+- Bonus problems: +1 point each, capped at +5 on every problem set (out of 100). Jeremy's rule. Final project's bonus sentence unchanged.
+- Assignment 2's evaluation function crashed on training.zip; fixed and run on the real file.
+- scripts/build-pages.py changed code inside code samples (comments became headings, list tags appeared); fixed. All samples now match the READMEs.
+- PR 60 closed with a thank-you comment. Funding email to Roopika Risam (cc DCAL) sent Dec 21. Spring courses: PSYC 11 and PSYC 81.09. Course Redesign Grant applications (due Jan 17, 2027) are drafted, not submitted.
+- Marimo conversion and the replacement of GitHub Classroom are on branch `marimo`.
