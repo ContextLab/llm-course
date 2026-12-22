@@ -21,11 +21,11 @@ All deadlines 11:59 PM EST.
 
 | Assignment | Released | Due | Weight |
 |-|-|-|-|
-| 1 ELIZA | Wed Jan 13 (L4) | Mon Jan 25 | 18.75% |
-| 2 SPAM | Thu Jan 21 (L7) | Mon Feb 1 | 18.75% |
-| 3 Embeddings | Wed Jan 27 (L10) | Wed Feb 10 | 18.75% |
-| 4 Customer service bot | Fri Feb 12 (L17) | Mon Feb 22 | 18.75% |
-| 5 Build GPT (optional, extra credit) | Mon Feb 15 (L18) | Mon Mar 1 | extra credit |
+| 1 ELIZA | Wed Jan 13 (L4) | Mon Jan 25 | 15% |
+| 2 SPAM | Thu Jan 21 (L7) | Mon Feb 1 | 15% |
+| 3 Embeddings | Wed Jan 27 (L10) | Wed Feb 10 | 15% |
+| 4 Customer service bot | Fri Feb 12 (L17) | Mon Feb 22 | 15% |
+| 5 Build GPT | Mon Feb 15 (L18) | Mon Mar 1 | 15% |
 | Final project | Mon Feb 15 (L18) | Mon Mar 8 | 25% |
 
 Decision: slide folders keep their old names (`slides/week5/lecture15.*` and so on) so that links from outside keep working, although calendar weeks 2-8 no longer line up with them.

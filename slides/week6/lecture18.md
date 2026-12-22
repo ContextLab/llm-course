@@ -31,10 +31,10 @@ Winter 2027
 
 # Announcements
 
-<div class="note-box" data-title="Final project and optional assignment">
+<div class="note-box" data-title="Final project and Assignment 5">
 
 - **Final Project** has been released! Due **Monday, March 8, 11:59 PM EST**
-- **Assignment 5** (Build GPT) is now available as **optional extra credit**. Due **Monday, March 1, 11:59 PM EST**
+- **Assignment 5** (Build GPT) is now available. Due **Monday, March 1, 11:59 PM EST**
 
 </div>
 

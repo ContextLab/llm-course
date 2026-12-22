@@ -39,7 +39,7 @@ Winter 2027
 
 <div class="note-box" data-title="Also coming up">
 
-- **Assignment 5** (Build GPT, **optional extra credit**) is due **Monday, March 1, 11:59 PM EST**
+- **Assignment 5** (Build GPT) is due **Monday, March 1, 11:59 PM EST**
 - **Final Project** is due **Monday, March 8, 11:59 PM EST**
 
 </div>

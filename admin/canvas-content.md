@@ -59,7 +59,7 @@ All assignments are submitted via GitHub Classroom. Each assignment page has an 
 
 ### Assignment 1: ELIZA Chatbot
 
-**Due: January 25, 11:59 PM EST | Weight: 18.75%**
+**Due: January 25, 11:59 PM EST | Weight: 15%**
 
 Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program (1966). You will implement string manipulation and regular expressions to create a conversational agent that simulates a Rogerian psychotherapist.
 
@@ -74,7 +74,7 @@ Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program (19
 
 ### Assignment 2: SPAM Classifier
 
-**Due: February 1, 11:59 PM EST | Weight: 18.75%**
+**Due: February 1, 11:59 PM EST | Weight: 15%**
 
 Develop a text classification system to identify spam messages. You will explore different feature engineering approaches, implement tokenization strategies, and evaluate classifier performance using standard metrics.
 
@@ -89,7 +89,7 @@ Develop a text classification system to identify spam messages. You will explore
 
 ### Assignment 3: Wikipedia Embeddings
 
-**Due: February 10, 11:59 PM EST | Weight: 18.75%**
+**Due: February 10, 11:59 PM EST | Weight: 15%**
 
 Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia articles. You will visualize semantic relationships in embedding space and evaluate how well different methods capture meaning.
 
@@ -104,7 +104,7 @@ Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia arti
 
 ### Assignment 4: Customer Service Chatbot
 
-**Due: February 22, 11:59 PM EST | Weight: 18.75%**
+**Due: February 22, 11:59 PM EST | Weight: 15%**
 
 Create a context-aware customer service chatbot using transformer-based models. You will implement retrieval-augmented generation to answer questions based on a knowledge base.
 
@@ -119,7 +119,7 @@ Create a context-aware customer service chatbot using transformer-based models. 
 
 ### Assignment 5: Build GPT
 
-**Due: March 1, 11:59 PM EST | Optional (extra credit)**
+**Due: March 1, 11:59 PM EST | Weight: 15%**
 
 Implement and train a small GPT model from scratch. You will build the transformer architecture piece by piece, including self-attention, positional encoding, and autoregressive text generation.
 
@@ -161,7 +161,7 @@ The complete syllabus including course policies, grading breakdown, and detailed
 ### Key Policies
 
 **Grading:**
-- Problem Sets: 75% (4 required assignments, 18.75% each); an optional 5th assignment is available for extra credit
+- Problem Sets: 75% (5 assignments, 15% each)
 - Final Project: 25%
 
 **Scale:** A (93-100), A- (90-92), B+ (87-89), B (83-86), B- (80-82), C+ (77-79), C (73-76), C- (70-72), D (60-69), E (0-59)

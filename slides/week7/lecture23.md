@@ -32,7 +32,7 @@ Winter 2027
 
 <div class="warning-box" data-title="Upcoming deadlines">
 
-The optional Assignment 5 (Build GPT) is due **Monday, March 1**, and your **final project** is due **Monday, March 8** (both at 11:59 PM EST).
+Assignment 5 (Build GPT) is due **Monday, March 1**, and your **final project** is due **Monday, March 8** (both at 11:59 PM EST).
 
 </div>
 

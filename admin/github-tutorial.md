@@ -349,7 +349,7 @@ git push
 | 2: SPAM Classifier | `ContextLab/spam-classifier-llm-course` | Feb 1, 11:59 PM |
 | 3: Wikipedia Embeddings | `ContextLab/embeddings-llm-course` | Feb 10, 11:59 PM |
 | 4: Customer Service Bot | `ContextLab/customer-service-bot-llm-course` | Feb 22, 11:59 PM |
-| 5: Build GPT (optional) | `ContextLab/gpt-llm-course` | Mar 1, 11:59 PM |
+| 5: Build GPT | `ContextLab/gpt-llm-course` | Mar 1, 11:59 PM |
 | Final Project | `ContextLab/final-project-llm-course` | Mar 8, 11:59 PM |
 
 All deadlines are Eastern Standard Time (EST).

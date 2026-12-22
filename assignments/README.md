@@ -18,11 +18,11 @@ All assignments are submitted via GitHub Classroom. Click the "Accept Assignment
 
 | # | Title | Released | Due | Weight |
 |---|-------|----------|-----|--------|
-| 1 | [ELIZA Chatbot](./assignment-1/) | Week 2 (Jan 13) | **Jan 25, 11:59 PM EST** | 18.75% |
-| 2 | [SPAM Classifier](./assignment-2/) | Week 3 (Jan 21) | **Feb 1, 11:59 PM EST** | 18.75% |
-| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 4 (Jan 27) | **Feb 10, 11:59 PM EST** | 18.75% |
-| 4 | [Customer Service Chatbot](./assignment-4/) | Week 6 (Feb 12) | **Feb 22, 11:59 PM EST** | 18.75% |
-| 5 | [Build GPT](./assignment-5/) (optional) | Week 7 (Feb 15) | **Mar 1, 11:59 PM EST** | Extra Credit |
+| 1 | [ELIZA Chatbot](./assignment-1/) | Week 2 (Jan 13) | **Jan 25, 11:59 PM EST** | 15% |
+| 2 | [SPAM Classifier](./assignment-2/) | Week 3 (Jan 21) | **Feb 1, 11:59 PM EST** | 15% |
+| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 4 (Jan 27) | **Feb 10, 11:59 PM EST** | 15% |
+| 4 | [Customer Service Chatbot](./assignment-4/) | Week 6 (Feb 12) | **Feb 22, 11:59 PM EST** | 15% |
+| 5 | [Build GPT](./assignment-5/) | Week 7 (Feb 15) | **Mar 1, 11:59 PM EST** | 15% |
 | Final | [Research Project](./final-project/) | Week 7 (Feb 15) | **Mar 8, 11:59 PM EST** | 25% |
 
 ## Late Policy
