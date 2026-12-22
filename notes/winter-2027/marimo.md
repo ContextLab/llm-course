@@ -32,7 +32,9 @@ Both are by Luke Chang; the grader already runs at https://grader.dartbrains.org
 - Pull request 62 (`marimo` into `winter-2027`, draft). GitHub runs no checks on it, because the workflows only cover pull requests into `main`; the deploy steps passed when run locally.
 - Undecided (asked 2026-12-22): working code in the ELIZA and GPT tutorials; Assignment 2 rubric total (115); which Assignment 5 weights count.
 - An offering on a grading server, with https://context-lab.com among its allowed origins. Until then the sign-in and submit cells show "No grader server configured". Then add the server to each assignment's header and to `book.yml`.
-- molab itself is not tested with these notebooks. Watch the 788 MB file in Assignment 3. GPUs there are granted to verified academic users.
+- **molab sign-ups were closed on 2026-12-22**: https://molab.marimo.io/sign-up says "Sign ups are currently disabled ... join the waitlist". Forking and server runs need an account, so new students could not do the assignments there. No public notice explains it; contact is contact@marimo.io. Recheck before merging.
+- Without an account, molab shows previews from any branch and runs notebooks in the browser (WebAssembly; add `/wasm` to the link), but does not save changes. The ELIZA tutorial and Assignment 1 ran this way. Notebooks that need PyTorch are not expected to. Server runs are still untested.
+- Watch the 788 MB file in Assignment 3. GPUs there are granted to verified academic users.
 - The Canvas site still has the old submission text; update it from admin/canvas-content.md if marimo is adopted.
 - Instructor notebooks with solutions or hidden tests belong in a private repository.
 - Material for MkDocs, which marimo-book uses, gets no fixes after May 5, 2027.
