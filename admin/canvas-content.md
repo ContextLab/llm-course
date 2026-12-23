@@ -1,6 +1,6 @@
 # Canvas Content Drafts
 
-Content for the Canvas course site: https://canvas.dartmouth.edu/courses/76824
+Content for the Canvas course site: https://canvas.dartmouth.edu/courses/83995
 
 ---
 
@@ -39,10 +39,12 @@ We will investigate what these models can and cannot do from cognitive, philosop
 
 ### Assignment Overview
 
-All assignments are submitted via GitHub Classroom. Each assignment page has an "Accept Assignment" button that creates your personal repository.
+Before I can set up your repositories, I need to know your GitHub username. If you don't have an account yet, you can make one for free at [github.com](https://github.com). Then please tell me your username on Canvas (look for "Your GitHub username") by Friday, January 8. You only need to do this once: I'll use the same username for all of our assignments. Only you and the course staff can see what's in your repositories.
+
+I'll make a private repository for you for each assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.
 
 **How to Submit:**
-1. Click "Accept Assignment" on the assignment page
+1. Accept the invitation, using the link in the email from GitHub
 2. Clone your repository or open in Google Colab
 3. Complete the work following the instructions
 4. Commit and push your changes before the deadline
@@ -68,7 +70,7 @@ Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program (19
 - Master regular expressions for pattern matching
 - Implement text transformation rules
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-1/) | [Accept Assignment](https://classroom.github.com/a/SC1jeftp)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-1/)
 
 ---
 
@@ -83,7 +85,7 @@ Develop a text classification system to identify spam messages. You will explore
 - Engineer features for text classification
 - Evaluate models using precision, recall, and F1 score
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-2/) | [Accept Assignment](https://classroom.github.com/a/ttYZnDoc)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-2/)
 
 ---
 
@@ -98,7 +100,7 @@ Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia arti
 - Apply dimensionality reduction for visualization
 - Evaluate embedding quality quantitatively
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-3/) | [Accept Assignment](https://classroom.github.com/a/0ofsYcmO)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-3/)
 
 ---
 
@@ -113,7 +115,7 @@ Create a context-aware customer service chatbot using transformer-based models. 
 - Implement retrieval-augmented generation (RAG)
 - Handle multi-turn conversations with context
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-4/) | [Accept Assignment](https://classroom.github.com/a/RYMMhVAL)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-4/)
 
 ---
 
@@ -128,7 +130,7 @@ Implement and train a small GPT model from scratch. You will build the transform
 - Understand attention mechanisms deeply
 - Train a language model and generate text
 
-[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-5/) | [Accept Assignment](https://classroom.github.com/a/8Wsa-bUG)
+[View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-5/)
 
 ---
 
@@ -148,7 +150,7 @@ Conduct an independent research project applying concepts from the course to a q
 - Conduct independent research
 - Communicate findings effectively
 
-[View Project Guidelines](https://context-lab.com/llm-course/assignments/final-project/) | [Accept Assignment](https://classroom.github.com/a/IFw74DY7)
+[View Project Guidelines](https://context-lab.com/llm-course/assignments/final-project/)
 
 ---
 

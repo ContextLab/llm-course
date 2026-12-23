@@ -4,11 +4,13 @@ Welcome to the assignments for PSYC 51.17: Models of Language and Communication.
 
 ## Submission Instructions
 
-All assignments are submitted via GitHub Classroom. Click the "Accept Assignment" button on each assignment page to get started. This will create a personal repository where you'll complete your work.
+Before I can set up your repositories, I need to know your GitHub username. If you don't have an account yet, you can make one for free at [github.com](https://github.com). Then please tell me your username on Canvas (look for "Your GitHub username") by Friday, January 8. You only need to do this once: I'll use the same username for all of our assignments. Only you and the course staff can see what's in your repositories.
+
+I'll make a private repository for you for each assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.
 
 **Submission Process:**
 
-1. Click "Accept Assignment" to create your repository
+1. Accept the invitation, using the link in the email from GitHub
 2. Clone the repository to your local machine or open in Google Colab
 3. Complete the assignment following the instructions
 4. Commit and push your changes before the deadline

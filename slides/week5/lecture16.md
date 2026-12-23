@@ -21,7 +21,7 @@ Winter 2027
 
 **Wikipedia Embeddings** assignment is due **today, Wednesday, February 10 at 11:59 PM EST**.
 
-Push your finished notebook to your GitHub Classroom repository.
+Push your finished notebook to your private repository.
 
 </div>
 

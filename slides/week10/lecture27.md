@@ -20,7 +20,7 @@ Winter 2027
 
 <div class="important-box" data-title="Final Project Due: March 8, 11:59 PM EST">
 
-You'll present **in class today**. The final versions of everything (notebook, writeup, video link, and any supplementary materials) are due in your GitHub Classroom repository by **11:59 PM tonight**.
+You'll present **in class today**. The final versions of everything (notebook, writeup, video link, and any supplementary materials) are due in your private repository by **11:59 PM tonight**.
 
 </div>
 

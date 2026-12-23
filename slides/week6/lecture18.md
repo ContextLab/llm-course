@@ -66,7 +66,7 @@ Work in **teams of 2-3(ish)** to build an ambitious, open-ended project over **W
 <div class="tip-box" data-title="Get started">
 
 - Full instructions: [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/)
-- Accept the assignment: [GitHub Classroom](https://classroom.github.com/a/IFw74DY7)
+- Send me your team members' names and GitHub usernames
 - 20+ project ideas on the assignment page to inspire you!
 
 </div>
