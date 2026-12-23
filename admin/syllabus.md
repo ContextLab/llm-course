@@ -84,7 +84,7 @@ Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–8
 ### How Your Work Is Graded
 
 1. **I look first.** My first step is always to look over your assignment myself and take notes on my general impressions and anything I feel is important to jot down.
-2. **Then AI grades it, using a rubric I constructed.** This produces a comprehensive auto-graded report. The AI does **not** see my initial notes. The rubric for each assignment will be shared with you, but I also include additional hidden checks and tests, so that it isn't possible to fit your work solely to the rubric without understanding the material. I use AI here because it lets me give you rapid feedback, and much more comprehensive feedback than I could feasibly give on my own. It also gives you practice understanding what AI can and can't evaluate well.
+2. **Then AI grades it, using a rubric I constructed.** This produces a comprehensive auto-graded report. The AI does **not** see my initial notes. The rubric for each assignment will be shared with you, but I also include additional hidden checks and tests, so that it isn't possible to fit your work solely to the rubric without understanding the material. I use AI here because it lets me give you rapid feedback, and much more comprehensive feedback than I could feasibly give on my own. It also gives you practice understanding what AI can and can't evaluate well. For final projects, the AI only looks at your notebook and your writeup. I score your presentation and your teamwork myself.
 3. **Then I review the report.** I take additional notes on the auto-graded report and adjust it as I feel is appropriate. You receive a compiled packet with:
    - your evaluation (grade) for the assignment
    - my notes
@@ -92,7 +92,7 @@ Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–8
 
 ### Regrades
 
-You may resubmit any assignment **once** for a regrade. Include a brief summary or bulleted list explaining what you changed. The hidden checks and tests may change between rounds, for better *or* worse. Choose one of two tracks:
+You may resubmit any problem set **once** for a regrade. (Final projects can't be resubmitted, since they're due on the last day of class.) Include a brief summary or bulleted list explaining what you changed. The hidden checks and tests may change between rounds, for better *or* worse. Choose one of two tracks:
 
 - **Fast option (auto-regrade):** a repeat of the initial process, with AI-generated feedback plus my notes.
 - **Slow option (manual regrade):** I do my own manual checks.
