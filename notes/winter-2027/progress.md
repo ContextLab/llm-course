@@ -68,6 +68,8 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 
 ## 2026-12-23, afternoon
 - GitHub Classroom is out of every page, slide, the tutorial and `canvas-content.md`; repositories come by invitation from the Grading app. `sync-classroom.yml` deleted with Jeremy's OK. Not merged to main yet.
-- GitHub usernames: a one-question Canvas survey called "Your GitHub username", due Fri Jan 8 (not made yet; Chrome was not connected). The app's Setup screen opens Canvas's "Student Analysis" file. Fetching by itself needs a Canvas access token, which Dartmouth gives only on request: https://services.dartmouth.edu/TDClient/1806/Portal/Requests/ServiceDet?ID=55689
+- GitHub usernames: a one-question Canvas survey called "Your GitHub username", due Fri Jan 8 (https://canvas.dartmouth.edu/courses/83995/quizzes/91218, published; the course itself is not). The app's Setup screen opens Canvas's "Student Analysis" file. Fetching by itself needs a Canvas access token, which Dartmouth gives only on request: https://services.dartmouth.edu/TDClient/1806/Portal/Requests/ServiceDet?ID=55689
 - Final project rubric and page wording approved and on the `winter-2027` branches.
 - Grading app: steps 1 and 2 of `docs/superpowers/specs/2026-12-23-final-project-design.md` are done. Next is step 3 (collecting notebook and writeup), needed by Mar 8.
+- Canvas: the five problem sets and the final project are now "No Submission" (approved). They are worth 15 and 25 points there, while the app's grade file is out of 100: the file has to be scaled before it can be imported.
+- Jeremy will request a Canvas access token. Once it is in the keychain, build "Update from Canvas" in the app's Setup screen (class list and survey answers, read only).
