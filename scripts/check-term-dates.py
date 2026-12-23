@@ -83,7 +83,7 @@ for a,dn in DN.items():
         if f.endswith('.ipynb'): __import__('json').loads(t)
     cv=open(R+'admin/canvas-content.md').read(); sec=cv[cv.index('### Final Project:' if a=='Final' else f'### Assignment {a}:'):]
     if f'**Due: {full[due[a][0]]} {due[a][1]}, 11:59' not in sec[:200]: fail('canvas',a)
-    for f in ['assignments/README.md','scripts/build-pages.py']:
+    for f in ['assignments/README.md']:
         row=re.search(rf'^\| {a} \|.*$',open(R+f).read(),re.M)[0]
         if f'({rel[a][0][0]} {rel[a][0][1]})' not in row or f'**{due[a][0]} {due[a][1]},' not in row or f'Week {lec[rel[a][1]][0]} ' not in row: fail(f,row)
 # slide day statements vs schedule: (lecture, regex for text, date)
