@@ -65,3 +65,9 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - scripts/build-pages.py changed code inside code samples (comments became headings, list tags appeared); fixed. All samples now match the READMEs.
 - PR 60 closed with a thank-you comment. Funding email to Roopika Risam (cc DCAL) sent Dec 21. Spring courses: PSYC 11 and PSYC 81.09. Course Redesign Grant applications (due Jan 17, 2027) are drafted, not submitted.
 - Marimo conversion and the replacement of GitHub Classroom are on branch `marimo`.
+
+## 2026-12-23, afternoon
+- GitHub Classroom is out of every page, slide, the tutorial and `canvas-content.md`; repositories come by invitation from the Grading app. `sync-classroom.yml` deleted with Jeremy's OK. Not merged to main yet.
+- GitHub usernames: a one-question Canvas survey called "Your GitHub username", due Fri Jan 8 (not made yet; Chrome was not connected). The app's Setup screen opens Canvas's "Student Analysis" file. Fetching by itself needs a Canvas access token, which Dartmouth gives only on request: https://services.dartmouth.edu/TDClient/1806/Portal/Requests/ServiceDet?ID=55689
+- Final project rubric and page wording approved and on the `winter-2027` branches.
+- Grading app: steps 1 and 2 of `docs/superpowers/specs/2026-12-23-final-project-design.md` are done. Next is step 3 (collecting notebook and writeup), needed by Mar 8.
