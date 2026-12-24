@@ -107,7 +107,7 @@ Text embedding spaces provide a **shared numerical coordinate system** for track
 
 [**Zada et al. (2024, *Neuron*)**](https://doi.org/10.1016/j.neuron.2024.06.025): "A shared model-based linguistic space for transmitting our thoughts from brain to brain" — Demonstrated that LLM embeddings can track real-time speaker–listener neural coupling during natural conversation.
 
-[**Heusser et al. (2021, *Nature Human Behaviour*)**](https://rdcu.be/cpMwZ): "Geometric models reveal behavioral and neural signatures of transforming naturalistic experiences into episodic memories" — Brain activity during movie watching predicts how you *recount* it later.
+[**Heusser et al. (2021, *Nature Human Behaviour*)**](https://rdcu.be/cpMwZ): "Geometric models reveal behavioural and neural signatures of transforming experiences into memories" — Brain activity during movie watching predicts how you *recount* it later.
 
 [**Fitzpatrick et al. (2026, *Nature Communications*)**](https://doi.org/10.31234/osf.io/dh3q2_v2): "Text embedding models yield high-resolution insights into conceptual knowledge from short multiple-choice quizzes" — Text embeddings can be used to accurately model (an approximation of) *everything* you know!
 
