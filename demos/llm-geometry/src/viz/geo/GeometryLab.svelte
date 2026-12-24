@@ -415,7 +415,7 @@
       <p>
         <b>Next word</b> asks the same question about every token: if this token came next, what
         would the model expect after it? The page adds the token to the end of your prompt, runs
-        the model, and draws an arrow from the token toward the prediction. Brighter arrows are
+        the model, and draws an arrow from the token toward the prediction. Stronger-colored arrows are
         more probable. At temperature 0 there is one arrow per token, toward the most probable
         one. Above 0 you can draw several.
       </p>
@@ -600,7 +600,7 @@
         {#if $geoFieldMode === "next_next"}
           <p>
             Each dot is a token, and its arrow points toward what the model would expect after it.
-            {#if $geoTemperature > 0 && $geoTopM > 1}The {$geoTopM} most probable tokens are drawn, and brighter means more probable.{:else}Brighter means more probable.{/if}
+            {#if $geoTemperature > 0 && $geoTopM > 1}The {$geoTopM} most probable tokens are drawn, and a stronger color means more probable.{:else}A stronger color means more probable.{/if}
             {#if effLayer !== "full"}These are the predictions if the model stopped after layer {effLayer}.{/if}
           </p>
           <p><b>What to notice:</b> do the arrows scatter, or do most of them point at the same few tokens? Hover over a dot to see its word.</p>

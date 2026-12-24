@@ -61,8 +61,32 @@
   <details class="demo-guide" data-testid="guide" open>
     <summary>Try this</summary>
     <ol>
-      TODO
-    </ol>
+        <li>
+          <b>Follow the residual stream.</b> On the Architecture tab, click "pre-attention norm" and
+          then "residual add" in layer 0. Which two results does the residual add combine? Now pick
+          GPT-2 as the model. Which steps are new, and which are missing?
+        </li>
+        <li>
+          <b>Compare two models.</b> With the example "The capital of France is", look at the most
+          likely next tokens of Qwen2.5 and of GPT-2. How sure is each model, and where is "Paris"?
+          What might explain the difference?
+        </li>
+        <li>
+          <b>Switch off the queries.</b> On the Geometry tab, look at the attention map of layer 0.
+          Then fill W_Q of layer 0 with zeros. What happens to the map, and why?
+        </li>
+        <li>
+          <b>Is a lower loss always better?</b> On the Lexicon tab, train a model with the full list
+          of 314 words and let it write. Do the same with the list of 40 words. Which model has the lower loss,
+          and which one would you rather read? Look at how much of the text each one cannot read.
+        </li>
+        <li>
+          <b>Replace the words.</b> In section 9 of the Lexicon tab, replace 100% of the content
+          words with made-up words. Before you press "Train both", make a guess: will the new model
+          learn less? Then choose "Different each time" and
+          train both again. What does the change in the loss tell you?
+        </li>
+      </ol>
   </details>
 
   <!-- `aria-current="page"` rather than a tablist: these buttons are the app's only

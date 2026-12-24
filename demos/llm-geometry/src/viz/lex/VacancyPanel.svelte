@@ -838,7 +838,8 @@
     <p>
       If a word gets a <b>different</b> replacement each time, the model cannot learn where that word
       appears. Most replacements are also too rare for the word list, so they become
-      <code>&lt;unk&gt;</code>. Now the loss does change.
+      <code>&lt;unk&gt;</code>. Now the loss does change. It can even go down: when more of the text is
+      <code>&lt;unk&gt;</code>, guessing <code>&lt;unk&gt;</code> is right more often. That does not make the model better.
     </p>
     <p>
       A model trained on real text is different, because it already knows how real words are used.
@@ -957,8 +958,6 @@
   }
   .ctl-label {
     font-size: 0.88rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }
@@ -1221,8 +1220,6 @@
   }
   .ribbon thead th {
     font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }
@@ -1307,8 +1304,6 @@
   }
   .split thead th {
     font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text-dim);
   }
   .split tbody th {

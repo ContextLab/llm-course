@@ -225,11 +225,11 @@
               aria-label={`${matrix}, row ${r}, column ${c}`}
               style:--w={Math.min(1, Math.abs(v) / cellMax).toFixed(3)}
               class:neg={v < 0}
-              value={Number(v.toFixed(3))}
+              value={Number(v.toPrecision(3))}
               onchange={(e) => {
                 const text = e.currentTarget.value.trim();
                 // An emptied box means "never mind", not 0.
-                if (text === "") e.currentTarget.value = String(Number(v.toFixed(3)));
+                if (text === "") e.currentTarget.value = String(Number(v.toPrecision(3)));
                 else onCellEdit(r, c, Number(text));
               }}
             />

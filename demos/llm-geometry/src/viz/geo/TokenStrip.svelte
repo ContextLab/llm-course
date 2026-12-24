@@ -65,7 +65,6 @@
   .chip.unk small {
     font-size: 0.82rem;
     opacity: 0.85;
-    letter-spacing: 0.03em;
   }
   .chip.trunc {
     background: color-mix(in srgb, var(--warn) 12%, transparent);

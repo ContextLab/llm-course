@@ -201,8 +201,6 @@
   }
   .ctl-label {
     font-size: 0.88rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }

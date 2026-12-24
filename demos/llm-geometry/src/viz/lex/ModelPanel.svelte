@@ -220,8 +220,6 @@
   }
   .ctl-label {
     font-size: 0.88rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }
@@ -270,8 +268,6 @@
   }
   .total .k {
     font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }
@@ -279,10 +275,7 @@
     font-family: var(--mono);
     font-size: 1.25rem;
     font-variant-numeric: tabular-nums;
-    background: var(--accent-grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--text);
   }
   .breakdown {
     display: flex;

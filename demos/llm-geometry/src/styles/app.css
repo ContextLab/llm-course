@@ -91,3 +91,10 @@ button:disabled { cursor: not-allowed; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Headings inside the tabs. The shared page style sizes h3 and h4 for a page of their own. */
+.panel h2 { font-size: 1.45rem; }
+.panel h3 { font-size: 1.2rem; }
+.panel h4 { font-size: 1.02rem; margin: 0; }
+.panel .sub,
+.panel .panel-note { margin: 0.3rem 0 0; max-width: 800px; font-size: 0.97rem; line-height: 1.6; }

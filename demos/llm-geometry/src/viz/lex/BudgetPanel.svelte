@@ -179,8 +179,6 @@
   }
   .ctl-label {
     font-size: 0.88rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }
@@ -201,8 +199,6 @@
   }
   .counter .k {
     font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
   }
