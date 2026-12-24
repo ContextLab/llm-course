@@ -1,8 +1,10 @@
 // Figure export: vector SVG / PDF for the SVG views, high-res PNG for the WebGL manifold,
 // and animated GIFs that step the response/sequence frame-by-frame.
 import { GIFEncoder, quantize, applyPalette } from "gifenc";
+import { cssColor } from "./theme";
 
-const BG = "#0b0e14";
+/** The page background in the current theme, so a saved picture looks like the screen. */
+const bg = () => `rgb(${cssColor("var(--bg-color)", [15, 23, 42]).join(", ")})`;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -41,7 +43,7 @@ function standalone(svg: SVGSVGElement): SVGSVGElement {
   const rect = document.createElementNS(SVG_NS, "rect");
   rect.setAttribute("width", String(w));
   rect.setAttribute("height", String(h));
-  rect.setAttribute("fill", BG);
+  rect.setAttribute("fill", bg());
   clone.insertBefore(rect, clone.firstChild);
   clone.setAttribute("xmlns", SVG_NS);
   clone.setAttribute("width", String(w));
@@ -74,7 +76,7 @@ export function webglToCanvas(gl: HTMLCanvasElement, scale = 1): HTMLCanvasEleme
   cv.width = gl.width * scale;
   cv.height = gl.height * scale;
   const ctx = cv.getContext("2d")!;
-  ctx.fillStyle = BG;
+  ctx.fillStyle = bg();
   ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.drawImage(gl, 0, 0, cv.width, cv.height);
   return cv;
@@ -100,7 +102,7 @@ export async function svgToCanvas(svg: SVGSVGElement, scale = 1.5): Promise<HTML
     cv.width = Math.round(w * scale);
     cv.height = Math.round(h * scale);
     const ctx = cv.getContext("2d")!;
-    ctx.fillStyle = BG;
+    ctx.fillStyle = bg();
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.drawImage(img, 0, 0, cv.width, cv.height);
     return cv;
@@ -175,7 +177,7 @@ export async function exportMP4(opts: {
   even.width = W;
   even.height = H;
   const ectx = even.getContext("2d")!;
-  ectx.fillStyle = BG;
+  ectx.fillStyle = bg();
   const push = (src: HTMLCanvasElement, i: number) => {
     ectx.fillRect(0, 0, W, H);
     ectx.drawImage(src, 0, 0, W, H);

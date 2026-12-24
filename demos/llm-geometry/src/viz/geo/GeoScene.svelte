@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
   import * as THREE from "three";
   import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
   import type { GeoToken, GeoVectorFieldData } from "../../lib/dataClient";
+  import { reducedMotion } from "../../lib/motion";
+  import { cssColor, theme } from "../../lib/theme";
   import { showTip, hideTip } from "../../lib/tooltip";
 
   // The Geometry Lab's sphere: 1003 unit-norm token embeddings as points on a softly
@@ -38,11 +40,30 @@
   const MAX_ARROWS = 5015; // 1003 points x top_m<=5
   const MAX_FORCES = 50; // context window
 
-  const COL_DIM = new THREE.Color("#2a3a6e");
-  const COL_HI = new THREE.Color("#b794f6");
-  const COL_ACC = new THREE.Color("#6ea8fe");
-  const COL_FORCE = new THREE.Color("#ffb454");
-  const COL_PATH = new THREE.Color("#5be0b0");
+  // Filled in from the page's color variables by readColors(), once per theme change.
+  // Shared objects: the materials below hold references to them.
+  const COL_DIM = new THREE.Color();
+  const COL_HI = new THREE.Color();
+  const COL_ACC = new THREE.Color();
+  const COL_FORCE = new THREE.Color();
+  const COL_PATH = new THREE.Color();
+  const COL_LAST = new THREE.Color();
+  const COL_SPHERE = new THREE.Color();
+
+  function readColors(): void {
+    const set = (c: THREE.Color, value: string, fallback: [number, number, number]): void => {
+      const [r, g, b] = cssColor(value, fallback);
+      c.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+    };
+    set(COL_DIM, "var(--divider-color)", [71, 85, 105]);
+    set(COL_HI, "var(--violet)", [180, 140, 196]);
+    set(COL_ACC, "var(--link)", [95, 207, 155]);
+    set(COL_FORCE, "var(--orange)", [255, 160, 15]);
+    set(COL_PATH, "var(--blue)", [90, 165, 221]);
+    set(COL_LAST, "var(--text-primary)", [241, 245, 249]);
+    set(COL_SPHERE, "var(--border-color)", [51, 65, 85]);
+  }
+  readColors();
 
   let renderer: THREE.WebGLRenderer | undefined;
   let scene: THREE.Scene | undefined;
@@ -54,6 +75,7 @@
   let fShaft: THREE.InstancedMesh | undefined;
   let fHead: THREE.InstancedMesh | undefined;
   let path: THREE.Group | undefined;
+  let tinted: { color: THREE.Color; from: THREE.Color }[] = []; // materials to recolor
   let raf = 0;
   let resizeObs: ResizeObserver | undefined;
 
@@ -106,7 +128,8 @@
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch {
-      webglError = "WebGL is unavailable in this browser/environment.";
+      webglError =
+        "This browser cannot draw the 3-D sphere, because WebGL is off or missing. The other panels still work. Chrome, Edge, Firefox and Safari can all show it when graphics acceleration is on.";
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -118,11 +141,11 @@
     // designed error instead of a silently blank canvas.
     renderer.domElement.addEventListener("webglcontextlost", (e) => {
       e.preventDefault();
-      webglError = "The 3-D view lost its graphics context — reload the page to restore it.";
+      webglError = "The browser stopped the 3-D view to free up graphics memory. Reload the page to bring it back.";
     });
     containerEl.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0x6677aa, 1.0));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
     const dir = new THREE.DirectionalLight(0xffffff, 1.2);
     dir.position.set(3, 4, 5);
     scene.add(dir);
@@ -141,9 +164,9 @@
     const sphere = new THREE.Mesh(
       new THREE.SphereGeometry(0.985, 48, 32),
       new THREE.MeshStandardMaterial({
-        color: 0x1d2745,
-        roughness: 0.7,
-        metalness: 0.25,
+        color: COL_SPHERE,
+        roughness: 0.9,
+        metalness: 0,
         transparent: true,
         opacity: 0.92,
         depthWrite: true, // occlude the far hemisphere so the field reads as a surface
@@ -152,7 +175,7 @@
     scene.add(sphere);
     const wire = new THREE.LineSegments(
       new THREE.WireframeGeometry(new THREE.SphereGeometry(0.99, 24, 16)),
-      new THREE.LineBasicMaterial({ color: 0x6ea8fe, transparent: true, opacity: 0.05, depthWrite: false }),
+      new THREE.LineBasicMaterial({ color: COL_ACC, transparent: true, opacity: 0.12, depthWrite: false }),
     );
     scene.add(wire);
 
@@ -178,6 +201,13 @@
       m.frustumCulled = false;
       scene.add(m);
     }
+
+    tinted = [
+      { color: sphere.material.color, from: COL_SPHERE },
+      { color: wire.material.color, from: COL_ACC },
+      { color: forceMat.color, from: COL_FORCE },
+      { color: (fHead.material as THREE.MeshBasicMaterial).color, from: COL_FORCE },
+    ];
 
     // Hover: raycast the token points (Manifold pattern).
     const raycaster = new THREE.Raycaster();
@@ -210,7 +240,7 @@
       raf = requestAnimationFrame(animate);
       controls?.update();
       if (animT < 1) {
-        animT = Math.min(1, (ts - animStart) / ANIM_MS);
+        animT = reducedMotion() ? 1 : Math.min(1, (ts - animStart) / ANIM_MS);
         applyLerp(easeOut(animT));
       }
       if (renderer && scene && camera) renderer.render(scene, camera);
@@ -286,6 +316,7 @@
           float d2 = dot(uv, uv);
           if (d2 > 0.25) discard;
           gl_FragColor = vec4(uColor, 1.0 - 1.3 * d2);
+          #include <colorspace_fragment>
         }`,
     });
     points = new THREE.Points(geom, mat);
@@ -504,7 +535,7 @@
       const isLast = i === pts.length - 1;
       const dot = new THREE.Mesh(
         new THREE.SphereGeometry(isLast ? 0.028 : 0.018, 12, 12),
-        new THREE.MeshBasicMaterial({ color: isLast ? 0xffffff : COL_PATH }),
+        new THREE.MeshBasicMaterial({ color: isLast ? COL_LAST : COL_PATH }),
       );
       dot.position.copy(p.clone().multiplyScalar(1.012));
       dot.userData = { tok: tokens?.[i]?.text ?? "", pos: i };
@@ -562,6 +593,17 @@
     if (showPath) retargetForces(field?.sequence_forces ?? null, traceEmbeddings);
   });
 
+  // New theme: read the colors again, then redraw what copied them.
+  $effect(() => {
+    void $theme;
+    untrack(() => {
+      readColors();
+      for (const t of tinted) t.color.copy(t.from);
+      buildPath(traceEmbeddings, traceTokens, field?.mode === "force");
+      if (animT >= 1) applyLerp(1);
+    });
+  });
+
   // Toggle → OrbitControls. Also runs when a drag turns rotation off (the "start"
   // listener flips the state, this pushes it into the controls).
   $effect(() => {
@@ -579,10 +621,10 @@
       data-testid="geo-autorotate"
       aria-pressed={autoRotate}
       title={autoRotate
-        ? "stop the sphere (dragging it also stops the spin)"
-        : "slowly spin the sphere"}
+        ? "Stop turning the sphere (dragging it stops it too)"
+        : "Turn the sphere slowly"}
       onclick={() => (autoRotate = !autoRotate)}
-    >{autoRotate ? "❚❚ stop spin" : "⟳ spin"}</button>
+    >{autoRotate ? "Stop" : "Spin"}</button>
   {/if}
 </div>
 
@@ -592,7 +634,7 @@
     width: 100%;
     height: 520px;
     display: block;
-    background: radial-gradient(circle at 50% 42%, rgba(110, 168, 254, 0.09), transparent 68%);
+    background: var(--bg);
     border-radius: 12px;
     overflow: hidden;
   }
@@ -601,24 +643,23 @@
     inset: 0;
     display: grid;
     place-content: center;
-    color: var(--bad);
-    font-family: var(--mono);
-    font-size: 0.85rem;
+    max-width: 30rem;
+    margin: auto;
+    padding: 1rem;
+    color: var(--text);
   }
   .spin {
     position: absolute;
     top: 0.6rem;
     right: 0.6rem;
     z-index: 2;
-    background: rgba(11, 14, 20, 0.72);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
     color: var(--text-dim);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 0.24rem 0.7rem;
-    font-size: 0.72rem;
-    font-family: var(--mono);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
     cursor: pointer;
-    backdrop-filter: blur(6px);
   }
   .spin:hover {
     color: var(--text);

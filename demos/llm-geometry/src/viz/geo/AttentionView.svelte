@@ -92,7 +92,7 @@
   }
   .tabs button.active {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .cols {

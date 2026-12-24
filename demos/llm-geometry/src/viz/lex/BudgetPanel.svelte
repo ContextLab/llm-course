@@ -297,7 +297,7 @@
   }
   .seg button.active {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .seg button.active b {
@@ -354,7 +354,7 @@
     color: var(--good);
   }
   .counter .v.warn {
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .counter .of {
     font-size: 0.72rem;

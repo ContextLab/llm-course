@@ -270,7 +270,7 @@
   }
   .tabs button.active {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .tabs button:disabled {
@@ -322,8 +322,8 @@
   }
   .unk.high {
     color: var(--warn, var(--bad));
-    background: rgba(255, 190, 92, 0.1);
-    border: 1px solid rgba(255, 190, 92, 0.3);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     border-radius: 10px;
     padding: 0.4rem 0.55rem;
   }
@@ -331,9 +331,9 @@
     font-family: var(--mono);
   }
   .error {
-    background: rgba(255, 122, 144, 0.12);
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.5rem 0.7rem;
     font-size: 0.78rem;

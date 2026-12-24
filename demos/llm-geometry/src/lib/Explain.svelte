@@ -38,7 +38,7 @@
   .explain {
     border: 1px solid var(--border);
     border-radius: 12px;
-    background: linear-gradient(180deg, rgba(110, 168, 254, 0.045), transparent 60%);
+    background: var(--bg-elev);
   }
   summary {
     display: flex;
@@ -47,7 +47,7 @@
     padding: 0.5rem 0.8rem;
     cursor: pointer;
     list-style: none;
-    font-size: 0.82rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text);
     border-radius: 12px;
@@ -78,7 +78,7 @@
   }
   .hint {
     font-weight: 400;
-    font-size: 0.74rem;
+    font-size: 0.9rem;
     color: var(--text-dim);
     min-width: 0;
   }
@@ -97,8 +97,9 @@
   }
   .body {
     padding: 0 0.9rem 0.85rem;
-    font-size: 0.8rem;
+    font-size: 0.95rem;
     line-height: 1.6;
+    max-width: 800px;
     color: var(--text-dim);
   }
   /* Styles for the prose the caller passes in. :global is required — the content is a
@@ -135,7 +136,7 @@
   }
   .body :global(.eq) {
     font-family: var(--mono);
-    font-size: 0.82rem;
+    font-size: 0.9rem;
     color: var(--text);
     background: var(--bg-elev-2);
     border-left: 2px solid var(--accent);

@@ -24,7 +24,7 @@ import { goldenSources } from "./geoGoldenAssets";
 
 const CORPUS = path.resolve(
   __dirname,
-  "../../../backend/src/llm_geometry/geo/data/alice-in-wonderland.txt",
+  "../fixtures/original/alice-in-wonderland.txt",
 );
 
 /**

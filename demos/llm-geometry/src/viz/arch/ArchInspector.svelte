@@ -1,16 +1,14 @@
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import MatrixHeatmap from "../../lib/MatrixHeatmap.svelte";
   import { client, type ArchNode, type ArchWeightsData } from "../../lib/dataClient";
-  import { KIND_EXPLAINER, formatCount, paramCount, plainError } from "./archShared";
-  import { STATIC_MODE } from "../../lib/staticUx";
+  import { explainNode, formatCount, paramCount, plainError } from "./archShared";
   import { hideTip } from "../../lib/tooltip";
 
-  // Node inspector drawer: kind/label/shape/param list (tied_to badge for aliased
-  // tensors) + a MatrixHeatmap of the selected parameter. Default view = whole matrix
-  // (server-downsampled ≤4096 cells); clicking the map fetches an EXACT sub-window
-  // centered on the click. Rapid zooms abort the stale tile fetch (FR-108).
-  // Parameterless (functional) ops get a plain-language explainer instead.
+  // The panel of one step: what it does, its weights, and a picture of them. The first
+  // picture is an overview (each cell averages a block of the matrix); a click loads a
+  // window of exact values from the model file on HuggingFace. Quick clicks cancel the
+  // request before.
   interface Props {
     node: ArchNode;
     modelId: string;
@@ -61,7 +59,7 @@
     error = "";
     // 1-D params (bias/norm, C == 1): the whole [N,1] tensor is ≤4096 cells, so the
     // default overview would come back exact with N rows and render as an N-px-tall
-    // hairline (F3). Ask for a ≤128-row downsampled overview instead; zooming pages
+    // hairline. Ask for a ≤128-row downsampled overview instead; zooming pages
     // through exact 128-row windows (windowFor caps 1-D zooms at 128 rows).
     const oneD = (selParam?.shape[1] ?? 1) <= 1;
     const params = z
@@ -154,7 +152,7 @@
     return String(Number(v.toPrecision(4)));
   }
 
-  // GLOBAL index labels for the hover tooltip (F6): the served window starts at
+  // GLOBAL index labels for the hover tooltip: the served window starts at
   // (r0, c0) of the full matrix, so window-local cell indices are misleading. Each
   // display cell of a downsampled grid covers a range of true indices.
   function idxLabels(prefix: string, lo: number, hi: number, n: number): string[] {
@@ -169,367 +167,148 @@
     weights ? idxLabels("row", weights.r0, weights.r1, weights.grid_shape[0]) : undefined,
   );
   const colLabels = $derived(
-    weights ? idxLabels("col", weights.c0, weights.c1, weights.grid_shape[1]) : undefined,
+    weights ? idxLabels("column", weights.c0, weights.c1, weights.grid_shape[1]) : undefined,
   );
 
-  // STATIC build: an over-budget window comes from ONE precomputed whole-tensor overview
-  // tile, so it always reports r0..c1 = the FULL tensor (a sub-window overview can't be
-  // honestly derived from it — 003-C). Label it for what it is, keyed off the response
-  // DATA, never the request: `quantized` is set only by the static client and only on
-  // that tile path.
-  const fullOverview = $derived(
-    STATIC_MODE &&
-      weights !== null &&
-      weights.quantized === "uint8" &&
-      weights.r0 === 0 &&
-      weights.c0 === 0 &&
-      weights.r1 === (weights.shape[0] ?? 1) &&
-      weights.c1 === (weights.shape[1] ?? 1),
-  );
-  // Two independent facts about that tile, and it used to assert the wrong one: every
-  // 1-D parameter's tile is a FULL-RESOLUTION strip (no cells averaged) that is
-  // nonetheless 8-bit. The caption now says which of the two applies.
-  const overviewNote = $derived(
-    weights === null
-      ? ""
-      : weights.downsampled
-        ? "strided mean, 8-bit"
-        : "full resolution, 8-bit",
-  );
+  // True for the ready-made overview of a whole matrix, false for a window of exact values.
+  const fullOverview = $derived(weights !== null && weights.quantized === "uint8");
+
+  // The panel opens on demand, so move the focus into it; closing gives it back.
+  let panelEl: HTMLElement | undefined;
+  let opener: Element | null = null;
+  $effect(() => {
+    void node;
+    untrack(() => {
+      if (!panelEl?.contains(document.activeElement)) opener = document.activeElement;
+      panelEl?.focus({ preventScroll: true });
+    });
+  });
+  onDestroy(() => (opener as HTMLElement | SVGElement | null)?.focus?.({ preventScroll: true }));
 </script>
 
-<aside class="inspector" data-testid="arch-inspector" aria-label="node inspector">
+<div class="inspector" data-testid="arch-inspector" role="region" aria-label={`Step: ${node.label}`} tabindex="-1" bind:this={panelEl}>
   <header>
-    <div class="titles">
-      <h3>{node.label}</h3>
-      <code class="path">{node.id}</code>
-    </div>
-    <button class="close" aria-label="close inspector (Esc)" title="close (Esc)" onclick={() => onClose?.()}>✕</button>
+    <h3>{node.label}{#if node.layer !== null}<span class="where">, layer {node.layer}</span>{/if}</h3>
+    <button class="close" onclick={() => onClose?.()}>Close</button>
   </header>
 
-  <div class="chips">
-    <span class="chip kind">{node.kind}</span>
-    <span class="chip">{node.op}</span>
-    {#if node.layer !== null}<span class="chip">layer {node.layer}</span>{/if}
-    {#if node.params.length > 0}<span class="chip">{formatCount(paramCount(node))} params</span>{/if}
-  </div>
-
-  <p class="explain">{KIND_EXPLAINER[node.kind]}</p>
+  <p>{explainNode(node)}</p>
 
   {#if node.params.length === 0}
-    <div class="fnnote">
-      This op has <b>no learned weights</b> — it transforms activations on the fly during the
-      forward pass, so there is no matrix to plot. Watch it light up in the processing
-      breakdown below instead.
-    </div>
+    <p class="small">
+      This step has no weights to show. Play the recording below the diagram to see it take its turn.
+    </p>
   {:else}
-    <div class="params">
+    <div class="params" role="group" aria-label="Weights of this step">
       {#each node.params as p (p.param_path)}
         <button
           class="param"
           class:active={selPath === p.param_path}
+          aria-pressed={selPath === p.param_path}
           onclick={() => {
             selPath = p.param_path;
             zoom = null;
           }}
         >
-          <span class="pname">{p.name}</span>
-          <span class="pshape">[{p.shape.join(" × ")}]</span>
-          {#if p.tied_to}
-            <span class="tied" title={`shares its tensor with ${p.tied_to}`}>tied → {p.tied_to}</span>
-          {/if}
+          <b>{p.name}</b>
+          <span>{p.shape[1] === 1 ? `${p.shape[0]} numbers` : p.shape.join(" × ")}</span>
         </button>
       {/each}
     </div>
+    <p class="small">
+      {formatCount(paramCount(node))} learned weights.
+      {#if node.params.some((p) => p.tied_to)}
+        They are the same numbers as in the token embedding: the model stores them once and uses them twice.
+      {/if}
+    </p>
 
     {#if error}
-      <div class="err" data-testid="arch-error">
+      <div class="err" role="alert" data-testid="arch-error">
         <span>{error}</span>
-        <button class="retry" onclick={() => (retryNonce += 1)}>Retry</button>
+        <button class="mini" onclick={() => (retryNonce += 1)}>Try again</button>
       </div>
     {:else if weights}
-      <div class="viewmeta">
-        {#if fullOverview}
-          {weights.shape.join(" × ")} · <b>overview (whole tensor, {overviewNote})</b>
+      <p class="small" data-testid="arch-viewmeta">
+        {#if fullOverview && weights.downsampled}
+          <b>Overview.</b> Each cell is the average of a block of weights.
+        {:else if fullOverview}
+          <b>All values</b>, rounded to 256 levels.
+        {:else if zoom}
+          <b>Exact values</b>, rows {weights.r0} to {weights.r1 - 1}{#if (weights.shape[1] ?? 1) > 1}, columns {weights.c0} to {weights.c1 - 1}{/if}.
         {:else}
-          {#if zoom}
-            rows {weights.r0}–{weights.r1 - 1} · cols {weights.c0}–{weights.c1 - 1}
-            of {weights.shape.join(" × ")}
-          {:else}
-            whole matrix {weights.shape.join(" × ")}
-          {/if}
-          ·
-          <b class:exact={!weights.downsampled}>
-            {weights.downsampled ? "downsampled (strided mean)" : "exact values"}
-          </b>
+          <b>Exact values.</b>
         {/if}
-      </div>
+      </p>
       <div
         class="stage"
         class:busy={loading}
         class:zoomable={canZoom}
         role="button"
-        tabindex="0"
-        aria-label={zoom ? "re-center the exact weight window" : "zoom into the weights"}
-        title={canZoom ? (zoom ? "click to re-center the exact window" : "click to fetch an exact window there") : ""}
+        tabindex="-1"
+        aria-label={zoom ? "Move the window of exact values" : "Show exact values"}
         onclick={onStageClick}
-        onkeydown={(e) => (e.key === "Enter" || e.key === " ") && zoomAt(0.5, 0.5)}
+        onkeydown={(e) => e.key === "Enter" && zoomAt(0.5, 0.5)}
       >
         <MatrixHeatmap values={weights.values} {rowLabels} {colLabels} maxCanvasPx={280} />
       </div>
+      <p class="small scale"><i class="neg"></i>negative <i class="zero"></i>zero <i class="pos"></i>positive</p>
       <div class="zoomrow">
         {#if zoom}
-          <button class="mini" title="pan up" onclick={() => pan(-1, 0)}>▲</button>
-          <button class="mini" title="pan down" onclick={() => pan(1, 0)}>▼</button>
+          <button class="mini" onclick={() => pan(-1, 0)}>Up</button>
+          <button class="mini" onclick={() => pan(1, 0)}>Down</button>
           {#if (selParam?.shape[1] ?? 1) > 1}
-            <button class="mini" title="pan left" onclick={() => pan(0, -1)}>◀</button>
-            <button class="mini" title="pan right" onclick={() => pan(0, 1)}>▶</button>
+            <button class="mini" onclick={() => pan(0, -1)}>Left</button>
+            <button class="mini" onclick={() => pan(0, 1)}>Right</button>
           {/if}
-          <button class="mini reset" onclick={() => (zoom = null)}>reset zoom</button>
+          <button class="mini" onclick={() => (zoom = null)}>Back to the overview</button>
         {:else if canZoom}
-          <span class="zoomhint">click the map for an exact ≤4096-cell window · hover cells for values</span>
+          <span class="small">Click the picture to load the exact values there. Point at a cell to read it.</span>
         {:else}
-          <span class="zoomhint">small enough to show exactly · hover cells for values</span>
+          <span class="small">Point at a cell to read it.</span>
         {/if}
       </div>
-      <div class="stats">
-        min {fmt(weights.stats.min)} · max {fmt(weights.stats.max)} · μ {fmt(weights.stats.mean)} ·
-        σ {fmt(weights.stats.std)}
-      </div>
+      <p class="small">
+        Smallest {fmt(weights.stats.min)}, largest {fmt(weights.stats.max)}, mean {fmt(weights.stats.mean)},
+        standard deviation {fmt(weights.stats.std)}{zoom ? " (in this window)" : ""}.
+      </p>
     {:else if loading}
-      <div class="skeleton"></div>
+      <p class="small" role="status">Loading the weights</p>
     {/if}
   {/if}
-</aside>
+</div>
 
 <style>
   .inspector {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(340px, 94%);
-    background: rgba(19, 24, 38, 0.97);
-    border-left: 1px solid var(--border);
-    border-radius: 0 12px 12px 0;
-    box-shadow: -18px 0 42px rgba(0, 0, 0, 0.5);
-    padding: 0.9rem 1rem 1rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    overflow-y: auto;
-    animation: slidein 0.18s ease;
-    z-index: 3;
+    position: absolute; top: 0; right: 0; bottom: 0; z-index: 3; width: min(360px, 100%);
+    overflow-y: auto; padding: var(--spacing-md); display: flex; flex-direction: column; gap: 0.7rem;
+    background: var(--bg-elev); border: 1px solid var(--divider-color); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
   }
-  @keyframes slidein {
-    from {
-      transform: translateX(24px);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
+  h3 { font-size: 1.15rem; }
+  .where { font-weight: 400; color: var(--text-dim); }
+  p { margin: 0; }
+  b { color: var(--text); }
+  .small { font-size: 0.9rem; color: var(--text-dim); }
+  .close, .mini {
+    padding: 0.25rem 0.7rem; font-size: 0.875rem; background: var(--bg-elev-2); color: var(--text);
+    border: 1px solid var(--divider-color); flex-shrink: 0;
   }
-  header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.6rem;
-  }
-  .titles {
-    min-width: 0;
-  }
-  h3 {
-    margin: 0;
-    font-size: 0.98rem;
-  }
-  .path {
-    display: block;
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    color: var(--text-dim);
-    word-break: break-all;
-    margin-top: 0.15rem;
-  }
-  .close {
-    background: var(--bg-elev-2);
-    color: var(--text-dim);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.15rem 0.5rem;
-    font-size: 0.8rem;
-    line-height: 1.4;
-    flex-shrink: 0;
-  }
-  .close:hover {
-    color: var(--text);
-    border-color: var(--accent);
-    filter: none;
-  }
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-  }
-  .chip {
-    font-size: 0.68rem;
-    font-family: var(--mono);
-    color: var(--text-dim);
-    background: var(--bg-elev-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.12rem 0.5rem;
-  }
-  .chip.kind {
-    color: var(--accent);
-    border-color: rgba(110, 168, 254, 0.4);
-  }
-  .explain {
-    margin: 0;
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    line-height: 1.45;
-  }
-  .fnnote {
-    background: var(--bg-elev-2);
-    border: 1px dashed var(--border);
-    border-radius: 10px;
-    padding: 0.65rem 0.75rem;
-    font-size: 0.8rem;
-    color: var(--text-dim);
-    line-height: 1.5;
-  }
-  .fnnote b {
-    color: var(--text);
-  }
-  .params {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
+  .params { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .param {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    background: var(--bg-elev-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.35rem 0.55rem;
-    font-size: 0.76rem;
-    text-align: left;
-    font-weight: 500;
+    display: flex; gap: 0.5rem; padding: 0.3rem 0.7rem; font-size: 0.875rem; font-weight: 400;
+    color: var(--text-dim); background: var(--bg); border: 1px solid var(--divider-color);
   }
-  .param:hover {
-    filter: none;
-    border-color: var(--accent);
-  }
-  .param.active {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(110, 168, 254, 0.2);
-  }
-  .pname {
-    font-family: var(--mono);
-  }
-  .pshape {
-    font-family: var(--mono);
-    color: var(--text-dim);
-  }
-  .tied {
-    font-size: 0.64rem;
-    font-family: var(--mono);
-    color: var(--accent-2);
-    background: rgba(183, 148, 246, 0.12);
-    border: 1px solid rgba(183, 148, 246, 0.35);
-    border-radius: 999px;
-    padding: 0.08rem 0.45rem;
-    word-break: break-all;
-  }
-  .viewmeta {
-    font-size: 0.7rem;
-    font-family: var(--mono);
-    color: var(--text-dim);
-  }
-  .viewmeta .exact {
-    color: var(--good);
-  }
-  .stage {
-    align-self: flex-start;
-    border-radius: 8px;
-    outline: none;
-    transition: opacity 0.15s ease;
-  }
-  .stage.zoomable {
-    cursor: zoom-in;
-  }
-  .stage.busy {
-    opacity: 0.55;
-  }
-  .stage:focus-visible {
-    box-shadow: 0 0 0 2px var(--accent);
-  }
-  .zoomrow {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    flex-wrap: wrap;
-  }
-  .mini {
-    background: var(--bg-elev-2);
-    color: var(--text-dim);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 0.14rem 0.5rem;
-    font-size: 0.7rem;
-    font-family: var(--mono);
-  }
-  .mini:hover {
-    color: var(--text);
-    border-color: var(--accent);
-    filter: none;
-  }
-  .zoomhint {
-    font-size: 0.68rem;
-    color: var(--text-dim);
-  }
-  .stats {
-    font-size: 0.7rem;
-    font-family: var(--mono);
-    color: var(--text-dim);
-  }
-  .err {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    background: rgba(255, 122, 144, 0.1);
-    color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
-    border-radius: 10px;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.78rem;
-    line-height: 1.4;
-  }
-  .retry {
-    align-self: flex-start;
-    background: transparent;
-    color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.5);
-    border-radius: 8px;
-    padding: 0.25rem 0.7rem;
-    font-size: 0.74rem;
-  }
-  .skeleton {
-    height: 180px;
-    border-radius: 8px;
-    background: linear-gradient(100deg, var(--bg-elev-2) 40%, #232c44 50%, var(--bg-elev-2) 60%);
-    background-size: 200% 100%;
-    animation: shimmer 1.1s linear infinite;
-  }
-  @keyframes shimmer {
-    to {
-      background-position: -200% 0;
-    }
-  }
+  .param.active { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+  .stage { width: fit-content; max-width: 100%; overflow: auto; background: none; }
+  .stage.busy { opacity: 0.5; }
+  .stage.zoomable { cursor: zoom-in; }
+  .zoomrow { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .err { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; color: var(--bad); }
+  .scale { display: flex; align-items: center; gap: 0.35rem; }
+  .scale i { width: 0.9rem; height: 0.9rem; border-radius: 3px; margin-left: 0.5rem; }
+  .scale i:first-child { margin-left: 0; }
+  .neg { background: var(--negative); }
+  .zero { background: var(--surface-hover); }
+  .pos { background: var(--positive); }
 </style>

@@ -181,6 +181,8 @@ describe("live runtime seam (no model downloads)", () => {
       // No fallback rungs were rejected on the way to this one — the badge's "you are on
       // a fallback path" signal must be explicitly empty, not absent.
       rejected: [],
+      loaded_bytes: 0,
+      total_bytes: 0,
     }),
     tokenize: async (modelId, revision, text): Promise<TokenizeResult> => {
       calls.push(["tokenize", modelId, revision, text]);

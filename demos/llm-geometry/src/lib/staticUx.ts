@@ -1,34 +1,20 @@
 /**
- * Shared UX helpers for the static (GitHub Pages) build.
+ * Helpers for what this app can and cannot compute in a browser.
  *
- * FR-203 (honesty): in static mode nothing silently no-ops and nothing fakes.
- * These helpers give every view a consistent way to (a) detect the static build,
- * (b) recognize the data layer's typed "not available in this build" refusals,
- * and (c) reach the static-only extras (trace examples, runtime info).
- *
- * Feature 004 removed the 001 preset machinery that used to live here along with
- * the three views it served.
+ * Nothing silently does nothing and nothing is made up: when a view asks for something
+ * that only the published files could answer and they do not, the data client refuses
+ * with a message saying what is available instead.
  */
 
-import { client, DATA_MODE } from "./dataClient";
+import { client } from "./dataClient";
 import { isStaticClient, type StaticClient } from "./staticClient";
 
-/** Statically-replaced at build time (VITE_DATA_MODE) — backend builds tree-shake on it. */
-export const STATIC_MODE: boolean = DATA_MODE === "static";
-
-/** Where the masthead badge + every affordance note sends people for the full stack. */
-export const README_URL = "https://github.com/ContextLab/llm-geometry#quickstart";
-
-/** The static client's extras (trace examples, runtime info), or null when live. */
+/** Example prompts and the state of the in-browser model, beyond the shared client API. */
 export function staticExtras(): StaticClient | null {
   return isStaticClient(client) ? client : null;
 }
 
-/**
- * True for the data layer's typed StaticModeError ("this build can't do that",
- * with a plain-language message naming what IS available). Duck-typed on `.type`
- * so callers don't need the ApiError class.
- */
+/** True for the "that was not computed ahead of time" refusal. Duck-typed on `.type`. */
 export function isStaticMiss(e: unknown): e is { type: string; message: string } {
   return (
     typeof e === "object" &&

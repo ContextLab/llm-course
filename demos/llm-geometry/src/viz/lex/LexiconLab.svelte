@@ -856,7 +856,7 @@
   }
   .chip.verified {
     color: var(--good);
-    border-color: rgba(91, 224, 176, 0.4);
+    border-color: color-mix(in srgb, var(--good) 40%, transparent);
   }
   .provenance {
     margin: 0.4rem 0 0;
@@ -895,9 +895,9 @@
     align-items: flex-start;
     gap: 0.7rem;
     flex-wrap: wrap;
-    background: rgba(255, 122, 144, 0.12);
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
     font-size: 0.78rem;
@@ -912,7 +912,7 @@
   }
   .inline-error .retry {
     background: transparent;
-    border: 1px solid rgba(255, 122, 144, 0.5);
+    border: 1px solid color-mix(in srgb, var(--bad) 50%, transparent);
     color: var(--bad);
     border-radius: 8px;
     padding: 0.2rem 0.6rem;

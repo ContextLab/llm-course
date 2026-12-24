@@ -71,9 +71,9 @@ import { generate } from "../../src/lib/lexEngine/generate";
 import { runTrainingJob, type LexTrainResponse } from "../../src/lib/lexEngine/trainWorker";
 import { modelOf, trainInWorker, vocabOf, type TrainProgress } from "../../src/lib/lexEngine";
 
-const PY_DOLCH = path.resolve(__dirname, "../../../backend/src/llm_geometry/lex/dolch.py");
-const PY_VOCAB = path.resolve(__dirname, "../../../backend/src/llm_geometry/lex/vocab.py");
-const CORPUS = path.resolve(__dirname, "../../../backend/src/llm_geometry/lex/data/real-mother-goose.txt");
+const PY_DOLCH = path.resolve(__dirname, "../fixtures/original/dolch.py");
+const PY_VOCAB = path.resolve(__dirname, "../fixtures/original/vocab.py");
+const CORPUS = path.resolve(__dirname, "../fixtures/original/real-mother-goose.txt");
 
 // --- the Python source of truth ------------------------------------------------------
 

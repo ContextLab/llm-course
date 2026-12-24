@@ -1,20 +1,13 @@
 /**
- * Data-layer switch (feature 003, FR-201): the app-wide `client` is the live
- * backend client by default, or the static (GitHub Pages) client when the
- * build sets VITE_DATA_MODE=static. Views keep importing `client` from
- * dataClient unchanged — dataClient re-exports this module's pick.
- *
- * `import.meta.env.VITE_DATA_MODE` is statically replaced at build time, so
- * production backend builds dead-code-eliminate the whole staticClient graph.
+ * The app-wide data client. This copy of the app has no server: everything is
+ * read from the published files in public/static-data, read from HuggingFace, or
+ * computed in the browser. `createClient` (the HTTP client of the original
+ * project) is kept in dataClient.ts because its return type is the interface that
+ * the browser client implements.
  */
 /// <reference types="vite/client" />
 
-import { createClient, type Client } from "./dataClient";
+import type { Client } from "./dataClient";
 import { createStaticClient } from "./staticClient";
 
-export type DataMode = "backend" | "static";
-
-export const DATA_MODE: DataMode =
-  import.meta.env.VITE_DATA_MODE === "static" ? "static" : "backend";
-
-export const client: Client = DATA_MODE === "static" ? createStaticClient() : createClient();
+export const client: Client = createStaticClient();

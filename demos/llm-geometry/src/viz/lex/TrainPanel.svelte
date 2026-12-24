@@ -762,7 +762,7 @@
   }
   .seg button.active {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .seg button:disabled {
@@ -784,7 +784,7 @@
     font-family: var(--mono);
   }
   .why {
-    color: #ffb454;
+    color: var(--warn-text);
   }
   textarea {
     min-height: 84px;
@@ -900,18 +900,18 @@
     overflow-wrap: anywhere;
   }
   .err {
-    background: rgba(255, 122, 144, 0.1);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
     font-size: 0.76rem;
     line-height: 1.45;
   }
   .ok {
-    background: rgba(91, 224, 176, 0.08);
+    background: color-mix(in srgb, var(--good) 8%, transparent);
     color: var(--good);
-    border: 1px solid rgba(91, 224, 176, 0.28);
+    border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
     font-size: 0.76rem;

@@ -348,7 +348,7 @@
     background: var(--text-dim);
   }
   .sw.ceil {
-    background: repeating-linear-gradient(90deg, #ffb454 0 4px, transparent 4px 7px);
+    background: repeating-linear-gradient(90deg, var(--warn) 0 4px, transparent 4px 7px);
   }
   .sw.eff {
     background: var(--good);
@@ -391,7 +391,7 @@
     opacity: 0.9;
   }
   .ceiling {
-    stroke: #ffb454;
+    stroke: var(--warn);
     stroke-width: 1.4;
     vector-effect: non-scaling-stroke;
   }
@@ -410,7 +410,7 @@
     color: var(--text-dim);
   }
   .why {
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .stats {
     display: grid;
@@ -460,8 +460,8 @@
     font-size: 0.7rem;
     line-height: 1.5;
     color: var(--bad);
-    background: rgba(255, 122, 144, 0.1);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.4rem 0.55rem;
   }
@@ -472,9 +472,9 @@
     margin: 0;
     font-size: 0.72rem;
     line-height: 1.55;
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.08);
-    border: 1px solid rgba(255, 180, 84, 0.3);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
   }

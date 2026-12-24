@@ -585,9 +585,9 @@
     margin: 0;
     font-size: 0.74rem;
     line-height: 1.55;
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.1);
-    border: 1px solid rgba(255, 180, 84, 0.3);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
   }
@@ -612,9 +612,9 @@
     font-weight: 600;
   }
   .err {
-    background: rgba(255, 122, 144, 0.1);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
     font-size: 0.76rem;
@@ -642,19 +642,19 @@
   }
   .chip.special {
     color: var(--accent-2);
-    border-color: rgba(183, 148, 246, 0.35);
-    background: rgba(183, 148, 246, 0.12);
+    border-color: color-mix(in srgb, var(--accent-2) 35%, transparent);
+    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
   }
   /* Out of budget is never silent: the chip changes colour and the id column says unk. */
   .chip.oov {
-    color: #ffb454;
-    border-color: rgba(255, 180, 84, 0.45);
-    background: rgba(255, 180, 84, 0.12);
+    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
   }
   .chip.trunc {
-    color: #ffb454;
-    border-color: rgba(255, 180, 84, 0.35);
-    background: rgba(255, 180, 84, 0.12);
+    color: var(--warn-text);
+    border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
   }
   .tword {
     white-space: pre;
@@ -667,7 +667,7 @@
     margin: 0;
     font-size: 0.72rem;
     line-height: 1.55;
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .oov-note code {
     font-family: var(--mono);
@@ -824,7 +824,7 @@
     font-size: 0.58rem;
     line-height: 1;
     color: var(--text);
-    background: rgba(11, 14, 20, 0.72);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
     border-radius: 3px;
     padding: 0 2px;
   }
@@ -838,7 +838,7 @@
     align-items: flex-end;
     gap: 2px;
     height: 68px;
-    background: rgba(0, 0, 0, 0.22);
+    background: var(--bg-elev-2);
     border-radius: 8px;
     padding: 4px;
   }
@@ -846,7 +846,7 @@
     flex: 1;
     min-width: 2px;
     border-radius: 2px 2px 0 0;
-    background: linear-gradient(180deg, var(--accent) 0%, rgba(110, 168, 254, 0.35) 100%);
+    background: linear-gradient(180deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 35%, transparent) 100%);
     transition: height 0.25s ease;
   }
   .bar:hover {
@@ -857,11 +857,11 @@
     background: repeating-linear-gradient(
       -45deg,
       var(--accent-2) 0 3px,
-      rgba(183, 148, 246, 0.35) 3px 6px
+      color-mix(in srgb, var(--accent-2) 35%, transparent) 3px 6px
     );
   }
   .offscale-note {
-    color: #ffb454;
+    color: var(--warn-text);
     text-transform: none;
     letter-spacing: 0;
     cursor: help;
@@ -879,13 +879,13 @@
   }
   .tag.exact {
     color: var(--good);
-    background: rgba(91, 224, 176, 0.12);
-    border: 1px solid rgba(91, 224, 176, 0.35);
+    background: color-mix(in srgb, var(--good) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
   }
   .tag.approx {
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.12);
-    border: 1px solid rgba(255, 180, 84, 0.35);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
   }
   .logits {
     display: flex;

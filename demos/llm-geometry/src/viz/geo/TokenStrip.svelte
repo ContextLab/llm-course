@@ -50,7 +50,7 @@
     white-space: pre;
   }
   .chip.unk {
-    background: rgba(255, 122, 144, 0.10);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
     border: 1px dashed var(--bad);
     color: var(--bad);
     display: inline-flex;
@@ -64,9 +64,9 @@
     letter-spacing: 0.03em;
   }
   .chip.trunc {
-    background: rgba(255, 180, 84, 0.12);
-    border-color: rgba(255, 180, 84, 0.55);
-    color: #ffb454;
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+    color: var(--warn-text);
   }
   .meta {
     margin-left: 0.3rem;

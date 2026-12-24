@@ -48,7 +48,7 @@ import { runTraining } from "../../src/lib/lexEngine/train";
 import { LexVocab, SPECIAL_TOKENS, buildVocab } from "../../src/lib/lexEngine/vocab";
 import { lexModelToken as staticLexModelToken } from "../../src/lib/staticClient/lex";
 
-const CORPUS = path.resolve(__dirname, "../../../backend/src/llm_geometry/lex/data/real-mother-goose.txt");
+const CORPUS = path.resolve(__dirname, "../fixtures/original/real-mother-goose.txt");
 const corpusText = fs.readFileSync(CORPUS, "utf-8");
 
 /**

@@ -17,7 +17,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-const REPO = path.resolve(__dirname, "../../../..");
+/** The demo's own README. */
+const REPO = path.resolve(__dirname, "../..");
 const README = fs.readFileSync(path.join(REPO, "README.md"), "utf-8");
 
 interface GeoVocabAsset {

@@ -94,6 +94,7 @@
 <style>
   .seg {
     display: inline-flex;
+    flex-wrap: wrap;
     gap: 0.2rem;
     padding: 0.2rem;
     background: var(--bg-elev-2);
@@ -105,17 +106,17 @@
     color: var(--text-dim);
     border: none;
     border-radius: 999px;
-    padding: 0.26rem 0.7rem;
-    font-size: 0.76rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.875rem;
     font-weight: 500;
   }
   .seg button.active {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .seg button:disabled {
-    opacity: 0.35;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 </style>

@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
 
+  import { cssColor, theme } from "./theme";
   import { showTip, hideTip } from "./tooltip";
 
-  // Reusable canvas heatmap for weight/attention matrices (Architecture + Geometry
-  // tabs). Values arrive already server-downsampled (≤ ~64×64 grids per the frozen
-  // contract), so drawing each cell as a filled rect is cheap. Diverging color scale
-  // centered at 0, matching the app's tokens: --bad (negative) → --bg-elev-2 (zero)
-  // → --accent (positive). Row/col labels, when given, appear in the hover tooltip.
+  // Reusable canvas heatmap for weight and attention matrices. Values arrive already
+  // reduced to a grid of about 64 x 64 at most, so drawing each cell as a filled
+  // rectangle is cheap. The color scale is centered at 0: --negative, then the panel
+  // color, then --positive. Row and column labels, when given, appear in the tooltip.
+  // The arrow keys move a cursor over the cells and Enter edits one.
   interface Props {
     values: number[][] | number[]; // 1-D input renders as a single column (C=1)
     rowLabels?: string[];
@@ -15,6 +16,8 @@
     editable?: boolean;
     onCellEdit?: (row: number, col: number, value: number) => void;
     maxCanvasPx?: number; // cap on the longer CSS dimension
+    /** "signed": orange above 0, blue below. "weight": the green of the attention demo. */
+    scale?: "signed" | "weight";
   }
   let {
     values,
@@ -23,6 +26,7 @@
     editable = false,
     onCellEdit,
     maxCanvasPx = 560,
+    scale = "signed",
   }: Props = $props();
 
   let canvasEl: HTMLCanvasElement | undefined = $state();
@@ -59,12 +63,18 @@
     return m > 0 ? m : 1;
   });
 
-  // Design tokens from styles/app.css, as RGB triples for interpolation.
-  const ZERO_RGB = [27, 34, 53]; // --bg-elev-2
-  const POS_RGB = [110, 168, 254]; // --accent
-  const NEG_RGB = [255, 122, 144]; // --bad
+  // Colors from styles/app.css, as RGB triples for interpolation, per theme.
+  const colors = $derived.by(() => {
+    void $theme;
+    return {
+      zero: cssColor("var(--surface-hover)", [51, 65, 85]),
+      pos: cssColor(scale === "weight" ? "rgb(var(--heat))" : "var(--positive)", [255, 160, 15]),
+      neg: cssColor("var(--negative)", [72, 160, 226]),
+    };
+  });
 
   function cellColor(v: number): string {
+    const { zero: ZERO_RGB, pos: POS_RGB, neg: NEG_RGB } = colors;
     const t = Math.max(-1, Math.min(1, v / absMax));
     const to = t >= 0 ? POS_RGB : NEG_RGB;
     const a = Math.abs(t);
@@ -128,28 +138,58 @@
     return String(Number(v.toPrecision(6)));
   }
 
+  function describe(row: number, col: number): string {
+    const rl = rowLabels?.[row] ?? `row ${row}`;
+    const cl = colLabels?.[col] ?? `column ${col}`;
+    return `${rl} · ${cl} · ${formatValue(grid[row][col])}`;
+  }
+
   function onMove(e: MouseEvent) {
     const hit = hitCell(e);
     if (!hit) {
       hideTip();
       return;
     }
-    const rl = rowLabels?.[hit.row] ?? `row ${hit.row}`;
-    const cl = colLabels?.[hit.col] ?? `col ${hit.col}`;
-    showTip(e, `${rl} · ${cl} · ${formatValue(grid[hit.row][hit.col])}`);
+    showTip(e, describe(hit.row, hit.col));
+  }
+
+  // --- keyboard cursor ------------------------------------------------------------
+  let cursor = $state<{ row: number; col: number } | null>(null);
+  const cursorText = $derived(
+    cursor && cursor.row < rows && cursor.col < cols ? describe(cursor.row, cursor.col) : "",
+  );
+
+  function moveCursor(row: number, col: number): void {
+    cursor = {
+      row: Math.max(0, Math.min(rows - 1, row)),
+      col: Math.max(0, Math.min(cols - 1, col)),
+    };
+    if (!canvasEl) return;
+    const rect = canvasEl.getBoundingClientRect();
+    showTip(
+      {
+        clientX: rect.left + (cursor.col + 0.5) * cellW,
+        clientY: rect.top + (cursor.row + 0.5) * cellH,
+      },
+      describe(cursor.row, cursor.col),
+    );
+  }
+
+  function openEditor(row: number, col: number): void {
+    hideTip();
+    editor = { row, col };
+    editorText = formatValue(grid[row][col]);
+    editorSeed = editorText;
   }
 
   function onClick(e: MouseEvent) {
     if (!editable) return;
     const hit = hitCell(e);
     if (!hit) return;
-    hideTip();
-    editor = { row: hit.row, col: hit.col };
-    editorText = formatValue(grid[hit.row][hit.col]);
-    editorSeed = editorText;
+    openEditor(hit.row, hit.col);
   }
 
-  /** What onClick seeded the editor with — an unchanged value must not be written. */
+  /** What openEditor seeded the editor with — an unchanged value must not be written. */
   let editorSeed = "";
 
   function commitEdit() {
@@ -180,16 +220,46 @@
     if (e.key === "Escape" && editor) {
       e.stopPropagation();
       editor = null; // close without committing
+      return;
     }
+    if (rows === 0 || cols === 0) return;
+    const at = cursor ?? { row: 0, col: 0 };
+    const step: Record<string, [number, number]> = {
+      ArrowUp: [at.row - 1, at.col],
+      ArrowDown: [at.row + 1, at.col],
+      ArrowLeft: [at.row, at.col - 1],
+      ArrowRight: [at.row, at.col + 1],
+      Home: [at.row, 0],
+      End: [at.row, cols - 1],
+    };
+    if (e.key in step) {
+      e.preventDefault();
+      if (cursor === null) moveCursor(0, 0);
+      else moveCursor(...step[e.key]);
+    } else if (e.key === "Enter" && editable && cursor) {
+      e.preventDefault();
+      openEditor(cursor.row, cursor.col);
+    }
+  }
+
+  function closeEditor(): void {
+    commitEdit();
+    canvasEl?.focus();
+  }
+
+  function leave(): void {
+    cursor = null;
+    hideTip();
   }
 
   function onEditorKeydown(e: KeyboardEvent) {
     if (e.key === "Enter") {
       e.preventDefault();
-      commitEdit();
+      closeEditor();
     } else if (e.key === "Escape") {
       e.stopPropagation();
       editor = null;
+      canvasEl?.focus();
     }
   }
 
@@ -200,25 +270,42 @@
 </script>
 
 <div class="heatmap" style:width={`${cssW}px`} style:height={`${cssH}px`}>
+  <!-- The arrow keys belong to this widget, so screen readers must pass them through. -->
+  <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
   <canvas
     bind:this={canvasEl}
     style:width={`${cssW}px`}
     style:height={`${cssH}px`}
     class:editable
-    role="grid"
-    aria-label={`matrix heatmap, ${rows} × ${cols}`}
+    role="application"
+    aria-label={`matrix with ${rows} rows and ${cols} columns. Arrow keys read the cells${
+      editable ? ", Enter edits one" : ""
+    }.`}
     tabindex="0"
     data-testid="matrix-heatmap"
     onmousemove={onMove}
     onmouseleave={hideTip}
     onclick={onClick}
     onkeydown={onKeydown}
+    onblur={leave}
   ></canvas>
+  <span class="sr-only" aria-live="polite">{cursorText}</span>
+  {#if cursor && !editor}
+    <span
+      class="cursor"
+      aria-hidden="true"
+      style:left={`${cursor.col * cellW}px`}
+      style:top={`${cursor.row * cellH}px`}
+      style:width={`${cellW}px`}
+      style:height={`${cellH}px`}
+    ></span>
+  {/if}
   {#if editor}
     <input
       class="cell-editor"
       type="number"
       step="any"
+      aria-label="new value for this cell"
       data-testid="heatmap-cell-editor"
       style:left={`${Math.min(editor.col * cellW, Math.max(0, cssW - 76))}px`}
       style:top={`${editor.row * cellH}px`}
@@ -241,7 +328,12 @@
   }
   canvas {
     display: block;
-    outline: none;
+  }
+  .cursor {
+    position: absolute;
+    pointer-events: none;
+    outline: 2px solid var(--text);
+    outline-offset: -1px;
   }
   canvas.editable {
     cursor: pointer;
@@ -259,6 +351,6 @@
     background: var(--bg-elev-2);
     border: 1px solid var(--accent);
     border-radius: 6px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow);
   }
 </style>

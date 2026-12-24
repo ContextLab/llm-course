@@ -36,11 +36,10 @@ import {
 } from "../../src/lib/staticClient/wordClasses";
 import { WORD_RE } from "../../src/lib/lexEngine/vocab";
 
-/** tests/unit -> tests -> frontend -> code -> repo root. */
-const REPO_ROOT = path.resolve(__dirname, "../../../..");
-const SPEC_DIR = path.join(REPO_ROOT, "specs/007-vacancy-transform-field");
+/** Reference data copied from the original project (see the README). */
+const SPEC_DIR = path.resolve(__dirname, "../fixtures/original");
 const NORMATIVE_TABLE = path.join(SPEC_DIR, "word-classes.json");
-const BROWSER_TABLE = path.join(REPO_ROOT, "code/frontend/src/lib/staticClient/wordClasses.json");
+const BROWSER_TABLE = path.resolve(__dirname, "../../src/lib/staticClient/wordClasses.json");
 const CASES_FILE = path.join(SPEC_DIR, "word-alphabet-cases.json");
 
 type ClassSpec = { categories: string[]; ranges: string; named?: Record<string, string> };

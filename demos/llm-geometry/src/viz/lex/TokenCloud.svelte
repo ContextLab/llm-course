@@ -275,9 +275,9 @@
     font-size: 0.62rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.12);
-    border: 1px solid rgba(255, 180, 84, 0.35);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
     border-radius: 999px;
     padding: 0.1rem 0.45rem;
   }
@@ -371,7 +371,7 @@
     stroke-width: 0.8;
   }
   .dot.special {
-    fill: #ffb454;
+    fill: var(--warn);
     opacity: 0.9;
   }
   .dot.match {
@@ -400,7 +400,7 @@
     color: var(--good);
   }
   .untrained {
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .linklike {
     background: none;

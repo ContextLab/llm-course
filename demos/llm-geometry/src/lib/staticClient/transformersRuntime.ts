@@ -43,7 +43,13 @@ import {
   type RuntimeScoredText,
 } from "./runtimeTypes";
 
-const MAX_NEW_TOKENS_LIMIT = 128; // ARCH_MAX_NEW_TOKENS (backend config)
+const MAX_NEW_TOKENS_LIMIT = 128;
+/**
+ * Longest prompt, in tokens, chat template included. The second pass below keeps one
+ * score per vocabulary entry and position: with Qwen2.5 (151,936 entries) 384 positions
+ * already take 233 MB, and a much longer text can crash the tab.
+ */
+const MAX_PROMPT_TOKENS = 256;
 const TOPK = 5;
 
 // Decoding constraints — MIRROR of llm_geometry/config.py (ARCH_TOP_P / ARCH_TOP_K /
@@ -123,6 +129,8 @@ async function selfCheck(p: TextGenerationPipeline, label: string): Promise<numb
 
 async function getPipeline(onnxRepo: string): Promise<TextGenerationPipeline> {
   if (pipelineCache?.key === onnxRepo) return pipelineCache.promise;
+  // One model at a time: two of these can fill the memory of a small laptop.
+  void pipelineCache?.promise.then((old) => old.dispose()).catch(() => undefined);
   const promise = (async () => {
     generationInfo = {
       ...IDLE_GENERATION_INFO,
@@ -137,7 +145,22 @@ async function getPipeline(onnxRepo: string): Promise<TextGenerationPipeline> {
       if (device === "webgpu" && skipWebgpu) continue;
       generationInfo = { ...generationInfo, status: "loading", device, dtype, rejected: [...rejected] };
       try {
-        const p = (await pipeline("text-generation", onnxRepo, { dtype, device })) as TextGenerationPipeline;
+        const files = new Map<string, { loaded: number; total: number }>();
+        const p = (await pipeline("text-generation", onnxRepo, {
+          dtype,
+          device,
+          progress_callback: (e: { status: string; file?: string; loaded?: number; total?: number }) => {
+            if (e.status !== "progress" || !e.file || !e.total) return;
+            files.set(e.file, { loaded: e.loaded ?? 0, total: e.total });
+            let loaded = 0;
+            let total = 0;
+            for (const f of files.values()) {
+              loaded += f.loaded;
+              total += f.total;
+            }
+            generationInfo = { ...generationInfo, loaded_bytes: loaded, total_bytes: total };
+          },
+        })) as TextGenerationPipeline;
         // "The session constructed" is not evidence that the model works.
         await selfCheck(p, `${onnxRepo} on ${label}`);
         generationInfo = { ...generationInfo, status: "ready", device, dtype, rejected: [...rejected] };
@@ -150,7 +173,13 @@ async function getPipeline(onnxRepo: string): Promise<TextGenerationPipeline> {
     }
     const msg = lastError || "no usable device/dtype for this browser";
     generationInfo = { ...generationInfo, status: "error", error: msg, rejected: [...rejected] };
-    throw computeError(`Could not load the in-browser model ${onnxRepo}: ${msg}`);
+    throw computeError(
+      /fetch|network|HTTP|50\d|load failed/i.test(msg)
+        ? "The model could not be downloaded from huggingface.co. Check your internet connection, then try again."
+        : /memory|allocation|bad_alloc/i.test(msg)
+          ? "Your browser ran out of memory while loading the model. Close some tabs, or pick a smaller model."
+          : `The model could not be started in this browser. A smaller model may work. (${msg})`,
+    );
   })();
   pipelineCache = { key: onnxRepo, promise };
   promise.catch(() => {
@@ -221,7 +250,7 @@ async function generateImpl(
   onnxRepo: string,
 ): Promise<ArchGenerateResult> {
   const prompt = (body.prompt ?? "").trim();
-  if (!prompt) throw invalidParamError("prompt must be a non-empty string");
+  if (!prompt) throw invalidParamError("Type a prompt first.");
   const temperature = body.temperature ?? 0.8;
   if (!(temperature >= 0)) throw invalidParamError(`temperature must be >= 0, got ${body.temperature}`);
   const maxNew = Math.trunc(body.max_new_tokens ?? 64);
@@ -233,6 +262,12 @@ async function generateImpl(
   const tokenizer = generator.tokenizer;
   const model = generator.model;
   const promptIds = await encodePrompt(tokenizer, body.prompt, body.system_prompt);
+  if (promptIds.length > MAX_PROMPT_TOKENS) {
+    throw invalidParamError(
+      `Your prompt is too long: ${promptIds.length} tokens. This page accepts up to ` +
+        `${MAX_PROMPT_TOKENS}, about 180 English words, so that your browser does not run out of memory.`,
+    );
+  }
   const inputIds = idsTensor(promptIds);
   const attention = new Tensor(
     "int64",

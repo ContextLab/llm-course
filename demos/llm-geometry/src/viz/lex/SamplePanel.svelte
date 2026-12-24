@@ -294,8 +294,8 @@
   }
   .badge.guarantee {
     color: var(--good);
-    background: rgba(91, 224, 176, 0.12);
-    border: 1px solid rgba(91, 224, 176, 0.35);
+    background: color-mix(in srgb, var(--good) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
   }
   .badge.greedy {
     color: var(--text-dim);
@@ -306,7 +306,7 @@
     margin: 0;
     font-size: 0.72rem;
     line-height: 1.5;
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .oov b {
     font-family: var(--mono);
@@ -342,9 +342,9 @@
     color: var(--accent);
   }
   .err {
-    background: rgba(255, 122, 144, 0.1);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
     font-size: 0.76rem;

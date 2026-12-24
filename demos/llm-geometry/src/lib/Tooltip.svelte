@@ -17,7 +17,7 @@
     position: fixed;
     z-index: 50;
     pointer-events: none;
-    background: rgba(10, 14, 24, 0.96);
+    background: var(--bg-elev);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;

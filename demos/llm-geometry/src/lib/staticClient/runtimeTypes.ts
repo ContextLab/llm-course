@@ -52,6 +52,9 @@ export interface RuntimeGenerationInfo {
    * part of the q4f16 defect was that a wrong configuration was invisible.
    */
   rejected: string[];
+  /** Download progress of the model files, in bytes; 0 before it starts. */
+  loaded_bytes: number;
+  total_bytes: number;
 }
 
 export interface StaticRuntimeInfo {
@@ -100,4 +103,6 @@ export const IDLE_GENERATION_INFO: RuntimeGenerationInfo = {
   onnx_repo: null,
   error: null,
   rejected: [],
+  loaded_bytes: 0,
+  total_bytes: 0,
 };

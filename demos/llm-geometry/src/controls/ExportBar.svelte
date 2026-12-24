@@ -22,7 +22,7 @@
     try {
       await fn();
     } catch (e: any) {
-      msg = `export failed: ${e?.message ?? e}`;
+      msg = `could not save the picture: ${e?.message ?? e}`;
       setTimeout(() => (msg = ""), 5000);
     } finally {
       busy = false;
@@ -56,16 +56,16 @@
 </script>
 
 <div class="export" data-testid="export-bar">
-  <span class="lbl">Export</span>
+  <span class="lbl">Save picture</span>
   {#if svg}
-    <button disabled={busy} onclick={() => run("SVG", () => exportSVG(svg()!, fname("svg")))} title="Vector SVG">SVG</button>
-    <button disabled={busy} onclick={() => run("PDF", () => exportSVGtoPDF(svg()!, fname("pdf")))} title="Vector PDF">PDF</button>
-    <button disabled={busy} onclick={() => run("PNG", () => canvasPNG(svg()!, fname("png"), 2))} title="High-res PNG">PNG</button>
+    <button disabled={busy} onclick={() => run("SVG", () => exportSVG(svg()!, fname("svg")))} title="Scalable image">SVG</button>
+    <button disabled={busy} onclick={() => run("PDF", () => exportSVGtoPDF(svg()!, fname("pdf")))} title="Scalable PDF">PDF</button>
+    <button disabled={busy} onclick={() => run("PNG", () => canvasPNG(svg()!, fname("png"), 2))} title="High-resolution image">PNG</button>
   {/if}
   {#if webglCanvas}
     <!-- Composite onto the app background at 2×: a bare WebGL toBlob is transparent
          (renders white outside the app) and 1× (red-team static F2). -->
-    <button disabled={busy} onclick={() => run("PNG", () => exportCanvasPNG(webglToCanvas(webglCanvas()!, 2), fname("png")))} title="High-res PNG">PNG</button>
+    <button disabled={busy} onclick={() => run("PNG", () => exportCanvasPNG(webglToCanvas(webglCanvas()!, 2), fname("png")))} title="High-resolution image">PNG</button>
   {/if}
   {#if anim}
     <button disabled={busy} onclick={() => run("GIF", gif)} title="Animated GIF" data-testid="export-gif">GIF</button>
@@ -78,12 +78,12 @@
 
 <style>
   .export { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-  .lbl { font-size: 0.72rem; color: var(--text-dim); margin-right: 0.1rem; }
+  .lbl { font-size: 0.85rem; color: var(--text-dim); margin-right: 0.1rem; }
   .export button {
     background: var(--bg-elev); color: var(--text-dim); border: 1px solid var(--border);
-    border-radius: 7px; padding: 0.18rem 0.5rem; font-size: 0.74rem; font-family: var(--mono); cursor: pointer;
+    border-radius: 7px; padding: 0.18rem 0.5rem; font-size: 0.85rem; cursor: pointer;
   }
   .export button:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
   .export button:disabled { opacity: 0.5; cursor: default; }
-  .msg { font-size: 0.72rem; color: var(--text-dim); }
+  .msg { font-size: 0.85rem; color: var(--text-dim); }
 </style>

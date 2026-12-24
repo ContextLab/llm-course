@@ -1514,7 +1514,7 @@
   }
   .seg button.active {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     font-weight: 600;
   }
   .seg button:disabled {
@@ -1550,16 +1550,16 @@
     line-height: 1.55;
     font-family: var(--mono);
     color: var(--good);
-    background: rgba(91, 224, 176, 0.08);
-    border: 1px solid rgba(91, 224, 176, 0.28);
+    background: color-mix(in srgb, var(--good) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
     border-radius: 9px;
     padding: 0.35rem 0.6rem;
     max-width: 62rem;
   }
   .regime.broken {
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.09);
-    border-color: rgba(255, 180, 84, 0.3);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 9%, transparent);
+    border-color: color-mix(in srgb, var(--warn) 30%, transparent);
   }
   .regime code,
   .mintbox code {
@@ -1570,8 +1570,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-    background: rgba(255, 180, 84, 0.09);
-    border: 1px solid rgba(255, 180, 84, 0.3);
+    background: color-mix(in srgb, var(--warn) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
     font-size: 0.74rem;
@@ -1583,7 +1583,7 @@
     margin: 0;
   }
   .refusal b {
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .refusal .msg span {
     font-family: var(--mono);
@@ -1686,7 +1686,7 @@
     white-space: nowrap;
   }
   .swatch.minted {
-    border-color: rgba(110, 168, 254, 0.45);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   }
   .legend-why {
     flex: 1 1 20rem;
@@ -1729,7 +1729,7 @@
     border-bottom: none;
   }
   .ribbon tbody tr.live {
-    background: rgba(110, 168, 254, 0.07);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
   }
   .ribbon .stem {
     color: var(--text);
@@ -1758,7 +1758,7 @@
     color: var(--text);
   }
   .caption b.warn {
-    color: #ffb454;
+    color: var(--warn-text);
   }
 
   /* ---- statistics ---------------------------------------------------------------- */
@@ -1878,21 +1878,21 @@
     line-height: 1.6;
   }
   .verdict.ok {
-    background: rgba(91, 224, 176, 0.08);
-    border: 1px solid rgba(91, 224, 176, 0.28);
+    background: color-mix(in srgb, var(--good) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
     color: var(--good);
   }
   .verdict.broken {
-    background: rgba(255, 180, 84, 0.09);
-    border: 1px solid rgba(255, 180, 84, 0.3);
-    color: #ffb454;
+    background: color-mix(in srgb, var(--warn) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+    color: var(--warn-text);
   }
   .verdict b {
     font-family: var(--mono);
   }
   .framing {
-    background: linear-gradient(135deg, rgba(110, 168, 254, 0.09), rgba(183, 148, 246, 0.07));
-    border: 1px solid rgba(110, 168, 254, 0.28);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, transparent), color-mix(in srgb, var(--accent-2) 7%, transparent));
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
     font-size: 0.75rem;
@@ -2004,25 +2004,25 @@
     font-family: var(--mono);
   }
   .delta.ok {
-    background: rgba(91, 224, 176, 0.08);
-    border-color: rgba(91, 224, 176, 0.28);
+    background: color-mix(in srgb, var(--good) 8%, transparent);
+    border-color: color-mix(in srgb, var(--good) 28%, transparent);
     color: var(--good);
   }
   .delta.ok b {
     color: var(--good);
   }
   .delta.broken {
-    background: rgba(255, 122, 144, 0.1);
-    border-color: rgba(255, 122, 144, 0.3);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
+    border-color: color-mix(in srgb, var(--bad) 30%, transparent);
     color: var(--bad);
   }
   .delta.broken b {
     color: var(--bad);
   }
   .err {
-    background: rgba(255, 122, 144, 0.1);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
     font-size: 0.76rem;

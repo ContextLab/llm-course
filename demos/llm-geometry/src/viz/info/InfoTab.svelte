@@ -1340,7 +1340,7 @@
   a {
     color: var(--accent);
     text-decoration: none;
-    border-bottom: 1px solid rgba(110, 168, 254, 0.35);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
   }
   a:hover {
     border-bottom-color: var(--accent);
@@ -1373,8 +1373,8 @@
   }
   /* A key that names a colour must be printed in it — `.eq b`'s violet is the colour of
      the OTHER field's bright arrows, which made the amber label actively misleading. */
-  .eq b.k-amber { color: #ffb454; }
-  .eq b.k-thin { color: #b794f6; }
+  .eq b.k-amber { color: var(--warn-text); }
+  .eq b.k-thin { color: var(--accent-2); }
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -1412,7 +1412,7 @@
   }
   .card .go:hover {
     background: var(--accent-grad);
-    color: #0b0e14;
+    color: var(--on-accent);
     border-color: transparent;
     font-weight: 600;
   }
@@ -1456,13 +1456,13 @@
      Lexicon Lab is byte-identical in either mode, and splitting that into two identical
      cells would invite a reader to hunt for a difference that does not exist. */
   .tbl td.span {
-    background: rgba(91, 224, 176, 0.06);
+    background: color-mix(in srgb, var(--good) 6%, transparent);
   }
   /* The one cell of the 2×2 this instrument occupies: marked in the table rather than
      described underneath it, so the claim and the picture cannot drift apart. */
   .tbl td.cell-mark {
-    background: rgba(110, 168, 254, 0.09);
-    box-shadow: inset 0 0 0 1px rgba(110, 168, 254, 0.35);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
   }
   .tbl td.cell-mark b {
     color: var(--accent);
@@ -1484,10 +1484,10 @@
     vertical-align: -1px;
     margin-right: 0.15rem;
   }
-  .sw.tok { background: #6ea8fe; }
-  .sw.dim { background: #2a3a6e; }
-  .sw.hi { background: #b794f6; }
-  .sw.amber { background: #ffb454; }
+  .sw.tok { background: var(--accent); }
+  .sw.dim { background: var(--border); }
+  .sw.hi { background: var(--accent-2); }
+  .sw.amber { background: var(--warn); }
   .sw.path { background: var(--good); }
-  .sw.last { background: #ffffff; }
+  .sw.last { background: var(--text); }
 </style>

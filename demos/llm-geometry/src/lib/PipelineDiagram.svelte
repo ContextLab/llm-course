@@ -6,14 +6,14 @@
   // The tooltip is a global singleton — clear it if this component unmounts mid-hover.
   onDestroy(hideTip);
 
-  // Generic SVG diagram of an /api/arch/graph architecture graph. Vertical flow
+  // SVG diagram of a model's steps. Vertical flow
   // grouped by node.group (stem → layer_0..layer_{n-1} → head). Every traced op is
   // drawn — param-carrying modules (embedding/linear/lm_head/…) as rectangles sized
   // by (log) parameter magnitude; parameterless functional ops (RoPE, softmax,
   // residual adds, activations) as smaller pills, so the 1-to-1 invariant holds
   // visually. Layer groups collapse (default-collapsed beyond the first layer for
-  // large models); edges into a collapsed group route to its placeholder. Wheel
-  // zooms and drag pans the SVG viewBox.
+  // large models); edges into a collapsed group route to its placeholder. Dragging or
+  // scrolling moves the drawing; the buttons, or pinch / Ctrl + wheel, zoom.
   interface Props {
     nodes: ArchNode[];
     edges: ArchEdge[];
@@ -29,10 +29,11 @@
   }
   let { nodes, edges, selected = null, focus = null, onSelect }: Props = $props();
 
-  const DIAG_W = 640; // content width in viewBox units
-  const CX = DIAG_W / 2;
-  const NODE_GAP = 12;
-  const HEADER_H = 26;
+  const DIAG_W = 480; // content width in viewBox units
+  const CX = 200; // boxes sit left of center, which leaves a lane for the skip lines
+  const HALF_NODE = 150; // widest box is 300
+  const NODE_GAP = 14;
+  const HEADER_H = 30;
   const GROUP_GAP = 18;
 
   // --- collapsible layer groups -------------------------------------------------
@@ -102,11 +103,11 @@
 
   function nodeSize(n: ArchNode): { w: number; h: number; pill: boolean } {
     if (n.op === "functional" || n.params.length === 0) {
-      return { w: Math.max(72, n.label.length * 6.4 + 26), h: 22, pill: true };
+      return { w: Math.min(300, Math.max(90, n.label.length * 7.4 + 32)), h: 28, pill: true };
     }
     // Rectangle width grows with log10(#params) so q_proj vs embed_tokens read differently.
-    const w = Math.min(280, 96 + 24 * Math.log10(paramCount(n) + 10));
-    return { w, h: 32, pill: false };
+    const w = Math.min(300, Math.max(n.label.length * 7.6 + 28, 110 + 24 * Math.log10(paramCount(n) + 10)));
+    return { w, h: 36, pill: false };
   }
 
   const layout = $derived.by(() => {
@@ -142,7 +143,7 @@
       y += HEADER_H;
       if (collapsed) {
         const w = 260;
-        const h = 34;
+        const h = 36;
         const cy = y + h / 2;
         collapsedBoxes.push({ group, x: CX, y: cy, w, h, count: members.length });
         for (const n of members) pos.set(n.id, { x: CX, y: cy, top: cy - h / 2, bottom: cy + h / 2 });
@@ -179,9 +180,13 @@
       if (dy > 0 && dy <= NODE_GAP + HEADER_H + GROUP_GAP + 2) {
         path = `M ${a.x} ${y1} L ${b.x} ${y2}`; // adjacent: straight
       } else {
-        const bow = Math.min(200, 46 + Math.abs(dy) * 0.06); // skip/residual: arc right
-        const mx = CX + DIAG_W / 2 - 300 + bow;
-        path = `M ${a.x} ${y1} C ${mx} ${y1 + dy * 0.2}, ${mx} ${y2 - dy * 0.2}, ${b.x} ${y2}`;
+        // A line that skips steps (a residual connection, above all). It runs down the
+        // free lane at the right: behind the boxes it could not be seen.
+        const lane = CX + HALF_NODE + 14 + Math.min(90, Math.abs(dy) * 0.08);
+        const s = dy > 0 ? 1 : -1;
+        path =
+          `M ${a.x} ${y1} C ${a.x} ${y1 + 8 * s}, ${lane} ${y1}, ${lane} ${y1 + 26 * s} ` +
+          `L ${lane} ${y2 - 26 * s} C ${lane} ${y2}, ${b.x} ${y2 - 8 * s}, ${b.x} ${y2}`;
       }
       placedEdges.push({ x1: a.x, y1, x2: b.x, y2, path });
     }
@@ -191,7 +196,7 @@
 
   // --- viewBox pan/zoom ------------------------------------------------------------
   let svgEl: SVGSVGElement | undefined = $state();
-  let vb = $state({ x: -20, y: -10, w: DIAG_W + 40, h: 600 });
+  let vb = $state({ x: -10, y: -10, w: DIAG_W + 20, h: 560 });
   let viewInited = false;
 
   // Fit the view once per graph (not on every collapse toggle).
@@ -205,7 +210,7 @@
         // unreadable slivers, against a caption inviting you to click one. Cap the
         // initial height so the stem is legible; the user can zoom out from there.
         const fit = Math.max(h + 20, 240);
-        vb = { x: -20, y: -10, w: DIAG_W + 40, h: Math.min(fit, INITIAL_MAX_H) };
+        vb = { x: -10, y: -10, w: DIAG_W + 20, h: Math.min(fit, INITIAL_MAX_H) };
       });
     }
   });
@@ -243,7 +248,7 @@
     if (focus === null) followZoomed = false;
   });
 
-  const INITIAL_MAX_H = 900; // ≈ 20 nodes: readable at 520 px tall
+  const INITIAL_MAX_H = 560; // about 12 boxes, drawn at close to full size
   const FOLLOW_H = 520; // viewBox units ≈ a dozen nodes: readable, not claustrophobic
 
   $effect(() => {
@@ -259,7 +264,7 @@
         const s = FOLLOW_H / h;
         w *= s;
         h = FOLLOW_H;
-        x = CX - w / 2;
+        x = DIAG_W / 2 - w / 2;
         followZoomed = true;
       }
       // Keep the node inside the middle band; only scroll when it leaves it.
@@ -269,14 +274,24 @@
     });
   });
 
-  // Wheel zoom about the cursor. Registered manually so preventDefault works
-  // (browsers treat declarative wheel listeners as passive).
+  // The wheel moves the drawing up and down, and hands over to the page at either end,
+  // so nobody gets stuck on it. Pinch (or Ctrl / Cmd + wheel) zooms about the cursor.
+  // Registered manually so preventDefault works (browsers treat declarative wheel
+  // listeners as passive).
   $effect(() => {
     const el = svgEl;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
       const rect = el.getBoundingClientRect();
+      if (!e.ctrlKey && !e.metaKey) {
+        const px = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+        const to = clampY(vb.y + (px / rect.height) * vb.h, vb.h);
+        if (Math.abs(to - vb.y) < 0.5) return; // at an end: let the page scroll
+        e.preventDefault();
+        vb = { ...vb, y: to };
+        return;
+      }
+      e.preventDefault();
       const mx = vb.x + ((e.clientX - rect.left) / rect.width) * vb.w;
       const my = vb.y + ((e.clientY - rect.top) / rect.height) * vb.h;
       const f = Math.exp(e.deltaY * 0.0015);
@@ -287,6 +302,32 @@
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   });
+
+  function clampY(y: number, h: number): number {
+    return Math.max(-10, Math.min(Math.max(-10, layout.totalH - h + 10), y));
+  }
+
+  function zoom(factor: number): void {
+    const w = Math.min(Math.max(vb.w * factor, 120), 6000);
+    const s = w / vb.w;
+    vb = { x: vb.x + (vb.w - w) / 2, y: vb.y + (vb.h * (1 - s)) / 2, w, h: vb.h * s };
+  }
+
+  function resetView(): void {
+    vb = { x: -10, y: -10, w: DIAG_W + 20, h: Math.min(Math.max(layout.totalH + 20, 240), INITIAL_MAX_H) };
+  }
+
+  /** Tabbing to a box that is out of sight brings it into view. */
+  function reveal(y: number): void {
+    const margin = vb.h * 0.12;
+    if (y < vb.y + margin || y > vb.y + vb.h - margin) vb = { ...vb, y: clampY(y - vb.h / 2, vb.h) };
+  }
+
+  function onKey(e: KeyboardEvent, act: () => void): void {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); // Space would also scroll the page
+    act();
+  }
 
   let panning = $state<{ px: number; py: number } | null>(null);
   // Capturing at pointerdown retargets the browser's derived click to the SVG, so
@@ -339,9 +380,9 @@
     const shapes = n.params.map((p) => `${p.name} [${p.shape.join("×")}]`).join(", ");
     const tied = n.params.find((p) => p.tied_to);
     return (
-      `${n.id} · ${n.kind}` +
-      (shapes ? ` · ${shapes}` : " · parameterless") +
-      (tied ? ` · tied to ${tied.tied_to}` : "")
+      `${n.label}\n` +
+      (shapes ? `weights: ${shapes}` : "no weights of its own") +
+      (tied ? `\nshares its weights with ${tied.tied_to}` : "")
     );
   }
 </script>
@@ -351,8 +392,8 @@
     bind:this={svgEl}
     viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
     data-testid="pipeline-diagram"
-    role="application"
-    aria-label="model architecture diagram"
+    role="group"
+    aria-label="The steps of the model, in order"
     class:panning={panning !== null}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
@@ -371,10 +412,12 @@
           class="group-head"
           role="button"
           tabindex="0"
-          aria-label={`toggle ${h.label}`}
+          aria-label={`${h.collapsed ? "Open" : "Close"} ${h.label}`}
+          aria-expanded={!h.collapsed}
+          onfocus={() => reveal(h.y)}
           data-testid={`diagram-group-${h.group}`}
           onclick={() => toggleGroup(h.group)}
-          onkeydown={(e) => (e.key === "Enter" || e.key === " ") && toggleGroup(h.group)}
+          onkeydown={(e) => onKey(e, () => toggleGroup(h.group))}
         >
           <text class="group-label" x={16} y={h.y + 4}>
             {h.collapsed ? "▸" : "▾"} {h.label}
@@ -391,13 +434,14 @@
         class="collapsed-box"
         role="button"
         tabindex="0"
-        aria-label={`expand ${b.group}`}
+        aria-label={`Open ${b.group.replace("_", " ")}, ${b.count} steps`}
+        onfocus={() => reveal(b.y)}
         data-testid={`diagram-collapsed-${b.group}`}
         onclick={() => toggleGroup(b.group)}
-        onkeydown={(e) => (e.key === "Enter" || e.key === " ") && toggleGroup(b.group)}
+        onkeydown={(e) => onKey(e, () => toggleGroup(b.group))}
       >
         <rect x={b.x - b.w / 2} y={b.y - b.h / 2} width={b.w} height={b.h} rx={9} />
-        <text x={b.x} y={b.y + 4}>{b.group.replace("_", " ")} · {b.count} ops</text>
+        <text x={b.x} y={b.y + 5}>{b.group.replace("_", " ")}: {b.count} steps</text>
       </g>
     {/each}
 
@@ -409,9 +453,11 @@
         role="button"
         tabindex="0"
         aria-label={p.node.label}
+        aria-pressed={selected === p.node.id}
         data-testid={`diagram-node-${p.node.id}`}
         onclick={() => onSelect?.(p.node.id)}
-        onkeydown={(e) => (e.key === "Enter" || e.key === " ") && onSelect?.(p.node.id)}
+        onkeydown={(e) => onKey(e, () => onSelect?.(p.node.id))}
+        onfocus={() => reveal(p.y)}
         onmousemove={(e) => showTip(e, nodeTip(p.node))}
         onmouseleave={hideTip}
       >
@@ -422,14 +468,20 @@
           height={p.h}
           rx={p.pill ? p.h / 2 : 7}
         />
-        <text x={p.x} y={p.y + (p.pill ? 3.5 : 4)}>{p.node.label}</text>
+        <text x={p.x} y={p.y + 5}>{p.node.label}</text>
       </g>
     {/each}
   </svg>
+  <div class="zoom">
+    <button type="button" aria-label="Zoom in" title="Zoom in" onclick={() => zoom(0.8)}>+</button>
+    <button type="button" aria-label="Zoom out" title="Zoom out" onclick={() => zoom(1.25)}>−</button>
+    <button type="button" onclick={resetView}>Reset</button>
+  </div>
 </div>
 
 <style>
   .diagram-wrap {
+    position: relative;
     width: 100%;
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -439,24 +491,42 @@
   svg {
     display: block;
     width: 100%;
-    height: 520px;
+    height: 600px;
     cursor: grab;
     touch-action: none;
+  }
+  @media (max-width: 600px) {
+    svg {
+      height: 440px;
+    }
+  }
+  .zoom {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.6rem;
+    display: flex;
+    gap: 0.3rem;
+  }
+  .zoom button {
+    min-width: 2.1rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.875rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--divider-color);
   }
   svg.panning {
     cursor: grabbing;
   }
   .edge {
     fill: none;
-    stroke: var(--border);
-    stroke-width: 1.4;
+    stroke: var(--divider-color);
+    stroke-width: 1.6;
   }
   .group-label {
     fill: var(--text-dim);
-    font-size: 11px;
-    font-family: var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: 600;
   }
   .group-head {
     cursor: pointer;
@@ -481,9 +551,8 @@
   }
   .collapsed-box text {
     fill: var(--text-dim);
-    font-size: 11px;
+    font-size: 14px;
     text-anchor: middle;
-    font-family: var(--mono);
   }
   .node {
     cursor: pointer;
@@ -495,37 +564,43 @@
   }
   .node text {
     fill: var(--text);
-    font-size: 11px;
+    font-size: 14px;
     text-anchor: middle;
     pointer-events: none;
   }
-  .node:hover rect,
-  .node:focus-visible rect {
-    filter: brightness(1.25);
+  .node:hover rect {
+    stroke-width: 2.4;
+  }
+  .node:focus-visible rect,
+  .collapsed-box:focus-visible rect {
+    stroke: var(--accent-color);
+    stroke-width: 4;
+  }
+  .group-head:focus-visible .group-label {
+    text-decoration: underline;
+    fill: var(--accent-color);
   }
   .node.selected rect {
-    stroke: var(--accent);
-    stroke-width: 2.4;
-    filter: drop-shadow(0 0 6px rgba(110, 168, 254, 0.55));
+    stroke: var(--text);
+    stroke-width: 3.2;
   }
   .k-embed rect {
-    fill: rgba(183, 148, 246, 0.18);
+    fill: color-mix(in srgb, var(--accent-2) 18%, transparent);
     stroke: var(--accent-2);
   }
   .k-linear rect {
-    fill: rgba(110, 168, 254, 0.16);
+    fill: color-mix(in srgb, var(--accent) 16%, transparent);
     stroke: var(--accent);
   }
   .k-norm rect {
-    fill: rgba(154, 166, 192, 0.12);
-    stroke: var(--text-dim);
+    fill: color-mix(in srgb, var(--warn) 16%, transparent);
+    stroke: var(--warn);
   }
   .k-fn rect {
     fill: var(--bg-elev-2);
-    stroke: var(--border);
+    stroke: var(--divider-color);
   }
   .k-fn text {
-    fill: var(--text-dim);
-    font-size: 10px;
+    font-size: 13.5px;
   }
 </style>

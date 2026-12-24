@@ -344,30 +344,30 @@
   .hint.small { margin: 0; }
   .tabs { display: inline-flex; gap: 0.25rem; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem; align-self: flex-start; }
   .tabs button { background: transparent; color: var(--text-dim); border: none; border-radius: 999px; padding: 0.22rem 0.7rem; font-size: 0.74rem; }
-  .tabs button.active { background: var(--accent-grad); color: #0b0e14; font-weight: 600; }
+  .tabs button.active { background: var(--accent-grad); color: var(--on-accent); font-weight: 600; }
   textarea { min-height: 84px; resize: vertical; font-size: 0.78rem; }
-  .stats { margin: 0; font-size: 0.72rem; font-family: var(--mono); color: var(--good, #5be0b0); }
-  .stats.short { color: #ffb454; }
+  .stats { margin: 0; font-size: 0.72rem; font-family: var(--mono); color: var(--good); }
+  .stats.short { color: var(--warn-text); }
   .epochs { display: flex; flex-direction: column; gap: 0.22rem; font-size: 0.74rem; color: var(--text-dim); }
   .epochs b { color: var(--text); font-variant-numeric: tabular-nums; }
   .go { align-self: flex-start; }
   .go:disabled { opacity: 0.45; cursor: default; }
   .err {
-    background: rgba(255, 122, 144, 0.1); color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3); border-radius: 9px;
+    background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); border-radius: 9px;
     padding: 0.45rem 0.6rem; font-size: 0.76rem; line-height: 1.45;
   }
   .ok {
-    background: rgba(91, 224, 176, 0.08); color: #5be0b0;
-    border: 1px solid rgba(91, 224, 176, 0.28); border-radius: 9px;
+    background: color-mix(in srgb, var(--good) 8%, transparent); color: var(--good);
+    border: 1px solid color-mix(in srgb, var(--good) 28%, transparent); border-radius: 9px;
     padding: 0.45rem 0.6rem; font-size: 0.76rem; line-height: 1.45;
   }
   .not-learned {
-    background: rgba(255, 190, 92, 0.1); color: #ffbe5c;
-    border: 1px solid rgba(255, 190, 92, 0.32); border-radius: 9px;
+    background: color-mix(in srgb, var(--warn) 10%, transparent); color: var(--warn-text);
+    border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius: 9px;
     padding: 0.45rem 0.6rem; font-size: 0.74rem; line-height: 1.5;
   }
-  .not-learned b { color: #ffd08a; }
+  .not-learned b { color: var(--warn-text); }
   .not-learned code { font-family: var(--mono); }
   .divider { height: 1px; background: var(--border); margin: 0.15rem 0; }
   .io { display: flex; flex-direction: column; gap: 0.4rem; }

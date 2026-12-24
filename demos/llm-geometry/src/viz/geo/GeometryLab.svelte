@@ -698,14 +698,14 @@
     padding: 2.2rem 1.6rem;
     border: 1px dashed var(--border);
     border-radius: 12px;
-    background: radial-gradient(circle at 50% 0%, rgba(110, 168, 254, 0.06), transparent 70%);
+    background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 70%);
   }
   .gate-title {
     font-size: 0.95rem;
     font-weight: 600;
   }
   .error-gate {
-    border-color: rgba(255, 122, 144, 0.4);
+    border-color: color-mix(in srgb, var(--bad) 40%, transparent);
   }
   .gate-msg {
     margin: 0;
@@ -765,13 +765,13 @@
   }
   .badge.tangent {
     color: var(--good);
-    background: rgba(91, 224, 176, 0.12);
-    border: 1px solid rgba(91, 224, 176, 0.35);
+    background: color-mix(in srgb, var(--good) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
   }
   .badge.residual {
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.1);
-    border: 1px solid rgba(255, 180, 84, 0.35);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
   }
   .computing {
     font-family: var(--mono);
@@ -803,9 +803,9 @@
     display: flex;
     align-items: center;
     gap: 0.7rem;
-    background: rgba(255, 122, 144, 0.12);
+    background: color-mix(in srgb, var(--bad) 12%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.5rem 0.75rem;
     font-size: 0.8rem;
@@ -814,9 +814,9 @@
   .lost-model {
     align-items: flex-start;
     flex-wrap: wrap;
-    background: rgba(255, 196, 105, 0.12);
-    border-color: rgba(255, 196, 105, 0.32);
-    color: #ffc469;
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    border-color: color-mix(in srgb, var(--warn) 32%, transparent);
+    color: var(--warn-text);
     line-height: 1.45;
   }
   .lost-model strong {
@@ -824,14 +824,14 @@
   }
   .inline-error .retry {
     background: transparent;
-    border: 1px solid rgba(255, 122, 144, 0.5);
+    border: 1px solid color-mix(in srgb, var(--bad) 50%, transparent);
     color: var(--bad);
     border-radius: 8px;
     padding: 0.2rem 0.6rem;
     font-size: 0.72rem;
   }
   .ctl.inert { opacity: 0.55; }
-  .why { color: #ffb454; }
+  .why { color: var(--warn-text); }
   .caption-row {
     display: flex;
     align-items: flex-start;
@@ -846,7 +846,7 @@
     font-size: 0.75rem;
   }
   .force-key {
-    color: #ffb454;
+    color: var(--warn-text);
   }
   .path-key {
     color: var(--good);
@@ -876,8 +876,8 @@
     gap: 0.4rem;
   }
   /* A key that names a colour is printed in it (the scene's exact values). */
-  .explainers :global(.eq b.k-amber) { color: #ffb454; }
-  .explainers :global(.eq b.k-thin) { color: #b794f6; }
+  .explainers :global(.eq b.k-amber) { color: var(--warn-text); }
+  .explainers :global(.eq b.k-thin) { color: var(--accent-2); }
   /* Reads as a link, stays a button: switching tabs is an action, not navigation. */
   .linklike {
     background: none;

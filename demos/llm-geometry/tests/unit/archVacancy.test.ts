@@ -50,9 +50,10 @@ import { readStaticJson } from "./staticTestUtils";
 import golden from "../fixtures/arch-vacancy-passages.json";
 
 /** tests/unit -> tests -> frontend -> code -> repo root. */
-const REPO_ROOT = path.resolve(__dirname, "../../../..");
+/** Reference data copied from the original project (see the README). */
+const ORIGINAL = path.resolve(__dirname, "../fixtures/original");
 /** The recording of one real gpt2 run, written by `scripts/measure_vacancy_fp32.py`. */
-const FP32_RECORD = path.join(REPO_ROOT, "specs/007-vacancy-transform-field/fp32-reference.json");
+const FP32_RECORD = path.join(ORIGINAL, "fp32-reference.json");
 
 /** A number as it appears in an interpolated sentence, safe to put in a RegExp. */
 function esc(value: number): string {
@@ -456,7 +457,7 @@ describe("what the quantized static build may say (§8.3a, FR-720a)", () => {
     expect(() => assertPooledPreservedBoundable(VACANCY_MIN_POOLED_PRESERVED)).not.toThrow();
     // …and the floor is the size §8.3a says the bound was taken at, read from §8.3a.
     const architecture = fs.readFileSync(
-      path.join(REPO_ROOT, "specs/007-vacancy-transform-field/architecture.md"),
+      path.join(ORIGINAL, "q8-study.txt"),
       "utf-8",
     );
     const measuredAt = architecture.match(/~(\d+) preserved\s+closed-class tokens per condition/);

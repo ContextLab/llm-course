@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import Explain from "../../lib/Explain.svelte";
   import { get } from "svelte/store";
   import {
     archModelId,
@@ -10,42 +11,19 @@
   } from "../../lib/explorerStores";
   import { client, type ArchGenerateResult, type ArchGeneratedToken } from "../../lib/dataClient";
   import { showTip, hideTip } from "../../lib/tooltip";
-  import { plainError, tokenTip } from "./archShared";
-  import StaticRuntimeBadge from "../../lib/StaticRuntimeBadge.svelte";
-  import { STATIC_MODE } from "../../lib/staticUx";
+  import { MODEL_FACTS, downloadSize, plainError, tokenTip } from "./archShared";
+  import RuntimeStatus from "../../lib/RuntimeStatus.svelte";
+  import { rove } from "../../lib/rove";
 
-  // Single-turn chat (contract v1): POST /api/arch/generate with the current prompt +
-  // optional system prompt; the reply renders token-by-token with per-token probability
-  // + top-5 alternatives on hover. "Re-run" simply samples again (temperature > 0 ⇒ a
-  // genuinely different draw from the real model).
-  interface Props {
-    /**
-     * Whether the live trace wrapped the prompt in the model's chat template. Comes
-     * from the REAL trace (`chat_template_used`), not a hardcoded list. `null` = not
-     * traced yet. `false` means a base model: it continues text rather than answering
-     * questions, which the UI has to say outright instead of presenting the output as
-     * a failed reply.
-     */
-    chatTemplate?: boolean | null;
-  }
-  let { chatTemplate = null }: Props = $props();
-
-  onDestroy(hideTip);
-
+  // One question, one reply. The reply is drawn token by token by the model running in
+  // the browser, and each token explains how likely it was. Running it again draws again.
   let busy = $state(false);
   let error = $state("");
   let result = $state<ArchGenerateResult | null>(null);
-  let forModel = ""; // replies are model-specific — drop them when the model changes
+  let forModel = $state(""); // replies are model-specific — drop them when the model changes
   /**
-   * The temperature the reply on screen was DRAWN AT, captured with it.
-   *
-   * `t.prob` is the chosen token's probability under the sampling distribution that
-   * produced this reply, so the tooltip that explains it has to name that reply's
-   * temperature — not whatever the slider says now. Reading the live store made a greedy
-   * reply claim, after the slider moved to 1.2, that a token whose plain-softmax
-   * probability is 8.5 % had a "chance of being drawn at T=1.20: 100.0%". The reply is
-   * not re-sampled when the slider moves (that would be a new forward pass the reader
-   * did not ask for), so the label has to be pinned instead.
+   * The temperature the reply on screen was drawn at, kept with it: the slider describes
+   * the next reply, so the explanations of this one must not read the slider.
    */
   let forTemperature = $state(0);
 
@@ -87,7 +65,7 @@
 
   // Special tokens (e.g. <|im_end|>, <|endoftext|>) are template control markers,
   // not model prose — render them as a subtle small pill (keeping the probability
-  // tooltip) instead of leaking the raw marker into the reply text (F5).
+  // tooltip) instead of leaking the raw marker into the reply text.
   const SPECIAL_TOKEN_RE = /^<\|[^|]+\|>$/;
   function isSpecial(text: string): boolean {
     return SPECIAL_TOKEN_RE.test(text);
@@ -103,33 +81,51 @@
   /** True once the slider has moved away from what the reply on screen was drawn at. */
   const staleTemperature = $derived(result !== null && $archTemperature !== forTemperature);
 
-  // Surprise coloring: confident tokens underline cool (--accent), unlikely draws warm
-  // (--bad) — the reply doubles as a per-token probability readout.
-  const BAD = [255, 122, 144];
-  const ACCENT = [110, 168, 254];
-  function probColor(p: number): string {
-    const t = Math.max(0, Math.min(1, p));
-    const c = BAD.map((v, i) => Math.round(v + (ACCENT[i] - v) * t));
-    return `rgb(${c[0]},${c[1]},${c[2]})`;
-  }
+  /** Likely tokens are underlined in green, unlikely ones in red. */
+  const probColor = (p: number): string =>
+    `color-mix(in srgb, var(--accent) ${Math.round(Math.max(0, Math.min(1, p)) * 100)}%, var(--bad))`;
+
+  let ready = $state(false); // the current model is downloaded and running
+  const isBase = $derived($archModelId === "gpt2");
 </script>
 
-<div class="chat">
-  {#if STATIC_MODE}
-    <!-- Static build: generation is fully live via transformers.js — this badge reports
-         the real device/dtype ladder (webgpu·q8 → wasm·q8) as it loads, and marks
-         the badge "fallback" when a rung was rejected. -->
-    <StaticRuntimeBadge />
-  {/if}
-  {#if chatTemplate === false}
-    <p class="basenote" data-testid="arch-base-note">
-      This model has no chat template — it is a <b>base</b> model, so it continues your
-      text rather than answering it. Try a prompt like “The capital of France is”.
+<section class="panel chat" aria-labelledby="chat-h">
+  <h2 id="chat-h">Ask the model yourself</h2>
+  <p>
+    The model picks one token at a time and adds it to the text, until it stops or reaches the
+    limit. It runs in your browser: your text is not sent anywhere. Each reply is computed from
+    your prompt alone, without earlier ones.
+  </p>
+  {#if isBase}
+    <p data-testid="arch-base-note">
+      GPT-2 is a <b>base model</b>: it continues your text and does not answer it. Try the start of
+      a sentence, such as “The capital of France is”.
     </p>
   {/if}
-  <div class="knobs">
-    <label class="knob">
-      <span class="klabel">temperature <b>{$archTemperature.toFixed(2)}</b></span>
+
+  <div class="fields">
+    <div class="control">
+      <label for="arch-prompt"><b>Your prompt</b></label>
+      <textarea
+        id="arch-prompt"
+        rows="3"
+        data-testid="arch-prompt"
+        bind:value={$archPrompt}
+        placeholder="Type a question or the start of a sentence"
+      ></textarea>
+    </div>
+    <div class="control">
+      <label for="arch-system"><b>System prompt</b> (optional)</label>
+      <textarea
+        id="arch-system"
+        rows="3"
+        data-testid="arch-system-prompt"
+        bind:value={$archSystemPrompt}
+        placeholder="Instructions that come before your prompt, such as: Answer in one word."
+      ></textarea>
+    </div>
+    <label class="control">
+      <span><b>Temperature: {$archTemperature.toFixed(2)}</b></span>
       <input
         type="range"
         min="0"
@@ -138,203 +134,104 @@
         data-testid="arch-temperature"
         bind:value={$archTemperature}
       />
+      <span class="small">At 0 the model always takes the most likely token. Higher values give unlikely tokens a better chance.</span>
     </label>
-    <label class="knob">
-      <span class="klabel">max tokens <b>{$archMaxNewTokens}</b></span>
+    <label class="control">
+      <span><b>At most {$archMaxNewTokens} tokens</b></span>
       <input type="range" min="8" max="128" step="4" bind:value={$archMaxNewTokens} />
+      <span class="small">Longer replies take longer to compute.</span>
     </label>
   </div>
-  <button
-    class="gen"
-    data-testid="arch-generate"
-    disabled={busy || !$archPrompt.trim()}
-    onclick={() => void generate()}
-  >
-    {busy ? "generating…" : result ? "↻ Re-run" : "▸ Generate reply"}
-  </button>
-  {#if busy}
-    <div class="busyline">
-      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-      sampling from the real model…
-    </div>
-  {/if}
+
+  <div class="go">
+    <button data-testid="arch-generate" disabled={busy || !$archPrompt.trim()} onclick={() => void generate()}>
+      {busy
+        ? "Working"
+        : !ready
+          ? `Download the model (${downloadSize($archModelId)}) and reply`
+          : result
+            ? "Reply again"
+            : "Reply"}
+    </button>
+    <RuntimeStatus bind:ready {busy} />
+  </div>
+  {#if !$archPrompt.trim()}<p class="small">Type a prompt first.</p>{/if}
   {#if error}
-    <div class="err" data-testid="arch-error">
+    <div class="err" role="alert" data-testid="arch-error">
       <span>{error}</span>
-      <button class="retry" onclick={() => void generate()}>Retry</button>
+      <button class="retry" onclick={() => void generate()}>Try again</button>
     </div>
   {/if}
   {#if result}
-    <div class="reply" data-testid="arch-reply">
-      {#each result.tokens as t, i (i)}<span
+    <!-- prettier-ignore -->
+    <div class="reply" data-testid="arch-reply" role="group" aria-label={`Reply of ${MODEL_FACTS[forModel]?.name ?? forModel}. Arrow keys move through the tokens.`} use:rove>{#each result.tokens as t, i (i)}<span
           class="tok"
           class:special={isSpecial(t.text)}
+          data-rove
           role="note"
+          tabindex="-1"
           aria-label={tip(t)}
           style:border-bottom-color={isSpecial(t.text) ? undefined : probColor(t.prob)}
           onmousemove={(e) => showTip(e, tip(t))}
-          onmouseleave={hideTip}>{isSpecial(t.text) ? specialLabel(t.text) : t.text}</span>{/each}
-    </div>
-    <div class="replymeta" data-testid="arch-reply-meta">
-      {result.tokens.length} tokens · finish: {result.finish_reason} · drawn at T={forTemperature.toFixed(
-        2,
-      )} · hover a token for how likely the model thought it was
-    </div>
+          onmouseleave={hideTip}>{isSpecial(t.text) ? specialLabel(t.text) : t.text}</span>{/each}</div>
+    <p class="small" data-testid="arch-reply-meta">
+      {result.tokens.length} tokens at temperature {forTemperature.toFixed(2)}.
+      {result.finish_reason === "eos"
+        ? "The model ended the reply itself, with a special end token."
+        : "It stopped at your limit of tokens."}
+      Point at a token to see how likely it was and what else the model considered. A red underline
+      marks an unlikely token.
+    </p>
     {#if staleTemperature}
-      <!-- The slider now describes a run that has not happened. Say so rather than let
-           the reader assume the reply on screen belongs to the current setting. -->
-      <div class="stalenote" data-testid="arch-temp-stale">
-        The slider is at <b>T={$archTemperature.toFixed(2)}</b>, but this reply was drawn at
-        <b>T={forTemperature.toFixed(2)}</b> — the per-token numbers still describe that draw.
-        Re-run to sample at the new temperature.
-      </div>
+      <p class="small stalenote" data-testid="arch-temp-stale">
+        You moved the slider to {$archTemperature.toFixed(2)}. This reply was made at
+        {forTemperature.toFixed(2)}. Click “Reply again” to use the new value.
+      </p>
     {/if}
   {/if}
-</div>
+  <Explain title="How the next token is chosen">
+    <p>
+      The model gives each token in its vocabulary a score. First, tokens that are already in the
+      text have their scores lowered by a factor of 1.1, which reduces repetition. At temperature 0
+      the highest score wins. Otherwise the scores are divided by the temperature, all but the 50
+      best tokens are dropped, and of those only the most likely ones that together reach 90% are
+      kept. Then a softmax turns the scores into probabilities, and one token is drawn at random.
+    </p>
+    <p>
+      The percentages you see when you point at a token are computed before that repetition and
+      cut-off step. “Chance of being drawn” uses your temperature. The top 5 is what the model gives at temperature 1.
+    </p>
+    <p>
+      To keep the download small, the weights are rounded to 8 bits. The replies can therefore
+      differ a little from those of the original model.
+    </p>
+  </Explain>
+</section>
 
 <style>
-  .chat {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-  .basenote {
-    margin: 0;
-    font-size: 0.72rem;
-    line-height: 1.45;
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.1);
-    border: 1px solid rgba(255, 180, 84, 0.3);
-    border-radius: 8px;
-    padding: 0.4rem 0.55rem;
-  }
-  .knobs {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-  .knob {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-  .klabel {
-    font-size: 0.76rem;
-    color: var(--text-dim);
-  }
-  .klabel b {
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .gen {
-    width: 100%;
-  }
-  .gen:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-  .busyline {
-    display: flex;
-    align-items: center;
-    gap: 0.28rem;
-    font-size: 0.76rem;
-    color: var(--text-dim);
-    font-family: var(--mono);
-  }
-  .dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: pulse 1s ease-in-out infinite;
-  }
-  .dot:nth-child(2) {
-    animation-delay: 0.18s;
-  }
-  .dot:nth-child(3) {
-    animation-delay: 0.36s;
-  }
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 0.25;
-      transform: scale(0.8);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.15);
-    }
-  }
-  .err {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    background: rgba(255, 122, 144, 0.1);
-    color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
-    border-radius: 10px;
-    padding: 0.55rem 0.7rem;
-    font-size: 0.78rem;
-    line-height: 1.4;
-  }
-  .retry {
-    align-self: flex-start;
-    background: transparent;
-    color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.5);
-    border-radius: 8px;
-    padding: 0.25rem 0.7rem;
-    font-size: 0.74rem;
-  }
+  .chat { padding: var(--spacing-lg); display: flex; flex-direction: column; gap: var(--spacing-md); }
+  h2 { font-size: 1.5rem; }
+  p { margin: 0; max-width: 800px; }
+  b { color: var(--text); }
+  .small { font-size: 0.9rem; color: var(--text-dim); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md) var(--spacing-lg); }
+  .go { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-md); }
+  .err { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-md); color: var(--bad); }
+  .retry { background: var(--bg-elev-2); color: var(--text); border: 1px solid var(--divider-color); }
   .reply {
-    background: var(--bg-elev-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.6rem 0.7rem;
-    font-size: 0.84rem;
-    line-height: 1.7;
-    white-space: pre-wrap;
-    word-break: break-word;
-    max-height: 240px;
-    overflow-y: auto;
+    padding: var(--spacing-md); background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-md); color: var(--text); line-height: 1.9;
+    white-space: pre-wrap; overflow-wrap: anywhere;
   }
-  .tok {
-    border-bottom: 2px solid transparent;
-    border-radius: 2px;
-    transition: background 0.12s ease;
-    cursor: help;
-  }
-  .tok:hover {
-    background: rgba(110, 168, 254, 0.16);
-  }
+  .tok { border-bottom: 2.5px solid transparent; cursor: help; }
+  .tok:hover { background: var(--bg-elev-2); }
   .tok.special {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    color: var(--text-dim);
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.06rem 0.42rem;
-    margin: 0 0.18rem;
-    vertical-align: middle;
-    white-space: nowrap;
+    font-family: var(--mono); font-size: 0.8rem; color: var(--text-dim); border: 1px solid var(--divider-color);
+    border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.3rem;
   }
-  .tok.special:hover {
-    border-color: var(--accent);
-    background: rgba(110, 168, 254, 0.1);
-  }
-  .replymeta {
-    font-size: 0.7rem;
-    color: var(--text-dim);
-    font-family: var(--mono);
-  }
-  .stalenote {
-    font-size: 0.72rem;
-    line-height: 1.45;
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.1);
-    border: 1px solid rgba(255, 180, 84, 0.3);
-    border-radius: 8px;
-    padding: 0.4rem 0.55rem;
+  .stalenote { color: var(--warn-text); }
+  @media (max-width: 760px) {
+    .fields { grid-template-columns: 1fr; }
+    .chat { padding: var(--spacing-md); }
   }
 </style>

@@ -405,17 +405,17 @@
     font-family: var(--mono);
   }
   .badge.edited {
-    color: #ffb454;
-    background: rgba(255, 180, 84, 0.14);
-    border: 1px solid rgba(255, 180, 84, 0.4);
+    color: var(--warn-text);
+    background: color-mix(in srgb, var(--warn) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent);
   }
   .badge.base {
     color: var(--good);
-    background: rgba(91, 224, 176, 0.1);
+    background: color-mix(in srgb, var(--good) 10%, transparent);
   }
   .badge.tok {
     color: var(--accent);
-    background: rgba(110, 168, 254, 0.12);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
   .ghost {
     background: var(--bg-elev-2);
@@ -492,9 +492,9 @@
     overflow-wrap: anywhere;
   }
   .err {
-    background: rgba(255, 122, 144, 0.1);
+    background: color-mix(in srgb, var(--bad) 10%, transparent);
     color: var(--bad);
-    border: 1px solid rgba(255, 122, 144, 0.3);
+    border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
     font-size: 0.76rem;
