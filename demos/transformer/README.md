@@ -28,4 +28,4 @@ Known limit: in the switch experiment, block 1's feed-forward network stays on.
 
 Tests: `npm run test:transformer` runs this code on the real model in Node, and compares it with full-precision values in `tests/transformer-reference.json`. It needs `onnxruntime-node` 1.30 or newer (part of Transformers.js 4.3.2).
 
-For a deeper look at every operation, see [LLM geometry](https://context-lab.com/llm-geometry/).
+For a deeper look at every operation, see [LLM geometry](../llm-geometry/).

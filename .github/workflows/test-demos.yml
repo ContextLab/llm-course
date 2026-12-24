@@ -111,7 +111,7 @@ jobs:
   test-all:
     name: Run All Tests
     runs-on: ubuntu-latest
-    needs: test
+    needs: [test, llm-geometry]
 
     steps:
       - name: Checkout code

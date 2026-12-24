@@ -22,7 +22,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 10. **[Semantic search](https://contextlab.github.io/llm-course/demos/semantic-search/)** - Compare keyword, meaning-based, and hybrid search on 3,000 Wikipedia articles
 11. **[Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/)** - Follow one sentence through GPT-2 step by step
 12. **[Attention, up close](https://contextlab.github.io/llm-course/demos/attention/)** - Work out attention by hand, then look at every head in MiniLM, BERT, and GPT-2
-13. **[LLM geometry](https://context-lab.com/llm-geometry/)** - See every operation of a language model, and explore and train tiny transformers (on a separate site)
+13. **[LLM geometry](https://contextlab.github.io/llm-course/demos/llm-geometry/)** - See every operation of a language model, and explore and train tiny transformers
 14. **[GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/)** - See how a model picks its next token, and how temperature, top-k, and top-p change the odds
 15. **[Retrieval augmented generation (RAG)](https://contextlab.github.io/llm-course/demos/rag/)** - Follow a question through retrieval to an answer, using documents you can change
 16. **[Fill in the blank with BERT](https://contextlab.github.io/llm-course/demos/bert-mlm/)** - Hide words in a sentence and see what BERT guesses
@@ -221,7 +221,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Multi-head attention, causal masking, feed-forward networks
 - Stacking blocks, autoregressive generation, context length
 - Reference: [The Animated Transformer](https://prvnsmpth.github.io/animated-transformer/) | [The Illustrated Transformer](https://jalammar.github.io/illustrated-transformer/) | [nanoGPT](https://github.com/karpathy/nanoGPT)
-- 🎮 **Try it:** [Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/) | [LLM geometry](https://context-lab.com/llm-geometry/)
+- 🎮 **Try it:** [Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/) | [LLM geometry](https://contextlab.github.io/llm-course/demos/llm-geometry/)
 - **Assignment 5 Released:** [Build GPT](https://contextlab.github.io/llm-course/assignments/assignment-5/) (Due: Feb 22, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture15.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture15.html)
 
