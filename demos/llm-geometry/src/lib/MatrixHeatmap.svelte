@@ -18,6 +18,8 @@
     maxCanvasPx?: number; // cap on the longer CSS dimension
     /** "signed": orange above 0, blue below. "weight": the green of the attention demo. */
     scale?: "signed" | "weight";
+    /** Print the row and column labels around the matrix, if the cells are large enough. */
+    printLabels?: boolean;
   }
   let {
     values,
@@ -27,6 +29,7 @@
     onCellEdit,
     maxCanvasPx = 560,
     scale = "signed",
+    printLabels = false,
   }: Props = $props();
 
   let canvasEl: HTMLCanvasElement | undefined = $state();
@@ -62,6 +65,13 @@
     for (const row of grid) for (const v of row) m = Math.max(m, Math.abs(v));
     return m > 0 ? m : 1;
   });
+
+  const labelled = $derived(printLabels && cellH >= 14 && !!rowLabels && !!colLabels);
+  const labelW = $derived(
+    labelled
+      ? Math.min(110, 12 + 7.4 * Math.max(...[...rowLabels!, ...colLabels!].map((l) => l.length)))
+      : 0,
+  );
 
   // Colors from styles/app.css, as RGB triples for interpolation, per theme.
   const colors = $derived.by(() => {
@@ -269,6 +279,15 @@
   }
 </script>
 
+<div class="frame" style:padding-left={`${labelW}px`} style:padding-top={`${labelW}px`}>
+{#if labelled}
+  <div class="rows" aria-hidden="true" style:top={`${labelW}px`} style:width={`${labelW}px`}>
+    {#each rowLabels! as l, i (i)}<span style:height={`${cellH}px`} style:line-height={`${cellH}px`}>{l}</span>{/each}
+  </div>
+  <div class="cols" aria-hidden="true" style:left={`${labelW}px`} style:height={`${labelW}px`}>
+    {#each colLabels! as l, i (i)}<span style:width={`${cellW}px`} style:line-height={`${cellW}px`}>{l}</span>{/each}
+  </div>
+{/if}
 <div class="heatmap" style:width={`${cssW}px`} style:height={`${cssH}px`}>
   <!-- The arrow keys belong to this widget, so screen readers must pass them through. -->
   <!-- svelte-ignore a11y_no_interactive_element_to_noninteractive_role -->
@@ -316,8 +335,43 @@
     />
   {/if}
 </div>
+</div>
 
 <style>
+  .frame {
+    position: relative;
+    display: inline-block;
+  }
+  .rows,
+  .cols {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+  .rows {
+    flex-direction: column;
+    padding: 1px 8px 0 0;
+    text-align: right;
+  }
+  .cols {
+    padding: 0 0 8px 1px;
+  }
+  .rows span,
+  .cols span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+  .cols span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    height: 100%;
+  }
   .heatmap {
     position: relative;
     display: inline-block;

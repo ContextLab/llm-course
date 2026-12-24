@@ -123,44 +123,33 @@
 </script>
 
 <div class="panel-body" data-testid="lex-cloud">
-  <div class="head">
-    <h3>Token cloud <span class="tag">PCA projection</span></h3>
-    <span class="hint">a shadow of the embedding, not the embedding</span>
-  </div>
-
+  <h3>6. A map of the words</h3>
+  <p class="panel-note">
+    Each dot is a token, placed by its embedding. Look up a word and see which words are near it.
+    <b>What to notice:</b> before training the dots have no order. Train the model and look for words
+    that moved together.
+  </p>
   {#if !points}
-    <p class="waiting">building the model at this shape…</p>
+    <p class="waiting">Building the model…</p>
   {:else}
-    <div class="explained" data-testid="lex-cloud-explained">
-      <span class="k">explained variance</span>
-      <span class="terms">
-        {#each explained as ev, i (i)}
-          <span class="term">PC{i + 1} <b>{pctOf(ev)}</b></span>
-        {/each}
-      </span>
-      <span class="d">
-        the top {explained.length} component{explained.length === 1 ? "" : "s"} carry
-        <b>{pctOf(explainedTotal)}</b> of the centred embedding's variance — the rest of the
-        geometry is not in this picture
-      </span>
-    </div>
-
     <label class="find">
-      <span class="ctl-label">find a word</span>
-      <input
-        type="text"
-        data-testid="lex-cloud-find"
-        bind:value={query}
-        placeholder="e.g. little, moon, and"
-      />
+      <span class="ctl-label">Find a word</span>
+      <input type="text" data-testid="lex-cloud-find" bind:value={query} placeholder="Try: little" />
     </label>
-
+    {#if query.trim()}
+      <p class="hint" role="status">
+        {matched.size === 0
+          ? "No word on the model's list contains that."
+          : `${matched.size} ${matched.size === 1 ? "match" : "matches"}${matched.size > 24 ? ", 24 with labels" : ""}.`}
+      </p>
+    {/if}
     <div class="chart-wrap">
+      <!-- Hovering only adds labels; the search box above gives the same labels by keyboard. -->
       <svg
         class="chart"
         viewBox={`0 0 ${W} ${H}`}
         role="img"
-        aria-label={`PCA projection of ${points.length} embedding rows onto components 1 and 2, carrying ${pctOf(explainedTotal)} of the variance across ${explained.length} components`}
+        aria-label={`Map of ${points.length} tokens. It shows ${pctOf(explainedTotal)} of the spread of the embeddings.`}
         data-testid="lex-cloud-svg"
         onmousemove={onPointerMove}
         onmouseleave={() => (hovered = null)}
@@ -177,74 +166,36 @@
           />
         {/each}
         {#each labelled as p (p.i)}
-          <text class="label" x={(p.x + 5).toFixed(2)} y={(p.y - 4).toFixed(2)}>{p.word}</text>
+          <text class="label" text-anchor={p.x > W * 0.75 ? "end" : "start"} x={(p.x + (p.x > W * 0.75 ? -5 : 5)).toFixed(2)} y={Math.max(9, p.y - 4).toFixed(2)}>{p.word}</text>
         {/each}
       </svg>
     </div>
-
-    <p class="caption">
-      Axes are <b>PC1</b> (horizontal) and <b>PC2</b> (vertical) of the column-mean-centred
-      embedding; dot size is <b>PC3</b>. The {SPECIAL_TOKENS.length} reserved rows
-      ({SPECIAL_TOKENS.join(" ")}) are drawn in amber — they are trained like any other row
-      and often sit far out, because they occur in positions no real word does.
-      {#if matched.size > 0}
-        <span class="found">{matched.size} match{matched.size === 1 ? "" : "es"} highlighted{matched.size > 24 ? ", 24 labelled" : ""}.</span>
-      {/if}
+    <p class="caption" data-testid="lex-cloud-explained">
+      Left to right and bottom to top are the two directions along which the tokens differ most
+      ({explained.slice(0, 2).map(pctOf).join(" and ")} of the spread). {#if explained.length > 2}The size of a dot is the third
+      ({pctOf(explained[2])}).{/if} Orange dots are the special tokens.
       {#if provenance === "unrecorded" || provenance === "edited-unrecorded"}
         <span class="untrained">
-          These weights came from a file that does not record whether they were ever
-          trained{provenance === "edited-unrecorded"
-            ? ", and have since been hand-edited"
-            : ""}. The projection is a real projection of them; whether the structure in it
-          was learned is not something this page can tell you.
+          These weights came from a file that does not record whether they were trained.
         </span>
       {:else if provenance === "untrained"}
-        <span class="untrained">
-          Nothing has been trained yet, so this is the projection of a random Gaussian
-          matrix — a featureless blob is the correct picture, and a good thing to remember
-          the shape of.
-        </span>
+        <span class="untrained">Nothing has been trained yet, so this is a cloud of random points.</span>
       {:else if provenance === "edited-untrained"}
-        <span class="untrained">
-          Nothing has been trained yet <b>and the weights have been hand-edited</b>, so this
-          is the projection of the random initialization with your edit applied — neither a
-          Gaussian matrix any more nor anything that has learned. If the explained variance
-          above collapsed, the edit is why.
-        </span>
+        <span class="untrained">Nothing has been trained yet. These are random points with your edit applied.</span>
       {:else if provenance === "edited-trained"}
-        <span class="untrained">
-          <b>These weights have been hand-edited</b>, so this is the projection of the
-          trained embedding plus your edit, not of the model you trained. Restore in the
-          Weight Lab to see that one again.
-        </span>
+        <span class="untrained">The weights were hand-edited, so this is no longer the model as it was trained.</span>
       {/if}
     </p>
   {/if}
-
-  <Explain
-    title="What a projection can and cannot tell you"
-    hint="why this is not the Geometry Lab's sphere"
-    testid="lex-explain-cloud"
-  >
+  <Explain title="How far to trust this map" hint="most of the space is not in it" testid="lex-explain-cloud">
     <p>
-      The coordinates are <code>Ac · E[:, :{PCA_COMPONENTS}]</code>, where <code>Ac</code> is
-      the column-mean-centred embedding and <code>E</code> holds the leading eigenvectors of
-      its Gram matrix — the same eigendecomposition the spectrum panel uses, so the two
-      views are of one object.
+      The embeddings have more than three directions, and a map can only show a few. This one leaves
+      out {pctOf(1 - explainedTotal)} of the spread. Two dots that are close on the map can be far
+      apart in the model. Two dots that are far apart on the map really are far apart.
     </p>
     <p>
-      Because it is a projection, the safe readings are narrow: <b>clusters</b> that
-      survive at high explained variance, and <b>outliers</b> so far out they cannot be an
-      artefact of discarding components. Unsafe readings: fine distances, empty regions,
-      and anything about two nearby dots. Points can collide here and be orthogonal in the
-      model.
-    </p>
-    <p>
-      The <button class="linklike" onclick={() => view.set("geometry")}>Geometry Lab</button>'s
-      sphere is a different kind of picture. There the model is built with
-      <code>d_model = 3</code> so that the embedding has nowhere else to be — no
-      information is discarded and no explained-variance number is needed, because it is
-      always 100%. Here, the number is printed because it is not.
+      On the <button class="linklike" onclick={() => view.set("geometry")}>Geometry tab</button>
+      the model has only three numbers per token, so nothing is left out there.
     </p>
   </Explain>
 </div>
@@ -256,12 +207,6 @@
     gap: 0.5rem;
     min-width: 0;
   }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
   h3 {
     margin: 0;
     font-size: 0.95rem;
@@ -269,17 +214,6 @@
     align-items: baseline;
     gap: 0.4rem;
     flex-wrap: wrap;
-  }
-  .tag {
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--warn-text);
-    background: color-mix(in srgb, var(--warn) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
-    border-radius: 999px;
-    padding: 0.1rem 0.45rem;
   }
   .hint {
     font-size: 0.88rem;
@@ -291,43 +225,6 @@
     font-size: 0.88rem;
     font-family: var(--mono);
     color: var(--text-dim);
-  }
-  .explained {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.45rem 0.6rem;
-  }
-  .explained .k {
-    font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    font-weight: 600;
-  }
-  .terms {
-    display: flex;
-    gap: 0.7rem;
-    flex-wrap: wrap;
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    font-family: var(--mono);
-  }
-  .terms b {
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .explained .d {
-    font-size: 0.82rem;
-    color: var(--text-dim);
-    line-height: 1.5;
-  }
-  .explained .d b {
-    color: var(--text);
-    font-family: var(--mono);
   }
   .find {
     display: flex;
@@ -392,12 +289,6 @@
     font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
-  }
-  .caption b {
-    color: var(--text);
-  }
-  .found {
-    color: var(--good);
   }
   .untrained {
     color: var(--warn-text);

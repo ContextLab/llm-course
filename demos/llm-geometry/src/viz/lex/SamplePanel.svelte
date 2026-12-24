@@ -25,6 +25,7 @@
     generate,
     tokenize,
   } from "../../lib/lexEngine";
+  import { errorText } from "../../lib/errorText";
   import Explain from "../../lib/Explain.svelte";
   import type { Provenance } from "./provenance";
 
@@ -39,15 +40,12 @@
   /** One phrase per state, so the header never names weights that are not running. */
   const sourceHint = $derived(
     {
-      trained: "from the model you trained",
-      untrained: "from the untrained model — noise, in budget, which is the point",
-      unrecorded:
-        "from a model loaded from a file that does not say whether it was ever trained",
-      "edited-trained": "from hand-edited weights, not from the model you trained",
-      "edited-untrained":
-        "from hand-edited weights over an untrained model — still noise, still in budget",
-      "edited-unrecorded":
-        "from hand-edited weights over a loaded model of unrecorded training history",
+      trained: "This text comes from the model you trained.",
+      untrained: "Nothing has been trained yet, so the words come out in random order. Train the model above and compare.",
+      unrecorded: "This text comes from a model in a file that does not record whether it was trained.",
+      "edited-trained": "This text comes from your trained model with hand-edited weights.",
+      "edited-untrained": "Nothing has been trained yet, and the weights are hand-edited, so the words come out in random order.",
+      "edited-unrecorded": "This text comes from a model loaded from a file, with hand-edited weights.",
     }[provenance],
   );
 
@@ -87,7 +85,7 @@
       // enough), and leaving the last good text on screen would put an "in budget by
       // construction" caption beside a model that can no longer produce anything.
       output = null;
-      error = e instanceof Error ? e.message : String(e);
+      error = errorText(e);
     } finally {
       busy = false;
     }
@@ -95,123 +93,66 @@
 </script>
 
 <div class="panel-body" data-testid="lex-sample">
-  <div class="head">
-    <h3>Generate</h3>
-    <span class="hint">{sourceHint}</span>
-  </div>
-
+  <h3>4. Let it write</h3>
+  <p class="panel-note">
+    The model writes one word at a time, and each word is added to what it reads next. {sourceHint}
+  </p>
   <div class="controls">
     <label class="prompt">
-      <span class="ctl-label">prompt</span>
-      <input
-        type="text"
-        data-testid="lex-prompt"
-        bind:value={prompt}
-        placeholder="leave empty to start from &lt;bos&gt;, or type a few budget words"
-      />
+      <span class="ctl-label">Beginning (optional)</span>
+      <input type="text" data-testid="lex-prompt" bind:value={prompt} placeholder="Leave empty, or try: the little" />
     </label>
     <label class="slider">
-      <span class="ctl-label">temperature <b>{temperature.toFixed(2)}</b></span>
-      <input
-        type="range"
-        min="0"
-        max="2"
-        step="0.05"
-        data-testid="lex-temperature"
-        bind:value={temperature}
-      />
+      <span class="ctl-label">Temperature: <b>{temperature.toFixed(2)}</b></span>
+      <input type="range" min="0" max="2" step="0.05" data-testid="lex-temperature" bind:value={temperature} />
     </label>
     <label class="slider">
-      <span class="ctl-label">max tokens <b>{maxNewTokens}</b></span>
-      <input
-        type="range"
-        min="5"
-        max={MAX_NEW_TOKENS}
-        step="5"
-        data-testid="lex-max-tokens"
-        bind:value={maxNewTokens}
-      />
+      <span class="ctl-label">At most <b>{maxNewTokens}</b> tokens</span>
+      <input type="range" min="5" max={MAX_NEW_TOKENS} step="5" data-testid="lex-max-tokens" bind:value={maxNewTokens} />
     </label>
     <label class="slider narrow">
-      <span class="ctl-label">seed <b>{seed}</b></span>
+      <span class="ctl-label">Random seed: <b>{seed}</b></span>
       <input type="range" min="0" max="99" step="1" data-testid="lex-gen-seed" bind:value={seed} />
     </label>
   </div>
-
   <div class="actions">
     <button data-testid="lex-generate" disabled={busy || !model || !vocab} onclick={run}>
-      {busy ? "generating…" : "Generate"}
+      {busy ? "Writing…" : "Write"}
     </button>
-    <span class="badge guarantee" data-testid="lex-inbudget-badge" title={`The logits of ${bannedNames} are set to −∞ before sampling, and the model's whole vocabulary is the budget. Every emitted word is therefore a budget word — by construction, not by filtering.`}>
-      in budget by construction
+    <span class="hint" data-testid="lex-inbudget-badge">
+      {temperature === 0
+        ? "At temperature 0 the model always takes the most probable word, so the result is the same each time."
+        : "Change the seed to get another text from the same settings."}
     </span>
-    {#if temperature === 0}
-      <span class="badge greedy" title="At temperature 0 the sampler takes the argmax, so the same prompt and model always give the same text.">greedy · deterministic</span>
-    {/if}
   </div>
-
   {#if promptOov.length > 0}
     <p class="oov" data-testid="lex-prompt-oov">
-      not in this budget, so the model reads
-      {promptOov.length === 1 ? "it" : "them"} as <code>&lt;unk&gt;</code>:
-      <b>{promptOov.slice(0, 12).join(", ")}</b>{promptOov.length > 12
-        ? `, and ${promptOov.length - 12} more`
-        : ""}
+      Not on the model's word list, so read as <code>&lt;unk&gt;</code>:
+      <b>{promptOov.slice(0, 12).join(", ")}</b>{promptOov.length > 12 ? `, and ${promptOov.length - 12} more` : ""}
     </p>
   {/if}
-
   {#if error}
-    <div class="err" data-testid="lex-generate-error">{error}</div>
+    <div class="err" data-testid="lex-generate-error" role="alert">{error}</div>
   {/if}
-
   {#if output}
-    <div class="output" data-testid="lex-output">
+    <div class="output" data-testid="lex-output" role="status">
       <p class="text">{output.text}</p>
       <p class="meta">
-        {output.words.length} word{output.words.length === 1 ? "" : "s"} · every one drawn
-        from the {vocab?.budgetSize ?? 0}-word budget · <code>{bannedNames}</code> were masked;
-        <code>&lt;eos&gt;</code> was not, because that is how a line ends — it appears as the
-        line breaks above rather than being counted here
+        {output.words.length} {output.words.length === 1 ? "word" : "words"}, all from the model's
+        list of {vocab?.budgetSize ?? 0}. A new line is where it chose <code>&lt;eos&gt;</code>.
       </p>
     </div>
   {/if}
-
-  <Explain
-    title="Why nothing out of budget can appear"
-    hint="the vocabulary IS the budget — no filter to get wrong"
-    testid="lex-explain-generation"
-  >
+  <Explain title="Why it never uses another word" hint="the output has one score per known token" testid="lex-explain-generation">
     <p>
-      At <code>temperature = 0</code> the sampler is greedy; above 0 it samples from
-      <code>softmax(logits[-1] / T)</code> after setting the logits of
-      <code>{bannedNames}</code> to −∞. Those are the only ids ever masked.
+      The last step of the model computes one score for each token it knows. A word that is not on
+      the list has no score, so it can never be picked. The page also blocks
+      <code>{bannedNames}</code>, which are not words. <code>&lt;eos&gt;</code> stays allowed and ends
+      the line.
     </p>
     <p>
-      The guarantee is <b>structural</b>, not enforced after the fact. This model's output
-      layer has one row per budget word plus the {SPECIAL_TOKENS.length} reserved rows — it
-      has no way to name a word outside the budget, so there is nothing to filter and no
-      filter to have a bug in. A model that shares a large tokenizer and then restricts
-      generation has to get a filter right; this one does not.
-    </p>
-    <p>
-      The one thing removed after the fact is <code>&lt;eos&gt;</code>, and only from the
-      word <i>count</i>: it is a line ending, so it is drawn as the line breaks in the text
-      above. The masked ids are not removed — they are never chosen. If one ever were, or
-      if the model's weights left <code>float32</code> range (a cell edit of
-      <code>1e40</code>, or a <code>×2</code> preset applied enough times, makes every
-      logit <code>NaN</code>), generation <b>refuses with an error</b> instead of printing
-      something and calling it in budget. That is the same refusal the Python backend makes.
-    </p>
-    <p>
-      Which is also the honest limitation: the budget's cost has already been paid, in the
-      <code>&lt;unk&gt;</code> rate the budget panel reports. The model does not work around
-      a word it lacks; it simply cannot refer to it.
-    </p>
-    <p>
-      Before training, generation still runs and still respects the budget — it produces
-      budget words in a random order. If that surprises you, it is worth sitting with:
-      "in budget" and "meaningful" are different properties, and only one of them is
-      guaranteed here.
+      The scores are divided by the temperature and turned into probabilities with a softmax. Then
+      one token is drawn at random according to them.
     </p>
   </Explain>
 </div>
@@ -222,12 +163,6 @@
     flex-direction: column;
     gap: 0.55rem;
     min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
   }
   h3 {
     margin: 0;
@@ -285,22 +220,6 @@
   .actions button:disabled {
     opacity: 0.45;
     cursor: default;
-  }
-  .badge {
-    font-family: var(--mono);
-    font-size: 0.88rem;
-    border-radius: 999px;
-    padding: 0.18rem 0.6rem;
-  }
-  .badge.guarantee {
-    color: var(--good);
-    background: color-mix(in srgb, var(--good) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
-  }
-  .badge.greedy {
-    color: var(--text-dim);
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
   }
   .oov {
     margin: 0;

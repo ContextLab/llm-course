@@ -33,6 +33,8 @@
   const heldTarget = $derived(
     held === null ? "" : (tabs.find((t) => t.id === held.target)?.label ?? held.target),
   );
+  /** Holds the Lexicon tab's model while another tab is open. */
+  const lexSession: { saved?: unknown } = {};
 </script>
 
 <nav class="demo-nav" aria-label="Site">
@@ -102,7 +104,7 @@
     {:else if $view === "geometry"}
       <GeometryLab />
     {:else if $view === "lexicon"}
-      <LexiconLab />
+      <LexiconLab session={lexSession} />
     {:else}
       <InfoTab />
     {/if}

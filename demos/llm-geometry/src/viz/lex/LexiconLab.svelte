@@ -34,7 +34,7 @@
    * checked rather than one the export asserted.
    * ---------------------------------------------------------------------------------
    */
-  import { onMount } from "svelte";
+  import { onDestroy, onMount, untrack } from "svelte";
 
   import {
     DEFAULT_BUDGET,
@@ -110,18 +110,45 @@
 
   // ---- state ------------------------------------------------------------------------
 
-  let corpus = $state<ActiveCorpus | null>(null);
+  /**
+   * Leaving the tab destroys this component. The shell hands in one object that outlives
+   * it, so a trained model is still there when the reader comes back from another tab.
+   */
+  interface Saved {
+    corpus: ActiveCorpus | null;
+    base: { model: LexModel; vocab: LexVocab; note: string; provenance: Provenance } | null;
+    edited: { model: LexModel; token: string; note: string } | null;
+    budgetSource: BudgetSource;
+    budgetName: string;
+    dModel: number;
+    nLayers: number;
+    nHeads: number;
+    ctx: number;
+    tied: boolean;
+    dropout: number;
+    vacP: number;
+    vacSeed: number;
+    vacCondition: "consistent" | "inconsistent" | "reveal";
+    vacRevealAfter: number;
+    vacProsody: boolean;
+    vacMint: MintStrategy;
+  }
+  let { session }: { session?: { saved?: unknown } } = $props();
+  // Read once, at creation: this is the starting state, not something to follow.
+  const kept: Partial<Saved> = untrack(() => (session?.saved as Saved | undefined) ?? {});
+
+  let corpus = $state<ActiveCorpus | null>(kept.corpus ?? null);
   let corpusError = $state("");
 
-  let budgetSource = $state<BudgetSource>(DEFAULT_BUDGET_SOURCE);
-  let budgetName = $state<string>(DEFAULT_BUDGET);
+  let budgetSource = $state<BudgetSource>(kept.budgetSource ?? DEFAULT_BUDGET_SOURCE);
+  let budgetName = $state<string>(kept.budgetName ?? DEFAULT_BUDGET);
 
-  let dModel = $state<number>(DEFAULT_D_MODEL);
-  let nLayers = $state<number>(DEFAULT_N_LAYERS);
-  let nHeads = $state<number>(DEFAULT_N_HEADS);
-  let ctx = $state<number>(DEFAULT_CTX);
-  let tied = $state<boolean>(DEFAULT_TIED);
-  let dropout = $state<number>(DEFAULT_DROPOUT);
+  let dModel = $state<number>(kept.dModel ?? DEFAULT_D_MODEL);
+  let nLayers = $state<number>(kept.nLayers ?? DEFAULT_N_LAYERS);
+  let nHeads = $state<number>(kept.nHeads ?? DEFAULT_N_HEADS);
+  let ctx = $state<number>(kept.ctx ?? DEFAULT_CTX);
+  let tied = $state<boolean>(kept.tied ?? DEFAULT_TIED);
+  let dropout = $state<number>(kept.dropout ?? DEFAULT_DROPOUT);
 
   /**
    * The vacancy controls (feature 007). They live here because the transform changes the
@@ -131,12 +158,12 @@
    * state of its own beyond which window of the corpus it is showing.
    */
   type VacancyCondition = "consistent" | "inconsistent" | "reveal";
-  let vacP = $state(0);
-  let vacSeed = $state(0);
-  let vacCondition = $state<VacancyCondition>("consistent");
-  let vacRevealAfter = $state(1);
-  let vacProsody = $state(true);
-  let vacMint = $state<MintStrategy>("nonce");
+  let vacP = $state(kept.vacP ?? 0);
+  let vacSeed = $state(kept.vacSeed ?? 0);
+  let vacCondition = $state<VacancyCondition>(kept.vacCondition ?? "consistent");
+  let vacRevealAfter = $state(kept.vacRevealAfter ?? 1);
+  let vacProsody = $state(kept.vacProsody ?? true);
+  let vacMint = $state<MintStrategy>(kept.vacMint ?? "nonce");
 
   /**
    * The base weight set: what a training run produced, or what a `.llmlex.json` file
@@ -157,17 +184,24 @@
     vocab: LexVocab;
     note: string;
     provenance: Provenance;
-  } | null>(null);
+  } | null>(kept.base ?? null);
 
   /**
    * A hand-edited weight set (US-6), or null. It never REPLACES `base` — it sits in
    * front of it, so `base` is always the way back, and every panel below reads the
    * active model rather than deciding for itself which weights are current.
    */
-  let edited = $state<{ model: LexModel; token: string; note: string } | null>(null);
+  let edited = $state<{ model: LexModel; token: string; note: string } | null>(kept.edited ?? null);
 
   onMount(() => {
-    void loadCorpus();
+    if (!corpus) void loadCorpus();
+  });
+  onDestroy(() => {
+    if (!session) return;
+    session.saved = {
+      corpus, base, edited, budgetSource, budgetName, dModel, nLayers, nHeads, ctx, tied, dropout,
+      vacP, vacSeed, vacCondition, vacRevealAfter, vacProsody, vacMint,
+    };
   });
 
   async function loadCorpus(): Promise<void> {
@@ -175,10 +209,10 @@
     const url = `${import.meta.env.BASE_URL}static-data/lex/corpus.json`;
     try {
       const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+      if (!res.ok) throw new Error(`The server answered with error ${res.status}.`);
       const asset = (await res.json()) as CorpusAsset;
       if (typeof asset?.text !== "string" || asset.text.length === 0) {
-        throw new Error(`${url} carries no corpus text`);
+        throw new Error("The file is empty.");
       }
       // The digest is CHECKED here, in this browser, against the body that was just
       // loaded — not quoted from the export and displayed as if something had verified
@@ -189,14 +223,13 @@
       // async ceremony is needed.)
       if (typeof asset.body_sha256 !== "string" || !/^[0-9a-f]{64}$/.test(asset.body_sha256)) {
         throw new Error(
-          `${url} declares no usable body_sha256, so the text it carries cannot be verified`,
+          "The file has no checksum, so the page cannot tell whether it is complete.",
         );
       }
       const actualDigest = sha256Hex(utf8Bytes(asset.text));
       if (actualDigest !== asset.body_sha256) {
         throw new Error(
-          `${url} carries text hashing to ${actualDigest.slice(0, 16)}… but declares ` +
-            `${asset.body_sha256.slice(0, 16)}…`,
+          "The file is damaged or incomplete.",
         );
       }
       corpus = {
@@ -206,7 +239,7 @@
       };
     } catch (e) {
       corpus = null;
-      corpusError = e instanceof Error ? e.message : String(e);
+      corpusError = e instanceof TypeError ? "Check your internet connection." : e instanceof Error ? e.message : String(e);
     }
   }
 
@@ -328,7 +361,7 @@
   const activeCorpusLabel = $derived(
     corpus
       ? vacated
-        ? `${corpus.label} · vacated p=${vacP.toFixed(2)}, seed ${vacSeed}, ${vacCondition}, ${vacMint}`
+        ? `${corpus.label}, with ${(vacP * 100).toFixed(0)}% of the content words replaced`
         : corpus.label
       : "",
   );
@@ -482,206 +515,68 @@
 
 <section class="viz panel" data-testid="lex-view" data-ready={corpus ? 1 : 0}>
   <header>
-    <h2>Lexicon Lab — what a bounded vocabulary can say</h2>
+    <h2>Train a tiny language model</h2>
     <p class="sub">
-      A word-level decoder-only transformer, trained <b>here, in this tab</b>, on real
-      public-domain nursery rhymes. The control that matters is the <b>vocabulary budget</b>:
-      the model's entire lexicon is the budget you pick, so out-of-budget words become
-      <code>&lt;unk&gt;</code> in training and are masked at generation — its output is in
-      budget by construction. Move the budget and three things answer together: the
-      coverage counters, the loss and the text, and the geometry of the embedding matrix.
+      Here you train a small transformer in your browser, on
+      {#if corpus && !corpus.shipped}the text you chose{:else}the nursery rhymes of
+      <a href="https://www.gutenberg.org/ebooks/10607" target="_blank" rel="noopener">The Real Mother Goose</a>
+      (1916){/if}. You choose which words it knows and how large it is, train it for about a minute, and read what
+      it writes. Then you look inside it. The model starts with random weights, so everything it
+      can do comes from the training you give it.
     </p>
-    <p class="chips" data-testid="lex-corpus-chips">
+    <p class="sub">
+      <b>What to do:</b> go down the numbered sections in order. For a first try, leave the settings
+      as they are and go to section 3.
+    </p>
+    <p class="hint" data-testid="lex-corpus-chips">
       {#if corpus?.shipped}
-        <span class="chip">corpus · {corpus.shipped.title} ({corpus.shipped.year})</span>
-        <span class="chip">PG #{corpus.shipped.gutenberg_id}</span>
-        <span class="chip mono verified" data-testid="lex-corpus-digest">
-          body sha256 {corpus.shipped.body_sha256.slice(0, 12)}… ✓ checked here
-        </span>
-        <span class="chip mono">{corpus.shipped.body_bytes.toLocaleString()} bytes loaded</span>
+        Training text: {corpus.label}, {(corpus.shipped.body_bytes / 1000).toFixed(0)} KB.
       {:else if corpus}
-        <span class="chip active">corpus · {corpus.label}</span>
-        <button class="linklike" onclick={() => void loadCorpus()}>back to the shipped corpus</button>
-      {:else}
-        <span class="chip">loading the corpus…</span>
+        Training text: {corpus.label}. <button class="linklike" onclick={() => void loadCorpus()}>Go back to the nursery rhymes</button>
+      {:else if !corpusError}
+        Loading the text…
+      {/if}
+      {#if vacated}
+        <b>{(vacP * 100).toFixed(0)}% of its content words are replaced by the experiment in section 9.</b>
+        <button class="linklike" onclick={() => (vacP = 0)}>Use the original words</button>
       {/if}
     </p>
-    {#if corpus?.shipped}
-      <!-- This used to live in a `title` attribute on a non-focusable chip, which is
-           unreachable by keyboard and invisible to most assistive technology — and it
-           claimed a verification nothing in the browser performed. Both halves are fixed
-           here: the claim is visible text, and it is a claim about a check this page ran. -->
-      <p class="provenance" data-testid="lex-corpus-provenance">
-        Project Gutenberg ebook #{corpus.shipped.gutenberg_id} is committed to this
-        repository whole — header and licence footer intact — and trimmed to its body only
-        when the text is used. The
-        <b>{corpus.shipped.body_bytes.toLocaleString()} bytes</b> loaded here were hashed
-        <b>in this browser</b>, just now, and match the <code>body_sha256</code> the build
-        recorded; a mismatch is fatal and the tab refuses to run rather than measure
-        budgets against text it cannot identify. The committed file itself is
-        {corpus.shipped.bytes.toLocaleString()} bytes and hashes to
-        <span class="mono">{corpus.shipped.sha256.slice(0, 12)}…</span>, which is the digest
-        the backend checks before it serves anything.
-      </p>
-    {/if}
   </header>
 
-  <div class="explainers">
-    <Explain
-      title="What am I looking at?"
-      hint="a budget, a model that fits in it, and the geometry that results"
-      testid="lex-explain-what"
-    >
-      <p>
-        Every language model has a vocabulary, and every vocabulary is a budget somebody
-        chose. Here the budget is the dial. Two kinds are offered at <b>matched sizes</b>: the
-        <b>Dolch</b> lists — a vocabulary somebody <i>prescribed</i>, published by Edward
-        William Dolch in 1936 for teaching reading — and <b>frequency</b>, the top-N most
-        frequent word types of the corpus itself, a vocabulary the corpus <i>describes</i>.
-        Same number of words, different words.
-      </p>
-      <p>
-        Everything here is computed from a model that really ran: no stored curve, no
-        schematic, no number quoted from a paper. Before you train, the model is random
-        initialization and its geometry is a random matrix's — which is exactly why the
-        spectrum panel draws a random-init baseline next to the trained result instead of
-        the trained result alone.
-      </p>
-    </Explain>
-
-    <Explain
-      title="The model, exactly"
-      hint="pre-norm decoder-only, packed QKV with bias, exact-erf GELU, no attention-branch dropout"
-      testid="lex-explain-model"
-    >
-      <p>
-        With <code>V</code> embedding rows, <code>d</code> = <code>d_model</code>,
-        <code>H</code> heads and <code>dh = d/H</code>; LayerNorm is affine with
-        <code>eps = {LAYER_NORM_EPS}</code> over the last axis:
-      </p>
-      <!-- A scroll container must be focusable or keyboard-only users cannot reach the
-           overflow (WCAG 2.1.1). The linter only knows the element is non-interactive. -->
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="eq" role="group" aria-label="forward pass" tabindex="0">
-        h = embed[x] + pos[:T]<br />
-        a = layernorm(h) &nbsp;·&nbsp; q, k, v = split(a W_qkvᵀ + b_qkv, 3)<br />
-        A = softmax(q kᵀ / √dh + causal_mask)<br />
-        h ← h + (A v) W_projᵀ + b_proj <span class="note">(no dropout on this branch)</span><br />
-        m = layernorm(h) &nbsp;·&nbsp; h ← h + gelu(m W₁ᵀ + b₁) W₂ᵀ + b₂<br />
-        logits = layernorm(h) · head_wᵀ <span class="note">(no bias)</span>
-      </div>
-      <p>
-        The MLP is <code>d → {MLP_RATIO}d → d</code> and <code>gelu</code> is the
-        <b>exact</b> form <code>0.5·x·(1 + erf(x/√2))</code>, not the tanh approximation.
-        Dropout sits on the embedding sum, on the <b>attention weights</b>, and after the
-        second MLP linear — an unusual placement, inherited faithfully from the source
-        model this tab derives from. Its default here is <b>{DEFAULT_DROPOUT}</b>, not the
-        source's hard-coded 0.1: a demo people re-run should be deterministic by default.
-      </p>
-      <p>
-        The initialization is mixed, and deliberately so. Every matrix is
-        <code>N(0, 0.02²)</code> except the packed QKV projection, which keeps PyTorch's
-        xavier-uniform default because the source's initializer only matches
-        <code>nn.Linear</code> and <code>nn.Embedding</code>. Reproducing that keeps us
-        honest about what the source model actually is rather than what it meant to be.
-      </p>
-    </Explain>
-
-    <Explain
-      title="Reading the geometry honestly"
-      hint="why the ceiling and the random-init baseline are never optional"
-      testid="lex-explain-geometry"
-    >
-      <p>
-        The spectrum comes from the <b>column-mean-centred</b> embedding
-        <code>Ac = A − mean(A, axis=0)</code>, via the symmetric eigendecomposition of the
-        <code>d×d</code> Gram matrix <code>G = Acᵀ Ac</code>: the eigenvalues <b>are</b>
-        <code>σᵢ²</code>, so no SVD runs and the whole thing costs milliseconds in a
-        browser.
-      </p>
-      <p>
-        Centring is why the largest attainable rank is <code>min(V−1, d)</code>. That bound
-        is <b>mechanical</b> — a random matrix at the same shape gains rank as the
-        vocabulary grows too. So effective rank is never displayed on its own here: the
-        panel draws the ceiling and an untrained model's spectrum beside it, and if the
-        trained curve sits on the random one, that is the finding.
-      </p>
-      <p>
-        The token cloud is a <b>PCA projection</b>, with its explained variance printed. It
-        is not the model's representation — unlike the
-        <button class="linklike" onclick={() => view.set("geometry")}>Geometry Lab</button>'s
-        sphere, where <code>d_model = 3</code> and the picture <i>is</i> the space.
-      </p>
-    </Explain>
-
-    <Explain
-      title="Where this comes from, and what was left out"
-      hint="a derivation, not a port — with the omissions named"
-      testid="lex-explain-provenance"
-    >
-      <p>
-        This tab imports ideas and corrected code from a source project, never its claims.
-        That project ships no trained checkpoint, no corpus and no run manifest, and most
-        of its figures are schematics. Every number here is generated live by a model that
-        actually trained.
-      </p>
-      <ul>
-        <li>
-          The Dolch transcription is <b>corrected</b>: first grade has <code>going</code>,
-          not <code>giving</code>, and <code>Santa Claus</code> — which a word-level
-          tokenizer can never match as one token — is dropped, so the largest list is
-          stated at the size it actually has rather than the often-cited 315.
-        </li>
-        <li>
-          Weight decay applies to <b>2-D weight matrices only</b> — not embeddings, not
-          positions, not biases, not LayerNorm gains. The source decays everything; this
-          follows the standard convention and says so rather than inheriting it silently.
-        </li>
-        <li>
-          A tied model reports <b>one</b> spectrum, labelled tied. The source logs the
-          embedding and the readout separately even when they are the same array, which is
-          one matrix counted twice.
-        </li>
-        <li>
-          <b>Shipped, corrected:</b> nonce-word minting — the vacancy panel above. Feature 006
-          deferred it for want of a parameter-matched control; the control turned out to be the
-          design, since under the mapped condition the transform preserves the vocabulary
-          exactly. Four properties the source claims for itself are broken by its own
-          implementation and fixed here (its map is built lazily while rewriting, so a nonce
-          depends on <code>p</code>; its give-up path and its seam fix are order-dependent; and
-          injectivity is assumed rather than verified).
-          <b>Not shipped:</b> the meter/rhyme "fingerprint" (the source's meter score does not
-          measure meter — under its scheme every word's stress pattern begins the same way, so
-          the score converges to the template's own density whatever you feed it).
-        </li>
-        <li>
-          Browser and Python run the <b>same recipe</b>, held to ≤1e-5 on the forward pass,
-          the loss and every spectrum statistic by a golden test. Whole-run training
-          equality is <b>not</b> claimed: platform BLAS and RNG streams diverge.
-        </li>
-      </ul>
-      <p>
-        Notation and this deployment's what-is-real table are in the
-        <button class="linklike" onclick={() => view.set("info")}>Info tab</button>.
-      </p>
-    </Explain>
-  </div>
-
   {#if corpusError}
-    <div class="inline-error" data-testid="lex-corpus-error">
-      <div>
-        <b>The shipped corpus is not available, or did not verify — so nothing here can
-        run.</b>
-        {corpusError}. This tab reads
-        <code>static-data/lex/corpus.json</code> — the build-time export of the real
-        backend's verified corpus — and re-hashes the body it loads against the digest that
-        export declares. It deliberately has no fallback: a substituted or invented corpus
-        would silently change every coverage counter, every loss and every spectrum on this
-        page.
-      </div>
-      <button class="retry" onclick={() => void loadCorpus()}>retry</button>
+    <div class="inline-error" data-testid="lex-corpus-error" role="alert">
+      <div><b>The training text did not load.</b> {corpusError}</div>
+      <button class="retry" onclick={() => void loadCorpus()}>Try again</button>
     </div>
   {/if}
+
+  <Explain title="How this model works" hint="the whole model in eight lines" testid="lex-explain-model">
+    <p>
+      This is the usual small transformer, close to GPT-2. T is the number of tokens it reads, d the
+      numbers per token, H the number of heads and d_h = d / H:
+    </p>
+    <!-- A scroll container must be focusable or keyboard-only users cannot reach the
+         overflow (WCAG 2.1.1). The linter only knows the element is non-interactive. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="eq" role="group" aria-label="equations of the model" tabindex="0">
+      z = E[tokens] + P[0 … T−1] <span class="note">token embeddings + position embeddings</span><br />
+      <span class="note">then, in each layer:</span><br />
+      Q, K, V = three linear maps of norm(z), split into H heads<br />
+      A = softmax(Q Kᵀ / √d_h) <span class="note">each token sees only itself and earlier ones</span><br />
+      z ← z + W_O A V + b_O <span class="note">attention, then residual add</span><br />
+      z ← z + W₂ gelu(W₁ norm(z) + b₁) + b₂ <span class="note">feed-forward, then residual add</span><br />
+      scores = norm(z) · Eᵀ <span class="note">or its own output matrix, if weight tying is off</span>
+    </div>
+    <p>
+      <b>norm</b> is layer normalization. It shifts and rescales each vector to mean 0 and variance 1,
+      then applies a learned scale and shift. Because it comes before attention and before the
+      feed-forward network, this is called a pre-norm transformer.
+    </p>
+    <p>
+      The <button class="linklike" onclick={() => view.set("info")}>Info tab</button> explains the
+      notation and how the training text was prepared.
+    </p>
+  </Explain>
 
   <div class="grid two">
     <div class="card">
@@ -705,7 +600,6 @@
         {dropout}
         {nParams}
         vocabRows={vocab?.rows ?? 0}
-        budgetSize={vocab?.budgetSize ?? 0}
         onDModel={(v) => (dModel = v)}
         onNLayers={(v) => (nLayers = v)}
         onNHeads={(v) => (nHeads = v)}
@@ -713,7 +607,60 @@
         onTied={(v) => (tied = v)}
         onDropout={(v) => (dropout = v)}
       />
+      {#if base}<p class="hint">Changing the words or the size starts a new model. The one you trained is then gone, unless you saved it.</p>{/if}
     </div>
+  </div>
+
+  <div class="card">
+    <TrainPanel
+      {cfg}
+      {budgetSource}
+      {budgetName}
+      corpusText={vacatedText}
+      corpusLabel={activeCorpusLabel}
+      vocabWords={vacated ? (vocab?.words ?? null) : null}
+      baseModel={base?.model ?? null}
+      baseVocab={base?.vocab ?? null}
+      baseNote={base?.note ?? ""}
+      {onTrained}
+      onAdoptCorpus={adoptCorpus}
+    />
+  </div>
+
+  <div class="card">
+    <SamplePanel model={activeModel} vocab={activeVocab} {provenance} />
+  </div>
+
+  <div class="grid two">
+    <div class="card">
+      <SpectrumPanel
+        embedding={embedSpectrum}
+        readout={readoutSpectrum}
+        baseline={baselineSpectrum}
+        tied={activeModel?.cfg.tied ?? tied}
+        {provenance}
+        dModel={activeModel?.cfg.dModel ?? dModel}
+        vocabRows={activeModel?.cfg.vocabRows ?? 0}
+      />
+    </div>
+    <div class="card">
+      <TokenCloud spectrumResult={embedSpectrum} words={activeVocab?.itos ?? []} {provenance} />
+    </div>
+  </div>
+
+  <div class="card">
+    <ForwardPassPanel model={activeModel} vocab={activeVocab} {provenance} />
+  </div>
+
+  <div class="card">
+    <LexWeightLab
+      base={baseModel}
+      baseLabel={baseLabelOf(baseProvenance)}
+      vocab={activeVocab}
+      {edited}
+      onEdited={(model, token, note) => (edited = { model, token, note })}
+      onRestore={() => (edited = null)}
+    />
   </div>
 
   <div class="card">
@@ -734,63 +681,6 @@
       onRevealAfter={(v) => (vacRevealAfter = v)}
       onProsody={(v) => (vacProsody = v)}
       onMint={(m) => (vacMint = m as MintStrategy)}
-    />
-  </div>
-
-  <div class="card">
-    <TrainPanel
-      {cfg}
-      {budgetSource}
-      {budgetName}
-      corpusText={vacatedText}
-      corpusLabel={activeCorpusLabel}
-      vocabWords={vacated ? (vocab?.words ?? null) : null}
-      baseModel={base?.model ?? null}
-      baseVocab={base?.vocab ?? null}
-      baseNote={base?.note ?? ""}
-      {onTrained}
-      onAdoptCorpus={adoptCorpus}
-    />
-  </div>
-
-  <div class="grid two">
-    <div class="card">
-      <SpectrumPanel
-        embedding={embedSpectrum}
-        readout={readoutSpectrum}
-        baseline={baselineSpectrum}
-        tied={activeModel?.cfg.tied ?? tied}
-        {provenance}
-        dModel={activeModel?.cfg.dModel ?? dModel}
-        budgetSize={activeVocab?.budgetSize ?? 0}
-        vocabRows={activeModel?.cfg.vocabRows ?? 0}
-      />
-    </div>
-    <div class="card">
-      <TokenCloud
-        spectrumResult={embedSpectrum}
-        words={activeVocab?.itos ?? []}
-        {provenance}
-      />
-    </div>
-  </div>
-
-  <div class="card">
-    <SamplePanel model={activeModel} vocab={activeVocab} {provenance} />
-  </div>
-
-  <div class="card">
-    <ForwardPassPanel model={activeModel} vocab={activeVocab} {provenance} />
-  </div>
-
-  <div class="card">
-    <LexWeightLab
-      base={baseModel}
-      baseLabel={baseLabelOf(baseProvenance)}
-      vocab={activeVocab}
-      {edited}
-      onEdited={(model, token, note) => (edited = { model, token, note })}
-      onRestore={() => (edited = null)}
     />
   </div>
 
@@ -829,54 +719,6 @@
   .sub b {
     color: var(--text);
   }
-  .sub code {
-    font-family: var(--mono);
-    font-size: 0.94em;
-    color: var(--accent);
-  }
-  .chips {
-    margin: 0.45rem 0 0;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-  .chip {
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    color: var(--text-dim);
-    background: var(--bg-elev-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.12rem 0.55rem;
-  }
-  .chip.active {
-    color: var(--text);
-    border-color: var(--accent);
-  }
-  .chip.verified {
-    color: var(--good);
-    border-color: color-mix(in srgb, var(--good) 40%, transparent);
-  }
-  .provenance {
-    margin: 0.4rem 0 0;
-    font-size: 0.88rem;
-    line-height: 1.6;
-    color: var(--text-dim);
-    max-width: 62rem;
-  }
-  .provenance b {
-    color: var(--text);
-  }
-  .provenance code,
-  .provenance .mono {
-    font-family: var(--mono);
-  }
-  .explainers {
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -907,9 +749,6 @@
     flex: 1;
     min-width: 14rem;
   }
-  .inline-error code {
-    font-family: var(--mono);
-  }
   .inline-error .retry {
     background: transparent;
     border: 1px solid color-mix(in srgb, var(--bad) 50%, transparent);
@@ -927,9 +766,5 @@
     color: var(--accent);
     text-decoration: underline;
     cursor: pointer;
-  }
-  .chips .linklike {
-    font-size: 0.82rem;
-    font-family: var(--mono);
   }
 </style>

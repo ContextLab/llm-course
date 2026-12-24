@@ -22,7 +22,9 @@
 
   import { LexModel, LexVocab } from "../../lib/lexEngine";
   import { traceForward, type LexTrace, type TraceStage } from "../../lib/lexEngine/trace";
+  import { errorText } from "../../lib/errorText";
   import Explain from "../../lib/Explain.svelte";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
   import MatrixHeatmap from "../../lib/MatrixHeatmap.svelte";
   import { hideTip, showTip } from "../../lib/tooltip";
   import type { Provenance } from "./provenance";
@@ -35,20 +37,6 @@
   }
   let { model, vocab, provenance }: Props = $props();
 
-  /** One phrase per state: the trace is real in every one, of a different model in each. */
-  const sourceHint = $derived(
-    {
-      trained: "the trained model's own activations, stage by stage",
-      untrained: "the untrained model's own activations — real weights, real trace, random patterns",
-      unrecorded:
-        "a loaded model's own activations — real trace, of weights whose history the file did not record",
-      "edited-trained": "hand-edited weights' own activations — real trace, not the trained model's",
-      "edited-untrained":
-        "hand-edited weights over an untrained model — real trace, edited weights, random patterns",
-      "edited-unrecorded":
-        "hand-edited weights over a loaded model — real trace, edited weights, unrecorded history",
-    }[provenance],
-  );
 
   /** In budget in every Dolch list and in any frequency budget of the shipped corpus. */
   const DEFAULT_PROMPT = "the little";
@@ -65,7 +53,7 @@
     try {
       return { trace: traceForward(model, vocab, { prompt }), error: "" };
     } catch (e) {
-      return { trace: null, error: e instanceof Error ? e.message : String(e) };
+      return { trace: null, error: errorText(e) };
     }
   });
   const trace = $derived(traced.trace);
@@ -167,26 +155,6 @@
     idx = v;
   }
 
-  /** See BudgetPanel: arrows must move an ARIA radiogroup's selection and focus. */
-  function segKey(e: KeyboardEvent, apply: (value: string) => void): void {
-    const dir =
-      e.key === "ArrowRight" || e.key === "ArrowDown"
-        ? 1
-        : e.key === "ArrowLeft" || e.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (dir === 0) return;
-    e.preventDefault();
-    const group = e.currentTarget as HTMLElement;
-    const radios = Array.from(
-      group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not([disabled])'),
-    );
-    if (radios.length === 0) return;
-    const cur = radios.findIndex((r) => r.getAttribute("aria-checked") === "true");
-    const next = radios[((cur < 0 ? 0 : cur) + dir + radios.length) % radios.length];
-    next.focus();
-    apply(next.dataset.value ?? "");
-  }
 
   const SPEEDS = [0.5, 1, 2, 4];
 
@@ -217,337 +185,164 @@
   const offScale = $derived(
     (stage?.residualNorm ?? []).reduce((n, v) => (v > normScale ? n + 1 : n), 0),
   );
+  /** The trace engine labels stages for its own tests; these are the reader's names. */
+  const STAGE_TEXT = {
+    embed: ["Embedding", "Each token becomes the sum of its token embedding and its position embedding."],
+    attention: ["Attention", "Each token gathers information from itself and the tokens before it, and adds it to its vector."],
+    mlp: ["Feed-forward network", "Each token's vector is processed on its own, and the result is added to it."],
+    readout: ["Prediction", "The last vector is normalized and compared with every token's embedding to score the next token."],
+  } as const;
+  function stageName(s: TraceStage): string {
+    const name = STAGE_TEXT[s.kind][0];
+    return s.layer === null ? name : `Layer ${s.layer}: ${name.toLowerCase()}`;
+  }
   const maxProb = $derived(Math.max(...(stage?.lens.probs ?? [1]), 1e-9));
 </script>
 
 <div class="panel-body" data-testid="lex-forward">
-  <div class="head">
-    <h3>Step the forward pass</h3>
-    <span class="hint">{sourceHint}</span>
-  </div>
-
+  <h3>7. Watch it read a prompt</h3>
+  <p class="panel-note">
+    Step through the model as it reads your words. At every step you see who attends to whom, how
+    long each token's vector is, and what the model would predict if it stopped there.
+  </p>
   {#if !model || !vocab}
-    <p class="empty" data-testid="lex-forward-empty">
-      There is no model to trace yet — the corpus has not loaded, so no vocabulary and no
-      weights exist. Nothing is drawn here in the meantime: an invented attention pattern
-      would look exactly like a real one.
-    </p>
+    <p class="empty" data-testid="lex-forward-empty">There is no model to trace yet, because the text has not loaded.</p>
   {:else}
     {#if provenance === "unrecorded" || provenance === "edited-unrecorded"}
       <p class="untrained" data-testid="lex-forward-unrecorded">
-        <b>These weights came from a file that does not record whether they were ever
-        trained.</b> The trace below is a real trace of them{provenance === "edited-unrecorded"
-          ? ", with your weight edits applied"
-          : ""} — the attention maps and the readout
-        are genuinely what these weights compute. Whether that computation is the result of
-        training is not something this page can tell you.
+        These weights came from a file that does not record whether they were
+        trained{provenance === "edited-unrecorded" ? ", and they were hand-edited since" : ""}.
       </p>
     {:else if provenance === "untrained"}
       <p class="untrained" data-testid="lex-forward-untrained">
-        <b>Nothing has been trained yet.</b> What follows is a real trace of the
-        <b>random-init</b> model at this shape — the attention maps and the readout below are
-        genuinely what these weights compute, and they are genuinely meaningless. Train
-        above, and step this again.
+        Nothing has been trained yet. These are the results of random weights, so they mean nothing.
+        Train the model above and compare.
       </p>
     {:else if provenance === "edited-untrained"}
       <p class="untrained" data-testid="lex-forward-untrained">
-        <b>Nothing has been trained yet, and the weights have been hand-edited.</b> What
-        follows is a real trace of the <b>random-init model with your edit applied</b> — the
-        attention maps and the readout below are genuinely what those weights compute, and
-        they are genuinely meaningless. Train above, or restore in the Weight Lab, and step
-        this again.
+        Nothing has been trained yet, and the weights were hand-edited. These are the results of
+        random weights with your edit applied.
       </p>
     {:else if provenance === "edited-trained"}
       <p class="untrained" data-testid="lex-forward-edited">
-        <b>These weights have been hand-edited.</b> The trace below is real, but it is the
-        trace of the edited weights — not of the model you trained. The Weight Lab's restore
-        button brings that model back.
+        These weights have been hand-edited, so this is not the model as it was trained.
       </p>
     {/if}
-
     <label class="prompt">
-      <span class="ctl-label">prompt</span>
-      <input
-        type="text"
-        data-testid="lex-forward-prompt"
-        bind:value={prompt}
-        placeholder="a few budget words — &lt;bos&gt; is prepended for you"
-      />
+      <span class="ctl-label">Prompt</span>
+      <input type="text" data-testid="lex-forward-prompt" bind:value={prompt} placeholder="Try: the little" />
     </label>
-
     {#if error}
-      <div class="err" data-testid="lex-forward-error">{error}</div>
+      <div class="err" data-testid="lex-forward-error" role="alert">{error}</div>
     {/if}
-
     {#if trace}
-      <!-- the sequence the model is really given, <unk> included and visible -->
       <div class="strip" data-testid="lex-forward-strip">
         {#if trace.truncated}
-          <span class="chip trunc" title={`the prompt was longer than ctx, so its first ${trace.droppedTokens} tokens were dropped`}>
-            {trace.droppedTokens} earlier token{trace.droppedTokens === 1 ? "" : "s"} dropped ⋯
-          </span>
+          <span class="chip trunc">{trace.droppedTokens} earlier {trace.droppedTokens === 1 ? "token" : "tokens"} cut</span>
         {/if}
         {#each trace.tokens as t (t.position)}
-          <span
-            class="chip tok"
-            class:oov={!t.inBudget && !t.special}
-            class:special={t.special}
-            role="note"
-            aria-label={`position ${t.position}: ${t.word}${t.inBudget ? "" : " — not in budget, read as <unk>"} (id ${t.id})`}
-            onmousemove={(e) =>
-              showTip(e, `position ${t.position} · id ${t.id}` + (t.inBudget ? "" : " · <unk>"))}
-            onmouseleave={hideTip}
-          >
+          <span class="chip tok" class:oov={!t.inBudget && !t.special} class:special={t.special}>
             <span class="tword">{t.word}</span>
-            <span class="tid">{t.inBudget ? t.id : "unk"}</span>
+            {#if !t.inBudget && !t.special}<span class="tid">&lt;unk&gt;</span>{/if}
           </span>
         {/each}
       </div>
-
       {#if trace.unkCount > 0}
         <p class="oov-note" data-testid="lex-forward-oov">
-          <b>{trace.unkCount}</b> prompt token{trace.unkCount === 1 ? "" : "s"} outside this
-          budget entered the model as <code>&lt;unk&gt;</code>:
-          <b>{trace.unkWords.slice(0, 12).join(", ")}</b>{trace.unkWords.length > 12
-            ? `, and ${trace.unkWords.length - 12} more`
-            : ""}. The model has no row for
-          {trace.unkWords.length === 1 ? "it" : "them"}, so the pass below never sees the
-          word — only the hole where it was.
+          Not on the model's word list, so read as <code>&lt;unk&gt;</code>:
+          <b>{trace.unkWords.slice(0, 12).join(", ")}</b>{trace.unkWords.length > 12 ? `, and ${trace.unkWords.length - 12} more` : ""}.
         </p>
       {/if}
-
-      <!-- transport -->
       <div class="player">
-        <button
-          class="tbtn"
-          data-testid="lex-forward-prev"
-          onclick={() => stepBy(-1)}
-          disabled={idx === 0}
-          aria-label="previous stage">◀</button
-        >
-        <button
-          class="tbtn play"
-          data-testid="lex-forward-play"
-          onclick={togglePlay}
-          aria-label={playing ? "pause the forward pass" : "play the forward pass"}
-        >{playing ? "❚❚" : "▶"}</button>
-        <button
-          class="tbtn"
-          data-testid="lex-forward-next"
-          onclick={() => stepBy(1)}
-          disabled={idx >= stages.length - 1}
-          aria-label="next stage">▶</button
-        >
-        <input
-          class="scrub"
-          type="range"
-          min="0"
-          max={Math.max(0, stages.length - 1)}
-          value={idx}
-          aria-label="scrub through the forward pass"
-          oninput={(e) => scrub(Number(e.currentTarget.value))}
-        />
-        <div
-          class="seg"
-          role="radiogroup"
-          tabindex="-1"
-          aria-label="playback speed"
-          data-testid="lex-forward-speed"
-          onkeydown={(e) => segKey(e, (v) => (speed = Number(v)))}
-        >
-          {#each SPEEDS as s (s)}
-            <button
-              role="radio"
-              aria-checked={speed === s}
-              tabindex={speed === s ? 0 : -1}
-              data-value={String(s)}
-              class:active={speed === s}
-              onclick={() => (speed = s)}
-            >{s}×</button>
-          {/each}
-        </div>
+        <button class="tbtn" data-testid="lex-forward-prev" onclick={() => stepBy(-1)} disabled={idx === 0}>Back</button>
+        <button class="tbtn play" data-testid="lex-forward-play" onclick={togglePlay}>{playing ? "Pause" : "Play"}</button>
+        <button class="tbtn" data-testid="lex-forward-next" onclick={() => stepBy(1)} disabled={idx >= stages.length - 1}>Next</button>
+        <input class="scrub" type="range" min="0" max={Math.max(0, stages.length - 1)} value={idx} aria-label="Step"
+          oninput={(e) => scrub(Number(e.currentTarget.value))} />
+        <SegmentedControl testid="lex-forward-speed" label="Speed" value={String(speed)}
+          onSelect={(v) => (speed = Number(v))} options={SPEEDS.map((s) => ({ value: String(s), label: `${s}×` }))} />
       </div>
-
       {#if stage}
         <div class="playhead" data-testid="lex-forward-playhead">
-          <span class="ph-step">stage {idx + 1}/{stages.length}</span>
-          <span class="ph-label">{stage.label}</span>
-          <code class="ph-detail">{stage.detail}</code>
+          <span class="ph-step">Step {idx + 1} of {stages.length}</span>
+          <span class="ph-label">{stageName(stage)}</span>
+          <span class="ph-detail">{STAGE_TEXT[stage.kind][1]}</span>
         </div>
-
         <div class="detail-grid">
           <div class="cell">
             <div class="cell-head">
-              <span class="cell-label">
-                attention · layer {layerSel} · all {heads} head{heads === 1 ? "" : "s"} · rows attend to columns
-              </span>
-              <label class="follow" title="while the pass plays, show whichever layer the current stage belongs to">
-                <input
-                  type="checkbox"
-                  data-testid="lex-forward-follow"
-                  checked={followLayer}
-                  onchange={(e) => (followLayer = e.currentTarget.checked)}
-                />
-                <span class="dlabel">follow playhead</span>
+              <h4>Attention in layer {layerSel}</h4>
+              <label class="follow">
+                <input type="checkbox" data-testid="lex-forward-follow" checked={followLayer} onchange={(e) => (followLayer = e.currentTarget.checked)} />
+                <span class="dlabel">Change layer while stepping</span>
               </label>
             </div>
             {#if trace.nLayers > 1}
-              <div
-                class="seg wrap"
-                role="radiogroup"
-                tabindex="-1"
-                aria-label="attention layer"
-                data-testid="lex-forward-layer"
-                onkeydown={(e) => segKey(e, (v) => pickLayer(Number(v)))}
-              >
-                {#each Array.from({ length: trace.nLayers }, (_, l) => l) as l (l)}
-                  <button
-                    role="radio"
-                    aria-checked={layerSel === l}
-                    tabindex={layerSel === l ? 0 : -1}
-                    data-value={String(l)}
-                    class:active={layerSel === l}
-                    onclick={() => pickLayer(l)}
-                  >layer {l}</button>
-                {/each}
-              </div>
+              <SegmentedControl testid="lex-forward-layer" label="Attention layer" value={String(layerSel)}
+                onSelect={(v) => pickLayer(Number(v))}
+                options={Array.from({ length: trace.nLayers }, (_, l) => ({ value: String(l), label: `Layer ${l}` }))} />
             {/if}
+            <p class="hint">Each row is a token, and shows how it shares its attention among itself and the tokens before it. Click a head to enlarge it.</p>
             {#if attnStage?.attention}
               <div class="heads" data-testid="lex-forward-heads">
                 {#each attnStage.attention as m, h (h)}
-                  <button
-                    class="headtile"
-                    class:sel={h === headIdx}
-                    data-testid={`lex-forward-head-${h}`}
-                    aria-label={`attention head ${h} of layer ${layerSel}`}
-                    aria-pressed={h === headIdx}
-                    onclick={() => (headSel = h)}
-                  >
-                    <MatrixHeatmap values={m} maxCanvasPx={64} />
-                    <span class="headnum">{h}</span>
+                  <button class="headtile" class:sel={h === headIdx} data-testid={`lex-forward-head-${h}`} aria-pressed={h === headIdx} onclick={() => (headSel = h)}>
+                    <span class="thumb" inert><MatrixHeatmap values={m} maxCanvasPx={64} scale="weight" /></span>
+                    <span class="headnum">Head {h}</span>
                   </button>
                 {/each}
               </div>
-              <span class="cell-label">head {headIdx} · each row sums to 1 over the past</span>
               {#if attn}
                 <div class="hmwrap">
-                  <MatrixHeatmap
-                    values={attn}
-                    rowLabels={tokenLabels}
-                    colLabels={tokenLabels}
-                    maxCanvasPx={252}
-                  />
+                  <MatrixHeatmap values={attn} rowLabels={tokenLabels} colLabels={tokenLabels} maxCanvasPx={252} scale="weight" printLabels />
                 </div>
               {/if}
             {/if}
           </div>
-
           <div class="cell">
-            <span class="cell-label">
-              ‖residual stream‖ per position · {stage.label}
-              {#if offScale > 0}
-                <span
-                  class="offscale-note"
-                  data-testid="lex-forward-offscale"
-                  title="The scale is the largest non-outlier norm, so one big position cannot flatten the rest. Bars past it are striped and clipped rather than silently squashing everything else."
-                >· {offScale} off-scale ↑</span>
-              {/if}
-            </span>
+            <h4>Length of each token's vector</h4>
             <div class="bars">
               {#each stage.residualNorm as v, i (i)}
                 <div
                   class="bar"
                   class:over={v > normScale}
                   role="img"
-                  aria-label={`${tokenLabels[i] ?? `#${i}`}: norm ${v.toFixed(2)}${v > normScale ? " (off scale)" : ""}`}
+                  aria-label={`${tokenLabels[i] ?? `#${i}`}: ${v.toFixed(2)}${v > normScale ? " (higher than the chart)" : ""}`}
                   style:height={`${Math.max(4, Math.min(100, (v / normScale) * 100))}%`}
-                  onmousemove={(e) =>
-                    showTip(
-                      e,
-                      `${tokenLabels[i] ?? `#${i}`} · ‖h‖ = ${v.toFixed(3)}` +
-                        (v > normScale ? " · off scale (clipped)" : ""),
-                    )}
+                  onmousemove={(e) => showTip(e, `${tokenLabels[i] ?? `#${i}`}: ${v.toFixed(3)}`)}
                   onmouseleave={hideTip}
                 ></div>
               {/each}
             </div>
-
-            <span class="cell-label" data-testid="lex-forward-lens-label">
-              next-token readout here
-              {#if stage.lens.exact}
-                <span class="tag exact">exact</span>
-              {:else}
-                <span class="tag approx">logit lens · approximate</span>
-              {/if}
-            </span>
+            {#if offScale > 0}
+              <p class="hint" data-testid="lex-forward-offscale">
+                {offScale === 1 ? "The striped bar is" : `The ${offScale} striped bars are`} higher than the chart.
+              </p>
+            {/if}
+            <h4 data-testid="lex-forward-lens-label">{stage.lens.exact ? "The model's prediction" : "What it would predict if it stopped here (approximate)"}</h4>
             <div class="logits" data-testid="lex-forward-lens">
               {#each stage.lens.ids as id, i (id)}
                 <div class="lrow">
                   <code class="ltok">{stage.lens.words[i]}</code>
-                  <div class="lbarwrap">
-                    <div class="lbar" style:width={`${(stage.lens.probs[i] / maxProb) * 100}%`}></div>
-                  </div>
+                  <div class="lbarwrap"><div class="lbar" style:width={`${(stage.lens.probs[i] / maxProb) * 100}%`}></div></div>
                   <span class="lpct">{(stage.lens.probs[i] * 100).toFixed(1)}%</span>
                 </div>
               {/each}
             </div>
-            <p class="lens-note">
-              {#if stage.lens.exact}
-                This model applies its final LayerNorm to exactly this state, so here the
-                readout <b>is</b> the model's distribution — a plain softmax over the real
-                logits, with no temperature and none of generation's
-                <code>&lt;unk&gt;</code>/<code>&lt;bos&gt;</code>/<code>&lt;pad&gt;</code>
-                masking, which belongs to the sampler rather than to the model.
-              {:else}
-                An <b>approximation</b>, not a prediction. This state has not been through
-                the remaining {stages.length - 1 - idx} stage{stages.length - 1 - idx === 1
-                  ? ""
-                  : "s"} of the pass, and the final LayerNorm it is read through was fitted
-                to the statistics of the <i>last</i> layer's residual stream, not to this
-                one's. Read it as "what this state most resembles", never as what the model
-                would predict.
-              {/if}
-            </p>
           </div>
         </div>
       {/if}
     {/if}
-
-    <Explain
-      title="What stepping this actually shows"
-      hint="the same forward pass the rest of the tab runs, paused"
-      testid="lex-explain-forward"
-    >
+    <Explain title="What the steps are" hint="and why early predictions are approximate" testid="lex-explain-forward">
       <p>
-        The stages are <code>embed</code>, then for each of the {trace?.nLayers ?? "L"}
-        layers its <b>attention</b> residual and its <b>MLP</b> residual, then the final
-        LayerNorm and readout. They are not a re-implementation: the panel calls the same
-        <code>forward</code> that training and generation call, in eval mode with dropout
-        off, and reads the intermediates it already keeps. The final logits shown here and
-        the logits the model generates from are the same array, which a unit test pins to
-        1e-9 against an independently-run forward pass.
+        The steps are the embedding, then attention and the feed-forward network in each layer, then
+        the prediction. After every step the result is added to the token's vector. This running
+        total is the <b>residual stream</b>.
       </p>
       <p>
-        <b>Attention</b> is <code>softmax(q kᵀ / √dh)</code> under a causal mask, so each
-        row sums to 1 and everything strictly above the diagonal is exactly 0 — a position
-        can attend to itself and its past, never to its future. That triangle is the mask,
-        visible.
-      </p>
-      <p>
-        <b>The readout at an intermediate stage is a logit lens</b>, and it is an
-        approximation for two reasons worth separating. The state has not passed through
-        the remaining layers; and this model ends with a <b>final LayerNorm</b> whose gain
-        and bias were learned against the last layer's residual statistics, so applying it
-        to an earlier layer's state re-scales something it was never fitted to. Only the
-        last layer's output — which <i>is</i> the final LayerNorm's input — reads out
-        exactly. The panel marks each stage <span class="tag exact">exact</span> or
-        <span class="tag approx">approximate</span> rather than letting you guess.
-      </p>
-      <p>
-        Out-of-budget prompt words are shown as what they become: a
-        <code>&lt;unk&gt;</code> row. Nothing is dropped quietly — the model genuinely has
-        no row for a word outside the budget, and the pass you are stepping through never
-        sees it.
+        To see a prediction halfway, the page sends that vector straight to the last step. This is
+        called the <b>logit lens</b>. It is an approximation, because the last layer norm was trained
+        for vectors that have been through all layers.
       </p>
     </Explain>
   {/if}
@@ -559,12 +354,6 @@
     flex-direction: column;
     gap: 0.55rem;
     min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
   }
   h3 {
     margin: 0;
@@ -590,9 +379,6 @@
     border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-  }
-  .untrained b {
-    color: var(--text);
   }
   .prompt {
     display: flex;
@@ -696,32 +482,6 @@
     flex: 1;
     min-width: 6rem;
   }
-  .seg {
-    display: flex;
-    gap: 0.25rem;
-    flex-shrink: 0;
-  }
-  .seg.wrap {
-    flex-wrap: wrap;
-  }
-  .seg button {
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 0.22rem 0.5rem;
-    font-family: var(--mono);
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    cursor: pointer;
-  }
-  .seg button:hover {
-    border-color: var(--accent);
-  }
-  .seg button.active {
-    color: var(--text);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
   .playhead {
     display: flex;
     align-items: baseline;
@@ -766,13 +526,6 @@
     justify-content: space-between;
     gap: 0.6rem;
     flex-wrap: wrap;
-  }
-  .cell-label {
-    font-size: 0.82rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    font-family: var(--mono);
   }
   .follow {
     display: flex;
@@ -860,33 +613,6 @@
       color-mix(in srgb, var(--accent-2) 35%, transparent) 3px 6px
     );
   }
-  .offscale-note {
-    color: var(--warn-text);
-    text-transform: none;
-    letter-spacing: 0;
-    cursor: help;
-  }
-  .tag {
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    text-transform: none;
-    letter-spacing: 0;
-    border-radius: 999px;
-    padding: 0.08rem 0.42rem;
-    /* A pill that breaks across two lines reads as a broken border rather than a badge:
-       at 390px it drops onto its own line whole instead. */
-    white-space: nowrap;
-  }
-  .tag.exact {
-    color: var(--good);
-    background: color-mix(in srgb, var(--good) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
-  }
-  .tag.approx {
-    color: var(--warn-text);
-    background: color-mix(in srgb, var(--warn) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
-  }
   .logits {
     display: flex;
     flex-direction: column;
@@ -923,18 +649,5 @@
     font-size: 0.82rem;
     color: var(--text-dim);
     text-align: right;
-  }
-  .lens-note {
-    margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: var(--text-dim);
-  }
-  .lens-note b {
-    color: var(--text);
-  }
-  .lens-note code {
-    font-family: var(--mono);
-    color: var(--accent);
   }
 </style>

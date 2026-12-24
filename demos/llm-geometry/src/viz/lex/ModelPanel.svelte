@@ -16,7 +16,6 @@
   import {
     CTX_CHOICES,
     DEFAULT_CTX,
-    DEFAULT_N_LAYERS,
     DEFAULT_TIED,
     D_MODEL_CHOICES,
     MLP_RATIO,
@@ -27,6 +26,7 @@
     paramCount,
   } from "../../lib/lexEngine";
   import Explain from "../../lib/Explain.svelte";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
 
   interface Props {
     dModel: number;
@@ -37,7 +37,7 @@
     dropout: number;
     nParams: number;
     vocabRows: number;
-    budgetSize: number;
+    budgetSize?: number;
     onDModel: (v: number) => void;
     onNLayers: (v: number) => void;
     onNHeads: (v: number) => void;
@@ -54,7 +54,6 @@
     dropout,
     nParams,
     vocabRows,
-    budgetSize,
     onDModel,
     onNLayers,
     onNHeads,
@@ -63,26 +62,6 @@
     onDropout,
   }: Props = $props();
 
-  /** See BudgetPanel: arrows must move an ARIA radiogroup's selection and focus. */
-  function segKey(e: KeyboardEvent, apply: (value: string) => void): void {
-    const dir =
-      e.key === "ArrowRight" || e.key === "ArrowDown"
-        ? 1
-        : e.key === "ArrowLeft" || e.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (dir === 0) return;
-    e.preventDefault();
-    const group = e.currentTarget as HTMLElement;
-    const radios = Array.from(
-      group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not([disabled])'),
-    );
-    if (radios.length === 0) return;
-    const cur = radios.findIndex((r) => r.getAttribute("aria-checked") === "true");
-    const next = radios[((cur < 0 ? 0 : cur) + dir + radios.length) % radios.length];
-    next.focus();
-    apply(next.dataset.value ?? "");
-  }
 
   const headChoices = $derived(N_HEAD_CHOICES.filter((h: number) => dModel % h === 0));
 
@@ -116,217 +95,103 @@
     return ((DEFAULT_TIED ? 1 : 2) * FULL_BUDGET_ROWS * SMALLEST_D) / total;
   }
   const embedShareOneLayer = fullBudgetEmbedShare(1);
-  const embedShareDefaultLayers = fullBudgetEmbedShare(DEFAULT_N_LAYERS);
   const blockShareLargest =
     (MOST_LAYERS * (12 * LARGEST_D * LARGEST_D + 13 * LARGEST_D)) /
     paramCount(FULL_BUDGET_ROWS, LARGEST_D, MOST_LAYERS, DEFAULT_CTX, DEFAULT_TIED);
 </script>
 
 <div class="panel-body" data-testid="lex-model">
-  <div class="head">
-    <h3>Model</h3>
-    <span class="hint">pre-norm decoder-only — the source model's exact shape</span>
-  </div>
-
+  <h3>2. Choose the size of the model</h3>
+  <p class="panel-note">
+    A decoder-only transformer, like the ones on the Architecture tab but far smaller. A larger
+    model can learn more from the text, and takes longer to train.
+  </p>
   <div class="dims">
     <div class="ctl">
-      <span class="ctl-label" id="lex-dmodel-label">d_model</span>
-      <div
-        class="seg"
-        role="radiogroup"
-        tabindex="-1"
-        aria-labelledby="lex-dmodel-label"
-        data-testid="lex-dmodel"
-        onkeydown={(e) => segKey(e, (v) => onDModel(Number(v)))}
-      >
-        {#each D_MODEL_CHOICES as d (d)}
-          <button
-            role="radio"
-            aria-checked={dModel === d}
-            tabindex={dModel === d ? 0 : -1}
-            data-value={String(d)}
-            class:active={dModel === d}
-            onclick={() => onDModel(d)}
-          >{d}</button>
-        {/each}
-      </div>
+      <span class="ctl-label">Numbers per token (d)</span>
+      <SegmentedControl testid="lex-dmodel" label="Numbers per token" value={String(dModel)}
+        onSelect={(v) => onDModel(Number(v))}
+        options={D_MODEL_CHOICES.map((d) => ({ value: String(d), label: String(d) }))} />
     </div>
-
     <div class="ctl">
-      <span class="ctl-label" id="lex-layers-label">layers</span>
-      <div
-        class="seg"
-        role="radiogroup"
-        tabindex="-1"
-        aria-labelledby="lex-layers-label"
-        data-testid="lex-layers"
-        onkeydown={(e) => segKey(e, (v) => onNLayers(Number(v)))}
-      >
-        {#each N_LAYER_CHOICES as l (l)}
-          <button
-            role="radio"
-            aria-checked={nLayers === l}
-            tabindex={nLayers === l ? 0 : -1}
-            data-value={String(l)}
-            class:active={nLayers === l}
-            onclick={() => onNLayers(l)}
-          >{l}</button>
-        {/each}
-      </div>
+      <span class="ctl-label">Layers</span>
+      <SegmentedControl testid="lex-layers" label="Layers" value={String(nLayers)}
+        onSelect={(v) => onNLayers(Number(v))}
+        options={N_LAYER_CHOICES.map((l) => ({ value: String(l), label: String(l) }))} />
     </div>
-
     <div class="ctl">
-      <span class="ctl-label" id="lex-heads-label">heads</span>
-      <div
-        class="seg"
-        role="radiogroup"
-        tabindex="-1"
-        aria-labelledby="lex-heads-label"
-        data-testid="lex-heads"
-        onkeydown={(e) => segKey(e, (v) => onNHeads(Number(v)))}
-      >
-        {#each N_HEAD_CHOICES as h (h)}
-          <button
-            role="radio"
-            aria-checked={nHeads === h}
-            tabindex={nHeads === h ? 0 : -1}
-            data-value={String(h)}
-            class:active={nHeads === h}
-            disabled={!headChoices.includes(h)}
-            title={headChoices.includes(h)
-              ? `${h} head${h === 1 ? "" : "s"} of width ${dModel / h}`
-              : `d_model must divide evenly into the heads, and ${h} does not divide ${dModel}`}
-            onclick={() => onNHeads(h)}
-          >{h}</button>
-        {/each}
-      </div>
+      <span class="ctl-label">Attention heads</span>
+      <SegmentedControl testid="lex-heads" label="Attention heads" value={String(nHeads)}
+        onSelect={(v) => onNHeads(Number(v))}
+        options={N_HEAD_CHOICES.map((h) => ({ value: String(h), label: String(h), disabled: !headChoices.includes(h) }))} />
     </div>
-
     <div class="ctl">
-      <span class="ctl-label" id="lex-ctx-label">context</span>
-      <div
-        class="seg"
-        role="radiogroup"
-        tabindex="-1"
-        aria-labelledby="lex-ctx-label"
-        data-testid="lex-ctx"
-        onkeydown={(e) => segKey(e, (v) => onCtx(Number(v)))}
-      >
-        {#each CTX_CHOICES as c (c)}
-          <button
-            role="radio"
-            aria-checked={ctx === c}
-            tabindex={ctx === c ? 0 : -1}
-            data-value={String(c)}
-            class:active={ctx === c}
-            onclick={() => onCtx(c)}
-          >{c}</button>
-        {/each}
-      </div>
+      <span class="ctl-label">Tokens it can look back on</span>
+      <SegmentedControl testid="lex-ctx" label="Tokens it can look back on" value={String(ctx)}
+        onSelect={(v) => onCtx(Number(v))}
+        options={CTX_CHOICES.map((c) => ({ value: String(c), label: String(c) }))} />
     </div>
   </div>
-
   <div class="row">
     <label class="check">
-      <input
-        type="checkbox"
-        data-testid="lex-tied"
-        checked={tied}
-        onchange={(e) => onTied(e.currentTarget.checked)}
-      />
-      <span>tie the readout to the embedding</span>
+      <input type="checkbox" data-testid="lex-tied" checked={tied} onchange={(e) => onTied(e.currentTarget.checked)} />
+      <span>Use the same matrix to read and to predict tokens (weight tying)</span>
     </label>
     <label class="slider">
-      <span class="ctl-label">dropout <b>{dropout.toFixed(2)}</b></span>
-      <input
-        type="range"
-        min="0"
-        max="0.5"
-        step="0.05"
-        data-testid="lex-dropout"
-        value={dropout}
-        oninput={(e) => onDropout(Number(e.currentTarget.value))}
-      />
+      <span class="ctl-label">Dropout: <b>{dropout.toFixed(2)}</b></span>
+      <input type="range" min="0" max="0.5" step="0.05" data-testid="lex-dropout" value={dropout}
+        oninput={(e) => onDropout(Number(e.currentTarget.value))} />
     </label>
   </div>
-
   <div class="params" data-testid="lex-params">
     <div class="total">
-      <span class="k">parameters</span>
+      <span class="k">Weights in total</span>
       <span class="v">{fmt(nParams)}</span>
     </div>
     <div class="breakdown">
       <div class="term">
-        <span class="tk">embedding{tied ? "" : " + readout"}</span>
+        <span class="tk">Token embeddings{tied ? "" : " and output"}</span>
         <span class="tv">{fmt(embedParams)}</span>
         <span class="tb"><span class="fill" style={`width:${(embedShare * 100).toFixed(1)}%`}></span></span>
-        <span class="td">
-          {tied ? "1" : "2"} × {fmt(vocabRows)} rows × {dModel} —
-          <b>{(embedShare * 100).toFixed(0)}%</b> of the model
-        </span>
+        <span class="td">{tied ? "" : "2 × "}{fmt(vocabRows)} tokens × {dModel}, {pct(embedShare)} of the model</span>
       </div>
       <div class="term">
-        <span class="tk">{nLayers} block{nLayers === 1 ? "" : "s"}</span>
+        <span class="tk">{nLayers} {nLayers === 1 ? "layer" : "layers"}</span>
         <span class="tv">{fmt(blockParams)}</span>
         <span class="tb"><span class="fill dim" style={`width:${nParams ? ((blockParams / nParams) * 100).toFixed(1) : 0}%`}></span></span>
-        <span class="td">{nLayers} × (12·{dModel}² + 13·{dModel})</span>
+        <span class="td">{nLayers} × (12 × {dModel}² + 13 × {dModel})</span>
       </div>
       <div class="term">
-        <span class="tk">positions + final norm</span>
+        <span class="tk">Positions and last norm</span>
         <span class="tv">{fmt(posParams + finalNormParams)}</span>
         <span class="tb"><span class="fill dim" style={`width:${nParams ? (((posParams + finalNormParams) / nParams) * 100).toFixed(1) : 0}%`}></span></span>
-        <span class="td">{ctx} × {dModel} learned absolute positions, + 2·{dModel}</span>
+        <span class="td">{ctx} positions × {dModel}, plus 2 × {dModel}</span>
       </div>
     </div>
   </div>
-
-  <Explain
-    title="Where the parameters go"
-    hint="how much of the model the vocabulary is depends on d AND on L"
-    testid="lex-explain-params"
-  >
-    <p>
-      The count is exact:
-    </p>
+  <Explain title="Where the weights are" hint="count them yourself" testid="lex-explain-params">
+    <p>With V tokens, d numbers per token and L layers:</p>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="eq" role="group" aria-label="parameter count" tabindex="0">
-      N = (2 if untied else 1)·V·d + ctx·d + L·(12d² + 13d) + 2d
+    <div class="eq" role="group" aria-label="number of weights" tabindex="0">
+      weights = {tied ? "" : "2 × "}V × d + {ctx} × d + L × (12d² + 13d) + 2d
     </div>
+    <p>Each layer's 12d² + 13d is the sum of:</p>
+    <ul>
+      <li>queries, keys and values: 3d² + 3d</li>
+      <li>the attention output: d² + d</li>
+      <li>the feed-forward network, which widens to {MLP_RATIO}d and back: 8d² + 5d</li>
+      <li>two layer norms, with a scale and a shift each: 4d</li>
+    </ul>
     <p>
-      Per block the <code>12d² + 13d</code> is: the packed QKV projection
-      <code>3d² + 3d</code>, the attention output projection <code>d² + d</code>, the MLP
-      up-projection <code>{MLP_RATIO}d² + {MLP_RATIO}d</code>, the MLP down-projection
-      <code>{MLP_RATIO}d² + d</code>, and two LayerNorms at <code>4d</code>.
+      The layers grow with d², and the embeddings only with d. With the full list of
+      {FULL_BUDGET_ROWS - SPECIAL_TOKENS.length} words, d = {SMALLEST_D} and one layer, the
+      embeddings are {pct(embedShareOneLayer)} of the weights. With d = {LARGEST_D} and
+      {MOST_LAYERS} layers, the layers are {pct(blockShareLargest)}.
     </p>
     <p>
-      <b>Tying</b> makes the readout <i>be</i> the embedding matrix rather than a second
-      one — it halves the vocabulary's cost, and it means the model has exactly one
-      embedding geometry to look at. Untied, the spectrum panel shows two spectra, because
-      there genuinely are two matrices and they need not agree.
-    </p>
-    <p>
-      The crossover depends on <code>L</code> as much as on <code>d</code>, so it is worth
-      stating with both fixed. At <code>d = {SMALLEST_D}</code> with the full
-      {FULL_BUDGET_ROWS - SPECIAL_TOKENS.length}-word budget, tied, at
-      <code>ctx = {DEFAULT_CTX}</code>: the embedding is
-      <b>{pct(embedShareOneLayer)}</b> of the model at <b>one</b> layer — a majority — but
-      only <b>{pct(embedShareDefaultLayers)}</b> at the default
-      <code>L = {DEFAULT_N_LAYERS}</code>, where the blocks have already overtaken it. At
-      <code>d = {LARGEST_D}</code> with {MOST_LAYERS} layers the blocks hold
-      <b>{pct(blockShareLargest)}</b>. The bar next to each term is that share at
-      <i>your</i> shape, so the crossover is visible rather than arithmetical.
-    </p>
-    <p>
-      <b>Dropout</b> defaults to 0 so that re-running the same configuration gives the
-      same model. The source hard-codes 0.1 and does not expose it; this exposes it and
-      tells you what changed. Its placement — embedding sum, attention weights, after the
-      second MLP linear, and <i>not</i> on the attention residual branch — is the source's
-      and is kept.
-    </p>
-    <p class="tiny">
-      Current shape: <code>|V| = {fmt(budgetSize)}</code> words in
-      <code>{fmt(vocabRows)}</code> rows, <code>{nHeads}</code>
-      head{nHeads === 1 ? "" : "s"} of width <code>{dModel / nHeads}</code>.
+      <b>Weight tying</b> uses one matrix both to turn tokens into vectors and to score the next
+      token. <b>Dropout</b> sets random values to zero during training, so the model cannot rely on
+      any one of them. At 0 it is off, and the same settings give the same model each time.
     </p>
   </Explain>
 </div>
@@ -338,20 +203,9 @@
     gap: 0.6rem;
     min-width: 0;
   }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
   h3 {
     margin: 0;
     font-size: 0.95rem;
-  }
-  .hint {
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    line-height: 1.4;
   }
   .dims {
     display: grid;
@@ -374,40 +228,6 @@
   .ctl-label b {
     color: var(--text);
     font-variant-numeric: tabular-nums;
-  }
-  .seg {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.2rem;
-    padding: 0.2rem;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-  }
-  .seg button {
-    background: transparent;
-    color: var(--text-dim);
-    border: none;
-    border-radius: 999px;
-    padding: 0.24rem 0.62rem;
-    font-size: 0.88rem;
-    font-family: var(--mono);
-    font-weight: 500;
-  }
-  .seg button.active {
-    background: var(--accent-grad);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  .seg button:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-  .seg button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
   }
   .row {
     display: flex;
@@ -507,9 +327,6 @@
     font-size: 0.82rem;
     color: var(--text-dim);
     font-family: var(--mono);
-  }
-  .term .td b {
-    color: var(--text);
   }
   .panel-body :global(.eq b),
   .panel-body :global(.tiny) {

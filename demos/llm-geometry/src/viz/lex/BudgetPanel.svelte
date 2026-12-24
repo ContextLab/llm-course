@@ -21,6 +21,7 @@
     type LexVocab,
   } from "../../lib/lexEngine";
   import Explain from "../../lib/Explain.svelte";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
 
   interface Props {
     source: string;
@@ -38,188 +39,119 @@
 
   /** Human labels for the graded lists. The NUMBER always comes from `sizes`. */
   const BUDGET_LABELS: Record<DolchBudgetName, string> = {
-    pre_primer: "pre-primer",
-    primer: "primer",
-    first: "first grade",
-    service: "service words",
-    full: "full list",
+    pre_primer: "Pre-primer",
+    primer: "Primer",
+    first: "First grade",
+    service: "Service words",
+    full: "Full list",
   };
 
   const SOURCES = [
     {
       id: "dolch",
-      label: "Dolch (1936)",
-      title: "Edward William Dolch's basic sight vocabulary — a vocabulary somebody prescribed. His 1936 article prints the 220 service words and the 95 nouns; the grade-level split of the 220 is the conventional grading that travelled with the list, not part of that article (see the Info tab).",
-    },
+      label: "Dolch word lists",
+          },
     {
       id: "frequency",
-      label: "corpus top-N",
-      title: "The N most frequent word types of the corpus you are training on, ties broken alphabetically — a vocabulary the corpus describes.",
-    },
+      label: "Most common words",
+          },
   ];
 
-  /**
-   * ARIA radiogroup keyboard behaviour: arrows move the selection and the focus together.
-   * Written out per panel on purpose — this feature slice owns no shared control module,
-   * and a segmented control that only responds to the mouse is not finished.
-   */
-  function segKey(e: KeyboardEvent, apply: (value: string) => void): void {
-    const dir =
-      e.key === "ArrowRight" || e.key === "ArrowDown"
-        ? 1
-        : e.key === "ArrowLeft" || e.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (dir === 0) return;
-    e.preventDefault();
-    const group = e.currentTarget as HTMLElement;
-    const radios = Array.from(
-      group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not([disabled])'),
-    );
-    if (radios.length === 0) return;
-    const cur = radios.findIndex((r) => r.getAttribute("aria-checked") === "true");
-    const next = radios[((cur < 0 ? 0 : cur) + dir + radios.length) % radios.length];
-    next.focus();
-    apply(next.dataset.value ?? "");
-  }
 
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 </script>
 
 <div class="panel-body" data-testid="lex-budget">
-  <div class="head">
-    <h3>Vocabulary budget</h3>
-    <span class="hint">the independent variable — everything else responds to it</span>
-  </div>
-
+  <h3>1. Choose the words the model knows</h3>
+  <p class="panel-note">
+    The model gets a list of words and can read and write nothing else. Any other word is read as
+    <code>&lt;unk&gt;</code> (unknown). Try the smallest and the largest list, and watch the numbers below.
+  </p>
   <div class="ctl">
-    <span class="ctl-label" id="lex-budget-source-label">budget source</span>
-    <div
-      class="seg"
-      role="radiogroup"
-      tabindex="-1"
-      aria-labelledby="lex-budget-source-label"
-      data-testid="lex-budget-source"
-      onkeydown={(e) => segKey(e, onSource)}
-    >
-      {#each SOURCES as s (s.id)}
-        <button
-          role="radio"
-          aria-checked={source === s.id}
-          tabindex={source === s.id ? 0 : -1}
-          data-value={s.id}
-          class:active={source === s.id}
-          title={s.title}
-          onclick={() => onSource(s.id)}
-        >{s.label}</button>
-      {/each}
-    </div>
-  </div>
-
-  <div class="ctl">
-    <span class="ctl-label" id="lex-budget-size-label">
-      budget size
-      {#if source === "frequency"}<span class="matched">· matched to the Dolch sizes</span>{/if}
+    <span class="ctl-label">Kind of list</span>
+    <SegmentedControl
+      testid="lex-budget-source"
+      label="Kind of list"
+      value={source}
+      onSelect={onSource}
+      options={SOURCES.map((s) => ({ value: s.id, label: s.label }))}
+    />
+    <span class="hint">
+      {source === "dolch"
+        ? "Words that children meet often, collected by Edward Dolch in 1936 for teaching reading."
+        : "The most frequent words of the training text. The sizes match the Dolch lists, so you can compare."}
     </span>
-    <div
-      class="seg wrap"
-      role="radiogroup"
-      tabindex="-1"
-      aria-labelledby="lex-budget-size-label"
-      data-testid="lex-budget-size"
-      onkeydown={(e) => segKey(e, onBudget)}
-    >
-      {#each DOLCH_ORDER as name (name)}
-        <button
-          role="radio"
-          aria-checked={budget === name}
-          aria-label={`${BUDGET_LABELS[name]}, ${sizes[name]} words`}
-          tabindex={budget === name ? 0 : -1}
-          data-value={name}
-          class:active={budget === name}
-          onclick={() => onBudget(name)}
-        >
-          {BUDGET_LABELS[name]}
-          <b>{sizes[name]}</b>
-        </button>
-      {/each}
-    </div>
   </div>
-
+  <div class="ctl">
+    <span class="ctl-label">Number of words</span>
+    <SegmentedControl
+      testid="lex-budget-size"
+      label="Number of words"
+      value={budget}
+      onSelect={onBudget}
+      options={DOLCH_ORDER.map((name) => ({
+        value: name,
+        label: source === "dolch" ? `${BUDGET_LABELS[name]}: ${sizes[name]}` : String(sizes[name]),
+      }))}
+    />
+  </div>
   {#if vocab}
-    <p class="rows" data-testid="lex-budget-rows">
-      <b>|V| = {vocab.budgetSize.toLocaleString()}</b> words ·
-      <b>{vocab.rows.toLocaleString()}</b> embedding rows
-      <span class="why" title={`the ${SPECIAL_TOKENS.length} reserved rows: ${SPECIAL_TOKENS.join(" ")}`}
-        >(+{SPECIAL_TOKENS.length} specials: {SPECIAL_TOKENS.join(" ")})</span
-      >
+    <p class="hint" data-testid="lex-budget-rows">
+      The model has {vocab.rows.toLocaleString()} tokens: {vocab.budgetSize.toLocaleString()} words
+      and {SPECIAL_TOKENS.length} special ones, <code>&lt;unk&gt;</code> for unknown words,
+      <code>&lt;bos&gt;</code> for the start, <code>&lt;eos&gt;</code> for the end of a line and
+      <code>&lt;pad&gt;</code> for empty space.
     </p>
   {/if}
-
   <div class="counters" data-testid="lex-coverage">
     {#if coverage}
       <div class="counter">
-        <span class="k">token coverage</span>
+        <span class="k">Text it can read</span>
         <span class="v good" data-testid="lex-coverage-tokens">{pct(coverage.token_coverage)}</span>
         <span class="d">
-          {coverage.in_budget_tokens.toLocaleString()} of
-          {coverage.total_tokens.toLocaleString()} corpus tokens are in budget
+          {coverage.in_budget_tokens.toLocaleString()} of the
+          {coverage.total_tokens.toLocaleString()} words in the text are on the list
         </span>
       </div>
       <div class="counter">
-        <span class="k">&lt;unk&gt; rate</span>
+        <span class="k">Text it cannot read</span>
         <span class="v warn" data-testid="lex-coverage-unk">{pct(coverage.unk_rate)}</span>
-        <span class="d">
-          the share of the corpus this budget cannot express — those tokens train as
-          <code>&lt;unk&gt;</code>
-        </span>
+        <span class="d">becomes <code>&lt;unk&gt;</code></span>
       </div>
       <div class="counter">
-        <span class="k">whole lines in budget</span>
+        <span class="k">Lines it can read in full</span>
         <span class="v" data-testid="lex-coverage-lines">
           {coverage.whole_lines_in_budget.toLocaleString()}
-          <span class="of">/ {coverage.total_lines.toLocaleString()}</span>
+          <span class="of">of {coverage.total_lines.toLocaleString()}</span>
         </span>
-        <span class="d">
-          lines with every word inside the budget — the ones the model could reproduce
-          exactly
-        </span>
+        <span class="d">every word is on the list</span>
       </div>
       <div class="counter">
-        <span class="k">out-of-budget types</span>
+        <span class="k">Different words left out</span>
         <span class="v" data-testid="lex-coverage-oov">{coverage.oov_types.toLocaleString()}</span>
         <span class="d">
-          distinct words in {corpusLabel || "the corpus"} with no row of their own, out of
-          {coverage.distinct_types.toLocaleString()}
+          of {coverage.distinct_types.toLocaleString()} in {corpusLabel || "the text"}
         </span>
       </div>
     {:else}
-      <p class="waiting">measuring the budget against the corpus…</p>
+      <p class="waiting">Counting words…</p>
     {/if}
   </div>
-
-  <Explain
-    title="Why coverage before training"
-    hint="the budget's cost is measurable without running anything"
-    testid="lex-explain-coverage"
-  >
+  <Explain title="Why so few words cover so much text" hint="and what the rest costs" testid="lex-explain-coverage">
     <p>
-      A budget's price is paid before the first gradient step. Coverage is a property of
-      the word list and the corpus alone, so it is shown the moment you move the control —
-      you can decide what the model will be unable to say without waiting for it to fail
-      to say it.
+      A few words, such as "the" and "and", make up a large part of any English text. That is why a
+      short list covers so much of it. Few whole lines are covered, because one rare word is enough
+      to spoil a line, and the rare words are usually the ones that say what the line is about.
     </p>
     <p>
-      The two sources are offered at <b>matched</b> sizes so a comparison is honest: the
-      same <code>|V|</code>, the same model shape, the same corpus, different words. The
-      Dolch lists <b>nest</b> — a larger budget only ever adds words — so growing
-      <code>|V|</code> is not confounded by words leaving.
+      The model trains on <code>&lt;unk&gt;</code> like on any other token, so it learns where
+      unknown words tend to appear. When it writes, it is not allowed to use
+      <code>&lt;unk&gt;</code>.
     </p>
     <p>
-      Out-of-budget tokens map to <code>&lt;unk&gt;</code> in both inputs and targets, so
-      the model spends real probability mass on a token it is then forbidden to emit. That
-      is a cost of the budget, not a bug, and the <code>&lt;unk&gt;</code> rate is how big
-      it is.
+      The five Dolch lists are nested: each one contains the one before. The largest is usually
+      given as 315 words. It has 314 here because this model reads one word at a time and
+      <i>Santa Claus</i> is two.
     </p>
   </Explain>
 </div>
@@ -230,12 +162,6 @@
     flex-direction: column;
     gap: 0.6rem;
     min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
   }
   h3 {
     margin: 0;
@@ -257,69 +183,6 @@
     text-transform: uppercase;
     color: var(--text-dim);
     font-weight: 600;
-  }
-  .matched {
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 400;
-    color: var(--accent);
-  }
-  .seg {
-    display: inline-flex;
-    gap: 0.2rem;
-    padding: 0.2rem;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    align-self: flex-start;
-    max-width: 100%;
-  }
-  .seg.wrap {
-    flex-wrap: wrap;
-    border-radius: 14px;
-  }
-  .seg button {
-    background: transparent;
-    color: var(--text-dim);
-    border: none;
-    border-radius: 999px;
-    padding: 0.26rem 0.7rem;
-    font-size: 0.88rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .seg button b {
-    font-family: var(--mono);
-    font-size: 0.9em;
-    opacity: 0.75;
-    margin-left: 0.25rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .seg button.active {
-    background: var(--accent-grad);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  .seg button.active b {
-    opacity: 0.85;
-  }
-  .seg button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  .rows {
-    margin: 0;
-    font-size: 0.92rem;
-    color: var(--text-dim);
-    font-family: var(--mono);
-  }
-  .rows b {
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-  }
-  .why {
-    color: var(--text-dim);
-    opacity: 0.8;
   }
   .counters {
     display: grid;

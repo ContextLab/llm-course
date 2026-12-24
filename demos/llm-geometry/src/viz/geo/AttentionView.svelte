@@ -11,7 +11,7 @@
   let { trace }: Props = $props();
 
   let layer = $state(0);
-  const tokenLabels = $derived(trace ? trace.tokens.map((t, i) => `${i}: "${t.text}"`) : undefined);
+  const tokenLabels = $derived(trace ? trace.tokens.map((t) => t.text) : undefined);
   const att = $derived(trace?.layers[layer]?.attention ?? null);
   const topk = $derived(trace?.logits_topk ?? null);
   const maxProb = $derived(topk ? Math.max(...topk.probs, 1e-9) : 1);
@@ -40,7 +40,7 @@
           upper right is empty because a token cannot look ahead.
         </p>
         <div class="att-scroll">
-          <MatrixHeatmap values={att} rowLabels={tokenLabels} colLabels={tokenLabels} maxCanvasPx={420} scale="weight" />
+          <MatrixHeatmap values={att} rowLabels={tokenLabels} colLabels={tokenLabels} maxCanvasPx={380} scale="weight" printLabels />
         </div>
       </div>
       <div class="preds">

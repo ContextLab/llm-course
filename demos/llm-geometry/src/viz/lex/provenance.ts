@@ -105,7 +105,7 @@ export function baseLabelOf(p: Provenance): string {
     case "trained":
       return "trained";
     case "untrained":
-      return "random init";
+      return "untrained";
     case "unrecorded":
       return "the loaded file";
     case "edited-trained":
@@ -126,7 +126,7 @@ export function activeWeightsNoun(p: Provenance): string {
     case "trained":
       return "the model you trained";
     case "untrained":
-      return "the random-init model";
+      return "the untrained model";
     case "unrecorded":
       return "the model loaded from a file, which does not record whether it was trained";
     case "edited-trained":

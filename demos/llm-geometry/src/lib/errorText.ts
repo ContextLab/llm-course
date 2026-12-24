@@ -18,6 +18,8 @@ const PLAIN: [RegExp, string][] = [
   [/different architectures/, "This model file was made for a model of a different size, so it cannot be loaded here."],
   [/prompt is empty after tokenization/, "Type at least one word."],
   [/too short after tokenization/, "That text is too short. Add a few more sentences."],
+  [/weights are not finite|non-finite logits|cannot train from these weights|logits are -inf/, "Some weights have become too large to compute with. Go back to the values before your last edit, then try again."],
+  [/training worker failed|worker failed to start/, "Training could not start. Reload the page and try again."],
   [/diverged|non-finite loss/, "Training became unstable and was stopped. Nothing was saved. Try fewer steps."],
   [/worker failed/, "Training stopped unexpectedly. Try again, or reload the page."],
 ];

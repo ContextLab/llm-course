@@ -32,6 +32,7 @@
     weightNames,
     type WeightSet,
   } from "../../lib/lexEngine";
+  import { errorText } from "../../lib/errorText";
   import Explain from "../../lib/Explain.svelte";
   import MatrixHeatmap from "../../lib/MatrixHeatmap.svelte";
 
@@ -55,14 +56,37 @@
   const DISPLAY_MAX = 48;
 
   type Preset = "trained" | "zero" | "identity" | "randomize" | "halve" | "double";
-  const PRESETS: { id: Preset; label: string; title: string }[] = [
-    { id: "trained", label: "trained", title: "Restore this one matrix to the model you trained." },
-    { id: "zero", label: "zero", title: "Set every element to 0 — the matrix stops contributing." },
-    { id: "identity", label: "identity", title: "The identity matrix. Square matrices only." },
-    { id: "randomize", label: "randomize", title: "Re-draw from this tensor's own initializer at the seed below." },
-    { id: "halve", label: "×0.5", title: "Halve every element." },
-    { id: "double", label: "×2", title: "Double every element." },
+  const PRESETS: { id: Preset; label: string }[] = [
+    { id: "halve", label: "multiply by 0.5" },
+    { id: "double", label: "multiply by 2" },
+    { id: "zero", label: "all zeros" },
+    { id: "identity", label: "identity (copies its input)" },
+    { id: "randomize", label: "new random values" },
+    { id: "trained", label: "undo my edits" },
   ];
+  const PART_NAMES: Record<string, string> = {
+    ln1_g: "norm before attention, scale",
+    ln1_b: "norm before attention, shift",
+    qkv_w: "query, key and value matrix",
+    qkv_b: "query, key and value shift",
+    proj_w: "attention output matrix",
+    proj_b: "attention output shift",
+    ln2_g: "norm before feed-forward, scale",
+    ln2_b: "norm before feed-forward, shift",
+    fc1_w: "feed-forward matrix 1",
+    fc1_b: "feed-forward shift 1",
+    fc2_w: "feed-forward matrix 2",
+    fc2_b: "feed-forward shift 2",
+  };
+  function plainName(n: string): string {
+    if (n === "embed") return "token embeddings";
+    if (n === "pos") return "position embeddings";
+    if (n === "head_w") return "output matrix";
+    if (n === "lnf_g") return "last norm, scale";
+    if (n === "lnf_b") return "last norm, shift";
+    const m = /^layers\.(\d+)\.(.+)$/.exec(n);
+    return m ? `layer ${m[1]}: ${PART_NAMES[m[2]] ?? m[2]}` : n;
+  }
 
   let name = $state("embed");
   let preset = $state<Preset>("halve");
@@ -91,9 +115,8 @@
     if (!/^\d+$/.test(text) || Number(text) > MAX_SEED) {
       return {
         error:
-          `A seed is a whole number from 0 to ${MAX_SEED}. ${JSON.stringify(raw)} is not ` +
-          "one, so nothing was re-drawn — `randomize` is reproducible only by its seed, " +
-          "and a seed that is not the one you typed would make the note below wrong.",
+          `A seed is a whole number from 0 to ${MAX_SEED}. ${JSON.stringify(raw)} is not one, ` +
+          "so nothing was changed.",
       };
     }
     return { seed: Number(text) };
@@ -151,8 +174,6 @@
    * `title` attributes on `<option>` elements, which most assistive technology does not
    * expose at all and no keyboard user can reach — so the one place that said what
    * `randomize` re-draws from was invisible to some of the people reading it.
-   */
-  const presetNote = $derived(PRESETS.find((p) => p.id === preset)?.title ?? "");
   $effect(() => {
     if (!presetAvailable(preset)) preset = "halve";
   });
@@ -178,12 +199,12 @@
     let note = "";
     if (preset === "trained") {
       out.set(base.weights[name]);
-      note = `${name} back to its ${baseLabel} values`;
+      note = `undid the edits of ${plainName(name)}`;
     } else if (preset === "zero") {
-      note = `${name} zeroed`;
+      note = `set ${plainName(name)} to zeros`;
     } else if (preset === "identity") {
       for (let i = 0; i < rows; i++) out[i * cols + i] = 1;
-      note = `${name} set to the identity`;
+      note = `set ${plainName(name)} to the identity`;
     } else if (preset === "randomize") {
       const parsed = parseSeed(seedText);
       if (!("seed" in parsed)) {
@@ -193,12 +214,12 @@
       // The tensor's OWN initializer — N(0, 0.02²) for every matrix except the packed
       // QKV projection, which keeps PyTorch's xavier-uniform default.
       out.set(initWeights(cfg, parsed.seed)[name]);
-      note = `${name} re-drawn from its initializer at seed ${parsed.seed}`;
+      note = `new random values for ${plainName(name)}, at seed ${parsed.seed}`;
     } else {
       const k = preset === "halve" ? 0.5 : 2;
       const src = active[name];
       for (let i = 0; i < size; i++) out[i] = src[i] * k;
-      note = `${name} scaled by ${k}`;
+      note = `multiplied ${plainName(name)} by ${k}`;
     }
     next[name] = out;
     commit(next, note);
@@ -209,14 +230,14 @@
     if (!cfg || !active) return;
     if (!cellsEditable) return;
     if (!Number.isFinite(value)) {
-      error = "That cell needs a finite number — try something like 0.5.";
+      error = "A weight has to be a number, such as 0.5.";
       return;
     }
     const next = cloneWeights(active);
     const arr = Float32Array.from(active[name]);
     arr[row * cols + col] = value;
     next[name] = arr;
-    commit(next, `${name}[${row}, ${col}] = ${value}`);
+    commit(next, `set row ${row}, column ${col} of ${plainName(name)} to ${value}`);
   }
 
   function restore(): void {
@@ -227,141 +248,73 @@
 
 <div class="panel-body" data-testid="lex-weight-panel">
   <div class="head">
-    <h3>Weight lab</h3>
+    <h3>8. Change its weights by hand</h3>
     {#if edited}
-      <span class="badge edited" title={`weights_token ${edited.token}`} data-testid="lex-weight-badge">
-        edited weights active
-      </span>
-      <button class="ghost" data-testid="lex-weight-restore" onclick={restore}>
-        back to {baseLabel}
-      </button>
+      <span class="badge edited" data-testid="lex-weight-badge">edited</span>
+      <button class="ghost" data-testid="lex-weight-restore" onclick={restore}>Undo all edits</button>
     {:else}
-      <span class="badge base" data-testid="lex-weight-badge">{baseLabel} weights</span>
+      <span class="badge base" data-testid="lex-weight-badge">{baseLabel}, not edited</span>
     {/if}
   </div>
-
   {#if !cfg || !active}
-    <p class="hint">The model appears once a budget resolves — pick one above.</p>
+    <p class="hint">There is no model yet, because the text has not loaded.</p>
   {:else}
     <p class="panel-note">
-      Pick a tensor and apply a preset, or click a cell to type a value. Editing does
-      <b>not</b> overwrite the model you trained: each edit mints a new
-      content-hash-addressed weight set, and <code>trained</code> — or the button above —
-      restores it. The spectrum, the token cloud and the sampler all re-run against
-      whatever is active, so an edit is never a preview.
+      What happens to the text if one part of the model stops working? Pick a part, change it, and
+      then let the model write again in section 4. The model before the edit is kept.
     </p>
-
     <div class="picker">
       <label class="field">
-        <span>tensor</span>
+        <span>Part of the model</span>
         <select bind:value={name} data-testid="lex-weight-matrix">
           {#each names as n (n)}
-            <option value={n}>{n} · {(shapes[n] ?? []).join("×")}</option>
+            <option value={n}>{plainName(n)}</option>
           {/each}
         </select>
       </label>
       <label class="field">
-        <span>preset</span>
+        <span>Change</span>
         <select bind:value={preset} data-testid="lex-weight-preset">
           {#each PRESETS as p (p.id)}
-            <option value={p.id} disabled={!presetAvailable(p.id)} title={p.title}>
-              {p.label}{presetAvailable(p.id) ? "" : " (square only)"}
-            </option>
+            <option value={p.id} disabled={!presetAvailable(p.id)}>{p.label}{presetAvailable(p.id) ? "" : " (square matrices only)"}</option>
           {/each}
         </select>
       </label>
       {#if preset === "randomize"}
         <label class="field">
-          <span>seed</span>
-          <input
-            type="number"
-            min="0"
-            max={MAX_SEED}
-            step="1"
-            value={seedText}
-            oninput={(e) => (seedText = e.currentTarget.value)}
-            data-testid="lex-weight-seed"
-          />
+          <span>Random seed</span>
+          <input type="number" min="0" max={MAX_SEED} step="1" value={seedText} oninput={(e) => (seedText = e.currentTarget.value)} data-testid="lex-weight-seed" />
         </label>
       {/if}
       <button data-testid="lex-weight-apply" onclick={applyPreset}>Apply</button>
     </div>
-
-    <p class="hint small" data-testid="lex-weight-preset-note">
-      <b>{preset}</b> — {presetNote}
-    </p>
-
     {#if error}
-      <div class="err" data-testid="lex-weight-error">{error}</div>
+      <div class="err" data-testid="lex-weight-error" role="alert">{error}</div>
     {/if}
-
-    <div class="matrix-meta">
-      <span class="mono">{name} · {shape.join("×")}</span>
-      {#if edited}
-        <span class="badge tok mono" title="content hash of the whole active weight set">
-          {edited.token.slice(0, 12)}…
-        </span>
-      {/if}
-      {#if cellsEditable}
-        <span class="hint">click a cell to edit its value</span>
-      {:else}
-        <span class="hint" data-testid="lex-weight-readonly">
-          cells are read-only — one row per token, {rows.toLocaleString()} of them — so change
-          this matrix with a preset
-        </span>
-      {/if}
-    </div>
-
-    {#if truncated}
-      <p class="hint small" data-testid="lex-weight-truncated">
-        showing the first {shownRows}×{shownCols} of {rows}×{cols}; a preset acts on the
-        whole tensor
-      </p>
-    {/if}
-
-    <div class="plot">
-      <MatrixHeatmap
-        values={grid}
-        {rowLabels}
-        {colLabels}
-        editable={cellsEditable}
-        {onCellEdit}
-        maxCanvasPx={520}
-      />
-    </div>
-
     {#if edited}
-      <p class="active-edit" data-testid="lex-weight-note">active edit: {edited.note}</p>
+      <p class="active-edit" data-testid="lex-weight-note" role="status"><b>Last edit:</b> {edited.note}</p>
     {/if}
+    <p class="hint">
+      <b>{plainName(name)}</b>, {shape.length === 2 ? `${rows.toLocaleString()} rows and ${cols} columns` : `${cols} numbers`}.
+      Orange is positive and blue is negative.
+      {#if cellsEditable}
+        Click a cell to type a new value.
+      {:else}
+        <span data-testid="lex-weight-readonly">Each row is a token.</span>
+      {/if}
+      {#if truncated}
+        <span data-testid="lex-weight-truncated">Only the first {shownRows} rows and {shownCols} columns are drawn, but a change applies to all of it.</span>
+      {/if}
+    </p>
+    <div class="plot">
+      <MatrixHeatmap values={grid} {rowLabels} {colLabels} editable={cellsEditable} {onCellEdit} maxCanvasPx={520} />
+    </div>
   {/if}
-
-  <Explain
-    title="What an edit actually does"
-    hint="a new weight set, addressed by its own hash — never an overwrite"
-    testid="lex-explain-weights"
-  >
-    <p>
-      Applying an edit clones the active weight set, replaces one tensor, and hashes the
-      result: sha256 over every tensor's name, its shape and its float32 bytes, in a fixed
-      order, truncated to 32 hex characters. That hash <i>is</i> the identity of the weight
-      set — the same construction the Geometry Lab uses, and the same one a saved model
-      file declares. Two routes to the same numbers are the same model, and this panel
-      says so: an edit whose hash equals the {baseLabel} model's is reported as the
-      {baseLabel} model, not as an edit.
-    </p>
-    <p>
-      <code>randomize</code> re-draws the selected tensor from the initializer it was born
-      with — <code>N(0, 0.02²)</code> for every matrix except the packed QKV projection,
-      which keeps PyTorch's xavier-uniform default. It is not noise added on top; it is
-      that tensor, re-initialized, with the rest of the model left alone.
-    </p>
-    <p>
-      The interesting edits are the ones that separate the two halves of the geometry.
-      Zeroing an attention output projection leaves the embedding's spectrum untouched
-      while the text collapses; halving the embedding rescales every singular value by the
-      same factor and so leaves <b>effective rank unchanged</b> — a useful reminder that
-      effective rank is an entropy of the normalized spectrum, not a size.
-    </p>
+  <Explain title="Two edits to compare" hint="one breaks the text, one leaves the effective rank alone" testid="lex-explain-weights">
+    <ul>
+      <li>Train the model and let it write. Then set an attention output matrix to zeros and let it write again. Without that attention, each token knows less about the ones before it.</li>
+      <li>Multiply the token embeddings by 0.5. Every bar of the chart in section 5 shrinks by the same factor, so their relative heights and the effective rank stay the same.</li>
+    </ul>
   </Explain>
 </div>
 
@@ -388,16 +341,6 @@
     line-height: 1.55;
     color: var(--text-dim);
   }
-  .panel-note b {
-    color: var(--text);
-  }
-  .panel-note code,
-  .matrix-meta .mono {
-    font-family: var(--mono);
-  }
-  .panel-note code {
-    color: var(--accent);
-  }
   .badge {
     font-size: 0.82rem;
     padding: 0.12rem 0.5rem;
@@ -412,10 +355,6 @@
   .badge.base {
     color: var(--good);
     background: color-mix(in srgb, var(--good) 10%, transparent);
-  }
-  .badge.tok {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
   }
   .ghost {
     background: var(--bg-elev-2);
@@ -459,24 +398,11 @@
     padding: 0.4rem 0.9rem;
     font-size: 0.92rem;
   }
-  .matrix-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-  }
-  .mono {
-    font-size: 0.88rem;
-    color: var(--text);
-  }
   .hint {
     margin: 0;
     font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.45;
-  }
-  .hint.small {
-    font-size: 0.82rem;
   }
   /* Wide tensors scroll inside their own box — the page never scrolls sideways. */
   .plot {

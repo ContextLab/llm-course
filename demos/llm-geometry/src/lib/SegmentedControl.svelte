@@ -82,6 +82,7 @@
       type="button"
       role="radio"
       aria-checked={o.value === value}
+      data-value={o.value}
       class:active={o.value === value}
       disabled={o.disabled}
       title={o.title}

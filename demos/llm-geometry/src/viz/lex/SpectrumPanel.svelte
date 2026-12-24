@@ -32,10 +32,10 @@
     /** What these weights are: untrained, trained, or either of those hand-edited. */
     provenance: Provenance;
     dModel: number;
-    budgetSize: number;
+    budgetSize?: number;
     vocabRows: number;
   }
-  let { embedding, readout, baseline, tied, provenance, dModel, budgetSize, vocabRows }: Props =
+  let { embedding, readout, baseline, tied, provenance, dModel, vocabRows }: Props =
     $props();
 
   const W = 320;
@@ -74,17 +74,13 @@
 </script>
 
 <div class="panel-body" data-testid="lex-spectrum">
-  <div class="head">
-    <h3>Embedding spectrum</h3>
-    <span class="hint">
-      {tied ? "one matrix — the readout is tied to it" : "two matrices — embedding and readout are separate"}
-    </span>
-  </div>
-
-  <!-- Declared at the top level, and taking the baseline as an ARGUMENT: a snippet body is
-       a closure, so a `baseline !== null` narrowing from an enclosing block would not
-       survive into it. Passing it explicitly keeps the null check where it belongs — at
-       the single render site, which is inside the guard. -->
+  <h3>5. How many directions do the embeddings use?</h3>
+  <p class="panel-note">
+    Each token is a vector of {dModel} numbers. Do the tokens spread out over all {dModel}
+    directions, or do they mostly differ along a few? The bars sort the directions by how much the
+    tokens spread along each one. The outline is a model with random weights.
+    <b>What to notice:</b> after training, how far do the bars move away from the outline?
+  </p>
   {#snippet chart(s: SpectrumView, base: SpectrumView, label: string, testid: string)}
     {@const n = barCount(s)}
     {@const vals = normalized(s, n)}
@@ -97,7 +93,7 @@
           viewBox={`0 0 ${W} ${H}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`${label}: ${n} leading singular values, effective rank ${fmt2(s.effectiveRank)} against a ceiling of ${s.ceiling} and a random-init baseline of ${fmt2(base.effectiveRank)}`}
+          aria-label={`${label}: spread along the ${n} largest directions. Effective rank ${fmt2(s.effectiveRank)}, compared with ${fmt2(base.effectiveRank)} for random weights and at most ${s.ceiling}`}
         >
           {#each vals as v, i (i)}
             <rect
@@ -108,189 +104,113 @@
               height={(v * H).toFixed(2)}
             />
           {/each}
-          <!-- The random-init model at the same shape (FR-622), never optional. -->
           <path class="baseline-path" d={baselinePath(base, n)} />
-          <!-- min(|V|-1, d): the largest rank centring leaves attainable. -->
-          <line
-            class="ceiling"
-            x1={((s.ceiling / n) * W).toFixed(2)}
-            x2={((s.ceiling / n) * W).toFixed(2)}
-            y1="0"
-            y2={H}
-            stroke-dasharray="5 4"
-          />
-          <line
-            class="effrank"
-            x1={((s.effectiveRank / n) * W).toFixed(2)}
-            x2={((s.effectiveRank / n) * W).toFixed(2)}
-            y1="0"
-            y2={H}
-          />
-          <line
-            class="effrank base"
-            x1={((base.effectiveRank / n) * W).toFixed(2)}
-            x2={((base.effectiveRank / n) * W).toFixed(2)}
-            y1="0"
-            y2={H}
-            stroke-dasharray="2 3"
-          />
+          <line class="ceiling" x1={((s.ceiling / n) * W).toFixed(2)} x2={((s.ceiling / n) * W).toFixed(2)} y1="0" y2={H} stroke-dasharray="5 4" />
+          <line class="effrank" x1={((s.effectiveRank / n) * W).toFixed(2)} x2={((s.effectiveRank / n) * W).toFixed(2)} y1="0" y2={H} />
+          <line class="effrank base" x1={((base.effectiveRank / n) * W).toFixed(2)} x2={((base.effectiveRank / n) * W).toFixed(2)} y1="0" y2={H} stroke-dasharray="2 3" />
         </svg>
       </div>
       <p class="axis">
-        singular values 1…{n}, each as a fraction of that matrix's own σ₁
-        {#if n < s.singularValues.length}<span class="why"> · {s.singularValues.length - n} smaller values not drawn</span>{/if}
+        Directions 1 to {n}, largest first. Heights are relative to the first
+        one.{#if n < s.singularValues.length}&nbsp;The {s.singularValues.length - n} smallest are not drawn.{/if}
       </p>
       <div class="stats">
         <div class="stat wide">
-          <span class="k">effective rank</span>
+          <span class="k">Effective rank</span>
           <span class="v" data-testid={`${testid}-effrank`}>{fmt2(s.effectiveRank)}</span>
           <span class="d">
-            against a ceiling of <b>{s.ceiling}</b> = min(|V|−1, d) = min({vocabRows - 1}, {dModel}),
-            and <b>{fmt2(base.effectiveRank)}</b> for an untrained model at this exact shape
-            {#if provenance === "unrecorded"}
-              — and what you are looking at came from a file that does not record whether
-              it was ever trained, so the distance between these two numbers is a real
-              measurement of an unknown history
-            {:else if provenance === "edited-unrecorded"}
-              — and what you are looking at is a loaded model of unrecorded history with
-              your edits applied, so part of the distance is the edit and the rest is
-              whatever the file's weights already were
-            {:else if provenance === "untrained"}
-              — which is what you are looking at: nothing has been trained yet, so these
-              two are the same model
-            {:else if provenance === "edited-untrained"}
-              — which is what your edits started from: nothing has been trained, so the
-              whole distance between these two numbers is the edit, not learning
-            {:else if provenance === "edited-trained"}
-              — and what you are looking at is the trained model with your edits applied,
-              so the distance is training and editing together
-            {/if}
+            About how many directions the tokens really use. Random weights of the same size score
+            <b>{fmt2(base.effectiveRank)}</b>, and the most possible is <b>{s.ceiling}</b>.
           </span>
         </div>
         <div class="stat">
-          <span class="k">stable rank</span>
-          <span class="v">{fmt2(s.stableRank)}</span>
-          <span class="d">Σλⱼ / λ₁</span>
-        </div>
-        <div class="stat">
-          <span class="k">participation</span>
-          <span class="v">{fmt2(s.participationRatio)}</span>
-          <span class="d">1 / Σpᵢ²</span>
-        </div>
-        <div class="stat">
-          <span class="k">var in top 2</span>
+          <span class="k">Spread in the top 2 directions</span>
           <span class="v">{(s.fracVarTop2 * 100).toFixed(1)}%</span>
           <span class="d">top 10: {(s.fracVarTop10 * 100).toFixed(1)}%</span>
         </div>
         <div class="stat">
-          <span class="k">dims for 90%</span>
+          <span class="k">Directions for 90% of the spread</span>
           <span class="v">{s.nDimsFor90pct}</span>
-          <span class="d">of the total variance</span>
+        </div>
+        <div class="stat">
+          <span class="k">Stable rank</span>
+          <span class="v">{fmt2(s.stableRank)}</span>
+        </div>
+        <div class="stat">
+          <span class="k">Participation ratio</span>
+          <span class="v">{fmt2(s.participationRatio)}</span>
         </div>
       </div>
-      <!-- A matrix with no leading singular value has no spectrum to describe, and every
-           statistic above is then a division by nothing. Reachable in one click — zero the
-           embedding in the Weight Lab — so it is named rather than drawn as a flat chart
-           with plausible-looking numbers beside it. -->
       {#if !(s.singularValues[0] > 0) || !Number.isFinite(s.effectiveRank)}
         <p class="degenerate" data-testid={`${testid}-degenerate`}>
-          <b>This matrix is degenerate</b> — σ₁ = {fmt2(s.singularValues[0] ?? 0)}. There is
-          no variance for the statistics above to distribute, so they describe an absence,
-          and the bars are drawn against a leading value that is not positive. That is a
-          real property of these weights, not a rendering artefact.
+          <b>All tokens are at the same point</b>, so there is no spread to measure.
         </p>
       {/if}
     </div>
   {/snippet}
-
   {#if !complete}
-    <p class="waiting" data-testid="lex-spectrum-waiting">
-      building the model at this shape…
-    </p>
+    <p class="waiting" data-testid="lex-spectrum-waiting">Building the model…</p>
   {:else if embedding && baseline}
     <div class="legend" data-testid="lex-spectrum-legend">
       <span class="key"><i class="sw bar"></i>this model</span>
-      <span class="key"><i class="sw base"></i>random init, same shape</span>
-      <span class="key"><i class="sw ceil"></i>min(|V|−1, d) ceiling</span>
+      <span class="key"><i class="sw base"></i>random weights</span>
       <span class="key"><i class="sw eff"></i>effective rank</span>
+      <span class="key"><i class="sw ceil"></i>most possible</span>
     </div>
-
     {#if tied}
-      {@render chart(embedding, baseline, "embedding (tied — this IS the readout)", "lex-spectrum-embedding")}
+      {@render chart(embedding, baseline, "Embeddings (also used to predict)", "lex-spectrum-embedding")}
     {:else}
-      {@render chart(embedding, baseline, "embedding", "lex-spectrum-embedding")}
+      {@render chart(embedding, baseline, "Embeddings", "lex-spectrum-embedding")}
       {#if readout}
-        {@render chart(readout, baseline, "readout (untied — a second matrix)", "lex-spectrum-readout")}
+        {@render chart(readout, baseline, "Output matrix", "lex-spectrum-readout")}
       {/if}
     {/if}
-
     {#if provenance === "unrecorded" || provenance === "edited-unrecorded"}
       <p class="untrained" data-testid="lex-spectrum-unrecorded">
-        These weights came from a file that does not record whether they were ever
-        trained{provenance === "edited-unrecorded"
-          ? ", and they have since been hand-edited"
-          : ""}. The bars are their real spectrum and the outline is a random
-        initialization at the same shape, so the distance between them is measured rather
-        than assumed — but a gap here is not evidence of training, and no gap is not
-        evidence of its absence.
+        These weights came from a file that does not record whether they were
+        trained{provenance === "edited-unrecorded" ? ", and they were hand-edited since" : ""}. So a
+        difference from random weights may or may not be the result of training.
       </p>
     {:else if provenance === "untrained"}
       <p class="untrained" data-testid="lex-spectrum-untrained">
-        This model has not been trained. The bars, the baseline and both rank markers
-        coincide because they are the same random initialization — train it and watch them
-        separate, or fail to.
+        This model has not been trained, so the bars match the outline. Train it and look again.
       </p>
     {:else if provenance === "edited-untrained"}
       <p class="untrained" data-testid="lex-spectrum-edited-untrained">
-        This model has not been trained, <b>and its weights have been hand-edited</b>. The
-        bars are that random initialization with your edit applied; the outline is the same
-        initialization untouched. They no longer coincide — and the whole difference is the
-        edit, because nothing here has learned anything yet.
+        This model has not been trained, but its weights were hand-edited. Any difference from the
+        outline comes from your edit.
       </p>
     {:else if provenance === "edited-trained"}
       <p class="untrained" data-testid="lex-spectrum-edited">
-        <b>These weights have been hand-edited</b>, so the bars are not the spectrum of the
-        model you trained — the Weight Lab's restore button brings that one back. The
-        outline is still an untrained model at this shape.
+        These weights were hand-edited, so this is no longer the model as it was trained.
       </p>
     {/if}
   {/if}
-
-  <Explain
-    title="Why a ceiling and a baseline are not optional"
-    hint="rank rises with |V| even when nothing is learned"
-    testid="lex-explain-spectrum"
-  >
+  <Explain title="What effective rank means" hint="and why it needs a comparison" testid="lex-explain-spectrum">
     <p>
-      The matrix is column-mean-centred before anything else, <code>Ac = A − mean(A, axis=0)</code>,
-      and its spectrum comes from the symmetric eigendecomposition of the <code>d×d</code>
-      Gram matrix <code>G = Acᵀ Ac</code>: the eigenvalues <b>are</b> <code>σᵢ²</code>, so
-      no SVD runs. That is why this recomputes in milliseconds as you move a control — and
-      it sidesteps the crash in the source project, whose <code>svdvals</code> call has no
-      kernel on the accelerator it selects.
+      The page subtracts the average embedding from every token and finds the directions along which
+      the tokens differ most. This is a principal component analysis (PCA). A bar's height is a
+      <b>singular value</b>: how much the tokens spread along that direction.
     </p>
     <p>
-      Centring subtracts one degree of freedom, so the attainable rank is
-      <code>min(|V|−1, d)</code>, currently <b>min({vocabRows - 1}, {dModel})</b> — the
-      {budgetSize} budget words plus their reserved rows, against
-      <code>d_model = {dModel}</code>. Approaching that bound is not evidence of learning. A random
-      Gaussian matrix at the same shape approaches it too, and the more rows it has, the
-      closer it gets — which is exactly the staircase somebody might mistake for a
-      vocabulary "using more of its space".
+      The <b>effective rank</b> sums up all the bars in one number. If p₁, p₂, … are the shares of
+      the total variance (each bar squared, divided by the sum of the squares), then
+    </p>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="eq" role="group" aria-label="effective rank" tabindex="0">
+      effective rank = exp(−Σ pᵢ ln pᵢ)
+    </div>
+    <p>
+      It is 1 if all the spread is along one direction, and equals the number of directions if the
+      spread is even. The <b>stable rank</b> (total variance divided by the largest) and the
+      <b>participation ratio</b> (1 / Σ pᵢ²) answer the same question with more weight on the
+      largest directions.
     </p>
     <p>
-      So the panel refuses to print effective rank alone. Read the <b>gap</b> between the
-      solid marker and the dotted one, not the absolute number: that gap is what training
-      did, at this budget, at this <code>d</code>.
-    </p>
-    <p>
-      The three rank summaries answer different questions.
-      <b>Effective rank</b> <code>exp(−Σ pᵢ ln pᵢ)</code> is the perplexity of the
-      eigenvalue distribution — how many directions carry variance, weighted by how much.
-      <b>Stable rank</b> <code>Σλⱼ / λ₁</code> is dominated by the leading direction and
-      falls sharply when one direction runs away. <b>Participation ratio</b>
-      <code>1 / Σpᵢ²</code> weights by squared share, so it is the harshest of the three on
-      long tails. When they disagree, the shape of the spectrum is the reason.
+      The number alone can mislead. A longer word list gives a higher effective rank even with random
+      weights, because more random points fill more directions. That is why the random model is always
+      shown. The most possible is the smaller of d and one less than the number of tokens,
+      here min({dModel}, {vocabRows - 1}).
     </p>
   </Explain>
 </div>
@@ -302,20 +222,9 @@
     gap: 0.55rem;
     min-width: 0;
   }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
   h3 {
     margin: 0;
     font-size: 0.95rem;
-  }
-  .hint {
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    line-height: 1.4;
   }
   .waiting {
     margin: 0;
@@ -408,9 +317,6 @@
     margin: 0;
     font-size: 0.82rem;
     color: var(--text-dim);
-  }
-  .why {
-    color: var(--warn-text);
   }
   .stats {
     display: grid;

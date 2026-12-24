@@ -74,6 +74,7 @@
     const [x, y, z] = [0, 1, 2].map((d) => data!.values.map((row) => row[d]));
     return [x, y, z];
   });
+  const cellMax = $derived(Math.max(1e-9, ...displayGrid.flat().map(Math.abs)));
   const dimLabels = ["x", "y", "z"];
   const tokenLabels = $derived(
     isEmbedding && data ? data.values.map((_, i) => `"${label(i)}" (token ${i})`) : undefined,
@@ -158,7 +159,7 @@
     {/if}
   </div>
   <p class="panel-note">
-    Pick a matrix. Click one of its nine numbers to type a new value, or fill the whole matrix at
+    Pick a matrix. Type a new value for one of its nine numbers, or fill the whole matrix at
     once. The sphere, the attention map and the predictions are recomputed right away. The original
     is kept.
   </p>
@@ -215,14 +216,26 @@
         <MatrixHeatmap values={displayGrid} rowLabels={dimLabels} colLabels={tokenLabels} maxCanvasPx={12040} />
       </div>
     {:else}
-      <MatrixHeatmap
-        values={displayGrid}
-        rowLabels={["row 0", "row 1", "row 2"]}
-        colLabels={["col 0", "col 1", "col 2"]}
-        editable
-        {onCellEdit}
-        maxCanvasPx={132}
-      />
+      <div class="cells" data-testid="geo-cells">
+        {#each displayGrid as row, r (r)}
+          {#each row as v, c (c)}
+            <input
+              type="number"
+              step="any"
+              aria-label={`${matrix}, row ${r}, column ${c}`}
+              style:--w={Math.min(1, Math.abs(v) / cellMax).toFixed(3)}
+              class:neg={v < 0}
+              value={Number(v.toFixed(3))}
+              onchange={(e) => {
+                const text = e.currentTarget.value.trim();
+                // An emptied box means "never mind", not 0.
+                if (text === "") e.currentTarget.value = String(Number(v.toFixed(3)));
+                else onCellEdit(r, c, Number(text));
+              }}
+            />
+          {/each}
+        {/each}
+      </div>
     {/if}
   {:else if loading}
     <p class="hint">Loading the matrix…</p>
@@ -306,6 +319,23 @@
     margin: 0;
     font-size: 0.88rem;
     color: var(--text-dim);
+  }
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 6rem));
+    gap: 4px;
+  }
+  .cells input {
+    width: 100%;
+    padding: 0.5rem 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    text-align: right;
+    color: var(--text);
+    background: color-mix(in srgb, var(--positive) calc(var(--w) * 35%), var(--bg-elev));
+  }
+  .cells input.neg {
+    background: color-mix(in srgb, var(--negative) calc(var(--w) * 35%), var(--bg-elev));
   }
   .ribbon {
     max-width: 100%;

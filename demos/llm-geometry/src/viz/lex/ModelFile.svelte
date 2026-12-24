@@ -31,7 +31,7 @@
     importLexBundle,
     type BudgetSource,
   } from "../../lib/lexEngine";
-  import Explain from "../../lib/Explain.svelte";
+  import { errorText } from "../../lib/errorText";
   import {
     isEdited,
     provenanceFromMetrics,
@@ -68,14 +68,13 @@
 
   /** What the file says about itself when the tab has no note of its own to carry. */
   const DEFAULT_NOTES: Record<Provenance, string> = {
-    trained: "trained in the Lexicon Lab",
+    trained: "trained on the Lexicon tab",
     untrained: "untrained random initialization",
     unrecorded: "loaded from a file that does not record whether it was ever trained",
-    "edited-trained": "trained in the Lexicon Lab, then hand-edited in the Weight Lab",
-    "edited-untrained": "untrained random initialization, hand-edited in the Weight Lab",
+    "edited-trained": "trained on the Lexicon tab, then hand-edited",
+    "edited-untrained": "untrained random initialization, hand-edited",
     "edited-unrecorded":
-      "loaded from a file that does not record whether it was ever trained, then " +
-      "hand-edited in the Weight Lab",
+      "loaded from a file that does not record whether it was ever trained, then hand-edited",
   };
 
   /** How the load line names what the file claimed about itself. */
@@ -95,6 +94,16 @@
   let claimed = $state("");
 
   const ready = $derived(model !== null && vocab !== null && vocab.rows === model.cfg.vocabRows);
+
+  /** The loader's refusals name hashes and fields; a reader needs to know what to do. */
+  function plainFileError(e: unknown): string {
+    const message = errorText(e);
+    if (/format|JSON object|missing/i.test(message)) return "This is not a complete model file saved from this tab, so it was not loaded.";
+    if (/hash|sha256|token|corrupt|match/i.test(message)) {
+      return "This model file is damaged or was changed after it was saved, so it was not loaded.";
+    }
+    return message;
+  }
 
   function save(): void {
     error = "";
@@ -134,9 +143,9 @@
       a.download = name;
       a.click();
       URL.revokeObjectURL(url);
-      ok = `saved ${name} · ${vocab.budgetSize} words + ${vocab.rows - vocab.budgetSize} specials`;
+      ok = `Saved ${name}.`;
     } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
+      error = plainFileError(e);
     }
   }
 
@@ -173,152 +182,56 @@
       // "verified" is earned. What the weights ARE is only ever the file's word: `metrics`
       // is outside all three digests, and nothing in this browser can check it.
       ok =
-        `loaded ${f.name} · ${nextVocab.budgetSize}-word ${loaded.budgetSource} budget ` +
-        `(${loaded.config.vocabRows} rows) · model ${loaded.modelToken.slice(0, 12)}… ` +
-        "weights + vocabulary verified";
+        `Loaded ${f.name}, with ${nextVocab.budgetSize} words. ` +
+        "The weights and the word list are verified: they are the ones that were saved.";
       claimed = claim.declared
-        ? `The file describes these weights as ${LOADED_AS[claim.provenance]}. That is the ` +
-          "file's own label, in its unhashed `metrics` block — the checksums prove the " +
-          "weights and word list are the ones it was written with, not what they are."
+        ? `The file says it holds ${LOADED_AS[claim.provenance]}. That is the file's own label ` +
+          "(in its `metrics` section), and the page cannot check it."
         : "The file does not record whether these weights were ever trained, so this page " +
-          "does not say either. Losses, spectra and samples below are real measurements " +
-          "of these weights; what produced them is unknown.";
+          "cannot say either.";
     } catch (e) {
-      error =
-        e instanceof SyntaxError
-          ? `${f.name} is not valid JSON, so there is nothing to verify.`
-          : e instanceof Error
-            ? e.message
-            : String(e);
+      error = e instanceof SyntaxError ? `${f.name} is not a model file saved from this tab.` : plainFileError(e);
     }
   }
 </script>
 
 <div class="panel-body" data-testid="lex-model-file">
-  <div class="head">
-    <h3>Save / load</h3>
-    <span class="hint">this model lives in this tab — save it to keep it</span>
-  </div>
-
+  <h3>Save or load a model</h3>
   <p class="panel-note">
-    A <code>{LEX_BUNDLE_SUFFIX}</code> file carries the weights <b>and</b> the whole
-    vocabulary, under three checksums: one over the two together, one over the weights
-    alone, one over the word list. All three are required when a file is read and a
-    mismatch is fatal — a file with genuine weights beside a substituted word list would
-    relabel every token on this page while looking perfectly healthy. It is the same file
-    the backend's <code>/api/lex/model</code> reads and writes, so a model saved here is
-    not trapped in this browser.
+    The model is lost when you reload or close the page. Save it to a file to keep it, or
+    load a file you saved before. The file holds the weights and the word list.
   </p>
-
   <div class="io-row">
-    <button data-testid="lex-save-model" disabled={!ready} onclick={save}>↓ Save model</button>
-    <button data-testid="lex-load-model" onclick={() => fileInput?.click()}>↑ Load model</button>
+    <button data-testid="lex-save-model" disabled={!ready} onclick={save}>Save model</button>
+    <button data-testid="lex-load-model" onclick={() => fileInput?.click()}>Load model</button>
     <input
       bind:this={fileInput}
       type="file"
       accept=".json,application/json"
       class="hidden-file"
+      tabindex="-1"
+      aria-label="Model file to load"
       data-testid="lex-load-model-input"
       onchange={(e) => void load(e)}
     />
   </div>
-
-  {#if provenance === "unrecorded"}
-    <p class="hint small" data-testid="lex-save-unrecorded">
-      These weights came from a file that does not record whether they were ever trained,
-      so a save right now writes <b>the same unanswered question</b> along with them: a
-      real model file, whose <code>metrics</code> block says the training history is
-      unknown rather than inventing one.
+  {#if provenance === "unrecorded" || provenance === "edited-unrecorded"}
+    <p class="hint" data-testid="lex-save-unrecorded">
+      The model in use came from a file that does not record whether it was trained. A saved copy
+      will say the same.
     </p>
-  {:else if provenance === "edited-unrecorded"}
-    <p class="hint small" data-testid="lex-save-unrecorded">
-      These weights came from a file that does not record whether they were ever trained,
-      and they have since been hand-edited. A save right now writes <b>the edited
-      weights</b>, and records both facts — unknown history, edited since.
-    </p>
-  {:else if provenance === "untrained"}
-    <p class="hint small" data-testid="lex-save-untrained">
-      Nothing has been trained yet, so a save right now writes the <b>random
-      initialization</b> — a real model file, of a model that has learned nothing.
-    </p>
-  {:else if provenance === "edited-untrained"}
-    <p class="hint small" data-testid="lex-save-untrained">
-      Nothing has been trained yet and the weights have been hand-edited, so a save right
-      now writes <b>the random initialization with your edit applied</b> — a real model
-      file, of a model that has learned nothing and is no longer its own initializer's
-      output either. The file says so in its <code>metrics</code> block.
+  {:else if provenance === "untrained" || provenance === "edited-untrained"}
+    <p class="hint" data-testid="lex-save-untrained">
+      Nothing has been trained yet, so you would save random weights.
     </p>
   {:else if provenance === "edited-trained"}
-    <p class="hint small" data-testid="lex-save-edited">
-      The weights have been hand-edited, so a save right now writes <b>the edited
-      weights</b>, not the ones training produced. Restore in the Weight Lab first if the
-      trained model is what you meant to keep.
+    <p class="hint" data-testid="lex-save-edited">
+      You would save the model with your hand-edited weights. To save the trained model, undo the edits first.
     </p>
   {/if}
-
-  {#if error}<div class="err" data-testid="lex-file-error">{error}</div>{/if}
-  {#if ok}<div class="ok" data-testid="lex-file-ok">{ok}</div>{/if}
+  {#if error}<div class="err" data-testid="lex-file-error" role="alert">{error}</div>{/if}
+  {#if ok}<div class="ok" data-testid="lex-file-ok" role="status">{ok}</div>{/if}
   {#if claimed}<div class="claim" data-testid="lex-file-claim">{claimed}</div>{/if}
-
-  <Explain
-    title="What is inside the file, and what is checked"
-    hint="three digests, all mandatory, all fatal on mismatch"
-    testid="lex-explain-file"
-  >
-    <p>
-      The bundle is JSON: a <code>config</code> block fixing the architecture, a
-      <code>vocab</code> block holding the word list and the four specials, every weight
-      tensor as base64 little-endian float32 with its declared shape, a free
-      <code>metrics</code> block, and three digests. The tensors are named the way the
-      <b>PyTorch</b> model names them (<code>blocks.N.*</code>), not the way the browser
-      engine does (<code>layers.N.*</code>) — the translation happens at the file
-      boundary, which is what makes one format serve both runtimes.
-    </p>
-    <ul>
-      <li>
-        <code>model_token</code> — sha256 over the canonical config, then the word list,
-        then every tensor's name, shape and float32 bytes; first 32 hex characters. This
-        is the backend's own hash, reproduced byte-for-byte, and it is the one that proves
-        the weights and the vocabulary belong <i>together</i>.
-      </li>
-      <li>
-        <code>weights_token</code> — the same construction over the weights alone. It is
-        the id the Weight Lab mints for an edited weight set, and it tells you two files
-        hold the same weights under different word lists.
-      </li>
-      <li>
-        <code>vocab_sha256</code> — sha256 of the canonical vocabulary block, so a file
-        with intact weights and an invented word list cannot load.
-      </li>
-    </ul>
-    <p>
-      No digest is optional and a missing one is not "nothing to check" — it is a refusal,
-      with its own message. The loader also checks the <b>join</b> structurally: the word
-      list plus the four specials must equal the model's embedding row count, and the
-      tensor names must be exactly those the <code>tied</code> flag implies — a tied file
-      carrying a readout, or an untied one missing it, is refused rather than quietly
-      reloaded as a different model.
-    </p>
-    <p>
-      Loading a file replaces the active model <i>and</i> its vocabulary together, and the
-      controls follow it, because a model's ids are only meaningful against the budget it
-      was trained on. Its <code>metrics</code> block travels with it too — that is where a
-      file records whether its weights were ever trained, and this page repeats what it
-      finds there rather than assuming.
-    </p>
-    <p>
-      <b>What the digests do not cover.</b> <code>metrics</code> is outside all three of
-      them, by design and in both stacks: the backend's <code>_model_token</code> hashes
-      the config, the word list and the weights, and nothing else, so that one file can be
-      re-labelled without becoming a different model. The consequence is that everything in
-      that block — the note, the losses, the training history — is a <i>claim by whoever
-      wrote the file</i>, and this tab attributes it as one after a load instead of
-      presenting it beside the word "verified". A forged <code>final_loss</code> of
-      <code>1e-05</code> will round-trip through this format intact; what cannot be forged
-      is the pairing of these weights with this vocabulary, which is the thing every label
-      on this page depends on.
-    </p>
-  </Explain>
 </div>
 
 <style>
@@ -327,12 +240,6 @@
     flex-direction: column;
     gap: 0.55rem;
     min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-    flex-wrap: wrap;
   }
   h3 {
     margin: 0;
@@ -344,24 +251,11 @@
     color: var(--text-dim);
     line-height: 1.45;
   }
-  .hint.small {
-    font-size: 0.88rem;
-  }
-  .hint b {
-    color: var(--text);
-  }
   .panel-note {
     margin: 0.1rem 0 0;
     font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
-  }
-  .panel-note b {
-    color: var(--text);
-  }
-  .panel-note code {
-    font-family: var(--mono);
-    color: var(--accent);
   }
   .io-row {
     display: flex;

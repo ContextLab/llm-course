@@ -73,7 +73,9 @@
     type VacancyMap,
     type VacancyParams,
   } from "../../lib/lexEngine/vacancy";
+  import { errorText } from "../../lib/errorText";
   import Explain from "../../lib/Explain.svelte";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
   import Progress from "../../lib/Progress.svelte";
   import { registerWork, releaseWork, view } from "../../lib/stores";
 
@@ -102,15 +104,15 @@
   function parseSeed(raw: string): { seed: number } | { error: string } {
     const text = raw.trim();
     if (text === "") {
-      return { error: `the seed box is empty — still using seed ${params.seed}` };
+      return { error: `The seed is empty, so seed ${params.seed} is still in use.` };
     }
     // Digits only, deliberately: `Number()` accepts "1e3", " 12 ", "0x10" and "3.0" and
     // turns each into an integer that is not what the reader typed.
     if (!/^\d+$/.test(text)) {
       return {
         error:
-          `a seed is a whole number from 0 to ${MAX_SEED.toLocaleString("en-US")} — ` +
-          `${JSON.stringify(raw)} is not one, so seed ${params.seed} is still in use`,
+          `A seed is a whole number from 0 to ${MAX_SEED.toLocaleString("en-US")}. ` +
+          `${JSON.stringify(raw)} is not one, so seed ${params.seed} is still in use.`,
       };
     }
     // Compared as an integer, not as a double: `Number("9007199254740993") <= MAX_SEED` is
@@ -118,10 +120,8 @@
     if (BigInt(text) > BigInt(MAX_SEED)) {
       return {
         error:
-          `${Number(text).toLocaleString("en-US")} is above the largest seed this build can ` +
-          `use exactly (${MAX_SEED.toLocaleString("en-US")}). Above it, the browser stores ` +
-          `the nearest representable number instead and would hash a seed you did not ` +
-          `choose — so seed ${params.seed} is still in use.`,
+          `The largest seed is ${MAX_SEED.toLocaleString("en-US")}, so ` +
+          `seed ${params.seed} is still in use.`,
       };
     }
     return { seed: Number(text) };
@@ -147,15 +147,15 @@
   function parseRevealAfter(raw: string): { value: number } | { error: string } {
     const text = raw.trim();
     if (text === "") {
-      return { error: `the reveal box is empty — still revealing the first ${revealAfter}` };
+      return { error: `The number is empty, so the first ${revealAfter} are still shown.` };
     }
     // Digits only, for the reason `parseSeed` gives: `Number()` reads "1e3", " 12 ",
     // "0x10", "+2" and "3.0" and turns each into a number that is not what was typed.
     if (!/^\d+$/.test(text) || Number(text) < 1 || Number(text) > MAX_REVEAL) {
       return {
         error:
-          `reveal first takes a whole number from 1 to ${MAX_REVEAL} — ${JSON.stringify(raw)} ` +
-          `is not one, so the first ${revealAfter} are still being revealed`,
+          `This takes a whole number from 1 to ${MAX_REVEAL}. ${JSON.stringify(raw)} ` +
+          `is not one, so the first ${revealAfter} are still shown.`,
       };
     }
     return { value: Number(text) };
@@ -216,60 +216,15 @@
   }: Props = $props();
 
   const CONDITIONS = [
-    {
-      id: "consistent",
-      label: "consistent",
-      title:
-        "One nonce per source type, corpus-wide. The mapped condition — the invariance theorem holds here.",
-    },
-    {
-      id: "inconsistent",
-      label: "inconsistent",
-      title:
-        "A fresh nonce for every OCCURRENCE. Same vacancy rate, no learnable identity — the source's control.",
-    },
-    {
-      id: "reveal",
-      label: "partial reveal",
-      title:
-        "The first N occurrences of a vacated stem keep their English form, so the type is split in two.",
-    },
+    { id: "consistent", label: "The same each time", hint: "A word is always replaced by the same new word." },
+    { id: "inconsistent", label: "Different each time", hint: "A word gets a new made-up replacement every time it appears." },
+    { id: "reveal", label: "Real at first", hint: "The first few times a word appears it stays as it is. After that it is replaced." },
   ];
   const MINTS = [
-    {
-      id: "nonce",
-      label: "nonce",
-      title:
-        "Replace the stem with a phonotactically legal invented form. Its images are outside the domain, so the map is injective at every p.",
-    },
-    {
-      id: "swap",
-      label: "swap",
-      title:
-        "Map the whole word onto another domain type of the same suffix class, by frequency rank (contract §8.3) — the control that separates wrong content from unknown form. Its images ARE domain words, so it is injective only at p = 0 or p = 1 (§5.2a).",
-    },
+    { id: "nonce", label: "Made-up words", hint: "Such as frobe or dax. Endings like -s and -ing stay." },
+    { id: "swap", label: "Real words, swapped", hint: "Each word becomes another word of the text, with a similar ending and frequency." },
   ];
 
-  /** See BudgetPanel: arrows must move an ARIA radiogroup's selection and focus together. */
-  function segKey(e: KeyboardEvent, apply: (value: string) => void): void {
-    const dir =
-      e.key === "ArrowRight" || e.key === "ArrowDown"
-        ? 1
-        : e.key === "ArrowLeft" || e.key === "ArrowUp"
-          ? -1
-          : 0;
-    if (dir === 0) return;
-    e.preventDefault();
-    const group = e.currentTarget as HTMLElement;
-    const radios = Array.from(
-      group.querySelectorAll<HTMLButtonElement>('[role="radio"]:not([disabled])'),
-    );
-    if (radios.length === 0) return;
-    const cur = radios.findIndex((r) => r.getAttribute("aria-checked") === "true");
-    const next = radios[((cur < 0 ? 0 : cur) + dir + radios.length) % radios.length];
-    next.focus();
-    apply(next.dataset.value ?? "");
-  }
 
   // ---- statistics (contract §10) -------------------------------------------------------
 
@@ -555,7 +510,7 @@
    */
   const WORK_ID = "lex-vacancy-demo";
   $effect(() => {
-    if (demoBusy) registerWork(WORK_ID, "the two training runs in the Lexicon Lab's transform demo");
+    if (demoBusy) registerWork(WORK_ID, "the two comparison runs on the Lexicon tab");
     else releaseWork(WORK_ID);
   });
 
@@ -585,7 +540,7 @@
       },
       (prog) => {
         demoFraction = base + (prog.step / Math.max(1, prog.totalSteps)) * 0.5;
-        demoMessage = `${label} · step ${prog.step}/${prog.totalSteps} · loss ${prog.loss.toFixed(3)}`;
+        demoMessage = `${label}: step ${prog.step} of ${prog.totalSteps}, loss ${prog.loss.toFixed(2)}`;
       },
     );
     return {
@@ -613,11 +568,11 @@
     demoMessage = "";
     const started = Date.now();
     try {
-      const runA = await trainOnce(corpusText, baseVocab, "p = 0", 0, ctrl.signal);
+      const runA = await trainOnce(corpusText, baseVocab, "Original text", 0, ctrl.signal);
       const runB = await trainOnce(
         vacatedText,
         vocab,
-        `p = ${params.p.toFixed(2)}`,
+        "Changed text",
         0.5,
         ctrl.signal,
       );
@@ -644,7 +599,7 @@
       demoFraction = 1;
       demoMessage = "";
     } catch (e) {
-      demoError = e instanceof Error ? e.message : String(e);
+      demoError = errorText(e);
     } finally {
       demoBusy = false;
       if (demoAbort === ctrl) demoAbort = null;
@@ -679,110 +634,40 @@
 </script>
 
 <div class="panel-body" data-testid="lex-vacancy">
-  <div class="head">
-    <h3>Vacancy — field without location</h3>
-    <span class="hint">rewrite the corpus so a word's form tells you nothing</span>
-  </div>
-
-  <p class="lede">
-    A word can mean something to you two ways: because you know the <b>form</b> — you have met
-    <code>crow</code> before, and the string itself already carries a prior — or because the
-    <b>field</b> around it fixes what it must be. This control separates them. Raising
-    <code>p</code> replaces that fraction of eligible open-class <b>stems</b> with invented
-    forms, while closed-class scaffolding, inflectional suffixes, punctuation and line breaks
-    survive byte for byte. Everything below is measured on the corpus this tab actually trains
-    on, in this browser, by the same transform the Python backend runs.
+  <h3>9. Experiment: does it matter what a word looks like?</h3>
+  <p class="panel-note">
+    Read this line: "the dax nibbed on the wug". You do not know the words, but the sentence still
+    tells you something about them. Here you can replace the content words of the training text
+    (nouns, verbs and so on) and keep the grammar words, such as "the" and "and". Would the model
+    learn less from a text full of made-up words? Make a guess before you try it.
   </p>
-
-  <!-- ---- controls (ui.md §1.1) --------------------------------------------------- -->
   <div class="controls">
     <label class="slider wide">
-      <span class="ctl-label">vacancy rate <b>p = {params.p.toFixed(2)}</b></span>
-      <input
-        type="range"
-        min="0"
-        max="1"
-        step="0.05"
-        class="p-slider"
-        data-testid="lex-vacancy-p"
-        style={`--fill: ${(params.p * 100).toFixed(1)}%`}
-        value={params.p}
-        oninput={(e) => onP(Number(e.currentTarget.value))}
-      />
+      <span class="ctl-label">Content words replaced: <b>{(params.p * 100).toFixed(0)}%</b></span>
+      <input type="range" min="0" max="1" step="0.05" class="p-slider" data-testid="lex-vacancy-p"
+        style={`--fill: ${(params.p * 100).toFixed(1)}%`} value={params.p}
+        oninput={(e) => onP(Number(e.currentTarget.value))} />
     </label>
-
-    <label class="slider">
-      <span class="ctl-label">seed</span>
-      <input
-        type="number"
-        min="0"
-        max={MAX_SEED}
-        step="1"
-        class="num"
-        class:bad={seedError !== ""}
-        aria-invalid={seedError !== "" ? "true" : undefined}
-        aria-describedby={seedError !== "" ? "lex-vacancy-seed-error" : undefined}
-        data-testid="lex-vacancy-seed"
-        value={params.seed}
-        oninput={(e) => {
-          // `max` on a number input does not block a typed value, so the bound is enforced
-          // here — and enforced by REFUSING, never by substituting a nearby number.
-          const parsed = parseSeed(e.currentTarget.value);
-          if ("seed" in parsed) {
-            seedError = "";
-            onSeed(parsed.seed);
-          } else {
-            seedError = parsed.error;
-          }
-        }}
-      />
-    </label>
-    {#if seedError}
-      <p class="seed-error" id="lex-vacancy-seed-error" role="alert" data-testid="lex-vacancy-seed-error">
-        {seedError}
-      </p>
-    {/if}
-
     <div class="ctl">
-      <span class="ctl-label" id="lex-vacancy-condition-label">condition</span>
-      <div
-        class="seg wrap"
-        role="radiogroup"
-        tabindex="-1"
-        aria-labelledby="lex-vacancy-condition-label"
-        data-testid="lex-vacancy-condition"
-        onkeydown={(e) => segKey(e, onCondition)}
-      >
-        {#each CONDITIONS as c (c.id)}
-          <button
-            role="radio"
-            aria-checked={condition === c.id}
-            tabindex={condition === c.id ? 0 : -1}
-            data-value={c.id}
-            class:active={condition === c.id}
-            title={c.title}
-            onclick={() => onCondition(c.id)}>{c.label}</button
-          >
-        {/each}
-      </div>
+      <span class="ctl-label">Replace with</span>
+      <SegmentedControl testid="lex-vacancy-mint" label="Replace with" value={mint} onSelect={onMint}
+        options={MINTS.map((m) => ({ value: m.id, label: m.label }))} />
+      <span class="hint">{MINTS.find((m) => m.id === mint)?.hint}</span>
     </div>
-
+    <div class="ctl">
+      <span class="ctl-label">Replacement for a word</span>
+      <SegmentedControl testid="lex-vacancy-condition" label="Replacement for a word" value={condition} onSelect={onCondition}
+        options={CONDITIONS.map((c) => ({ value: c.id, label: c.label }))} />
+      <span class="hint">{CONDITIONS.find((c) => c.id === condition)?.hint}</span>
+    </div>
     {#if condition === "reveal"}
       <label class="slider">
-        <span class="ctl-label">reveal first <b>{revealAfter}</b></span>
-        <input
-          type="number"
-          min="1"
-          max={MAX_REVEAL}
-          step="1"
-          class="num"
-          class:bad={revealError !== ""}
+        <span class="ctl-label">Keep the first</span>
+        <input type="number" min="1" max={MAX_REVEAL} step="1" class="num" class:bad={revealError !== ""}
           aria-invalid={revealError !== "" ? "true" : undefined}
           aria-describedby={revealError !== "" ? "lex-vacancy-reveal-error" : undefined}
-          data-testid="lex-vacancy-reveal"
-          value={revealAfter}
+          data-testid="lex-vacancy-reveal" value={revealAfter}
           oninput={(e) => {
-            // Refused, never substituted — the same rule as the seed box above.
             const parsed = parseRevealAfter(e.currentTarget.value);
             if ("value" in parsed) {
               revealError = "";
@@ -790,161 +675,69 @@
             } else {
               revealError = parsed.error;
             }
-          }}
-        />
+          }} />
       </label>
       {#if revealError}
-        <p
-          class="seed-error"
-          id="lex-vacancy-reveal-error"
-          role="alert"
-          data-testid="lex-vacancy-reveal-error"
-        >
-          {revealError}
-        </p>
+        <p class="seed-error" id="lex-vacancy-reveal-error" role="alert" data-testid="lex-vacancy-reveal-error">{revealError}</p>
       {/if}
     {/if}
-
-    <label class="check">
-      <input
-        type="checkbox"
-        data-testid="lex-vacancy-prosody"
-        checked={params.matchProsody}
-        onchange={(e) => onProsody(e.currentTarget.checked)}
-      />
-      <span>match prosody</span>
+    <label class="slider">
+      <span class="ctl-label">Random seed</span>
+      <input type="number" min="0" max={MAX_SEED} step="1" class="num" class:bad={seedError !== ""}
+        aria-invalid={seedError !== "" ? "true" : undefined}
+        aria-describedby={seedError !== "" ? "lex-vacancy-seed-error" : undefined}
+        data-testid="lex-vacancy-seed" value={params.seed}
+        oninput={(e) => {
+          const parsed = parseSeed(e.currentTarget.value);
+          if ("seed" in parsed) {
+            seedError = "";
+            onSeed(parsed.seed);
+          } else {
+            seedError = parsed.error;
+          }
+        }} />
     </label>
-
-    <div class="ctl">
-      <span class="ctl-label" id="lex-vacancy-mint-label">mint</span>
-      <div
-        class="seg"
-        role="radiogroup"
-        tabindex="-1"
-        aria-labelledby="lex-vacancy-mint-label"
-        data-testid="lex-vacancy-mint"
-        onkeydown={(e) => segKey(e, onMint)}
-      >
-        {#each MINTS as m (m.id)}
-          <button
-            role="radio"
-            aria-checked={mint === m.id}
-            tabindex={mint === m.id ? 0 : -1}
-            data-value={m.id}
-            class:active={mint === m.id}
-            title={m.title}
-            onclick={() => onMint(m.id)}>{m.label}</button
-          >
-        {/each}
-      </div>
-    </div>
-  </div>
-
-  <div class="mintbox" data-testid="lex-vacancy-mint-note">
-    <p class="note">
-      <b>nonce</b> invents the replacement, and assembles the surface from the invented stem plus
-      the source word's suffix. <b>swap</b> assembles nothing: it maps a whole type onto another
-      whole type of this domain, drawn by frequency rank <i>within the same suffix class</i>
-      (contract §8.3), so the replacement is a real word carrying the same inflection as the word
-      it replaces. A suffix class with only one member cannot be permuted without leaving that word
-      where it was, so on a short text such a class is folded into the uninflected one — the single
-      place the inflection match bends, and it bends toward a real word rather than an invented
-      surface. The passage is left exactly as nonsensical either way, but under <b>swap</b> every
-      form is a word the reader, and a pretrained tokenizer, already knows. That difference is the whole
-      control: it separates the cost of <i>wrong content</i> from the cost of an
-      <i>unknown form</i>, which is the measurement the
-      <button class="linklike" onclick={() => view.set("architecture")}>
-        Architecture Explorer</button
-      > makes on a model that has forms it knows.
-    </p>
-    <p class="note">
-      <b>A swap map is injective only at <code>p = 0</code> and <code>p = 1</code>. That is a
-      theorem, not a rough edge.</b>
-      Swap's replacements are drawn <i>from</i> the domain, so at an intermediate
-      <code>p</code> a vacated word can land on a word that has not been vacated yet, and two
-      source types share one row. Contract §5.2a proves that no non-trivial map can avoid this:
-      one that is stable in <code>p</code> and whose images are domain words is injective at
-      every <code>p</code> only if it is the identity. So the engine <b>refuses</b> the mapped
-      vocabulary in between rather than handing the trainer a vocabulary with a duplicated row,
-      and this panel shows you the refusal instead of quietly moving the slider for you. Full
-      vacancy — <code>p = 1</code>, where swap <i>is</i> a bijection of the domain — is the
-      configuration the pretrained arm actually measures at, so nothing the control exists for
-      is lost.
-    </p>
-    {#if images}
-      <p
-        class="regime"
-        class:broken={images.lost > 0}
-        data-testid="lex-vacancy-injectivity"
-      >
-        Measured just now at <code>p = {params.p.toFixed(2)}</code>, <code>{mint}</code>:
-        {n(images.distinct)} distinct images from {n(images.types)} domain types —
-        <b data-testid="lex-vacancy-lost-slots">{n(images.lost)}</b>
-        lost image {images.lost === 1 ? "slot" : "slots"}.
-        {#if images.lost === 0}
-          Every type still has a row of its own, so the relabelling is a relabelling.
-        {:else}
-          Each lost slot is two source types on one row — exactly what §5.2a says must happen
-          here, counted rather than described.
-        {/if}
-      </p>
+    {#if seedError}
+      <p class="seed-error" id="lex-vacancy-seed-error" role="alert" data-testid="lex-vacancy-seed-error">{seedError}</p>
+    {/if}
+    {#if mint === "nonce"}
+      <label class="check">
+        <input type="checkbox" data-testid="lex-vacancy-prosody" checked={params.matchProsody} onchange={(e) => onProsody(e.currentTarget.checked)} />
+        <span>Keep the number of syllables and the stress</span>
+      </label>
     {/if}
   </div>
-
   {#if refusal}
     <div class="refusal" data-testid="lex-vacancy-refusal">
-      <p class="msg">
-        <b>Refused, in the engine's own words:</b>
-        <span data-testid="lex-vacancy-refusal-message">{refusal}</span>
-      </p>
-      <p>
-        Nothing has been substituted for it: there is no vocabulary, so the budget counters, the
-        trainer and the invariance check below have nothing to report — which is the honest state
-        of this configuration, not a rendering failure. Rebuilding the budget from the vacated
-        corpus would produce numbers, but they would be a different measurement (contract §7.2
-        gives that rule to the control conditions) wearing the mapped condition's label.
+      <p class="msg" data-testid="lex-vacancy-refusal-message">
+        {#if mint === "swap" && params.p > 0 && params.p < 1}
+          <b>Swapping real words works only at 0% or 100%.</b> In between, a replaced word could turn
+          into a word that is still in use, and the model could no longer tell the two apart.
+        {:else}
+          <b>These settings do not work for this text.</b> It may be too short, or have too few
+          content words to replace.
+        {/if}
       </p>
       <div class="actions">
-        <button class="secondary" data-testid="lex-vacancy-refusal-p1" onclick={() => onP(1)}>
-          Set p = 1 — full vacancy
-        </button>
-        <button class="secondary" onclick={() => onP(0)}>Set p = 0</button>
-        <button class="secondary" onclick={() => onMint("nonce")}>Switch to nonce</button>
-        <button class="secondary" onclick={() => onCondition("consistent")}>
-          Use the consistent condition
-        </button>
+        <button class="secondary" data-testid="lex-vacancy-refusal-p1" onclick={() => onP(1)}>Replace 100%</button>
+        <button class="secondary" onclick={() => onP(0)}>Replace nothing</button>
+        <button class="secondary" onclick={() => onMint("nonce")}>Use made-up words</button>
       </div>
     </div>
   {/if}
-
-  <!-- ---- the corpus, live (ui.md §1.2) -------------------------------------------- -->
   <div class="ctl">
     <div class="corpus-head">
-      <span class="ctl-label">the corpus, transformed</span>
+      <h4>The text</h4>
       <div class="pager">
-        <button
-          class="page"
-          data-testid="lex-vacancy-prev"
-          disabled={win === 0}
-          onclick={() => page(-1)}>◀</button
-        >
+        <button class="page" data-testid="lex-vacancy-prev" disabled={win === 0} onclick={() => page(-1)}>Back</button>
         <span class="range" data-testid="lex-vacancy-window">
-          token-producing lines {n(win * WINDOW_LINES + 1)}–{n(
-            Math.min((win + 1) * WINDOW_LINES, wordLines.length),
-          )} of {n(wordLines.length)}
+          lines {n(win * WINDOW_LINES + 1)} to {n(Math.min((win + 1) * WINDOW_LINES, wordLines.length))} of {n(wordLines.length)}
         </span>
-        <button
-          class="page"
-          data-testid="lex-vacancy-next"
-          disabled={win >= nWindows - 1}
-          onclick={() => page(1)}>▶</button
-        >
+        <button class="page" data-testid="lex-vacancy-next" disabled={win >= nWindows - 1} onclick={() => page(1)}>Next</button>
       </div>
     </div>
-    <!-- A scroll container must be focusable or keyboard-only users cannot reach the
-         overflow (WCAG 2.1.1). The linter only knows the element is non-interactive. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="corpus" data-testid="lex-vacancy-corpus" role="group" aria-label="the corpus, transformed" tabindex="0">
+    <div class="corpus" data-testid="lex-vacancy-corpus" role="group" aria-label="The training text" tabindex="0">
       {#each shown as line (line.i)}
         <div class="line">
           {#each line.segs as seg, k (k)}<span class={seg.cls}>{seg.text}</span>{/each}
@@ -952,36 +745,127 @@
       {/each}
     </div>
     <p class="legend" data-testid="lex-vacancy-legend">
-      <span class="swatch kept">closed class, preserved</span>
-      <span class="swatch open">open class, not yet vacated</span>
-      <span class="swatch minted">minted</span>
-      <span class="legend-why">
-        — the classes come from the real map: a word is <b>minted</b> when the transform
-        actually changed it, <b>open</b> when it passes the vacatability test of contract §2.2
-        but <code>u(stem) ≥ p</code>, and <b>preserved</b> when it is in the closed class or
-        fails eligibility (too short, or not ASCII letters — which is why
-        <code>good-bye</code> never moves). §2.2 tests the WHOLE WORD against the closed class
-        before splitting a suffix off it, so <code>after</code> and <code>does</code> read as
-        preserved rather than as open class — the splitter would break them into
-        <code>aft + er</code> and <code>doe + s</code>, neither of which is a function word.
-        Nothing here is annotated by hand. The corpus opens
-        with its own table of contents; page forward for verse.
-      </span>
+      <span class="swatch kept">always kept</span>
+      <span class="swatch open">could be replaced</span>
+      <span class="swatch minted">replaced</span>
     </p>
   </div>
-
-  <!-- ---- the nesting ribbon (ui.md §1.3) ------------------------------------------ -->
+  {#if stats}
+    <p class="hint" data-testid="lex-vacancy-stats">
+      Replaced: <b data-testid="lex-vacancy-types">{n(stats.corpusTypesVacated)}</b> of the
+      {n(stats.corpusTypesEligible)} different content words. Together they make up
+      <b data-testid="lex-vacancy-tokens">{pct(stats.tokensVacated / Math.max(1, stats.tokensTotal))}</b>
+      of the {n(stats.tokensTotal)} words in the text.
+      {#if images && images.lost > 0}
+        <span data-testid="lex-vacancy-injectivity">
+          <b data-testid="lex-vacancy-lost-slots">{n(images.lost)}</b> {images.lost === 1 ? "word now looks" : "words now look"} the same as another word.
+        </span>
+      {/if}
+    </p>
+  {/if}
   <div class="ctl">
-    <span class="ctl-label">nesting &amp; stability</span>
-    <div class="ribbon-wrap">
+    <h4>Compare two models</h4>
+    <p class="hint">
+      This trains one very small model on the original text and one on the changed text. Everything
+      else is the same: {DEMO_STEPS} steps, {DEMO_DIMS.dModel} numbers per token, {DEMO_DIMS.nLayers} layer
+      and the same random start. It takes a few seconds.
+    </p>
+    <div class="actions">
+      <button class="go" data-testid="lex-vacancy-demo-run" disabled={demoBusy || !baseVocab || !vocab} onclick={() => void runDemo()}>
+        {demoBusy ? "Training…" : "Train both"}
+      </button>
+      {#if demoBusy}
+        <button class="secondary" data-testid="lex-vacancy-demo-stop" onclick={stopDemo}>Stop</button>
+      {/if}
+      {#if params.p === 0}<span class="hint">Nothing is replaced yet, so the two texts are the same.</span>{/if}
+    </div>
+    {#if demoBusy}
+      <Progress progress={demoFraction} message={demoMessage} />
+    {/if}
+    {#if demoError}
+      <div class="err" data-testid="lex-vacancy-demo-error" role="alert">{demoError}</div>
+    {/if}
+    {#if demo}
+      <div class="demo" data-testid="lex-vacancy-demo-result" role="status">
+        <div class="chart-wrap">
+          <svg class="chart" viewBox={`0 0 ${CW} ${CH}`} preserveAspectRatio="none" role="img"
+            aria-label={`Two loss curves. Largest difference: ${demo.maxDelta.toFixed(4)}`}>
+            {#if demoCurves}
+              <polyline points={demoCurves.a} class="curve-a" />
+              <polyline points={demoCurves.b} class="curve-b" stroke-dasharray="5 5" />
+            {/if}
+          </svg>
+        </div>
+        <p class="chart-key">
+          Training loss, lower is better: <span class="key-a">original text</span> and
+          <span class="key-b">text with {(demo.atP * 100).toFixed(0)}% replaced (dashed)</span>
+        </p>
+        <p
+          class="delta"
+          class:ok={demo.expectedZero && demo.maxDelta === 0 && demo.lengthsAgree}
+          class:broken={demo.expectedZero && !(demo.maxDelta === 0 && demo.lengthsAgree)}
+          data-testid="lex-vacancy-demo-delta"
+        >
+          {#if !demo.lengthsAgree}
+            The two runs have different lengths, so they cannot be compared.
+          {:else if demo.maxDelta === 0}
+            <b>The two curves are exactly the same</b> at every one of the {n(demo.a.length)} steps. Both
+            end at a loss of {demo.finalA.toFixed(4)}.
+          {:else}
+            <b>The two curves differ</b>, by up to {demo.maxDelta.toFixed(3)}. They end at a loss of
+            {demo.finalA.toFixed(3)} (original) and {demo.finalB.toFixed(3)} (changed).
+            {#if demo.expectedZero}This should not happen: these settings only rename the words.{/if}
+          {/if}
+        </p>
+      </div>
+    {/if}
+  </div>
+  <Explain title="What the result means" hint="open this after you have tried it" testid="lex-explain-vacancy-theorem">
+    {#if streams}
+      <p data-testid="lex-vacancy-invariance">
+        With your settings, the model reads
+        <b data-testid="lex-vacancy-invariance-verdict">{streams.identical ? "exactly the same token numbers as before" : "different token numbers than before"}</b>{streams.identical
+          ? ` (all ${n(streams.compared)} of them were compared)`
+          : ` (${n(streams.differ)} of ${n(streams.compared)} differ)`}. Unknown words were
+        {pct(streams.unkBefore)} of the tokens, and are now {pct(streams.unkAfter)}.
+      </p>
+    {/if}
+    <p>
+      This model never sees letters. Each word is only a number, the row of its embedding. If every
+      "crow" becomes the same made-up word, that word takes over the row of "crow", and nothing
+      changes for the model. All it learns about a word comes from the words around it.
+    </p>
+    <p>
+      If a word gets a <b>different</b> replacement each time, the model cannot learn where that word
+      appears. Most replacements are also too rare for the word list, so they become
+      <code>&lt;unk&gt;</code>. Now the loss does change.
+    </p>
+    <p>
+      A model trained on real text is different, because it already knows how real words are used.
+      The <button class="linklike" onclick={() => view.set("architecture")}>Architecture tab</button>
+      ends with the same experiment on such a model.
+    </p>
+  </Explain>
+  <Explain title="Which words are replaced, and with what" hint="the rules, and a table of examples" testid="lex-explain-vacancy">
+    <p>
+      The page keeps a fixed list of {FUNCTION_WORDS.size} grammar words, words of one or two
+      letters, and words with other signs in them, such as "good-bye". Everything else can be
+      replaced. Endings such as {SUFFIXES.slice(0, 5).map((s) => `-${s}`).join(", ")} are kept. The page
+      finds them by spelling alone, so it sometimes gets them wrong: it splits "ladder" into "ladd" and "er".
+    </p>
+    <p>
+      Each {rowNoun} gets a random number u between 0 and 1. It is replaced when u is below the
+      share you chose, so a word that is replaced at 25% stays replaced at 50%, by the same new
+      word. The table shows eight examples from the text:
+    </p>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+    <div class="ribbon-wrap" role="group" aria-label="Examples of replacements" tabindex="0">
       <table class="ribbon" data-testid="lex-vacancy-ribbon">
         <thead>
           <tr>
             <th scope="col" class="stem-h">{rowNoun}</th>
             <th scope="col" class="u-h">u</th>
-            {#each P_CELLS as pc (pc)}
-              <th scope="col">p = {pc.toFixed(2)}</th>
-            {/each}
+            {#each P_CELLS as pc (pc)}<th scope="col">{(pc * 100).toFixed(0)}%</th>{/each}
           </tr>
         </thead>
         <tbody>
@@ -998,363 +882,35 @@
       </table>
     </div>
     <p class="caption" data-testid="lex-vacancy-ribbon-caption">
-      Read each row left to right. <b>Nesting</b>: once a cell turns minted it never reverts —
-      a word is vacated iff <code>u(stem) &lt; p</code>, and <code>u</code> is a hash of
-      <code>(seed, stem)</code> alone, so the vacated sets are nested as <code>p</code> grows.
-      <b>Stability</b>: the minted string is <i>the same string</i> in every later cell — the
-      map is built once over the whole type set in canonical order, so it does not depend
-      on <code>p</code>, on document order, or on which other words exist. The source project's
-      minter built its map lazily while rewriting and had neither property; contract §5.2 is the
-      correction. Rows are this map's own keys, restricted to the ones this corpus contains, at
-      eight evenly spaced ranks of <code>u</code> — <b>{rowNoun}s</b>, because
-      <code>{mint}</code> keys its map on the {keysAreTypes
-        ? "whole type and replaces it whole"
-        : "stem and re-attaches the source suffix"} (§8.3). A highlighted row is one that is
-      vacated at the current <code>p = {params.p.toFixed(2)}</code>.
-      {#if !mapped}
-        <b class="warn">
-          The corpus above is in the <i>{condition === "reveal" ? "partial reveal" : condition}</i>
-          condition, which deliberately does not use this map for every occurrence — that control
-          exists precisely to destroy the identity the ribbon is showing.
-        </b>
-      {/if}
+      {keysAreTypes ? "Swapping replaces whole words." : "A stem is a word without its ending. The ending is added back afterwards."}
+      {#if !mapped}The setting you chose does not use this table every time a word appears.{/if}
     </p>
-  </div>
-
-  <!-- ---- statistics (ui.md §1.4, contract §10) ------------------------------------ -->
-  {#if stats}
-    <div class="counters" data-testid="lex-vacancy-stats">
-      <div class="counter">
-        <span class="k">types vacated</span>
-        <span class="v" data-testid="lex-vacancy-types">
-          {n(stats.corpusTypesVacated)}<span class="of">/ {n(stats.corpusTypesEligible)}</span>
-        </span>
-        <span class="d">
-          distinct corpus types whose form changed, out of the eligible ones —
-          <b>corpus scope</b>, not the map's domain, which adds
-          {n(stats.domainTypesEligible - stats.corpusTypesEligible)} budget words that never appear
-          in the text
-        </span>
-      </div>
-      <div class="counter">
-        <span class="k">tokens vacated</span>
-        <span class="v" data-testid="lex-vacancy-tokens">
-          {n(stats.tokensVacated)}<span class="of">/ {n(stats.tokensTotal)}</span>
-        </span>
-        <span class="d">{pct(stats.tokensVacated / Math.max(1, stats.tokensTotal))} of the corpus's word occurrences</span>
-      </div>
-      <div class="counter">
-        <span class="k">stems vacated</span>
-        <span class="v">{n(stats.stemsVacated)}<span class="of">/ {n(stats.stemsTotal)}</span></span>
-        <span class="d">
-          the map's size is every eligible stem; a stem vacates when <code>u &lt; p</code>
-        </span>
-      </div>
-      <div class="counter">
-        <span class="k">map</span>
-        <span
-          class="v"
-          class:good={stats.bijective && (map?.injectiveAtEveryP || images?.lost === 0)}
-          data-testid="lex-vacancy-bijective"
-        >
-          {#if !stats.bijective}
-            NOT injective
-          {:else if map?.injectiveAtEveryP}
-            injective ✓
-          {:else}
-            injective at p = 0, 1
-          {/if}
-        </span>
-        <span class="d">
-          {#if map?.injectiveAtEveryP}
-            verified over assembled surface forms at every <code>p</code>, not assumed
-          {:else}
-            verified at <b>full vacancy</b> — swap's replacements are domain words, so contract
-            §5.2a bounds injectivity to <code>p = 0</code> and <code>p = 1</code>, and the count
-            beside the mint control says what it costs in between
-          {/if}
-          · <b>{n(stats.remintRounds)}</b> re-mint {stats.remintRounds === 1 ? "round" : "rounds"} ·
-          image {n(stats.imageSize)}
-        </span>
-      </div>
-    </div>
-
-    <div class="prosody" data-testid="lex-vacancy-prosody-stats">
-      <div class="prosody-nums">
-        <span class="ctl-label">prosody, before → after</span>
-        <p class="metric">
-          mean syllables
-          <b>{stats.meanSyllablesBefore.toFixed(3)} → {stats.meanSyllablesAfter.toFixed(3)}</b>
-        </p>
-        <p class="metric">
-          mean anapest
-          <b>{stats.meanAnapestBefore.toFixed(3)} → {stats.meanAnapestAfter.toFixed(3)}</b>
-        </p>
-      </div>
-      <div class="prosody-split">
-        <span class="ctl-label">where each token's stress came from</span>
+    {#if stats}
+      <p data-testid="lex-vacancy-bijective">
+        {#if !stats.bijective}
+          Two words ended up with the same replacement.
+        {:else if map?.injectiveAtEveryP}
+          The page checked that no two words get the same replacement.
+        {:else}
+          When every word is swapped, no two words get the same replacement.
+        {/if}
+      </p>
+      <h4>Does the rhythm survive?</h4>
+      <div class="prosody" data-testid="lex-vacancy-prosody-stats">
         <table class="split" data-testid="lex-vacancy-stress-split">
-          <thead>
-            <tr>
-              <th scope="col">source</th>
-              <th scope="col">before</th>
-              <th scope="col">after</th>
-            </tr>
-          </thead>
+          <thead><tr><th scope="col"></th><th scope="col">before</th><th scope="col">after</th></tr></thead>
           <tbody>
-            <tr>
-              <th scope="row">hand table</th>
-              <td>{pct(stats.stressFromTableBefore)}</td>
-              <td>{pct(stats.stressFromTableAfter)}</td>
-            </tr>
-            <tr>
-              <th scope="row">minted</th>
-              <td>{pct(stats.stressFromMintedBefore)}</td>
-              <td>{pct(stats.stressFromMintedAfter)}</td>
-            </tr>
-            <tr>
-              <th scope="row">spelling rule</th>
-              <td>{pct(stats.stressFromRuleBefore)}</td>
-              <td>{pct(stats.stressFromRuleAfter)}</td>
-            </tr>
+            <tr><th scope="row">Syllables per word</th><td>{stats.meanSyllablesBefore.toFixed(2)}</td><td>{stats.meanSyllablesAfter.toFixed(2)}</td></tr>
+            <tr><th scope="row">Match with a da-da-DUM rhythm (0 to 1)</th><td>{stats.meanAnapestBefore.toFixed(2)}</td><td>{stats.meanAnapestAfter.toFixed(2)}</td></tr>
+            <tr><th scope="row">Words with a known stress pattern</th><td>{pct(stats.stressFromTableBefore + stats.stressFromMintedBefore)}</td><td>{pct(stats.stressFromTableAfter + stats.stressFromMintedAfter)}</td></tr>
           </tbody>
         </table>
-      </div>
-      <p class="honesty" data-testid="lex-vacancy-prosody-honesty">
-        Read those two numbers only together with this table. The stress table is
-        <b>{STRESS_TABLE.size} hand-set entries</b>, seeded by rule and never checked by a
-        human, and it covers <b>{pct(stats.stressFromTableBefore)}</b> of this corpus's tokens
-        before the transform and <b>{pct(stats.stressFromTableAfter)}</b> after. Everything else
-        is either a form <i>we</i> minted — whose pattern we chose, and whose syllable
-        <i>count</i> is checked while its pattern is only asserted — or the spelling heuristic
-        of contract §6.2, which is a guess. So the prosody statistics are
-        <b>indicative, not exact</b>.
-      </p>
-    </div>
-  {/if}
-
-  <!-- ---- tier 1: the instant invariance check (ui.md §1.5) ------------------------ -->
-  {#if streams}
-    <div
-      class="verdict"
-      class:ok={streams.identical}
-      class:broken={!streams.identical}
-      data-testid="lex-vacancy-invariance"
-    >
-      {#if streams.identical}
-        <b data-testid="lex-vacancy-invariance-verdict">token id streams identical</b>
-        · {n(streams.compared)} ids compared, element for element, just now. The vacated corpus
-        under <code>V_p</code> encodes to exactly the token stream the original corpus encodes to
-        under <code>V</code>, so the trainer cannot tell them apart.
-        <code>&lt;unk&gt;</code> rate {pct(streams.unkBefore)} → {pct(streams.unkAfter)}.
-      {:else}
-        <b data-testid="lex-vacancy-invariance-verdict">token id streams differ</b>
-        · {n(streams.differ)} of {n(streams.compared)} positions.
-        <code>&lt;unk&gt;</code> rate {pct(streams.unkBefore)} → {pct(streams.unkAfter)}. This is
-        the real result, not a warning: {condition === "inconsistent"
-          ? "the inconsistent control mints a fresh form per occurrence, so the vacated corpus has types the budget cannot express and the theorem's premise is gone"
-          : condition === "reveal"
-            ? `partial reveal splits every vacated stem into two types — the first ${revealAfter} occurrences keep their English form — so the vocabulary is rebuilt from the vacated corpus and the ids move`
-            : "the vocabulary was rebuilt rather than mapped, so ids no longer correspond"}.
-      {/if}
-    </div>
-  {/if}
-
-  <!-- ---- framing: the null is the finding (ui.md §1.6) ---------------------------- -->
-  <div class="framing" data-testid="lex-vacancy-framing">
-    <p>
-      <b>The headline result here is an exact zero, and that is the finding — not a broken
-      chart.</b>
-      For a word-level model trained from scratch, the mapped condition is a
-      <i>pure relabelling</i> of the vocabulary: the map is injective, the budget's words are
-      pushed through the same transform in the same order, so every word keeps the embedding row
-      its pre-image had. The model is provably blind to <code>p</code>, to
-      <code>seed</code> and to <code>match prosody</code>. Read plainly: for this model class,
-      <b>all of a word's meaning is field and none of it is form</b>.
-    </p>
-    <p>
-      The number that is <b>not</b> zero belongs to a model that has forms it already knows — a
-      real pretrained transformer, scored on a passage and its vacated twin. That measurement is
-      this feature's pretrained arm and it lives in the
-      <button class="linklike" onclick={() => view.set("architecture")}>
-        Architecture Explorer</button
-      >. The two numbers are the point of the pair: the same transform, worth exactly nothing to
-      one model and something measurable to the other.
-    </p>
-  </div>
-
-  <!-- ---- tier 2: train twice and subtract (ui.md §1.5) --------------------------- -->
-  <div class="ctl">
-    <span class="ctl-label">the invariance theorem, trained</span>
-    <div class="actions">
-      <button
-        class="go"
-        data-testid="lex-vacancy-demo-run"
-        disabled={demoBusy || !baseVocab || !vocab}
-        onclick={() => void runDemo()}
-      >
-        {demoBusy ? "training…" : `Train at p = 0 and p = ${params.p.toFixed(2)}`}
-      </button>
-      {#if demoBusy}
-        <button class="secondary" data-testid="lex-vacancy-demo-stop" onclick={stopDemo}>Stop</button>
-      {/if}
-      <span class="hint">
-        two real runs · {DEMO_STEPS} steps · d={DEMO_DIMS.dModel}, {DEMO_DIMS.nLayers} layer,
-        ctx {DEMO_DIMS.ctx} · same seed {DEMO_SEED}, same hyperparameters
-      </span>
-    </div>
-
-    {#if demoBusy}
-      <Progress progress={demoFraction} message={demoMessage} />
-    {/if}
-
-    {#if demoError}
-      <div class="err" data-testid="lex-vacancy-demo-error">{demoError}</div>
-    {/if}
-
-    {#if demo}
-      <div class="demo" data-testid="lex-vacancy-demo-result">
-        <div class="chart-wrap">
-          <svg
-            class="chart"
-            viewBox={`0 0 ${CW} ${CH}`}
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={`two training loss curves, p = 0 and p = ${demo.atP.toFixed(2)}, maximum absolute difference ${demo.maxDelta}`}
-          >
-            {#if demoCurves}
-              <polyline points={demoCurves.a} class="curve-a" />
-              <polyline points={demoCurves.b} class="curve-b" stroke-dasharray="5 5" />
-            {/if}
-          </svg>
-        </div>
-        <p class="chart-key">
-          <span class="key-a">p = 0</span>
-          <span class="key-b">p = {demo.atP.toFixed(2)} ({demo.conditionLabel})</span>
-          — training loss in nats, {n(demo.a.length)} steps each, in
-          {(demo.elapsedMs / 1000).toFixed(1)}s
-        </p>
-        <p
-          class="delta"
-          class:ok={demo.expectedZero && demo.maxDelta === 0 && demo.lengthsAgree}
-          class:broken={demo.expectedZero && !(demo.maxDelta === 0 && demo.lengthsAgree)}
-          data-testid="lex-vacancy-demo-delta"
-        >
-          {#if !demo.lengthsAgree}
-            The two runs produced different numbers of loss points
-            ({n(demo.a.length)} vs {n(demo.b.length)}) — the curves are not comparable.
-          {:else if demo.maxDelta === 0}
-            <b>max |Δloss| = 0</b> — exactly zero, over every one of the {n(demo.a.length)} steps.
-            {#if demo.expectedZero}
-              Not "≈ 0", not "within tolerance": the two runs are the same computation on the same
-              token ids, so they are bit-identical. Final loss
-              {demo.finalA.toFixed(6)} in both, held-out {demo.valA.toFixed(6)} in both.
-            {:else}
-              This condition is not expected to be invariant, so a zero here means the controls
-              happen to leave the token stream unchanged — check <code>p</code>.
-            {/if}
-          {:else}
-            <b>max |Δloss| = {demo.maxDelta.toExponential(3)}</b> ·
-            final {demo.finalA.toFixed(4)} vs {demo.finalB.toFixed(4)} · held-out
-            {demo.valA.toFixed(4)} vs {demo.valB.toFixed(4)}.
-            {#if demo.expectedZero}
-              <b>This should have been exactly 0.</b> The mapped condition is a pure relabelling,
-              so any difference at all is a defect in the transform, the vocabulary mapping or the
-              trainer — report it rather than rounding it away.
-            {:else}
-              That is the expected direction: this condition breaks type identity, so the model
-              really is seeing a different corpus.
-            {/if}
-          {/if}
+        <p data-testid="lex-vacancy-prosody-honesty">
+          These numbers are rough. The stress of {STRESS_TABLE.size} words comes from a list, the stress of
+          made-up words is set when they are made, and all others are guessed from their spelling.
         </p>
       </div>
     {/if}
-  </div>
-
-  <p class="note">
-    The corpus every panel below now uses is the <b>vacated</b> one, so the budget's coverage
-    counters, the training run, the samples and the embedding geometry all respond to
-    <code>p</code> together. In the mapped condition the budget is pushed through the same
-    transform in the same order and keeps its size; in the control conditions it is rebuilt from
-    the vacated text instead, and the collapse in coverage <i>is</i> the measurement.
-  </p>
-
-  <Explain
-    title="What is actually preserved, exactly"
-    hint="closed class, inflection, punctuation, line structure — byte for byte"
-    testid="lex-explain-vacancy"
-  >
-    <p>
-      A word is split into <code>stem + suffix</code> by a spelling heuristic (contract §3):
-      the first match among the {SUFFIXES.length} suffixes
-      <code>{SUFFIXES.join(" · ")}</code> wins, tried in that order, and only when at least
-      three characters would remain. A stem may be vacated when all three of §2.2 hold: it is
-      not one of the
-      <b>{FUNCTION_WORDS.size} closed-class words</b>, it is ASCII letters only, and it is
-      longer than two characters. So <code>don't</code> splits to the stem <code>do</code> and
-      never moves; <code>good-bye</code> fails the ASCII test and never moves;
-      <code>dog's</code> becomes <code>&lt;nonce&gt;'s</code>.
-    </p>
-    <p>
-      Every output is itself a single complete tokenizer match — checked at run time, not
-      assumed — so <code>tokenize(vacated)</code> has the same length and ordering as
-      <code>tokenize(original)</code>, and because line breaks are untouched the
-      <code>&lt;eos&gt;</code>-per-line rule fires in exactly the same places. That is what the
-      invariance theorem rests on, and it is why the transform's idea of a word is the
-      tokenizer's own regular expression rather than a second one written beside it.
-    </p>
-    <p>
-      The heuristic is not a morphological analyser and is wrong outside its exception list —
-      <code>ladder</code> splits to <code>ladd + er</code>. That is tolerable (the nonce still
-      carries a consistent identity and an inflected-looking surface) but it is a known
-      artifact, and it is stated here rather than quietly absorbed.
-    </p>
-  </Explain>
-
-  <Explain
-    title="Why the theorem holds, and what it does not prove"
-    hint="a pure relabelling is invisible; that is a fact about this model class"
-    testid="lex-explain-vacancy-theorem"
-  >
-    <p>
-      With <code>consistent = true</code> and <code>revealAfter = 0</code>, for every
-      <code>p</code>, <code>seed</code>, budget and setting of <code>match prosody</code>, the
-      token id stream of the vacated corpus under the mapped vocabulary equals the token id
-      stream of the original under the original vocabulary, element for element. Three facts
-      make it true: the transform is a bijection on word occurrences preserving order and line
-      structure; the type map is injective on the union of the corpus's types and the budget's
-      words, verified over assembled surface forms at map-build time and therefore at every
-      <code>p</code> at once; and the budget is pushed through the same transform in the same
-      order, so out-of-budget types still land out of budget and <code>&lt;unk&gt;</code>
-      appears in exactly the same places.
-    </p>
-    <p>
-      Injectivity is <b>verified, not assumed</b>. Two weaker checks were tried first and both
-      were wrong: checking bare nonces misses a collision that arrives through the suffix, and
-      checking the image size at <code>p = 1</code> only misses it too, because at full vacancy
-      every eligible type has moved and no minted form can meet a surviving English word. The
-      collision exists only at intermediate <code>p</code>, which is exactly where a reader
-      sweeping this slider spends their time.
-    </p>
-    <p>
-      The <b>swap</b> control cannot have that property, and the argument is three lines. Suppose
-      a map is stable in <code>p</code> and every image is a domain word — both true of swap by
-      construction. If it were injective at every <code>p</code> it would be a bijection of the
-      domain onto itself, and would therefore carry each vacated set
-      <code>V_p</code> onto itself; but the <code>V_p</code> grow one stem family at a time as
-      <code>p</code> rises, so such a bijection fixes every family, i.e. it is the identity.
-      Hence no non-trivial swap is injective in between, and the counter above reports how many
-      rows collide at the <code>p</code> you are on. At <code>p = 1</code> the un-vacated set is
-      exactly the ineligible types, swap is a bijection of the domain, and the theorem holds for
-      it exactly as it does for <code>nonce</code> — which is the check that the control is
-      implemented correctly, and the configuration the pretrained arm scores at.
-    </p>
-    <p>
-      What it does <b>not</b> prove: that form is worthless in general. It proves that a
-      word-level model whose entire lexicon is a table of embedding rows has no channel through
-      which a form could matter — it never sees the characters. A model with subword tokens has
-      that channel, which is why the pretrained arm exists and why its answer is not zero.
-    </p>
   </Explain>
 </div>
 
@@ -1386,21 +942,6 @@
     line-height: 1.6;
     color: var(--text-dim);
     max-width: 62rem;
-  }
-  .lede b {
-    color: var(--text);
-  }
-  .lede code,
-  .note code,
-  .caption code,
-  .legend code,
-  .verdict code,
-  .framing code,
-  .delta code,
-  .counter .d code {
-    font-family: var(--mono);
-    font-size: 0.94em;
-    color: var(--accent);
   }
   .controls {
     display: flex;
@@ -1502,38 +1043,12 @@
     flex-wrap: wrap;
     border-radius: 14px;
   }
-  .seg button {
-    background: transparent;
-    color: var(--text-dim);
-    border: none;
-    border-radius: 999px;
-    padding: 0.24rem 0.7rem;
-    font-size: 0.88rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .seg button.active {
-    background: var(--accent-grad);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  .seg button:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  .seg button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
   .note {
     margin: 0;
     font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
     max-width: 62rem;
-  }
-  .note b {
-    color: var(--text);
   }
   .mintbox {
     display: flex;
@@ -1561,11 +1076,6 @@
     background: color-mix(in srgb, var(--warn) 9%, transparent);
     border-color: color-mix(in srgb, var(--warn) 30%, transparent);
   }
-  .regime code,
-  .mintbox code {
-    color: inherit;
-    font-family: var(--mono);
-  }
   .refusal {
     display: flex;
     flex-direction: column;
@@ -1584,11 +1094,6 @@
   }
   .refusal b {
     color: var(--warn-text);
-  }
-  .refusal .msg span {
-    font-family: var(--mono);
-    font-size: 0.94em;
-    color: var(--text);
   }
 
   /* ---- the corpus view ---------------------------------------------------------- */
@@ -1692,9 +1197,6 @@
     flex: 1 1 20rem;
     min-width: 0;
   }
-  .legend-why b {
-    color: var(--text);
-  }
 
   /* ---- the nesting ribbon -------------------------------------------------------- */
   .ribbon-wrap {
@@ -1754,12 +1256,6 @@
     color: var(--text-dim);
     max-width: 62rem;
   }
-  .caption b {
-    color: var(--text);
-  }
-  .caption b.warn {
-    color: var(--warn-text);
-  }
 
   /* ---- statistics ---------------------------------------------------------------- */
   .counters {
@@ -1776,36 +1272,6 @@
     border-radius: 10px;
     padding: 0.5rem 0.6rem;
     min-width: 0;
-  }
-  .counter .k {
-    font-size: 0.82rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    font-weight: 600;
-  }
-  .counter .v {
-    font-family: var(--mono);
-    font-size: 1.35rem;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-  }
-  .counter .v.good {
-    color: var(--good);
-  }
-  .counter .of {
-    font-size: 0.88rem;
-    color: var(--text-dim);
-    margin-left: 0.3rem;
-  }
-  .counter .d {
-    font-size: 0.82rem;
-    color: var(--text-dim);
-    line-height: 1.45;
-  }
-  .counter .d b {
-    color: var(--text);
   }
 
   .prosody {
@@ -1828,11 +1294,6 @@
     margin: 0;
     font-size: 0.88rem;
     color: var(--text-dim);
-  }
-  .metric b {
-    color: var(--text);
-    font-family: var(--mono);
-    font-variant-numeric: tabular-nums;
   }
   .split {
     border-collapse: collapse;
@@ -1866,9 +1327,6 @@
     line-height: 1.6;
     color: var(--text-dim);
   }
-  .honesty b {
-    color: var(--text);
-  }
 
   /* ---- invariance ---------------------------------------------------------------- */
   .verdict {
@@ -1887,9 +1345,6 @@
     border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     color: var(--warn-text);
   }
-  .verdict b {
-    font-family: var(--mono);
-  }
   .framing {
     background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, transparent), color-mix(in srgb, var(--accent-2) 7%, transparent));
     border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
@@ -1901,13 +1356,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
-  }
-  .framing p {
-    margin: 0;
-    max-width: 62rem;
-  }
-  .framing b {
-    color: var(--text);
   }
   .actions {
     display: flex;
