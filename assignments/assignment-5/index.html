@@ -111,6 +111,7 @@
             padding-left: 1.5rem;
             margin-bottom: 1rem;
         }
+        .content :not(pre) > code { overflow-wrap: anywhere; }
         .content li {
             margin-bottom: 0.5rem;
             line-height: 1.6;
@@ -199,7 +200,11 @@
             text-decoration: underline;
         }
         @media (max-width: 768px) {
-            .page-nav .nav-links { gap: 1rem; font-size: 0.9rem; }
+            body:has(.page-nav) { padding-top: 0; }
+            .page-nav { position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }
+            .page-nav .nav-links { gap: 0.5rem 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+            .content { padding: 1.5rem 1rem; }
+            .content table { display: block; overflow-x: auto; }
         }
     </style>
 </head>
@@ -211,6 +216,7 @@
             <a href="../../syllabus/">Syllabus</a>
             <a href="../../demos/">Demos</a>
             <a href="../../assignments/" class="active">Assignments</a>
+            <a href="../../#ai-policy">AI policy</a>
             <a href="https://github.com/ContextLab/llm-course" target="_blank">GitHub</a>
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <span id="themeIcon">&#127769;</span>

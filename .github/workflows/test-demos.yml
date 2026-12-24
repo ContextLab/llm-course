@@ -32,6 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         demo:
+          - name: "Shared colors"
+            script: "test:theme"
           - name: "ELIZA"
             script: "test:eliza"
           - name: "Tokenization"
