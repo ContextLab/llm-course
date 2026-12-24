@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -122,7 +122,7 @@ Finds directions of **maximum variance** and projects data onto these orthogonal
 
 <div class="example-box" data-title="Properties">
 
-- **Linear transformation:** preserves global structure
+- **Linear transformation:** keeps the directions of greatest spread, so global structure is only partly preserved
 - **Deterministic:** same result every time (for some implementations)
 - **Fast:** efficient computation via SVD
 - **Interpretable:** PCs ranked by variance explained
@@ -144,7 +144,7 @@ Quick first exploration, preprocessing for other methods, or when computational 
 
 <div class="example-box" data-title="Observations">
 
-Categories overlap significantly — PCA captures global structure but loses local clusters. Fast to compute (~100ms for 7000 documents). Only captures **linear** relationships.
+Categories overlap significantly — PCA captures the broadest differences but loses local clusters. Fast to compute (~100ms for 7000 documents). Only captures **linear** relationships.
 
 </div>
 
@@ -173,16 +173,18 @@ Each method optimizes different objectives: PCA maximizes variance, ICA maximize
 
 <div class="definition-box" data-title="Non-linear visualization">
 
-Models similarity as probability distributions. Preserves **local structure** — neighbors stay neighbors.
+Models similarity as probability distributions. Tries to preserve **local structure**: many (not all!) neighbors stay neighbors.
 
 </div>
 
 <div class="warning-box" data-title="Caveats">
 
-- **Slow:** O(N²) complexity
-- **Non-deterministic:** Different seeds → different layouts
+- **Slow:** O(N²) complexity (O(N log N) with the Barnes-Hut approximation)
+- **Can be non-deterministic:** Different random starts → different layouts
 - **Cluster sizes are arbitrary** — don't interpret "bigger" as "more variance"
 - **Distances between clusters are meaningless**
+
+[See for yourself](https://contextlab.github.io/llm-course/demos/embeddings/?data=balls&method=tsne&dims=2): one of these balls is 4 times as wide as the others, and one is 5 times as far away!
 
 </div>
 
@@ -211,7 +213,7 @@ Clear, tight clusters emerge — great for identifying groups. Perplexity parame
 
 <div class="definition-box" data-title="The modern standard (2018)">
 
-Theoretically grounded in topology. Preserves **both local AND global** structure.
+Theoretically grounded in topology. Preserves **local** structure, and *aims* to preserve more **global** structure too.
 
 </div>
 
@@ -220,7 +222,7 @@ Theoretically grounded in topology. Preserves **both local AND global** structur
 - **Fast:** O(N log N) complexity
 - **Scalable:** Handles millions of points
 - **Out-of-sample:** Can transform new points without refitting
-- **Global structure:** Keeps related clusters near each other
+- **Global structure:** Related clusters often (not always!) end up near each other
 
 </div>
 
@@ -233,7 +235,7 @@ Theoretically grounded in topology. Preserves **both local AND global** structur
 
 <div class="example-box" data-title="Observations">
 
-Clear clusters like t-SNE, but preserves global relationships. Related categories (graphics/windows, baseball/hockey) remain nearby. Much faster than t-SNE for large datasets.
+Clear clusters like t-SNE. Here, related categories (graphics/windows, baseball/hockey) remain nearby. Much faster than t-SNE for large datasets.
 
 </div>
 
@@ -301,6 +303,7 @@ MDS preserves global distances, Isomap uses geodesic paths, Spectral focuses on 
 - Exact distances or true high-D geometry
 - Quantitative relationships between distant clusters  
 - Absolute cluster sizes (especially in t-SNE)
+- That clusters are real: [here is t-SNE on pure noise](https://contextlab.github.io/llm-course/demos/embeddings/?data=noise&method=tsne&dims=2&perplexity=2)
 
 </div>
 
@@ -364,14 +367,14 @@ hyp.plot(aligned, fmt='o')
 1. **Curse of Dimensionality:** High-D space is counter-intuitive; reduction essential for visualization
 2. **Matrix Factorization:** $\mathbf{Y} \approx \mathbf{W}\mathbf{F}$ — PCA, ICA, NMF, Factor Analysis
 3. **Manifold Learning:** MDS, Isomap, t-SNE, UMAP — capture non-linear structure
-4. **UMAP:** Fast, scalable, preserves local and global structure. The modern default.
+4. **UMAP:** Fast, scalable, preserves local structure (and some global structure). The modern default.
 5. **HyperTools:** Quick workflow for reduce → align → plot
 
 </div>
 
 <div class="tip-box" data-title="Try it yourself!">
 
-[X-hour Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb) — Interactive demo with BERTopic and datamapplot
+[Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb) — Interactive demo with BERTopic and datamapplot
 
 </div>
 

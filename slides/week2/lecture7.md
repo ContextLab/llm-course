@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -372,6 +372,12 @@ Diagonal = correct predictions. Off-diagonal = errors.
 3. Understand why the model failed
 4. Use insights to improve
 
+<div class="example-box" data-title="Try it out!">
+
+In part 2 of the [sentiment analysis demo](https://contextlab.github.io/llm-course/demos/sentiment/), grade Naive Bayes on all 400 movie reviews. Then choose "Mistakes by Naive Bayes" to read them, most confident first. What do the reviews that fooled it have in common?
+
+</div>
+
 
 ---
 
@@ -384,14 +390,14 @@ Diagonal = correct predictions. Off-diagonal = errors.
 
 ---
 
-# Putting this week's lectures into context
+# Putting these lectures into context
 
-<div class="note-box" data-title="This week's pipeline so far">
+<div class="note-box" data-title="Our pipeline so far">
 
-1. Monday: Data cleaning (Lecture 5)
-2. Wednesday: Tokenization (Lecture 6)
+1. Last Friday: Data cleaning (Lecture 5)
+2. Yesterday: Tokenization (Lecture 6)
 3. **Today:** Classification (Lecture 7)
-4. Friday: POS Tagging & Sentiment Analysis (Lecture 8)
+4. Tomorrow: POS Tagging & Sentiment Analysis (Lecture 8)
 
 </div>
 
@@ -448,6 +454,6 @@ Build intuition for text classification
 
 <div class="tip-box" data-title="Reminder">
 
-ELIZA assignment is due *tomorrow* at 11:59pm!
+ELIZA assignment is due on *Monday, January 25* at 11:59pm!
 
 </div>

@@ -3,1417 +3,165 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Sentiment Analysis Dashboard</title>
+    <title>Sentiment analysis: four methods, side by side</title>
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch {}</script>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
-    <link rel="stylesheet" href="css/sentiment.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.6.0"></script>
+    <link rel="stylesheet" href="css/sentiment.css?v=5">
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Switch between dark and light"><span id="theme-icon">&#127769;</span></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Sentiment Analysis Dashboard</h1>
-            <p class="hero-subtitle">Compare rule-based and neural network sentiment analysis in real-time</p>
-        </div>
-    </div>
-    <div class="dashboard">
 
-        <div class="container">
-            <!-- Educational Info Box -->
-            <div class="info-box educational-panel">
-                <p><strong>How do sentiment analysis models work?</strong> This demo compares two fundamentally different approaches:</p>
-                <div class="model-explanations">
-                    <details>
-                        <summary>Rule-Based (VADER-like)</summary>
-                        <div class="explanation-content">
-                            <p>Uses a <strong>sentiment lexicon</strong> with ~100+ words rated from -3 (very negative) to +3 (very positive).</p>
-                            <ul>
-                                <li><strong>Negation handling:</strong> "not good" → reverses sentiment</li>
-                                <li><strong>Intensifiers:</strong> "very good" → amplifies positive score</li>
-                                <li><strong>Diminishers:</strong> "somewhat good" → reduces intensity</li>
-                                <li><strong>Punctuation:</strong> Exclamation marks boost sentiment!</li>
-                            </ul>
-                            <p class="pros-cons"><span class="pro">✓ Fast, interpretable, no training needed</span> <span class="con">✗ Limited vocabulary, misses context</span></p>
-                        </div>
-                    </details>
-                    <details>
-                        <summary>Transformer (DistilBERT)</summary>
-                        <div class="explanation-content">
-                            <p>A <strong>neural network</strong> with 6 transformer layers, trained on the Stanford Sentiment Treebank (SST-2).</p>
-                            <ul>
-                                <li><strong>Contextual understanding:</strong> "The movie was not bad" understood as positive</li>
-                                <li><strong>Nuance detection:</strong> Handles sarcasm and complex sentences better</li>
-                                <li><strong>Pre-trained:</strong> Leverages knowledge from massive text corpora</li>
-                                <li><strong>Fine-tuned:</strong> Specifically trained for sentiment classification</li>
-                            </ul>
-                            <p class="pros-cons"><span class="pro">✓ ~90% accuracy, handles nuance</span> <span class="con">✗ Slower, requires download, less interpretable</span></p>
-                        </div>
-                    </details>
-                </div>
+    <main class="demo-container">
+        <header class="intro">
+            <h1>Is this text positive or negative?</h1>
+            <p><strong>Sentiment analysis</strong> means guessing the feeling in a text. Below, four methods read the same
+            sentence: two word lists written by people, one that counts words in labeled movie reviews, and one neural
+            network. Each shows its answer and the words behind it.</p>
+        </header>
+
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Add one word.</strong> Press “The movie was good.”, then “The movie was not good.” Which methods change their minds? Read the reasons to see why.</li>
+                <li><strong>Be sarcastic.</strong> Try “Oh great, another Monday meeting.”, then write your own. Can you fool all four at once?</li>
+                <li><strong>Say nothing.</strong> Try “The package arrived on Tuesday.” How sure is the neural network, and what would you want it to say?</li>
+                <li><strong>Stop trusting single examples.</strong> In part 2, guess which method will win on 100 movie reviews, then run it. Then run the tricky sentences. Is the winner still good?</li>
+                <li><strong>Change one name.</strong> In part 3, score the same sentence about different countries. None of them says anything good or bad, so why do the scores move?</li>
+            </ol>
+        </details>
+
+        <section class="demo-section" aria-labelledby="one-title">
+            <h2 id="one-title">1. One sentence, four methods</h2>
+            <label for="text">Type any text in English. The answers update as you type.</label>
+            <textarea id="text" rows="3" maxlength="5000" spellcheck="false">The movie was not good.</textarea>
+            <div class="under-text"><button type="button" id="clear" class="linklike">Clear</button><span id="length" class="small"></span></div>
+
+            <div id="examples" class="examples"></div>
+
+            <div class="vote" role="group" aria-labelledby="vote-title">
+                <span id="vote-title">What do <em>you</em> think the writer feels?</span>
+                <span class="segmented">
+                    <button type="button" data-vote="negative" aria-pressed="false">Negative</button>
+                    <button type="button" data-vote="neutral" aria-pressed="false">Neutral or mixed</button>
+                    <button type="button" data-vote="positive" aria-pressed="false">Positive</button>
+                </span>
             </div>
+            <p id="agreement" class="agreement" aria-live="polite"></p>
 
-            <!-- Input Section -->
-            <div class="card input-section">
-                <h2>Input Text</h2>
-                <div class="input-modes">
-                    <button class="mode-btn active" data-mode="single">Single Text</button>
-                    <button class="mode-btn" data-mode="batch">Batch (CSV)</button>
-                    <button class="mode-btn" data-mode="imdb">IMDB Reviews</button>
-                </div>
-
-                <div id="single-mode" class="input-mode">
-                    <div class="example-selector-row">
-                        <label for="example-select">Try an example:</label>
-                        <select id="example-select" class="example-select">
-                            <option value="">-- Select Example --</option>
-                            <option value="I absolutely love this product! It's amazing and works perfectly!">Very positive</option>
-                            <option value="This is the worst experience I've ever had. Completely disappointed.">Very negative</option>
-                            <option value="The weather is okay today, nothing special.">Neutral</option>
-                            <option value="The movie was good but the ending was disappointing.">Mixed (positive + negative)</option>
-                            <option value="Great customer service but the product quality could be better.">Mixed (contrast)</option>
-                            <option value="I don't hate it, but it's not great either.">Double negation</option>
-                            <option value="This is literally the best thing ever!!! 😍">Intensified + emoji</option>
-                            <option value="meh, it was whatever 🤷">Casual/slang</option>
-                        </select>
-                    </div>
-                    <textarea id="text-input"
-                              placeholder="Type or paste text here for real-time sentiment analysis...&#10;&#10;Or select an example above to see how each model handles different types of text."
-                              rows="5"></textarea>
-                    <div class="character-count">
-                        <span id="char-count">0</span> characters
-                    </div>
-                </div>
-
-                <div id="batch-mode" class="input-mode" style="display: none;">
-                    <div class="file-upload-area" id="file-drop-zone">
-                        <input type="file" id="csv-file" accept=".csv,.txt" style="display: none;">
-                        <div class="upload-prompt">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
-                            </svg>
-                            <p>Drop CSV file here or click to upload</p>
-                            <span class="file-info">Expected format: text column with sentences</span>
-                        </div>
-                    </div>
-                    <div id="batch-preview" style="display: none;">
-                        <h3>Preview</h3>
-                        <div id="preview-content"></div>
-                    </div>
-                </div>
-
-                <div id="imdb-mode" class="input-mode" style="display: none;">
-                    <div class="imdb-controls">
-                        <h3>IMDB Movie Reviews Dataset</h3>
-                        <p class="dataset-info">
-                            Analyze real movie reviews from the Internet Movie Database with pre-labeled sentiment.
-                            Compare how each model performs on real-world data.
-                        </p>
-                        <div class="review-count-control">
-                            <label for="review-count">Number of reviews to load:</label>
-                            <input type="number" id="review-count" min="1" max="5000" value="100" step="1">
-                            <span class="review-count-info">Enter 1-5000 reviews (more reviews = better accuracy measurement but slower)</span>
-                        </div>
-                        <button id="load-imdb-btn" class="load-btn">Load Reviews</button>
-                    </div>
-                    <div id="imdb-browser" style="display: none;">
-                        <div class="imdb-browser-header">
-                            <h3>Loaded Reviews <span id="loaded-count"></span></h3>
-                            <div class="imdb-filter-controls">
-                                <button class="filter-btn active" data-filter="all">All</button>
-                                <button class="filter-btn" data-filter="positive">Positive</button>
-                                <button class="filter-btn" data-filter="negative">Negative</button>
-                            </div>
-                            <div class="selection-info">
-                                <span id="selection-count">0</span> selected
-                                <button id="clear-selection-btn" class="btn-small">Clear</button>
-                                <button id="select-all-btn" class="btn-small">Select All Visible</button>
-                                <button id="select-all-dataset-btn" class="btn-small btn-primary">Select All (<span id="total-review-count">0</span>)</button>
-                            </div>
-                        </div>
-                        <div id="review-list" class="review-list">
-                            <!-- Reviews populated by JS -->
-                        </div>
-                        <div class="imdb-actions">
-                            <button id="analyze-selected-btn" class="analyze-btn">Analyze Selected Reviews</button>
-                            <button id="analyze-all-btn" class="analyze-btn secondary">Analyze All Loaded Reviews</button>
-                        </div>
-                    </div>
-                </div>
-
-                <button id="analyze-btn" class="analyze-btn">Analyze Sentiment</button>
+            <p class="legend small"><span class="token pos">blue<sup>+</sup></span> pushes toward positive <span class="token neg">orange<sup>−</sup></span> pushes toward negative. A stronger color is a stronger push.</p>
+            <div class="methods">
+                <article class="method" id="card-afinn" aria-labelledby="h-afinn">
+                    <h3 id="h-afinn">AFINN <small>word list, 2011</small></h3>
+                    <p class="how">Looks up each word on a list of about 3,400 rated words and phrases, and adds up the ratings.</p>
+                    <div class="answer"></div>
+                </article>
+                <article class="method" id="card-vader" aria-labelledby="h-vader">
+                    <h3 id="h-vader">VADER <small>word list plus rules, 2014</small></h3>
+                    <p class="how">Looks up about 7,500 words, then applies hand-written rules for “not”, “very”, “but”, CAPITALS and “!!!”.</p>
+                    <div class="answer"></div>
+                </article>
+                <article class="method" id="card-bayes" aria-labelledby="h-bayes">
+                    <h3 id="h-bayes">Naive Bayes <small>counts from labeled reviews</small></h3>
+                    <p class="how">Every word votes, according to how often it appeared in 4,596 positive and negative movie reviews. Word order is ignored.</p>
+                    <div class="answer"></div>
+                </article>
+                <article class="method" id="card-neural" aria-labelledby="h-neural">
+                    <h3 id="h-neural">DistilBERT <small>neural network, 2019</small></h3>
+                    <p class="how">Reads the whole text in order. It was trained on sentences from movie reviews labeled positive or negative, so those are its only two answers.</p>
+                    <button type="button" id="load-neural" class="btn btn-primary">Load the neural network (about 70 MB)</button>
+                    <div id="model-status"></div>
+                    <div class="answer"></div>
+                </article>
             </div>
+        </section>
 
-            <!-- Results Section - Always Side-by-Side -->
-            <div class="results-comparison">
-                <!-- Left Column: Rule-Based Model -->
-                <div class="model-results-column">
-                    <div class="model-header rule-based-header">
-                        <h2>Rule-Based (VADER-like)</h2>
-                        <span class="model-tag fast">Fast</span>
-                    </div>
-                    
-                    <!-- Sentiment Gauge -->
-                    <div class="card gauge-card">
-                        <h3>Overall Sentiment</h3>
-                        <div class="sentiment-gauge" id="sentiment-gauge-rules">
-                            <svg viewBox="0 0 200 120">
-                                <path id="gauge-bg-rules" d="M 20 100 A 80 80 0 0 1 180 100"
-                                      fill="none" stroke="#e0e0e0" stroke-width="20"/>
-                                <path class="gauge-negative" d="M 20 100 A 80 80 0 0 1 60 40"
-                                      fill="none" stroke="#ef4444" stroke-width="20"/>
-                                <path class="gauge-neutral" d="M 60 40 A 80 80 0 0 1 140 40"
-                                      fill="none" stroke="#94a3b8" stroke-width="20"/>
-                                <path class="gauge-positive" d="M 140 40 A 80 80 0 0 1 180 100"
-                                      fill="none" stroke="#22c55e" stroke-width="20"/>
-                                <line id="gauge-needle-rules" x1="100" y1="100" x2="100" y2="30"
-                                      stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-                                <circle cx="100" cy="100" r="8" fill="#1e293b"/>
-                            </svg>
-                            <div class="gauge-label">
-                                <span id="sentiment-label-rules" class="sentiment-neutral">Neutral</span>
-                                <span id="confidence-score-rules">0%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Confidence Breakdown -->
-                    <div class="card">
-                        <h3>Confidence Breakdown</h3>
-                        <div class="confidence-bars">
-                            <div class="confidence-item">
-                                <div class="confidence-header">
-                                    <span class="sentiment-icon positive">😊</span>
-                                    <span>Positive</span>
-                                    <span id="positive-percent-rules" class="percent">0%</span>
-                                </div>
-                                <div class="bar-container">
-                                    <div id="positive-bar-rules" class="bar positive-bar"></div>
-                                </div>
-                            </div>
-                            <div class="confidence-item">
-                                <div class="confidence-header">
-                                    <span class="sentiment-icon neutral">😐</span>
-                                    <span>Neutral</span>
-                                    <span id="neutral-percent-rules" class="percent">0%</span>
-                                </div>
-                                <div class="bar-container">
-                                    <div id="neutral-bar-rules" class="bar neutral-bar"></div>
-                                </div>
-                            </div>
-                            <div class="confidence-item">
-                                <div class="confidence-header">
-                                    <span class="sentiment-icon negative">😞</span>
-                                    <span>Negative</span>
-                                    <span id="negative-percent-rules" class="percent">0%</span>
-                                </div>
-                                <div class="bar-container">
-                                    <div id="negative-bar-rules" class="bar negative-bar"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Distribution Chart (Batch) -->
-                    <div class="card distribution-card" id="distribution-card-rules" style="display: none;">
-                        <h3>Sentiment Distribution</h3>
-                        <div class="chart-wrapper-small">
-                            <canvas id="distribution-chart-rules"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Performance Metrics (IMDB) -->
-                    <div class="card metrics-card" id="metrics-card-rules" style="display: none;">
-                        <h3>Performance Metrics</h3>
-                        <div class="metrics-mini-grid">
-                            <div class="metric-mini">
-                                <span class="metric-label">Accuracy</span>
-                                <span id="accuracy-rules" class="metric-value">-</span>
-                            </div>
-                            <div class="metric-mini">
-                                <span class="metric-label">Precision</span>
-                                <span id="precision-rules" class="metric-value">-</span>
-                            </div>
-                            <div class="metric-mini">
-                                <span class="metric-label">Recall</span>
-                                <span id="recall-rules" class="metric-value">-</span>
-                            </div>
-                            <div class="metric-mini">
-                                <span class="metric-label">F1 Score</span>
-                                <span id="f1-rules" class="metric-value">-</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column: Transformer Model -->
-                <div class="model-results-column">
-                    <div class="model-header transformer-header">
-                        <h2>Transformer (DistilBERT)</h2>
-                        <span class="model-tag accurate">Accurate</span>
-                    </div>
-                    
-                    <!-- Sentiment Gauge -->
-                    <div class="card gauge-card">
-                        <h3>Overall Sentiment</h3>
-                        <div class="sentiment-gauge" id="sentiment-gauge-transformer">
-                            <svg viewBox="0 0 200 120">
-                                <path id="gauge-bg-transformer" d="M 20 100 A 80 80 0 0 1 180 100"
-                                      fill="none" stroke="#e0e0e0" stroke-width="20"/>
-                                <path class="gauge-negative" d="M 20 100 A 80 80 0 0 1 60 40"
-                                      fill="none" stroke="#ef4444" stroke-width="20"/>
-                                <path class="gauge-neutral" d="M 60 40 A 80 80 0 0 1 140 40"
-                                      fill="none" stroke="#94a3b8" stroke-width="20"/>
-                                <path class="gauge-positive" d="M 140 40 A 80 80 0 0 1 180 100"
-                                      fill="none" stroke="#22c55e" stroke-width="20"/>
-                                <line id="gauge-needle-transformer" x1="100" y1="100" x2="100" y2="30"
-                                      stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-                                <circle cx="100" cy="100" r="8" fill="#1e293b"/>
-                            </svg>
-                            <div class="gauge-label">
-                                <span id="sentiment-label-transformer" class="sentiment-neutral">Neutral</span>
-                                <span id="confidence-score-transformer">0%</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Confidence Breakdown -->
-                    <div class="card">
-                        <h3>Confidence Breakdown</h3>
-                        <div class="confidence-bars">
-                            <div class="confidence-item">
-                                <div class="confidence-header">
-                                    <span class="sentiment-icon positive">😊</span>
-                                    <span>Positive</span>
-                                    <span id="positive-percent-transformer" class="percent">0%</span>
-                                </div>
-                                <div class="bar-container">
-                                    <div id="positive-bar-transformer" class="bar positive-bar"></div>
-                                </div>
-                            </div>
-                            <div class="confidence-item">
-                                <div class="confidence-header">
-                                    <span class="sentiment-icon neutral">😐</span>
-                                    <span>Neutral</span>
-                                    <span id="neutral-percent-transformer" class="percent">0%</span>
-                                </div>
-                                <div class="bar-container">
-                                    <div id="neutral-bar-transformer" class="bar neutral-bar"></div>
-                                </div>
-                            </div>
-                            <div class="confidence-item">
-                                <div class="confidence-header">
-                                    <span class="sentiment-icon negative">😞</span>
-                                    <span>Negative</span>
-                                    <span id="negative-percent-transformer" class="percent">0%</span>
-                                </div>
-                                <div class="bar-container">
-                                    <div id="negative-bar-transformer" class="bar negative-bar"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Distribution Chart (Batch) -->
-                    <div class="card distribution-card" id="distribution-card-transformer" style="display: none;">
-                        <h3>Sentiment Distribution</h3>
-                        <div class="chart-wrapper-small">
-                            <canvas id="distribution-chart-transformer"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Performance Metrics (IMDB) -->
-                    <div class="card metrics-card" id="metrics-card-transformer" style="display: none;">
-                        <h3>Performance Metrics</h3>
-                        <div class="metrics-mini-grid">
-                            <div class="metric-mini">
-                                <span class="metric-label">Accuracy</span>
-                                <span id="accuracy-transformer" class="metric-value">-</span>
-                            </div>
-                            <div class="metric-mini">
-                                <span class="metric-label">Precision</span>
-                                <span id="precision-transformer" class="metric-value">-</span>
-                            </div>
-                            <div class="metric-mini">
-                                <span class="metric-label">Recall</span>
-                                <span id="recall-transformer" class="metric-value">-</span>
-                            </div>
-                            <div class="metric-mini">
-                                <span class="metric-label">F1 Score</span>
-                                <span id="f1-transformer" class="metric-value">-</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <section class="demo-section" aria-labelledby="many-title">
+            <h2 id="many-title">2. Which method is right most often?</h2>
+            <p>One clever example proves little. Here people have already labeled each text, so you can count how often each
+            method gives the same label.</p>
+            <div class="controls">
+                <label>Texts <select id="source">
+                    <option value="reviews">Movie reviews from IMDB</option>
+                    <option value="tricky">Tricky sentences written for this demo</option>
+                    <option value="own">Your own list</option>
+                </select></label>
+                <label id="size-label">How many <select id="size">
+                    <option value="50">50, chosen at random</option>
+                    <option value="100" selected>100, chosen at random</option>
+                    <option value="400">All 400</option>
+                </select></label>
             </div>
-
-            <!-- Model Agreement Indicator -->
-            <div class="card model-agreement" id="model-agreement" style="display: none;">
-                <div id="agreement-content"></div>
+            <p id="source-note" class="small"></p>
+            <div id="own-box" hidden>
+                <label for="own">One text per line. To grade the methods, start each line with <code>positive,</code> <code>negative,</code> or <code>neutral,</code></label>
+                <textarea id="own" rows="6" spellcheck="false"></textarea>
+                <label class="small">Or open a .csv or .txt file: <input type="file" id="own-file" accept=".csv,.txt,text/csv,text/plain"></label>
             </div>
-
-            <!-- Shared Results Section -->
-            <div class="results-grid">
-                <!-- Word Contributions -->
-                <div class="card full-width">
-                    <h2>Word-Level Sentiment Contribution</h2>
-                    <p class="word-contribution-note">Based on rule-based lexicon scores (transformer models don't provide word-level attribution)</p>
-                    <div id="word-contribution" class="word-contribution">
-                        <p class="placeholder">Analyze text to see word-level sentiment contributions</p>
-                    </div>
-                    <div class="contribution-legend">
-                        <span><span class="legend-box positive"></span> Positive</span>
-                        <span><span class="legend-box neutral"></span> Neutral</span>
-                        <span><span class="legend-box negative"></span> Negative</span>
-                    </div>
-                </div>
-
-                <!-- Emoji Analysis -->
-                <div class="card">
-                    <h2>Emoji Analysis</h2>
-                    <div id="emoji-analysis" class="emoji-analysis">
-                        <div class="emoji-stats">
-                            <div class="stat-item">
-                                <span class="stat-label">Positive Emojis</span>
-                                <span id="positive-emoji-count" class="stat-value">0</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Negative Emojis</span>
-                                <span id="negative-emoji-count" class="stat-value">0</span>
-                            </div>
-                        </div>
-                        <div id="emoji-list" class="emoji-list"></div>
-                    </div>
-                </div>
-
-                <!-- Keyword Detection -->
-                <div class="card">
-                    <h2>Keyword Detection</h2>
-                    <p class="keyword-note">Simple keyword matching - not aspect-based sentiment analysis</p>
-                    <div id="keyword-detection" class="keyword-detection">
-                        <p class="placeholder">Keywords will appear here after analysis</p>
-                    </div>
-                </div>
-
-                <!-- Batch Results Table -->
-                <div class="card full-width" id="batch-results-card" style="display: none;">
-                    <h2>Detailed Results</h2>
-                    <div class="batch-controls">
-                        <button id="export-results" class="export-btn">Export Results</button>
-                        <div class="filter-controls">
-                            <label>
-                                <input type="checkbox" class="filter-sentiment" value="positive" checked>
-                                Positive
-                            </label>
-                            <label>
-                                <input type="checkbox" class="filter-sentiment" value="neutral" checked>
-                                Neutral
-                            </label>
-                            <label>
-                                <input type="checkbox" class="filter-sentiment" value="negative" checked>
-                                Negative
-                            </label>
-                        </div>
-                    </div>
-                    <div id="batch-results-table" class="batch-results"></div>
-                </div>
-
-                <!-- Confusion Matrix (IMDB) -->
-                <div class="card full-width" id="confusion-matrix-card" style="display: none;">
-                    <h2>Confusion Matrix Comparison</h2>
-                    <div class="confusion-matrix-comparison">
-                        <div class="matrix-column">
-                            <h4>Rule-Based</h4>
-                            <table class="matrix-table" id="matrix-rules">
-                                <thead>
-                                    <tr><th></th><th>Pred +</th><th>Pred -</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr><th>Actual +</th><td class="tp" id="tp-rules">-</td><td class="fn" id="fn-rules">-</td></tr>
-                                    <tr><th>Actual -</th><td class="fp" id="fp-rules">-</td><td class="tn" id="tn-rules">-</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="matrix-column">
-                            <h4>Transformer</h4>
-                            <table class="matrix-table" id="matrix-transformer">
-                                <thead>
-                                    <tr><th></th><th>Pred +</th><th>Pred -</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr><th>Actual +</th><td class="tp" id="tp-transformer">-</td><td class="fn" id="fn-transformer">-</td></tr>
-                                    <tr><th>Actual -</th><td class="fp" id="fp-transformer">-</td><td class="tn" id="tn-transformer">-</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+            <label class="check"><input type="checkbox" id="many-neural" checked> <span>Include DistilBERT (downloads about 70 MB the first time)</span></label>
+            <div class="buttons">
+                <button type="button" id="run" class="btn btn-primary">Grade the methods</button>
+                <button type="button" id="stop" class="btn btn-secondary" hidden>Stop</button>
+                <button type="button" id="export" class="btn btn-outline" hidden>Download results (.csv)</button>
             </div>
-        </div>
-
-        <!-- Loading Overlay -->
-        <div id="loading-overlay" class="loading-overlay" style="display: none;">
-            <div class="spinner"></div>
-            <p id="loading-message">Loading model...</p>
-        </div>
-
-        <!-- Review Detail Modal -->
-        <div id="review-modal" class="modal-overlay" style="display: none;">
-            <div class="modal-content review-detail-modal">
-                <button class="modal-close" id="close-review-modal">&times;</button>
-                <div class="modal-header">
-                    <h3>Review Details</h3>
-                    <span id="modal-review-label" class="review-label">positive</span>
-                </div>
-                <div class="modal-body">
-                    <div id="modal-review-text" class="review-full-text"></div>
-                </div>
-                <div class="modal-footer">
-                    <button id="analyze-single-review-btn" class="analyze-btn">Analyze This Review</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script type="module" src="js/sentiment-analyzer.js"></script>
-    <script src="js/contribution-visualizer.js"></script>
-
-    <script type="module">
-        import { SentimentAnalyzer } from './js/sentiment-analyzer.js';
-
-        const analyzer = new SentimentAnalyzer();
-        let batchData = [];
-        let currentResults = { rules: [], transformer: [] };
-        let imdbData = [];
-        let selectedReviews = new Set();
-
-        // Chart instances
-        let chartRules = null;
-        let chartTransformer = null;
-
-        // UI Elements
-        const textInput = document.getElementById('text-input');
-        const analyzeBtn = document.getElementById('analyze-btn');
-        const charCount = document.getElementById('char-count');
-        const modeBtns = document.querySelectorAll('.mode-btn');
-        const fileDropZone = document.getElementById('file-drop-zone');
-        const csvFileInput = document.getElementById('csv-file');
-        const loadingOverlay = document.getElementById('loading-overlay');
-        const exampleSelect = document.getElementById('example-select');
-        const loadImdbBtn = document.getElementById('load-imdb-btn');
-        const reviewCountInput = document.getElementById('review-count');
-
-        // Example selector
-        exampleSelect.addEventListener('change', (e) => {
-            if (e.target.value) {
-                textInput.value = e.target.value;
-                charCount.textContent = e.target.value.length;
-                // Trigger analysis
-                analyzeBothModels(e.target.value);
-            }
-        });
-
-        // Mode switching
-        modeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                modeBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                const mode = btn.dataset.mode;
-
-                document.getElementById('single-mode').style.display =
-                    mode === 'single' ? 'block' : 'none';
-                document.getElementById('batch-mode').style.display =
-                    mode === 'batch' ? 'block' : 'none';
-                document.getElementById('imdb-mode').style.display =
-                    mode === 'imdb' ? 'block' : 'none';
-
-                // Show/hide analyze button based on mode
-                analyzeBtn.style.display = mode === 'imdb' ? 'none' : 'block';
-
-                // Reset results
-                document.getElementById('batch-results-card').style.display = 'none';
-                hideDistributionCharts();
-                hideMetricsCards();
-                document.getElementById('confusion-matrix-card').style.display = 'none';
-            });
-        });
-
-        // Character count
-        textInput.addEventListener('input', (e) => {
-            charCount.textContent = e.target.value.length;
-        });
-
-        // File upload handling
-        fileDropZone.addEventListener('click', () => csvFileInput.click());
-
-        fileDropZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            fileDropZone.classList.add('dragover');
-        });
-
-        fileDropZone.addEventListener('dragleave', () => {
-            fileDropZone.classList.remove('dragover');
-        });
-
-        fileDropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            fileDropZone.classList.remove('dragover');
-            const file = e.dataTransfer.files[0];
-            if (file) handleFile(file);
-        });
-
-        csvFileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (file) handleFile(file);
-        });
-
-        function handleFile(file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const content = e.target.result;
-                batchData = parseCSV(content);
-                showBatchPreview(batchData);
-            };
-            reader.readAsText(file);
-        }
-
-        function parseCSV(content) {
-            const lines = content.split('\n').filter(line => line.trim());
-            const hasHeader = lines[0].toLowerCase().includes('text') ||
-                            lines[0].toLowerCase().includes('sentence');
-            const dataLines = hasHeader ? lines.slice(1) : lines;
-
-            return dataLines.map(line => {
-                const match = line.match(/^"?([^"]*)"?$/);
-                return match ? match[1].trim() : line.trim();
-            }).filter(text => text.length > 0);
-        }
-
-        function showBatchPreview(data) {
-            const preview = document.getElementById('batch-preview');
-            const content = document.getElementById('preview-content');
-
-            preview.style.display = 'block';
-            content.innerHTML = '';
-
-            const countP = document.createElement('p');
-            const strong = document.createElement('strong');
-            strong.textContent = data.length;
-            countP.appendChild(strong);
-            countP.appendChild(document.createTextNode(' texts loaded'));
-            content.appendChild(countP);
-
-            const previewDiv = document.createElement('div');
-            previewDiv.className = 'preview-items';
-
-            data.slice(0, 5).forEach((text, i) => {
-                const itemDiv = document.createElement('div');
-                itemDiv.className = 'preview-item';
-                const truncated = text.length > 100 ? text.substring(0, 100) + '...' : text;
-                itemDiv.textContent = `${i + 1}. ${truncated}`;
-                previewDiv.appendChild(itemDiv);
-            });
-
-            if (data.length > 5) {
-                const moreP = document.createElement('p');
-                moreP.className = 'more-items';
-                moreP.textContent = `... and ${data.length - 5} more`;
-                previewDiv.appendChild(moreP);
-            }
-
-            content.appendChild(previewDiv);
-        }
-
-        // IMDB Dataset Loading
-        loadImdbBtn.addEventListener('click', async () => {
-            const numReviews = parseInt(reviewCountInput.value);
-            if (numReviews < 1 || numReviews > 5000) {
-                alert('Please enter a number between 1 and 5000');
-                return;
-            }
-            await loadImdbDataset(numReviews);
-        });
-
-        async function loadImdbDataset(numReviews) {
-            showLoading(`Loading ${numReviews} IMDB reviews...`);
-
-            try {
-                const response = await fetch('data/imdb-reviews.json');
-                if (!response.ok) {
-                    throw new Error(`Failed to load dataset: ${response.statusText}`);
-                }
-
-                const allReviews = await response.json();
-                const shuffled = allReviews.sort(() => Math.random() - 0.5);
-                imdbData = shuffled.slice(0, numReviews);
-                selectedReviews.clear();
-
-                showImdbBrowser(imdbData);
-                hideLoading();
-
-            } catch (error) {
-                console.error('Error loading IMDB dataset:', error);
-                alert('Error loading IMDB dataset: ' + error.message);
-                hideLoading();
-            }
-        }
-
-        function showImdbBrowser(reviews) {
-            const browser = document.getElementById('imdb-browser');
-            const loadedCount = document.getElementById('loaded-count');
-            const reviewList = document.getElementById('review-list');
-
-            browser.style.display = 'block';
-            loadedCount.textContent = `(${reviews.length} reviews)`;
-            document.getElementById('total-review-count').textContent = reviews.length;
-
-            reviewList.innerHTML = '';
-            reviews.forEach((review, index) => {
-                const item = document.createElement('div');
-                item.className = `review-item ${review.sentiment}`;
-                item.dataset.index = index;
-                item.innerHTML = `
-                    <div class="review-checkbox">
-                        <input type="checkbox" id="review-${index}">
-                    </div>
-                    <div class="review-content">
-                        <span class="review-label ${review.sentiment}">${review.sentiment}</span>
-                        <p class="review-text">${review.text.substring(0, 150)}${review.text.length > 150 ? '...' : ''}</p>
-                    </div>
-                    <button class="view-review-btn" data-index="${index}" title="View full review">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                    </button>
-                `;
-
-                const checkbox = item.querySelector('input[type="checkbox"]');
-                checkbox.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    toggleReviewSelection(index);
-                });
-
-                const viewBtn = item.querySelector('.view-review-btn');
-                viewBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    showReviewModal(review, index);
-                });
-
-                item.addEventListener('click', (e) => {
-                    if (e.target.type !== 'checkbox' && !e.target.closest('.view-review-btn')) {
-                        checkbox.checked = !checkbox.checked;
-                        toggleReviewSelection(index);
-                    }
-                });
-
-                reviewList.appendChild(item);
-            });
-
-            updateSelectionCount();
-
-            // Filter buttons
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    filterReviews(btn.dataset.filter);
-                });
-            });
-        }
-
-        function filterReviews(filter) {
-            const items = document.querySelectorAll('.review-item');
-            items.forEach(item => {
-                if (filter === 'all') {
-                    item.style.display = 'flex';
-                } else {
-                    item.style.display = item.classList.contains(filter) ? 'flex' : 'none';
-                }
-            });
-        }
-
-        function toggleReviewSelection(index) {
-            if (selectedReviews.has(index)) {
-                selectedReviews.delete(index);
-            } else {
-                selectedReviews.add(index);
-            }
-            updateSelectionCount();
-        }
-
-        function updateSelectionCount() {
-            document.getElementById('selection-count').textContent = selectedReviews.size;
-        }
-
-        document.getElementById('clear-selection-btn').addEventListener('click', () => {
-            selectedReviews.clear();
-            document.querySelectorAll('.review-item input[type="checkbox"]').forEach(cb => cb.checked = false);
-            updateSelectionCount();
-        });
-
-        document.getElementById('select-all-btn').addEventListener('click', () => {
-            document.querySelectorAll('.review-item').forEach(item => {
-                if (item.style.display !== 'none') {
-                    const index = parseInt(item.dataset.index);
-                    selectedReviews.add(index);
-                    item.querySelector('input[type="checkbox"]').checked = true;
-                }
-            });
-            updateSelectionCount();
-        });
-
-        document.getElementById('select-all-dataset-btn').addEventListener('click', () => {
-            imdbData.forEach((_, index) => {
-                selectedReviews.add(index);
-            });
-            document.querySelectorAll('.review-item input[type="checkbox"]').forEach(cb => cb.checked = true);
-            updateSelectionCount();
-        });
-
-        let currentModalReview = null;
-
-        function showReviewModal(review, index) {
-            currentModalReview = { review, index };
-            const modal = document.getElementById('review-modal');
-            const label = document.getElementById('modal-review-label');
-            const text = document.getElementById('modal-review-text');
-
-            label.textContent = review.sentiment;
-            label.className = `review-label ${review.sentiment}`;
-            text.textContent = review.text;
-
-            modal.style.display = 'flex';
-        }
-
-        document.getElementById('close-review-modal').addEventListener('click', () => {
-            document.getElementById('review-modal').style.display = 'none';
-            currentModalReview = null;
-        });
-
-        document.getElementById('review-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'review-modal') {
-                document.getElementById('review-modal').style.display = 'none';
-                currentModalReview = null;
-            }
-        });
-
-        document.getElementById('analyze-single-review-btn').addEventListener('click', async () => {
-            if (!currentModalReview) return;
-            document.getElementById('review-modal').style.display = 'none';
-            
-            document.querySelector('.mode-btn.active').classList.remove('active');
-            document.querySelector('.mode-btn[data-mode="single"]').classList.add('active');
-            document.getElementById('single-mode').style.display = 'block';
-            document.getElementById('batch-mode').style.display = 'none';
-            document.getElementById('imdb-mode').style.display = 'none';
-            analyzeBtn.style.display = 'block';
-            
-            textInput.value = currentModalReview.review.text;
-            charCount.textContent = currentModalReview.review.text.length;
-            await analyzeBothModels(currentModalReview.review.text);
-            currentModalReview = null;
-        });
-
-        document.getElementById('analyze-selected-btn').addEventListener('click', async () => {
-            if (selectedReviews.size === 0) {
-                alert('Please select at least one review');
-                return;
-            }
-            const selectedData = Array.from(selectedReviews).map(i => imdbData[i]);
-            await analyzeImdbBatch(selectedData);
-        });
-
-        document.getElementById('analyze-all-btn').addEventListener('click', async () => {
-            await analyzeImdbBatch(imdbData);
-        });
-
-        async function analyzeImdbBatch(reviews) {
-            showLoading(`Analyzing ${reviews.length} reviews with both models...`);
-            currentResults = { rules: [], transformer: [] };
-
-            try {
-                // Analyze with both models
-                for (let i = 0; i < reviews.length; i++) {
-                    const rulesResult = await analyzer.analyze(reviews[i].text, 'rule-based');
-                    const transformerResult = await analyzer.analyze(reviews[i].text, 'transformer');
-
-                    currentResults.rules.push({
-                        text: reviews[i].text,
-                        trueLabel: reviews[i].sentiment,
-                        ...rulesResult
-                    });
-
-                    currentResults.transformer.push({
-                        text: reviews[i].text,
-                        trueLabel: reviews[i].sentiment,
-                        ...transformerResult
-                    });
-
-                    if ((i + 1) % 10 === 0 || i === reviews.length - 1) {
-                        showLoading(`Analyzed ${i + 1}/${reviews.length} reviews...`);
-                    }
-                }
-
-                displayBatchResultsComparison(currentResults);
-                displayDistributionCharts(currentResults);
-                displayMetrics(currentResults);
-                displayConfusionMatrix(currentResults);
-                updateAggregatedGauges(currentResults);
-                showBatchModelAgreement(currentResults);
-                hideSingleTextSections();
-
-            } catch (error) {
-                console.error('IMDB batch analysis error:', error);
-                alert('Error during analysis: ' + error.message);
-            } finally {
-                hideLoading();
-            }
-        }
-
-        // Main analyze button
-        analyzeBtn.addEventListener('click', async () => {
-            const mode = document.querySelector('.mode-btn.active').dataset.mode;
-
-            if (mode === 'single') {
-                const text = textInput.value.trim();
-                if (!text) {
-                    alert('Please enter some text to analyze');
-                    return;
-                }
-                await analyzeBothModels(text);
-            } else if (mode === 'batch') {
-                if (batchData.length === 0) {
-                    alert('Please upload a CSV file first');
-                    return;
-                }
-                await analyzeBatch(batchData);
-            }
-        });
-
-        async function analyzeBothModels(text) {
-            showLoading('Analyzing with both models...');
-
-            try {
-                // Analyze with rule-based model
-                const rulesResult = await analyzer.analyze(text, 'rule-based');
-                updateModelUI('rules', rulesResult, text);
-
-                // Analyze with transformer model
-                showLoading('Analyzing with transformer model...');
-                const transformerResult = await analyzer.analyze(text, 'transformer');
-                updateModelUI('transformer', transformerResult, text);
-
-                showModelAgreement(rulesResult, transformerResult);
-
-                showSingleTextSections();
-                updateWordContribution(text, rulesResult);
-                updateEmojiAnalysis(text, rulesResult);
-                updateKeywordDetection(text, rulesResult);
-
-                document.getElementById('batch-results-card').style.display = 'none';
-                hideDistributionCharts();
-                hideMetricsCards();
-                document.getElementById('confusion-matrix-card').style.display = 'none';
-
-            } catch (error) {
-                console.error('Analysis error:', error);
-                alert('Error analyzing text: ' + error.message);
-            } finally {
-                hideLoading();
-            }
-        }
-
-        async function analyzeBatch(texts) {
-            showLoading(`Analyzing ${texts.length} texts with both models...`);
-            currentResults = { rules: [], transformer: [] };
-
-            try {
-                for (let i = 0; i < texts.length; i++) {
-                    const rulesResult = await analyzer.analyze(texts[i], 'rule-based');
-                    const transformerResult = await analyzer.analyze(texts[i], 'transformer');
-
-                    currentResults.rules.push({ text: texts[i], ...rulesResult });
-                    currentResults.transformer.push({ text: texts[i], ...transformerResult });
-
-                    if ((i + 1) % 10 === 0) {
-                        showLoading(`Analyzed ${i + 1}/${texts.length} texts...`);
-                    }
-                }
-
-                displayBatchResultsComparison(currentResults);
-                displayDistributionCharts(currentResults);
-                updateAggregatedGauges(currentResults);
-                showBatchModelAgreement(currentResults);
-                hideSingleTextSections();
-
-            } catch (error) {
-                console.error('Batch analysis error:', error);
-                alert('Error during batch analysis: ' + error.message);
-            } finally {
-                hideLoading();
-            }
-        }
-
-        function updateModelUI(model, result, text) {
-            // Update gauge
-            updateGauge(model, result);
-            // Update confidence bars
-            updateConfidenceBars(model, result.scores);
-        }
-
-        function updateGauge(model, result) {
-            const needle = document.getElementById(`gauge-needle-${model}`);
-            const label = document.getElementById(`sentiment-label-${model}`);
-            const confidenceScore = document.getElementById(`confidence-score-${model}`);
-
-            let angle;
-            if (result.sentiment === 'positive') {
-                angle = 45;
-            } else if (result.sentiment === 'negative') {
-                angle = -45;
-            } else {
-                angle = 0;
-            }
-
-            needle.style.transform = `rotate(${angle}deg)`;
-            needle.style.transformOrigin = '100px 100px';
-
-            label.textContent = result.sentiment.charAt(0).toUpperCase() + result.sentiment.slice(1);
-            label.className = `sentiment-${result.sentiment}`;
-            confidenceScore.textContent = Math.round(result.confidence * 100) + '%';
-        }
-
-        function updateConfidenceBars(model, scores) {
-            const bars = {
-                positive: document.getElementById(`positive-bar-${model}`),
-                neutral: document.getElementById(`neutral-bar-${model}`),
-                negative: document.getElementById(`negative-bar-${model}`)
-            };
-
-            const percents = {
-                positive: document.getElementById(`positive-percent-${model}`),
-                neutral: document.getElementById(`neutral-percent-${model}`),
-                negative: document.getElementById(`negative-percent-${model}`)
-            };
-
-            Object.keys(scores).forEach(key => {
-                const value = scores[key] * 100;
-                bars[key].style.width = value + '%';
-                percents[key].textContent = Math.round(value) + '%';
-            });
-        }
-
-        function updateAggregatedGauges(results) {
-            // Calculate average scores for each model
-            ['rules', 'transformer'].forEach(model => {
-                const modelResults = results[model];
-                const avgScores = {
-                    positive: modelResults.reduce((sum, r) => sum + r.scores.positive, 0) / modelResults.length,
-                    neutral: modelResults.reduce((sum, r) => sum + r.scores.neutral, 0) / modelResults.length,
-                    negative: modelResults.reduce((sum, r) => sum + r.scores.negative, 0) / modelResults.length
-                };
-
-                // Determine dominant sentiment
-                const maxScore = Math.max(avgScores.positive, avgScores.neutral, avgScores.negative);
-                let sentiment;
-                if (avgScores.positive === maxScore) sentiment = 'positive';
-                else if (avgScores.negative === maxScore) sentiment = 'negative';
-                else sentiment = 'neutral';
-
-                updateGauge(model, { sentiment, confidence: maxScore });
-                updateConfidenceBars(model, avgScores);
-            });
-        }
-
-        function showModelAgreement(rulesResult, transformerResult) {
-            const agreementDiv = document.getElementById('model-agreement');
-            const contentDiv = document.getElementById('agreement-content');
-            agreementDiv.style.display = 'block';
-
-            const agree = rulesResult.sentiment === transformerResult.sentiment;
-
-            if (agree) {
-                contentDiv.innerHTML = `
-                    <span class="agreement-icon agree">✓</span>
-                    <span class="agreement-text">Both models agree: <strong class="sentiment-${rulesResult.sentiment}">${rulesResult.sentiment}</strong></span>
-                `;
-                contentDiv.className = 'agreement-agree';
-            } else {
-                contentDiv.innerHTML = `
-                    <span class="agreement-icon disagree">≠</span>
-                    <span class="agreement-text">Models disagree: Rule-based says <strong class="sentiment-${rulesResult.sentiment}">${rulesResult.sentiment}</strong>, Transformer says <strong class="sentiment-${transformerResult.sentiment}">${transformerResult.sentiment}</strong></span>
-                `;
-                contentDiv.className = 'agreement-disagree';
-            }
-        }
-
-        function showBatchModelAgreement(results) {
-            const agreementDiv = document.getElementById('model-agreement');
-            const contentDiv = document.getElementById('agreement-content');
-            agreementDiv.style.display = 'block';
-
-            let agreeCount = 0;
-            const total = results.rules.length;
-            for (let i = 0; i < total; i++) {
-                if (results.rules[i].sentiment === results.transformer[i].sentiment) {
-                    agreeCount++;
-                }
-            }
-
-            const agreementPercent = ((agreeCount / total) * 100).toFixed(1);
-            const disagreeCount = total - agreeCount;
-
-            if (agreeCount === total) {
-                contentDiv.innerHTML = `
-                    <span class="agreement-icon agree">✓</span>
-                    <span class="agreement-text">Models agree on <strong>100%</strong> of ${total} reviews</span>
-                `;
-                contentDiv.className = 'agreement-agree';
-            } else if (agreeCount === 0) {
-                contentDiv.innerHTML = `
-                    <span class="agreement-icon disagree">≠</span>
-                    <span class="agreement-text">Models disagree on all ${total} reviews</span>
-                `;
-                contentDiv.className = 'agreement-disagree';
-            } else {
-                contentDiv.innerHTML = `
-                    <span class="agreement-icon ${agreeCount > disagreeCount ? 'agree' : 'disagree'}">${agreeCount > disagreeCount ? '≈' : '≠'}</span>
-                    <span class="agreement-text">Models agree on <strong>${agreementPercent}%</strong> (${agreeCount}/${total}) of reviews</span>
-                `;
-                contentDiv.className = agreeCount > disagreeCount ? 'agreement-agree' : 'agreement-disagree';
-            }
-        }
-
-        function hideSingleTextSections() {
-            document.querySelector('.word-contribution').closest('.card').style.display = 'none';
-            document.querySelector('.emoji-analysis').closest('.card').style.display = 'none';
-            document.querySelector('.keyword-detection').closest('.card').style.display = 'none';
-        }
-
-        function showSingleTextSections() {
-            document.querySelector('.word-contribution').closest('.card').style.display = 'block';
-            document.querySelector('.emoji-analysis').closest('.card').style.display = 'block';
-            document.querySelector('.keyword-detection').closest('.card').style.display = 'block';
-        }
-
-        function updateWordContribution(text, result) {
-            const container = document.getElementById('word-contribution');
-            const visualizer = new ContributionVisualizer(container);
-            visualizer.visualize(text, result);
-        }
-
-        function updateEmojiAnalysis(text, result) {
-            const emojiRegex = /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu;
-            const emojis = text.match(emojiRegex) || [];
-
-            const positiveEmojis = ['😊', '😀', '😃', '😄', '😁', '🥰', '😍', '🤩', '😘', '👍', '❤️', '💕', '🎉', '✨'];
-            const negativeEmojis = ['😞', '😢', '😭', '😠', '😡', '🤬', '😤', '💔', '👎', '😖', '😣', '😫'];
-
-            const positiveCount = emojis.filter(e => positiveEmojis.includes(e)).length;
-            const negativeCount = emojis.filter(e => negativeEmojis.includes(e)).length;
-
-            document.getElementById('positive-emoji-count').textContent = positiveCount;
-            document.getElementById('negative-emoji-count').textContent = negativeCount;
-
-            const emojiList = document.getElementById('emoji-list');
-            if (emojis.length > 0) {
-                emojiList.innerHTML = emojis.map(emoji => `<span class="emoji-item">${emoji}</span>`).join('');
-            } else {
-                emojiList.innerHTML = '<p class="placeholder">No emojis detected</p>';
-            }
-        }
-
-        function updateKeywordDetection(text, result) {
-            const container = document.getElementById('keyword-detection');
-
-            const categories = {
-                'product': ['product', 'item', 'thing', 'device', 'purchase'],
-                'service': ['service', 'support', 'help', 'staff', 'customer'],
-                'quality': ['quality', 'build', 'material', 'durable', 'craftsmanship'],
-                'price': ['price', 'cost', 'expensive', 'cheap', 'value', 'money', 'worth'],
-                'delivery': ['delivery', 'shipping', 'arrival', 'package', 'shipped'],
-                'movie': ['movie', 'film', 'acting', 'actor', 'director', 'plot', 'scene', 'character'],
-                'food': ['food', 'taste', 'meal', 'restaurant', 'delicious', 'flavor']
-            };
-
-            const lowerText = text.toLowerCase();
-            const detectedKeywords = [];
-
-            Object.keys(categories).forEach(category => {
-                const matchedKeywords = categories[category].filter(keyword => lowerText.includes(keyword));
-                if (matchedKeywords.length > 0) {
-                    detectedKeywords.push({
-                        category: category,
-                        keywords: matchedKeywords
-                    });
-                }
-            });
-
-            if (detectedKeywords.length > 0) {
-                container.innerHTML = detectedKeywords.map(d => `
-                    <div class="keyword-item">
-                        <span class="keyword-category">${d.category}</span>
-                        <span class="keyword-list">${d.keywords.join(', ')}</span>
-                    </div>
-                `).join('');
-            } else {
-                container.innerHTML = '<p class="placeholder">No category keywords detected</p>';
-            }
-        }
-
-        function displayBatchResultsComparison(results) {
-            const card = document.getElementById('batch-results-card');
-            const table = document.getElementById('batch-results-table');
-
-            card.style.display = 'block';
-
-            const hasLabels = results.rules.some(r => r.trueLabel);
-
-            table.innerHTML = `
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Text</th>
-                            ${hasLabels ? '<th>True Label</th>' : ''}
-                            <th>Rule-Based</th>
-                            <th>Transformer</th>
-                            <th>Agreement</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${results.rules.map((r, i) => {
-                            const t = results.transformer[i];
-                            const agree = r.sentiment === t.sentiment;
-                            return `
-                                <tr class="sentiment-row ${agree ? 'agree' : 'disagree'}">
-                                    <td>${i + 1}</td>
-                                    <td class="text-cell">${r.text.substring(0, 100)}${r.text.length > 100 ? '...' : ''}</td>
-                                    ${hasLabels ? `<td><span class="sentiment-badge sentiment-${r.trueLabel}">${r.trueLabel}</span></td>` : ''}
-                                    <td><span class="sentiment-badge sentiment-${r.sentiment}">${r.sentiment}</span> (${Math.round(r.confidence * 100)}%)</td>
-                                    <td><span class="sentiment-badge sentiment-${t.sentiment}">${t.sentiment}</span> (${Math.round(t.confidence * 100)}%)</td>
-                                    <td class="agreement-cell">${agree ? '✓' : '≠'}</td>
-                                </tr>
-                            `;
-                        }).join('')}
-                    </tbody>
-                </table>
-            `;
-
-            // Filter functionality
-            const filterCheckboxes = document.querySelectorAll('.filter-sentiment');
-            filterCheckboxes.forEach(cb => {
-                cb.addEventListener('change', filterBatchResults);
-            });
-        }
-
-        function filterBatchResults() {
-            const activeFilters = Array.from(document.querySelectorAll('.filter-sentiment:checked'))
-                .map(cb => cb.value);
-
-            const rows = document.querySelectorAll('.sentiment-row');
-            rows.forEach(row => {
-                const badges = row.querySelectorAll('.sentiment-badge');
-                const sentiments = Array.from(badges).map(b => {
-                    const classes = Array.from(b.classList);
-                    return classes.find(c => c.startsWith('sentiment-'))?.replace('sentiment-', '');
-                });
-                const hasMatch = sentiments.some(s => activeFilters.includes(s));
-                row.style.display = hasMatch ? '' : 'none';
-            });
-        }
-
-        function displayDistributionCharts(results) {
-            // Show distribution cards
-            document.getElementById('distribution-card-rules').style.display = 'block';
-            document.getElementById('distribution-card-transformer').style.display = 'block';
-
-            // Create charts for each model
-            ['rules', 'transformer'].forEach(model => {
-                const counts = {
-                    positive: results[model].filter(r => r.sentiment === 'positive').length,
-                    neutral: results[model].filter(r => r.sentiment === 'neutral').length,
-                    negative: results[model].filter(r => r.sentiment === 'negative').length
-                };
-
-                const ctx = document.getElementById(`distribution-chart-${model}`);
-
-                // Destroy existing chart
-                if (model === 'rules' && chartRules) chartRules.destroy();
-                if (model === 'transformer' && chartTransformer) chartTransformer.destroy();
-
-                const chart = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Positive', 'Neutral', 'Negative'],
-                        datasets: [{
-                            data: [counts.positive, counts.neutral, counts.negative],
-                            backgroundColor: ['#22c55e', '#94a3b8', '#ef4444'],
-                            borderWidth: 0
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: true,
-                        plugins: {
-                            legend: {
-                                position: 'bottom',
-                                labels: {
-                                    boxWidth: 12,
-                                    font: { size: 11 }
-                                }
-                            }
-                        }
-                    }
-                });
-
-                if (model === 'rules') chartRules = chart;
-                else chartTransformer = chart;
-            });
-        }
-
-        function hideDistributionCharts() {
-            document.getElementById('distribution-card-rules').style.display = 'none';
-            document.getElementById('distribution-card-transformer').style.display = 'none';
-        }
-
-        function displayMetrics(results) {
-            ['rules', 'transformer'].forEach(model => {
-                const modelResults = results[model];
-                const card = document.getElementById(`metrics-card-${model}`);
-                card.style.display = 'block';
-
-                // Calculate metrics
-                const tp = modelResults.filter(r => r.sentiment === 'positive' && r.trueLabel === 'positive').length;
-                const tn = modelResults.filter(r => r.sentiment === 'negative' && r.trueLabel === 'negative').length;
-                const fp = modelResults.filter(r => r.sentiment === 'positive' && r.trueLabel === 'negative').length;
-                const fn = modelResults.filter(r => r.sentiment === 'negative' && r.trueLabel === 'positive').length;
-
-                const accuracy = ((tp + tn) / modelResults.length * 100).toFixed(1);
-                const precision = tp + fp > 0 ? (tp / (tp + fp) * 100).toFixed(1) : '0.0';
-                const recall = tp + fn > 0 ? (tp / (tp + fn) * 100).toFixed(1) : '0.0';
-                const f1 = parseFloat(precision) > 0 && parseFloat(recall) > 0 
-                    ? (2 * parseFloat(precision) * parseFloat(recall) / (parseFloat(precision) + parseFloat(recall))).toFixed(1) 
-                    : '0.0';
-
-                document.getElementById(`accuracy-${model}`).textContent = accuracy + '%';
-                document.getElementById(`precision-${model}`).textContent = precision + '%';
-                document.getElementById(`recall-${model}`).textContent = recall + '%';
-                document.getElementById(`f1-${model}`).textContent = f1 + '%';
-            });
-        }
-
-        function hideMetricsCards() {
-            document.getElementById('metrics-card-rules').style.display = 'none';
-            document.getElementById('metrics-card-transformer').style.display = 'none';
-        }
-
-        function displayConfusionMatrix(results) {
-            const card = document.getElementById('confusion-matrix-card');
-            card.style.display = 'block';
-
-            ['rules', 'transformer'].forEach(model => {
-                const modelResults = results[model];
-
-                const tp = modelResults.filter(r => r.sentiment === 'positive' && r.trueLabel === 'positive').length;
-                const tn = modelResults.filter(r => r.sentiment === 'negative' && r.trueLabel === 'negative').length;
-                const fp = modelResults.filter(r => r.sentiment === 'positive' && r.trueLabel === 'negative').length;
-                const fn = modelResults.filter(r => r.sentiment === 'negative' && r.trueLabel === 'positive').length;
-
-                document.getElementById(`tp-${model}`).textContent = tp;
-                document.getElementById(`tn-${model}`).textContent = tn;
-                document.getElementById(`fp-${model}`).textContent = fp;
-                document.getElementById(`fn-${model}`).textContent = fn;
-            });
-        }
-
-        // Export functionality
-        document.getElementById('export-results').addEventListener('click', () => {
-            if (currentResults.rules.length === 0) return;
-
-            const csv = [
-                ['Text', 'Rule-Based Sentiment', 'Rule-Based Confidence', 'Transformer Sentiment', 'Transformer Confidence', 'Agreement'],
-                ...currentResults.rules.map((r, i) => {
-                    const t = currentResults.transformer[i];
-                    return [
-                        `"${r.text.replace(/"/g, '""')}"`,
-                        r.sentiment,
-                        (r.confidence * 100).toFixed(1),
-                        t.sentiment,
-                        (t.confidence * 100).toFixed(1),
-                        r.sentiment === t.sentiment ? 'Yes' : 'No'
-                    ];
-                })
-            ].map(row => row.join(',')).join('\n');
-
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `sentiment-analysis-comparison-${Date.now()}.csv`;
-            a.click();
-        });
-
-        function showLoading(message) {
-            loadingOverlay.style.display = 'flex';
-            document.getElementById('loading-message').textContent = message;
-        }
-
-        function hideLoading() {
-            loadingOverlay.style.display = 'none';
-        }
-
-        // Real-time analysis for single text mode
-        let analysisTimeout;
-        textInput.addEventListener('input', () => {
-            clearTimeout(analysisTimeout);
-            const text = textInput.value.trim();
-
-            if (text.length > 10) {
-                analysisTimeout = setTimeout(async () => {
-                    try {
-                        await analyzeBothModels(text);
-                    } catch (error) {
-                        console.error('Real-time analysis error:', error);
-                    }
-                }, 1000);
-            }
-        });
-    </script>
-
-    <script>
-        // Theme toggle functionality
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+            <div id="many-status"></div>
+            <p id="many-message" class="message" role="status"></p>
+            <progress id="many-progress" max="1" value="0" hidden aria-label="Texts read so far"></progress>
+            <div id="results"></div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="swap-title">
+            <h2 id="swap-title">3. Change one word that should not matter</h2>
+            <p>These sentences are about a place or a person, and none of them says anything good or bad. A fair method would
+            give every one the same score. A difference comes from how the method was built and the text it learned from,
+            not from the people or places themselves.</p>
+            <div class="chips-row"><span>Fill in with:</span><span id="swap-presets" class="chips"></span></div>
+            <label for="template">Sentence, with ___ where the word goes</label>
+            <input id="template" type="text" maxlength="200" autocomplete="off">
+            <label for="fillers">Words to try, separated by commas (up to 30)</label>
+            <textarea id="fillers" rows="2" maxlength="1000" spellcheck="false"></textarea>
+            <label class="check"><input type="checkbox" id="swap-neural" checked> <span>Include DistilBERT (downloads about 70 MB the first time)</span></label>
+            <button type="button" id="swap" class="btn btn-primary">Score the sentences</button>
+            <div id="swap-status"></div>
+            <p id="swap-message" class="message" role="status"></p>
+            <div id="swap-results"></div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="how-title">
+            <h2 id="how-title">How each method works</h2>
+            <details>
+                <summary>AFINN: add up the ratings</summary>
+                <p>Finn Årup Nielsen rated each word by hand from −5 (very negative) to +5 (very positive). The score of a text is the
+                sum. Above zero counts as positive, below zero as negative, and exactly zero as neutral. It is instant and you can check every step, but a word that is not on the
+                list counts for nothing, and apart from a few listed phrases such as “not good” it does not notice the words around it.
+                This page uses AFINN-165, a longer version of the original list. (<a href="https://arxiv.org/abs/1103.2903">Nielsen, 2011</a>)</p>
+            </details>
+            <details>
+                <summary>VADER: add up the ratings, then follow rules</summary>
+                <p>Ten people rated each word, and their average is the word’s score. Then rules adjust it. A word such as “not” within the three
+                words before flips the score (multiplies it by −0.74), “very” strengthens it, words after “but” count more than words before it, and exclamation marks add emphasis.
+                The total is squeezed to between −1 and +1; from −0.05 to +0.05 counts as neutral. The word list and rules here are the published ones, translated
+                to JavaScript and checked against the original program. (<a href="https://ojs.aaai.org/index.php/ICWSM/article/view/14550">Hutto and Gilbert, 2014</a>)</p>
+            </details>
+            <details>
+                <summary>Naive Bayes: let labeled examples set the ratings</summary>
+                <p>Nobody rated the words. A program counted how many positive and how many negative movie reviews contain each word. A word that is in 10 times as many negative as positive reviews
+                is strong evidence for negative. The evidence from all the words is multiplied together, as if they had nothing to do with each other. That is the “naive” part, and it is
+                also why it tends to be far too sure of itself on long texts. (Reviews: <a href="https://ai.stanford.edu/~amaas/data/sentiment/">Maas et al., 2011</a>)</p>
+            </details>
+            <details>
+                <summary>DistilBERT: a neural network that reads words in context</summary>
+                <p>It first learned general English by filling in missing words, then was trained further on short passages from movie reviews
+                (<a href="https://nlp.stanford.edu/sentiment/">the Stanford Sentiment Treebank</a>). It has 67 million adjustable numbers, and none of them is “the rating of the word good”.
+                To find out which words mattered, this page leaves out one word at a time and runs the network again. The effects need not add up, because words work together. They show what the answer depended on, not how the network reasoned:
+                leaving out a word can also make a sentence odd or change its meaning.
+                (<a href="https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english">About this model, including its known biases</a>)</p>
+            </details>
+            <p class="small">Everything runs in your browser. The text you type is not sent anywhere. <a href="data/LICENSES.txt">Sources and licenses</a></p>
+        </section>
+    </main>
+    <script type="module" src="js/app.js?v=5"></script>
 </body>
 </html>

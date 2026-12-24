@@ -40,6 +40,9 @@ const elizaEnginePath = pathToFileURL(join(__dirname, '../demos/eliza/js/eliza-e
 const { PatternMatcher } = await import(patternMatcherPath);
 const { ElizaEngine } = await import(elizaEnginePath);
 
+const { parseInstructions, formatInstructions, validateRules } = await import(
+    pathToFileURL(join(__dirname, '../demos/eliza/js/rules-format.js')).href);
+
 if (!PatternMatcher) {
     throw new Error('Failed to load PatternMatcher class');
 }
@@ -862,6 +865,131 @@ async function runTests() {
     const dollarPattern = eliza.getResponse("Tell me about my cat");
     runner.assertEqual(dollarPattern.matchInfo.keyword, "my", "Special: $ pattern for 'my' keyword");
     eliza.reset();
+
+    // ========================================================================
+    // Test Group 21: Rules match the course's instructions.txt
+    // ========================================================================
+    console.log('\n--- Test Group 21: Rules match instructions.txt ---\n');
+
+    const instructionsPath = join(__dirname, '../assignments/eliza-llm-course/instructions.txt');
+    const instructions = await readFile(instructionsPath, 'utf-8').catch(() => {
+        throw new Error('instructions.txt is missing. Run: git submodule update --init assignments/eliza-llm-course');
+    });
+    const official = parseInstructions(instructions);
+    // The JSON omits rank 0 and may write a replacement as a list of words; both mean the same thing.
+    const flat = subs => Object.entries(subs).map(([from, to]) => [from, [].concat(to).join(' ')]);
+    const comparable = data => ({
+        pre: flat(data.preSubstitutions), post: flat(data.postSubstitutions), synonyms: data.synonyms,
+        quit: data.quitWords, initial: data.initialGreetings, final: data.finalGreetings,
+        rules: data.rules.map(r => ({ keyword: r.keyword, rank: r.rank || 0, patterns: r.patterns }))
+    });
+    for (const [part, value] of Object.entries(comparable(official))) {
+        runner.assertEqual(JSON.stringify(comparable(rulesData)[part]), JSON.stringify(value), `Rules: "${part}" is the same as in instructions.txt`);
+    }
+    runner.assertEqual(JSON.stringify(parseInstructions(formatInstructions(official))), JSON.stringify(official),
+        'Rules: writing and rereading instructions.txt loses nothing');
+
+    // ========================================================================
+    // Test Group 22: Exact replies
+    // ========================================================================
+    console.log('\n--- Test Group 22: Exact replies ---\n');
+
+    const exact = [
+        ['I am sad about my mother', 'Tell me more about your family.'],
+        ['I’m unhappy', 'I am sorry to hear that you are unhappy.'],
+        ['I think you hate me', 'Why do you think I hate you?'],
+        ['I want $& and $1', 'What would it mean to you if you got $& and $1?'],
+        ['You are like my father', 'In what way?'],
+        ['Hi.my dog left', 'Your dog left?'],
+        ['You always say that', 'Can you think of a specific example?'],
+        ['constructor', "I'm not sure I understand you fully."]
+    ];
+    for (const [input, expected] of exact) {
+        eliza.reset();
+        runner.assertEqual(eliza.getResponse(input).response, expected, `Reply to "${input}"`);
+    }
+
+    // Reassembly templates are used in order, then start over
+    eliza.reset();
+    const desire = rulesData.rules.find(r => r.keyword === 'i').patterns[0].responses;
+    const spoken = Array.from({ length: desire.length + 1 }, () => eliza.getResponse('I need a break').matchInfo.template);
+    runner.assertEqual(JSON.stringify(spoken), JSON.stringify([...desire, desire[0]]), 'Cycling: every template in order, then the first again');
+
+    // Only the first clause with a keyword is used, for the pattern and for a goto
+    eliza.reset();
+    const clause = eliza.getResponse('I was sick. My cat left.').trace;
+    runner.assertEqual(JSON.stringify(clause.gotos.concat(clause.selection).map(s => s.keyword)), '["was"]', 'Clauses: "was" (rank 2) answers the first clause');
+    runner.assertEqual(clause.active.match.clause, 'i was sick', 'Clauses: the second clause is not used');
+
+    eliza.reset();
+    runner.assertEqual(eliza.getResponse('Goodbye!').isQuit, true, 'Quit: punctuation does not hide a quit word');
+    runner.assertEqual(eliza.getResponse('goodbye for now').isQuit, false, 'Quit: a quit word must be the whole input');
+
+    // History holds what was said, once
+    eliza.reset();
+    ['My car broke', 'zzz'].forEach(t => eliza.getResponse(t));
+    runner.assertEqual(eliza.getHistory().map(m => m.type).join(), 'user,bot,user,bot', 'History: recalling a memory adds no extra messages');
+
+    // Long, repetitive input must not freeze the page
+    const started = Date.now();
+    patternMatcher.matchPattern('i feel '.repeat(1500), '* i * @belief * i * you *', rulesData.synonyms);
+    runner.assert(Date.now() - started < 3000, 'Speed: 3000 words against 5 wildcards', '< 3000 ms', Date.now() - started);
+
+    // ========================================================================
+    // Test Group 23: The trace is what happened
+    // ========================================================================
+    console.log('\n--- Test Group 23: Traces ---\n');
+
+    eliza.reset();
+    for (const input of ['My job is hard', 'I am glad', "Why don't you help?", 'zzz', 'zzz', 'Nobody cares', '']) {
+        const before = JSON.stringify([eliza.memoryStack, eliza.responseIndices, eliza.conversationHistory]);
+        const preview = eliza.getDetailedBreakdown(input);
+        runner.assertEqual(JSON.stringify([eliza.memoryStack, eliza.responseIndices, eliza.conversationHistory]), before, `Trace of "${input}" changes nothing`);
+        runner.assertEqual(preview.finalResponse, eliza.getResponse(input).response, `Trace of "${input}" predicts the reply`);
+    }
+    const chooseKey = 'i:* i @desire *';
+    runner.assertEqual(eliza.trace('I need a break', { choose: { [chooseKey]: 1 } }).response, 'Why do you want a break?', 'Trace: "what if" template');
+
+    // ========================================================================
+    // Test Group 24: Rules written by hand
+    // ========================================================================
+    console.log('\n--- Test Group 24: Invalid and unusual rules ---\n');
+
+    const oneRule = (pattern, responses, more = {}) => ({ rules: [{ keyword: 'cat', patterns: [{ pattern, responses }] }], ...more });
+    const invalid = [
+        null, [], {}, { rules: 'x' }, { rules: [{}] }, { rules: [{ keyword: 'a' }] }, { rules: [{ keyword: 'a', patterns: [] }] },
+        { rules: [null] }, oneRule('', ['x']), oneRule('$', ['x']), oneRule('*', []), oneRule('*', [3]), oneRule('*', ['x'], { synonyms: { a: 'b' } }),
+        oneRule('*', ['x'], { preSubstitutions: { a: null } }), oneRule('*', ['x'], { quitWords: 'bye' }),
+        { rules: [{ keyword: 'cat', rank: 'high', patterns: [{ pattern: '*', responses: ['x'] }] }] }
+    ];
+    const good = eliza.rules;
+    for (const rules of invalid) {
+        const result = eliza.updateRules(rules);
+        runner.assert(!result.success && result.error.length > 0 && eliza.rules === good, `Refused: ${JSON.stringify(rules)}`, 'an error, rules unchanged', result);
+    }
+    const warned = [
+        [oneRule('* @pets *', ['x']), 'no synonym group'], [oneRule('* cat *', ['(3)?']), 'only captures 2'],
+        [oneRule('*', ['goto dog']), 'does not exist'], [oneRule('*cat*', ['x']), 'spaces around']
+    ];
+    for (const [rules, text] of warned) {
+        runner.assertContains(validateRules(rules).warnings.join(' '), text, `Warned: ${JSON.stringify(rules.rules[0].patterns)}`);
+    }
+
+    const custom = new ElizaEngine();
+    await custom.loadRules({ rules: [] });
+    runner.assertNotEmpty(custom.getResponse('hello').response, 'No rules at all: still replies');
+    await custom.loadRules({ fallbacks: ['Hm.'], preSubstitutions: { '(': 'x', 'c++': 'cpp', a: 'b', b: 'a' }, rules: [
+        { keyword: 'loop', patterns: [{ pattern: '*', responses: ['goto loop'] }] },
+        { keyword: 'cat', rank: 1, patterns: [{ pattern: '* cat *', responses: ['goto nowhere'] }, { pattern: '*', responses: ['Meow (1).'] }] }
+    ] });
+    runner.assertEqual(custom.getResponse('loop').response, 'Hm.', 'goto loop: gives up and falls back');
+    runner.assertEqual(custom.getResponse('a cat b').response, 'Meow b cat a.', 'goto to a missing keyword: skipped; swaps happen in one pass');
+
+    for (const bad of ['key', 'decomp: *', 'key: a\nreasmb: x', 'nonsense: x', 'pre: dont']) {
+        let message = '';
+        try { parseInstructions(bad); } catch (error) { message = error.message; }
+        runner.assertContains(message, 'Line', `instructions.txt: "${bad.replace('\n', ' / ')}" is refused with a line number`);
+    }
 
     // Final summary
     const success = runner.printSummary();

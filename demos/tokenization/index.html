@@ -3,321 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Tokenization Visualizer</title>
+    <title>Tokenization explorer</title>
+    <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/tokenization.css">
-    <script type="module" src="https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2"></script>
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light"><span id="theme-icon">&#127769;</span></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Interactive Tokenization Visualizer</h1>
-            <p class="hero-subtitle">Explore how different tokenization algorithms break down text</p>
-        </div>
-    </div>
-    <div class="container">
 
-        <div class="tabs">
-            <button class="tab-button active" data-tab="comparison">Tokenizer Comparison</button>
-            <button class="tab-button" data-tab="bpe-visualizer">BPE Step-by-Step</button>
-            <button class="tab-button" data-tab="vocab-browser">Vocabulary Browser</button>
-        </div>
+    <main class="page">
+        <header class="intro">
+            <h1>Tokenization explorer</h1>
+            <p>Language models do not read letters or words. A <strong>tokenizer</strong> first cuts text into pieces called <strong>tokens</strong>, then swaps each piece for its number in a fixed list, the <strong>vocabulary</strong>. These are the real tokenizers of real models, running in your browser.</p>
+        </header>
 
-        <!-- Tab 1: Tokenizer Comparison -->
-        <div id="comparison" class="tab-content active">
-            <!-- Loading overlay for tokenizers -->
-            <div id="tokenizer-loading-overlay" class="model-loading-status">
-                <div class="loading-spinner"></div>
-                <div class="loading-text">Loading Tokenizers...</div>
-                <div class="loading-progress" id="loading-progress-text">Downloading GPT-2, BERT, and T5 tokenizers from HuggingFace</div>
-            </div>
-            
-            <div id="comparison-content" style="display: none;">
-                <div class="info-box" style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary-color);">
-                    <p style="margin: 0; color: var(--text-primary);"><strong>What is tokenization?</strong> Tokenization breaks text into smaller units (tokens) that language models can process. Different models use different algorithms: GPT-2 uses BPE, BERT uses WordPiece, and T5 uses SentencePiece. The <code>␣</code> symbol indicates a leading space in the original text.</p>
-                </div>
-                <div class="input-section">
-                    <div class="input-row" style="display: flex; gap: 16px; align-items: flex-end; margin-bottom: 12px;">
-                        <div style="flex: 1;">
-                            <label for="text-input">Enter text to tokenize:</label>
-                        </div>
-                        <div id="comparison-examples" style="display: flex; align-items: center; gap: 8px;">
-                            <label for="example-select" style="margin: 0; white-space: nowrap;">Or try:</label>
-                        </div>
-                    </div>
-                    <textarea id="text-input" rows="4" placeholder="Type or paste text here to see how different tokenizers process it...">The quick brown fox jumps over the lazy dog. Tokenization is fundamental to NLP!</textarea>
-                    <div class="controls">
-                        <button id="tokenize-btn" class="primary-btn">Tokenize</button>
-                        <button id="clear-btn" class="secondary-btn">Clear</button>
-                    </div>
-                </div>
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Same words, different pieces.</strong> Which words stay whole, and which are cut? <button type="button" class="link" data-run="words">Show me</button></li>
+                <li><strong>See what the model sees.</strong> Can you find the r’s in “strawberry” if you only get the numbers? <button type="button" class="link" data-run="strawberry">Show me</button></li>
+                <li><strong>Lose something.</strong> Type an emoji. Which tokenizers can give it back? <button type="button" class="link" data-run="emoji">Show me</button></li>
+                <li><strong>Compare languages.</strong> How many more tokens does GPT-2 need for Hindi than for English? Add GPT-4o and compare. <button type="button" class="link" data-run="cost">Show me</button></li>
+                <li><strong>Be the algorithm.</strong> Train BPE on four words, then have it cut “lowest”, a word it has never seen. <button type="button" class="link" data-run="train">Show me</button></li>
+                <li><strong>Search the vocabulary.</strong> What is SolidGoldMagikarp doing in GPT-2? <button type="button" class="link" data-run="magikarp">Show me</button></li>
+            </ol>
+        </details>
 
-            <div class="tokenizer-grid">
-                <!-- GPT-2 (BPE) -->
-                <div class="tokenizer-card">
-                    <div class="tokenizer-header">
-                        <h3>GPT-2 (BPE)</h3>
-                        <span class="model-tag">OpenAI</span>
-                    </div>
-                    <div class="tokenizer-info">
-                        <span class="info-item">Vocab: 50,257</span>
-                        <span class="info-item" id="gpt2-token-count">Tokens: -</span>
-                        <span class="info-item" id="gpt2-ratio">Ratio: -</span>
-                    </div>
-                    <div id="gpt2-output" class="token-output"></div>
-                    <div class="token-ids">
-                        <details>
-                            <summary>Token IDs</summary>
-                            <div id="gpt2-ids" class="ids-content"></div>
-                        </details>
-                    </div>
-                </div>
-
-                <!-- BERT (WordPiece) -->
-                <div class="tokenizer-card">
-                    <div class="tokenizer-header">
-                        <h3>BERT (WordPiece)</h3>
-                        <span class="model-tag">Google</span>
-                    </div>
-                    <div class="tokenizer-info">
-                        <span class="info-item">Vocab: 30,522</span>
-                        <span class="info-item" id="bert-token-count">Tokens: -</span>
-                        <span class="info-item" id="bert-ratio">Ratio: -</span>
-                    </div>
-                    <div id="bert-output" class="token-output"></div>
-                    <div class="token-ids">
-                        <details>
-                            <summary>Token IDs</summary>
-                            <div id="bert-ids" class="ids-content"></div>
-                        </details>
-                    </div>
-                </div>
-
-                <!-- T5 (SentencePiece) -->
-                <div class="tokenizer-card">
-                    <div class="tokenizer-header">
-                        <h3>T5 (SentencePiece)</h3>
-                        <span class="model-tag">Google</span>
-                    </div>
-                    <div class="tokenizer-info">
-                        <span class="info-item">Vocab: 32,128</span>
-                        <span class="info-item" id="t5-token-count">Tokens: -</span>
-                        <span class="info-item" id="t5-ratio">Ratio: -</span>
-                    </div>
-                    <div id="t5-output" class="token-output"></div>
-                    <div class="token-ids">
-                        <details>
-                            <summary>Token IDs</summary>
-                            <div id="t5-ids" class="ids-content"></div>
-                        </details>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stats-section">
-                <h3>Comparison Statistics</h3>
-                <div id="stats-chart" class="chart-container"></div>
-                <canvas id="comparison-chart" width="800" height="300"></canvas>
-            </div>
-            </div>
+        <div class="tabs" role="tablist" aria-label="Views">
+            <button type="button" role="tab" id="tab-compare" aria-controls="compare">Compare tokenizers</button>
+            <button type="button" role="tab" id="tab-cost" aria-controls="cost">What costs more</button>
+            <button type="button" role="tab" id="tab-bpe" aria-controls="bpe">How BPE works</button>
+            <button type="button" role="tab" id="tab-vocabulary" aria-controls="vocabulary">Vocabulary</button>
         </div>
 
-        <!-- Tab 2: BPE Step-by-Step Visualizer -->
-        <div id="bpe-visualizer" class="tab-content">
-            <div class="info-box" style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary-color);">
-                <p style="margin: 0 0 8px 0; color: var(--text-primary);"><strong>Byte Pair Encoding (BPE)</strong> iteratively merges the most frequent character pairs. Watch the algorithm work step-by-step:</p>
-                <ul style="margin: 0; padding-left: 20px; color: var(--text-secondary);">
-                    <li><strong>Start Visualization</strong>: Begin the algorithm and see each merge step</li>
-                    <li><strong>Next Step</strong>: Advance one merge at a time to understand each decision</li>
-                    <li><strong>Auto Play</strong>: Watch the algorithm run automatically</li>
-                </ul>
+        <!-- Compare -->
+        <section id="compare" class="panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+            <div class="field-row">
+                <label for="text-input">Text to cut up</label>
+                <span class="hint">Results update as you type.</span>
             </div>
-            <div class="input-section">
-                <div class="examples-section" style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 8px;">Try an example:</label>
-                    <div id="bpe-examples" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <button class="example-btn secondary-btn" data-text="The quick brown fox jumps over the lazy dog">Quick brown fox</button>
-                        <button class="example-btn secondary-btn" data-text="Tokenization is the process of breaking text into smaller units called tokens">Tokenization explained</button>
-                        <button class="example-btn secondary-btn" data-text="Neural networks learn patterns from data through backpropagation">Neural networks</button>
-                        <button class="example-btn secondary-btn" data-text="The cat sat on the mat while the rat ran past the hat">Rhyming patterns</button>
+            <textarea id="text-input" dir="auto" class="form-textarea" rows="3" spellcheck="false" placeholder="Type or paste any text"></textarea>
+            <div class="chips"><span id="examples"></span><button type="button" class="chip" id="clear-btn">Clear</button></div>
+            <p id="notice" class="notice" aria-live="polite" hidden></p>
+            <p id="text-message" class="message" role="alert" hidden></p>
+
+            <div class="options">
+                <fieldset>
+                    <legend>Tokenizers</legend>
+                    <div class="chips" data-picker></div>
+                </fieldset>
+                <fieldset>
+                    <legend>Show tokens as</legend>
+                    <div class="segmented" id="view">
+                        <button type="button" data-view="text">Text</button>
+                        <button type="button" data-view="raw">Vocabulary entries</button>
+                        <button type="button" data-view="ids">ID numbers</button>
+                    </div>
+                </fieldset>
+                <label class="check"><input type="checkbox" id="special"> Add the special tokens that the model expects</label>
+            </div>
+            <p id="view-help" class="hint"></p>
+
+            <div id="cards" class="cards"></div>
+
+            <h2>How long is it?</h2>
+            <p>The fewer the tokens, the more text fits in a model, and the less it costs to run. Characters and words are shown for comparison.</p>
+            <div id="lengths" class="bars"></div>
+        </section>
+
+        <!-- Cost -->
+        <section id="cost" class="panel" role="tabpanel" aria-labelledby="tab-cost" hidden>
+            <p>Models are paid for, trained and limited by the token. A tokenizer that saw little of your language when it was built cuts it into small pieces, so you usually pay more to say the same thing.</p>
+            <fieldset>
+                <legend>Tokenizers</legend>
+                <div class="chips" data-picker></div>
+            </fieldset>
+            <p><span class="lost-mark">⚠</span> marks text that the tokenizer cannot write in full: the model gets “unknown” in its place, so a low count is not a bargain. Some losses are not marked: BERT also drops capitals, accents, line breaks and extra spaces, and T5 drops line breaks and extra spaces.</p>
+            <h2>One statement, ten languages</h2>
+            <p>Tokens needed for Article 1 of the Universal Declaration of Human Rights. In brackets: how many times as many as English needs. Select a language to see its tokens. These are published translations, not word-for-word copies, and some languages simply take more words, so read a small difference with care and a large one as the tokenizer’s doing.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Tokens per language"><table id="languages"></table></div>
+            <h2>Different kinds of text</h2>
+            <p>Characters per token: higher is cheaper. Select a row to see its tokens.</p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Characters per token by kind of text"><table id="kinds"></table></div>
+        </section>
+
+        <!-- BPE -->
+        <section id="bpe" class="panel" role="tabpanel" aria-labelledby="tab-bpe" hidden>
+            <div class="segmented" id="bpe-mode">
+                <button type="button" data-mode="train">1. Learn merges from a text</button>
+                <button type="button" data-mode="encode">2. Use GPT-2’s merges</button>
+            </div>
+            <p id="bpe-intro"></p>
+            <div id="bpe-status"></div>
+            <div class="field-row"><label for="bpe-input" id="bpe-label">Training text</label></div>
+            <textarea id="bpe-input" dir="auto" class="form-textarea" rows="3" spellcheck="false"></textarea>
+            <div class="chips"><span id="bpe-examples"></span></div>
+            <p id="bpe-message" class="message" role="alert" hidden></p>
+            <fieldset id="rule-field">
+                <legend>Which pair to merge next</legend>
+                <div class="segmented" id="rule">
+                    <button type="button" data-rule="bpe">Most frequent (BPE)</button>
+                    <button type="button" data-rule="wordpiece">Surprisingly frequent (WordPiece)</button>
+                </div>
+            </fieldset>
+            <div class="controls">
+                <button type="button" class="btn btn-primary" id="bpe-step">Next merge</button>
+                <button type="button" class="btn btn-secondary" id="bpe-back">Back</button>
+                <button type="button" class="btn btn-secondary" id="bpe-play">Play</button>
+                <button type="button" class="btn btn-secondary" id="bpe-end">Run to the end</button>
+                <button type="button" class="btn btn-secondary" id="bpe-restart">Start over</button>
+            </div>
+            <p id="bpe-now" class="notice" aria-live="polite"></p>
+            <div class="bpe-grid">
+                <div>
+                    <h2 id="bpe-words-title">The text so far</h2>
+                    <div id="bpe-words" class="words"></div>
+                    <p id="bpe-numbers" class="hint"></p>
+                    <div id="try-word">
+                        <h2>Cut a new word with what was learned</h2>
+                        <label for="new-word">New word</label>
+                        <input id="new-word" type="text" maxlength="60" autocapitalize="off" spellcheck="false">
+                        <div id="new-word-result" class="tokens" aria-live="polite"></div>
+                        <p id="new-word-note" class="hint"></p>
                     </div>
                 </div>
-                <label for="bpe-input">Or enter your own text:</label>
-                <textarea id="bpe-input" rows="3" placeholder="Enter text to see BPE algorithm step-by-step...">The quick brown fox jumps over the lazy dog</textarea>
-
-                <!-- Mode Selection -->
-                <div class="mode-selection-box" style="margin: 15px 0; padding: 15px; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
-                    <div style="margin-bottom: 10px; color: var(--text-primary);">
-                        <strong>BPE Mode:</strong>
-                    </div>
-                    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                        <button id="bpe-mode-simplified" class="mode-btn active" style="flex: 1; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 500;">
-                            Simplified (Educational)
-                        </button>
-                        <button id="bpe-mode-gpt2" class="mode-btn" style="flex: 1; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 500;" disabled>
-                            Real GPT-2 BPE
-                        </button>
-                    </div>
-                    <div id="bpe-mode-indicator" style="font-size: 0.9rem; color: var(--text-secondary); padding: 10px; background: var(--surface-color); border-radius: 6px;">
-                        <strong style="color: var(--text-primary);">Mode:</strong> Simplified (Educational) - 16 common patterns<br>
-                        <small style="color: var(--text-secondary); margin-top: 5px; display: block;">
-                            • Simplified: Uses 16 hardcoded common English patterns for easy learning<br>
-                            • Real GPT-2: Uses 5,000 actual merge rules from OpenAI's GPT-2 tokenizer
-                        </small>
-                    </div>
-                </div>
-
-                <div class="controls">
-                    <button id="bpe-start-btn" class="primary-btn">Load Text</button>
-                    <button id="bpe-step-btn" class="secondary-btn" disabled>Next Step</button>
-                    <button id="bpe-auto-btn" class="secondary-btn" disabled>Auto Play</button>
-                    <button id="bpe-reset-btn" class="secondary-btn">Reset</button>
+                <div>
+                    <h2 id="bpe-pairs-title">Neighboring pairs</h2>
+                    <table id="bpe-pairs" class="pairs"></table>
                 </div>
             </div>
+            <h2>Merges so far</h2>
+            <ol id="bpe-merges" class="merges"></ol>
 
-            <div class="bpe-container">
-                <div class="bpe-explanation">
-                    <h3>BPE Algorithm Steps</h3>
-                    <div id="bpe-step-info" class="step-info">
-                        <p>Click "Load Text" to begin the BPE visualization</p>
-                    </div>
-                    <div id="bpe-merge-history" class="merge-history">
-                        <h4>Merge History</h4>
-                        <ul id="merge-list"></ul>
-                    </div>
-                </div>
-
-                <div class="bpe-visualization">
-                    <h3>Current State</h3>
-                    <div id="bpe-current-state" class="current-state">
-                        <p class="placeholder">Visualization will appear here</p>
-                    </div>
-
-                    <div class="bpe-stats">
-                        <div class="stat-box">
-                            <span class="stat-label">Current Step:</span>
-                            <span id="bpe-current-step" class="stat-value">0</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="stat-label">Token Count:</span>
-                            <span id="bpe-token-count" class="stat-value">0</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="stat-label">Pairs Found:</span>
-                            <span id="bpe-pairs-count" class="stat-value">0</span>
-                        </div>
-                    </div>
-                </div>
+            <div id="trees-section">
+                <h2>How each token was built</h2>
+                <div id="trees" class="trees"></div>
             </div>
+        </section>
 
-            <div class="bpe-tree-section">
-                <h3>BPE Merge Tree</h3>
-                <div id="bpe-tree" class="tree-container"></div>
+        <!-- Vocabulary -->
+        <section id="vocabulary" class="panel" role="tabpanel" aria-labelledby="tab-vocabulary" hidden>
+            <p>Everything a tokenizer can ever produce is in its vocabulary. The list was fixed before the model was trained, and the model has one row of learned numbers for each entry.</p>
+            <fieldset>
+                <legend>Tokenizer</legend>
+                <div class="chips" id="vocabulary-picker"></div>
+            </fieldset>
+            <div id="vocabulary-status"></div>
+            <p id="vocabulary-about" class="notice" hidden></p>
+            <div class="vocabulary-controls">
+                <div><label for="vocabulary-search">Search by text or ID</label><input id="vocabulary-search" type="text" maxlength="60" autocapitalize="off" spellcheck="false" placeholder="ing, 42, a space before a word"></div>
+                <div><label for="vocabulary-type">Show</label><select id="vocabulary-type"></select></div>
+                <div><label for="vocabulary-order">Order</label><select id="vocabulary-order"><option value="id">By ID</option><option value="longest">Longest first</option></select></div>
             </div>
-        </div>
-
-        <!-- Tab 3: Vocabulary Browser -->
-        <div id="vocab-browser" class="tab-content">
-            <div class="info-box" style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary-color);">
-                <p style="margin: 0 0 8px 0; color: var(--text-primary);"><strong>Explore Tokenizer Vocabularies</strong></p>
-                <p style="margin: 0; color: var(--text-secondary); font-size: 0.95rem;">Browse the complete vocabulary of each tokenizer. Each model uses different strategies:</p>
-                <ul style="margin: 8px 0 0 0; padding-left: 20px; color: var(--text-secondary); font-size: 0.9rem;">
-                    <li><strong>GPT-2:</strong> 50,257 tokens using Byte Pair Encoding. Leading spaces shown as <code>␣</code> (original: Ġ).</li>
-                    <li><strong>BERT:</strong> 30,522 tokens using WordPiece. Subword continuations shown as <code>··</code> (original: ##). Includes 994 <code>[unused0]</code>–<code>[unused993]</code> placeholder tokens reserved for fine-tuning.</li>
-                    <li><strong>T5:</strong> 32,128 tokens using SentencePiece. Leading spaces shown as <code>␣</code> (original: ▁).</li>
-                </ul>
-                <p style="margin: 8px 0 0 0; color: var(--text-muted); font-size: 0.85rem;"><em>Hover over tokens to see raw values.</em></p>
+            <div class="chips"><span id="vocabulary-examples"></span></div>
+            <p id="vocabulary-count" class="hint" aria-live="polite"></p>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Vocabulary entries"><table id="vocabulary-table"></table></div>
+            <div class="controls">
+                <button type="button" class="btn btn-secondary btn-small" id="vocabulary-prev">Previous</button>
+                <span id="vocabulary-page"></span>
+                <button type="button" class="btn btn-secondary btn-small" id="vocabulary-next">Next</button>
             </div>
-            <div class="vocab-controls">
-                <label for="vocab-tokenizer">Select Tokenizer:</label>
-                <select id="vocab-tokenizer">
-                    <option value="gpt2">GPT-2 (BPE)</option>
-                    <option value="bert">BERT (WordPiece)</option>
-                    <option value="t5">T5 (SentencePiece)</option>
-                </select>
+        </section>
 
-                <label for="vocab-search">Search Vocabulary:</label>
-                <input type="text" id="vocab-search" placeholder="Search tokens...">
+        <details class="demo-guide" id="questions">
+            <summary>Questions you might have</summary>
+            <dl>
+                <dt>What are the odd symbols (Ġ, ▁, ##)?</dt>
+                <dd>They record where the spaces were. In GPT-style vocabularies Ġ stands for a space, so <code>Ġthe</code> is “the” with a space in front. T5 writes that space as <code>▁</code>. BERT does the opposite: it drops spaces and marks pieces that <em>continue</em> a word with <code>##</code>. In the text view this page shows a space as ␣.</dd>
+                <dt>Why does the same word split differently?</dt>
+                <dd>Each vocabulary was learned from a different collection of text, has a different size, and used a different rule. BPE joins the most frequent pair of pieces, WordPiece joins pairs that occur together more than their parts would suggest, and T5’s unigram method starts with many candidate pieces and removes the least useful ones.</dd>
+                <dt>Why do some texts need so many tokens?</dt>
+                <dd>Text that was common when the tokenizer was built got long pieces. Everything else falls back on short ones, down to single letters or bytes.</dd>
+                <dt>Why does ⟨F0 9F⟩ appear instead of a character?</dt>
+                <dd>GPT-style tokenizers work on the bytes that a computer uses to store text. Many characters take two to four bytes, and a token may hold only some of them. The brackets show those bytes.</dd>
+                <dt>So models cannot count letters?</dt>
+                <dd>They can learn how tokens are spelled from the text they read, and many recent models get “strawberry” right. But they have to recall it: the letters are not in what they are given.</dd>
+            </dl>
+        </details>
+    </main>
 
-                <label for="vocab-filter">Filter by:</label>
-                <select id="vocab-filter">
-                    <option value="all">All Tokens</option>
-                    <option value="letters">Letters Only</option>
-                    <option value="subwords">Subwords</option>
-                    <option value="special">Special Tokens</option>
-                </select>
-            </div>
-
-            <div class="vocab-stats">
-                <div class="stat-card">
-                    <h4>Vocabulary Size</h4>
-                    <p id="vocab-size" class="big-number">-</p>
-                </div>
-                <div class="stat-card">
-                    <h4>Subword Tokens</h4>
-                    <p id="subword-tokens-count" class="big-number">-</p>
-                </div>
-            </div>
-
-            <div class="vocab-table-container">
-                <table class="vocab-table">
-                    <thead>
-                        <tr>
-                            <th>Token ID</th>
-                            <th>Token</th>
-                            <th>Type</th>
-                            <th>Length</th>
-                        </tr>
-                    </thead>
-                    <tbody id="vocab-table-body">
-                        <tr><td colspan="4" class="loading">Loading vocabulary...</td></tr>
-                    </tbody>
-                </table>
-                <div class="pagination">
-                    <button id="vocab-prev" class="secondary-btn" disabled>Previous</button>
-                    <span id="vocab-page-info">Page 1</span>
-                    <button id="vocab-next" class="secondary-btn">Next</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script type="module" src="js/tokenizer-comparison.js"></script>
-    <script type="module" src="js/bpe-visualizer.js"></script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

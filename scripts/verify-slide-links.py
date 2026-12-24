@@ -37,12 +37,7 @@ def extract_internal_links(readme_path):
         links.append(('github', path, match.start()))
 
     for match in re.finditer(pages_pattern, content):
-        path = f"slides/{match.group(1)}"
-        # Convert .html to source format
-        if path.endswith('.html'):
-            # Could be from .ipynb or .tex
-            base = path[:-5]
-            links.append(('pages', f"{base}.ipynb", match.start()))
+        links.append(('pages', f"slides/{match.group(1)}", match.start()))
 
     return links
 
@@ -52,13 +47,13 @@ def verify_links(repo_root, links):
     warnings = []
 
     for link_type, path, position in links:
-        # Handle PDF links - check for .tex source
-        if path.endswith('.pdf'):
-            tex_path = path[:-4] + '.tex'
-            full_path = repo_root / tex_path
-            if not full_path.exists():
-                # Check for individual lecture files
-                errors.append(f"Missing source for {path}: expected {tex_path}")
+        # The page itself must be there, and its source: Marp slides (.md) or a notebook (.ipynb)
+        if path.endswith(('.html', '.pdf')):
+            base = path.rsplit('.', 1)[0]
+            if not (repo_root / path).exists():
+                errors.append(f"Missing file: {path}")
+            if not any((repo_root / f"{base}{ext}").exists() for ext in ('.md', '.ipynb')):
+                errors.append(f"Missing source: {base}.md or .ipynb")
         elif path.endswith('.ipynb'):
             full_path = repo_root / path
             if not full_path.exists():

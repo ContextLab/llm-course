@@ -11,7 +11,19 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
+
+---
+
+# Announcements
+
+<div class="note-box" data-title="Assignment 4 released">
+
+[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/): build a context-aware chatbot using retrieval and generation techniques.
+
+Due: **Monday, February 15 at 11:59 PM EST**. We cover retrieval augmented generation in Lecture 17 (Friday, February 12). You already know what you need to start on the embedding and similarity search parts.
+
+</div>
 
 ---
 
@@ -52,7 +64,7 @@ If statistical co-occurrence predicts how humans judge similarity, perhaps human
 
 <!-- _class: scale-90 -->
 
-<div class="note-box" data-title="Recall from earlier this week...">
+<div class="note-box" data-title="Recall from last week...">
 
 Models like LSA, LDA, and Word2Vec learn meaning purely from co-occurrence patterns in text.
 

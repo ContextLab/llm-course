@@ -1,789 +1,89 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chatbot Evolution Timeline - From ELIZA to GPT</title>
-    <link rel="stylesheet" href="../shared/css/demo-styles.css">
-    <link rel="stylesheet" href="css/chatbot-evolution.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot evolution - five chatbots, 1966 to 2024</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../shared/css/demo-styles.css">
+  <link rel="stylesheet" href="css/chatbot-evolution.css">
 </head>
 <body>
-    <nav class="demo-nav">
-        <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
-    </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Chatbot Evolution Timeline</h1>
-            <p class="hero-subtitle">Journey through 60 years of conversational AI - from pattern matching to neural language models</p>
-        </div>
-    </div>
+  <nav class="demo-nav">
+    <a href="../" class="back-link">← Home</a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light theme">
+      <span id="theme-icon" aria-hidden="true">&#127769;</span>
+    </button>
+  </nav>
 
-    <div class="container">
-        <!-- Timeline Navigator -->
-        <section class="timeline-navigator">
-            <div class="timeline-bar">
-                <div class="era era-1960s active" data-era="1960s">
-                    <span class="era-label">1966<br>ELIZA</span>
-                </div>
-                <div class="era era-1970s" data-era="1970s">
-                    <span class="era-label">1972<br>PARRY</span>
-                </div>
-                <div class="era era-1990s" data-era="1990s">
-                    <span class="era-label">1995<br>A.L.I.C.E.</span>
-                </div>
-                <div class="era era-2010s" data-era="2010s">
-                    <span class="era-label">2020<br>BlenderBot</span>
-                </div>
-                <div class="era era-2020s" data-era="2020s">
-                    <span class="era-label">2024<br>SmolLM2</span>
-                </div>
-            </div>
-        </section>
+  <header class="hero-header">
+    <h1 class="hero-title">Chatbot evolution</h1>
+    <p class="hero-subtitle">Five chatbots, from 1966 to 2024. Three follow rules that people wrote by hand. Two learned from text. Say the same thing to all of them, then open each one up to see why it answered the way it did.</p>
+  </header>
 
-        <div class="main-layout">
-            <!-- Chatbot Showcase -->
-            <section class="chatbot-showcase">
-                <!-- ELIZA (1960s) -->
-                <div class="chatbot-era active" id="era-1960s">
-                    <div class="era-header">
-                        <h2>1966: ELIZA</h2>
-                        <span class="era-badge">Rule-Based Pattern Matching</span>
-                    </div>
+  <main class="container">
+    <details class="demo-guide" open>
+      <summary>Try this</summary>
+      <ol>
+        <li><strong>Ask everyone the same thing.</strong> Send <button type="button" class="link-btn" data-ask="Hello, how are you today?">Hello, how are you today?</button> to all the bots, and read the "why" line under each answer.</li>
+        <li><strong>Upset PARRY.</strong> Ask him <button type="button" class="link-btn" data-bot="parry" data-tab="breakdown" data-say="Do you like horses?">Do you like horses?</button>, then <button type="button" class="link-btn" data-bot="parry" data-tab="breakdown" data-say="Tell me about the mafia">Tell me about the mafia</button>, then about horses again. Same question: why a different answer? How long until he calms down?</li>
+        <li><strong>Follow A.L.I.C.E.'s redirects.</strong> Say <button type="button" class="link-btn" data-bot="alice" data-tab="breakdown" data-say="Hello, how are you today?">Hello, how are you today?</button> and watch one sentence turn into two smaller ones. How many rules did it take?</li>
+        <li><strong>Test memory.</strong> Send <button type="button" class="link-btn" data-ask="My name is Ada">My name is Ada</button>, then <button type="button" class="link-btn" data-ask="What is my name?">What is my name?</button> Which bots can use what you told them? Then try <button type="button" class="link-btn" data-bot="alice" data-tab="breakdown" data-say="My name is hard to pronounce">My name is hard to pronounce</button> on A.L.I.C.E.</li>
+        <li><strong>Ask for a fact.</strong> Load the two neural bots, then send <button type="button" class="link-btn" data-ask="What is the capital of France?">What is the capital of France?</button> and <button type="button" class="link-btn" data-ask="Who founded Dartmouth College?">Who founded Dartmouth College?</button> Which answers would you trust? Do the bots know when they are wrong?</li>
+        <li><strong>Watch a neural bot choose.</strong> Open "Word by word" for BlenderBot or SmolLM2 and click the words it was least sure of. What else could it have said?</li>
+      </ol>
+    </details>
 
-                    <div class="chatbot-info">
-                        <div class="info-card">
-                            <h3>About ELIZA</h3>
-                            <p><strong>Creator:</strong> Joseph Weizenbaum (MIT)</p>
-                            <p><strong>Method:</strong> Pattern matching and substitution rules</p>
-                            <p><strong>Innovation:</strong> First chatbot to simulate human conversation</p>
-                            <p><strong>Famous for:</strong> Rogerian psychotherapist simulation</p>
-                        </div>
+    <p class="notice" id="load-error" role="alert" hidden></p>
 
-                        <div class="info-card">
-                            <h3>How It Works</h3>
-                            <ul>
-                                <li>Scans input for keywords and patterns</li>
-                                <li>Applies transformation rules</li>
-                                <li>Reflects statements back as questions</li>
-                                <li>No understanding, pure pattern matching</li>
-                            </ul>
-                        </div>
-                    </div>
+    <p class="notice" id="crisis" role="alert" hidden>These chatbots cannot help with this, and some would answer it with a joke, so your message was not sent to them. If you are thinking about hurting yourself, please talk to a person. In the United States, call or text <a href="tel:988">988</a> at any time. Elsewhere, <a href="https://findahelpline.com">findahelpline.com</a> lists free services by country.</p>
 
-                    <!-- Tab Navigation for ELIZA -->
-                    <div class="chatbot-tabs">
-                        <button class="chatbot-tab-button active" data-bot="eliza" data-tab="chat">Chat</button>
-                        <button class="chatbot-tab-button" data-bot="eliza" data-tab="breakdown">Rule Breakdown</button>
-                    </div>
+    <section class="panel" id="compare" aria-labelledby="compare-title">
+      <h2 id="compare-title">Ask all five</h2>
+      <form class="input-row" id="compare-form">
+        <input type="text" class="text-input" id="compare-input" placeholder="Say something to every bot" aria-label="Message to every bot" autocomplete="off" maxlength="500" value="Hello, how are you today?">
+        <button class="btn btn-primary" id="compare-btn" type="submit">Ask all</button>
+      </form>
+      <div class="chips" id="compare-examples"></div>
+      <div class="button-row">
+        <button class="btn btn-secondary btn-sm" id="compare-reset" type="button">Start all over</button>
+        <span class="hint">Every bot keeps its own conversation going, so earlier messages can change an answer. None of them understands you or can help with a real problem.</span>
+      </div>
+      <p class="status-line" id="compare-status" role="status"></p>
+      <div class="compare-grid" id="compare-grid"></div>
+    </section>
 
-                    <!-- Chat Tab -->
-                    <div class="chatbot-tab-content active" id="eliza-chat-tab">
-                        <div class="chat-interface">
-                            <div class="chat-messages" id="eliza-messages"></div>
-                            <div class="chat-input-area">
-                                <input type="text" class="chat-input" id="eliza-input" placeholder="Talk to ELIZA...">
-                                <button class="chat-send" onclick="sendMessage('eliza')">Send</button>
-                            </div>
-                        </div>
-                    </div>
+    <section aria-labelledby="timeline-title">
+      <h2 id="timeline-title">One at a time</h2>
+      <div class="timeline" id="timeline" role="tablist" aria-label="Chatbots by year"></div>
+      <div id="bot-panels"></div>
+    </section>
 
-                    <!-- Breakdown Tab -->
-                    <div class="chatbot-tab-content" id="eliza-breakdown-tab">
-                        <div class="breakdown-interface">
-                            <div class="breakdown-input-section">
-                                <input type="text" class="breakdown-input" id="eliza-breakdown-input"
-                                       placeholder="Enter text to see how ELIZA processes it...">
-                                <select class="example-selector" id="eliza-example-selector">
-                                    <option value="">-- Load Example --</option>
-                                    <option value="I am feeling sad">I am feeling sad</option>
-                                    <option value="My mother hates me">My mother hates me</option>
-                                    <option value="I need help">I need help</option>
-                                    <option value="Why do you ask that">Why do you ask that</option>
-                                    <option value="Hello">Hello</option>
-                                    <option value="I think computers are scary">I think computers are scary</option>
-                                    <option value="My dog is always happy">My dog is always happy (saves to memory)</option>
-                                    <option value="My job is stressful">My job is stressful (saves to memory)</option>
-                                    <option value="xyzzy gibberish">xyzzy gibberish (triggers xnone fallback)</option>
-                                </select>
-                                <button class="btn-analyze" onclick="analyzeEliza()">Analyze</button>
-                            </div>
-                            <div class="memory-display-section" id="eliza-memory-section">
-                                <div class="memory-display-header">
-                                    <div class="memory-display-title">
-                                        <span class="memory-badge-header" title="Patterns prefixed with $ save matching input to memory for later recall">mem</span> ELIZA's Memory
-                                    </div>
-                                    <button class="clear-memory-btn" id="eliza-clear-memory-btn">Clear Memory</button>
-                                </div>
-                                <div id="eliza-memory-display">
-                                    <div class="memory-empty">
-                                        <span>No memories stored</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="breakdown-steps" id="eliza-breakdown-steps">
-                                <div class="empty-state">
-                                    <div class="empty-state-text">Enter text to see ELIZA's pattern matching</div>
-                                    <div class="empty-state-subtext">Watch how keywords, patterns, and transformations work together</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <section class="panel" aria-labelledby="table-title">
+      <h2 id="table-title">What changed, and what didn't</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="table-title">
+        <table class="facts" id="comparison-table"></table>
+      </div>
+      <p class="hint">Rules and parameters are different things, so the sizes are not on one scale: a person can read and change a single rule, but no single parameter means anything on its own.</p>
+      <p class="hint">Much happened between A.L.I.C.E. and SmolLM2 that is not on this timeline: neural sequence-to-sequence models (2014), the transformer (2017), GPT-3 (2020), and ChatGPT (2022). SmolLM2 works like today's large chatbots, but it is thousands of times smaller, so that it fits in a web page. Expect it to get things wrong.</p>
+    </section>
 
-                <!-- PARRY (1970s) -->
-                <div class="chatbot-era" id="era-1970s">
-                    <div class="era-header">
-                        <h2>1972: PARRY</h2>
-                        <span class="era-badge">State Machine with Emotions</span>
-                    </div>
+    <section class="panel" aria-labelledby="papers-title">
+      <h2 id="papers-title">Read more</h2>
+      <ul class="papers">
+        <li><a href="https://dl.acm.org/doi/10.1145/365153.365168">Weizenbaum (1966)</a>, ELIZA: a computer program for the study of natural language communication between man and machine</li>
+        <li><a href="https://doi.org/10.1016/0004-3702(71)90002-6">Colby, Weber, and Hilf (1971)</a>, Artificial paranoia</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc439">Cerf (1973)</a>, PARRY encounters the DOCTOR: the transcript of PARRY talking with an ELIZA program over the ARPANET, on 18 September 1972</li>
+        <li><a href="https://doi.org/10.1007/978-1-4020-6710-5_13">Wallace (2009)</a>, The anatomy of A.L.I.C.E.</li>
+        <li><a href="https://arxiv.org/abs/1409.3215">Sutskever, Vinyals, and Le (2014)</a>, Sequence to sequence learning with neural networks</li>
+        <li><a href="https://arxiv.org/abs/1706.03762">Vaswani and others (2017)</a>, Attention is all you need</li>
+        <li><a href="https://arxiv.org/abs/2004.13637">Roller and others (2020)</a>, Recipes for building an open-domain chatbot (BlenderBot)</li>
+        <li><a href="https://arxiv.org/abs/2203.02155">Ouyang and others (2022)</a>, Training language models to follow instructions with human feedback</li>
+        <li><a href="https://arxiv.org/abs/2502.02737">Ben Allal and others (2025)</a>, SmolLM2: when Smol goes big</li>
+      </ul>
+    </section>
+  </main>
 
-                    <div class="chatbot-info">
-                        <div class="info-card">
-                            <h3>About PARRY</h3>
-                            <p><strong>Creator:</strong> Kenneth Colby (Stanford)</p>
-                            <p><strong>Method:</strong> State machines with emotional modeling</p>
-                            <p><strong>Innovation:</strong> Simulated paranoid schizophrenia</p>
-                            <p><strong>Famous for:</strong> "Conversation" with ELIZA in 1972</p>
-                        </div>
-
-                        <div class="info-card">
-                            <h3>How It Works</h3>
-                            <ul>
-                                <li>Maintains internal emotional state</li>
-                                <li>Anger, fear, mistrust levels</li>
-                                <li>Responses vary based on emotional state</li>
-                                <li>More complex than ELIZA's reflection</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Tab Navigation for PARRY -->
-                    <div class="chatbot-tabs">
-                        <button class="chatbot-tab-button active" data-bot="parry" data-tab="chat">Chat</button>
-                        <button class="chatbot-tab-button" data-bot="parry" data-tab="breakdown">Rule Breakdown</button>
-                    </div>
-
-                    <!-- Chat Tab -->
-                    <div class="chatbot-tab-content active" id="parry-chat-tab">
-                        <div class="chat-interface">
-                            <div class="chat-messages" id="parry-messages"></div>
-                            <div class="chat-input-area">
-                                <input type="text" class="chat-input" id="parry-input" placeholder="Talk to PARRY...">
-                                <button class="chat-send" onclick="sendMessage('parry')">Send</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Breakdown Tab -->
-                    <div class="chatbot-tab-content" id="parry-breakdown-tab">
-                        <div class="breakdown-interface">
-                            <div class="breakdown-input-section">
-                                <input type="text" class="breakdown-input" id="parry-breakdown-input"
-                                       placeholder="Enter text to see how PARRY processes it...">
-                                <select class="example-selector" id="parry-example-selector">
-                                    <option value="">-- Load Example --</option>
-                                    <option value="Do you gamble?">Do you gamble?</option>
-                                    <option value="Tell me about the mafia">Tell me about the mafia</option>
-                                    <option value="Are you being watched?">Are you being watched?</option>
-                                    <option value="Can I trust you?">Can I trust you?</option>
-                                    <option value="Why are you so angry?">Why are you so angry?</option>
-                                    <option value="Tell me about the bookie">Tell me about the bookie</option>
-                                    <option value="Do you like horses?">Do you like horses?</option>
-                                    <option value="Hello">Hello</option>
-                                </select>
-                                <button class="btn-analyze" onclick="analyzeParry()">Analyze</button>
-                            </div>
-                            <div class="emotional-state-display" id="parry-emotional-state">
-                                <h4>Current Emotional State</h4>
-                                <div class="emotion-bars">
-                                    <div class="emotion-bar">
-                                        <span class="emotion-label">Anger</span>
-                                        <div class="emotion-progress">
-                                            <div class="emotion-fill anger" id="parry-anger-bar" style="width: 25%"></div>
-                                        </div>
-                                        <span class="emotion-value" id="parry-anger-value">5/20</span>
-                                    </div>
-                                    <div class="emotion-bar">
-                                        <span class="emotion-label">Fear</span>
-                                        <div class="emotion-progress">
-                                            <div class="emotion-fill fear" id="parry-fear-bar" style="width: 40%"></div>
-                                        </div>
-                                        <span class="emotion-value" id="parry-fear-value">8/20</span>
-                                    </div>
-                                    <div class="emotion-bar">
-                                        <span class="emotion-label">Mistrust</span>
-                                        <div class="emotion-progress">
-                                            <div class="emotion-fill mistrust" id="parry-mistrust-bar" style="width: 67%"></div>
-                                        </div>
-                                        <span class="emotion-value" id="parry-mistrust-value">10/15</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="breakdown-steps" id="parry-breakdown-steps">
-                                <div class="empty-state">
-                                    <div class="empty-state-text">Enter text to see PARRY's emotional processing</div>
-                                    <div class="empty-state-subtext">Watch how emotional states influence responses</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ALICE (1990s-2000s) -->
-                <div class="chatbot-era" id="era-1990s">
-                    <div class="era-header">
-                        <h2>1995: A.L.I.C.E.</h2>
-                        <span class="era-badge">AIML Pattern Language</span>
-                    </div>
-
-                    <div class="chatbot-info">
-                        <div class="info-card">
-                            <h3>About A.L.I.C.E.</h3>
-                            <p><strong>Creator:</strong> Richard Wallace</p>
-                            <p><strong>Method:</strong> AIML (Artificial Intelligence Markup Language)</p>
-                            <p><strong>Innovation:</strong> Won Loebner Prize 3 times</p>
-                            <p><strong>Famous for:</strong> Large rule database (40,000+ patterns)</p>
-                        </div>
-
-                        <div class="info-card">
-                            <h3>How It Works</h3>
-                            <ul>
-                                <li>XML-based pattern matching language</li>
-                                <li>Recursive pattern matching</li>
-                                <li>Context and topic tracking</li>
-                                <li>Still rule-based but more sophisticated</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Tab Navigation for ALICE -->
-                    <div class="chatbot-tabs">
-                        <button class="chatbot-tab-button active" data-bot="alice" data-tab="chat">Chat</button>
-                        <button class="chatbot-tab-button" data-bot="alice" data-tab="breakdown">AIML Breakdown</button>
-                        <button class="chatbot-tab-button" data-bot="alice" data-tab="rules">Browse Rules (41K)</button>
-                    </div>
-
-                    <!-- Chat Tab -->
-                    <div class="chatbot-tab-content active" id="alice-chat-tab">
-                        <div class="chat-interface">
-                            <div class="chat-messages" id="alice-messages"></div>
-                            <div class="chat-input-area">
-                                <input type="text" class="chat-input" id="alice-input" placeholder="Talk to A.L.I.C.E....">
-                                <button class="chat-send" onclick="sendMessage('alice')">Send</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Breakdown Tab -->
-                    <div class="chatbot-tab-content" id="alice-breakdown-tab">
-                        <div class="breakdown-interface">
-                            <div class="breakdown-input-section">
-                                <input type="text" class="breakdown-input" id="alice-breakdown-input"
-                                       placeholder="Enter text to see how A.L.I.C.E. processes it...">
-                                <select class="example-selector" id="alice-example-selector">
-                                    <option value="">-- Load Example --</option>
-                                    <option value="What is your name?">What is your name?</option>
-                                    <option value="My name is John">My name is John</option>
-                                    <option value="How are you today?">How are you today?</option>
-                                    <option value="Tell me a joke">Tell me a joke</option>
-                                    <option value="What is the meaning of life?">What is the meaning of life?</option>
-                                    <option value="I feel happy">I feel happy</option>
-                                    <option value="Can you help me?">Can you help me?</option>
-                                    <option value="What's your name">What's your name</option>
-                                </select>
-                                <button class="btn-analyze" onclick="analyzeAlice()">Analyze</button>
-                            </div>
-                            <div class="context-display" id="alice-context-display">
-                                <h4>AIML Context</h4>
-                                <div class="context-items">
-                                    <div class="context-item">
-                                        <span class="context-label">Topic:</span>
-                                        <span class="context-value" id="alice-topic-value">general</span>
-                                    </div>
-                                    <div class="context-item">
-                                        <span class="context-label">That (last response):</span>
-                                        <span class="context-value" id="alice-that-value">(none)</span>
-                                    </div>
-                                    <div class="context-item">
-                                        <span class="context-label">User Name:</span>
-                                        <span class="context-value" id="alice-username-value">(unknown)</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="breakdown-steps" id="alice-breakdown-steps">
-                                <div class="empty-state">
-                                    <div class="empty-state-text">Enter text to see AIML pattern matching</div>
-                                    <div class="empty-state-subtext">Watch how categories, wildcards, and context work together</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Rules Browser Tab -->
-                    <div class="chatbot-tab-content" id="alice-rules-tab">
-                        <div id="alice-rules-container"></div>
-                    </div>
-                </div>
-
-                <!-- Seq2Seq (2010s) -->
-                <div class="chatbot-era" id="era-2010s">
-                    <div class="era-header">
-                        <h2>2014: Neural Seq2Seq</h2>
-                        <span class="era-badge">Neural Machine Translation</span>
-                    </div>
-
-                    <div class="chatbot-info">
-                        <div class="info-card">
-                            <h3>About Seq2Seq</h3>
-                            <p><strong>Innovation:</strong> First end-to-end neural chatbots</p>
-                            <p><strong>Method:</strong> Encoder-Decoder with transformers</p>
-                            <p><strong>Breakthrough:</strong> Learns from data, not rules</p>
-                            <p><strong>Model:</strong> BlenderBot Small (90M parameters)</p>
-                        </div>
-
-                        <div class="info-card">
-                            <h3>How It Works</h3>
-                            <ul>
-                                <li>Real neural conversation model</li>
-                                <li>Trained on conversational datasets</li>
-                                <li>Generates contextual responses</li>
-                                <li>Shows real neural characteristics</li>
-                                <li>May take time to load initially</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Tab Navigation for Seq2Seq -->
-                    <div class="chatbot-tabs">
-                        <button class="chatbot-tab-button active" data-bot="seq2seq" data-tab="chat">Chat</button>
-                        <button class="chatbot-tab-button" data-bot="seq2seq" data-tab="architecture">Architecture</button>
-                    </div>
-
-                    <!-- Chat Tab -->
-                    <div class="chatbot-tab-content active" id="seq2seq-chat-tab">
-                        <div class="chat-interface">
-                            <div class="model-loading-status hidden" id="seq2seq-loading-status">
-                                <div class="loading-spinner"></div>
-                                <div class="loading-text">Loading BlenderBot Small (90M)...</div>
-                                <div class="loading-progress" id="seq2seq-progress">Initializing...</div>
-                            </div>
-                            <div class="chat-messages" id="seq2seq-messages"></div>
-                            <div class="chat-input-area">
-                                <input type="text" class="chat-input" id="seq2seq-input" placeholder="Talk to BlenderBot...">
-                                <button class="chat-send" id="seq2seq-send-btn">Send</button>
-                            </div>
-                            <p class="demo-note">Using BlenderBot Small (90M) - a real neural conversation model. Loads on first message (~30s).</p>
-                        </div>
-                    </div>
-
-                    <!-- Architecture Tab -->
-                    <div class="chatbot-tab-content" id="seq2seq-architecture-tab">
-                        <div class="architecture-content">
-                            <div class="architecture-diagram">
-                                <h4>Encoder-Decoder Transformer Architecture</h4>
-                                <div class="arch-flow">
-                                    <div class="arch-block input-block">
-                                        <div class="block-label">Input</div>
-                                        <div class="block-content">"How are you?"</div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block">
-                                        <div class="block-label">Tokenizer</div>
-                                        <div class="block-content">Text &#8594; Token IDs</div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block encoder-block">
-                                        <div class="block-label">Encoder</div>
-                                        <div class="block-content">
-                                            <div class="sub-block">Self-Attention</div>
-                                            <div class="sub-block">Feed Forward</div>
-                                            <div class="block-note">x6 layers</div>
-                                        </div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block decoder-block">
-                                        <div class="block-label">Decoder</div>
-                                        <div class="block-content">
-                                            <div class="sub-block">Masked Self-Attention</div>
-                                            <div class="sub-block">Cross-Attention</div>
-                                            <div class="sub-block">Feed Forward</div>
-                                            <div class="block-note">x6 layers</div>
-                                        </div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block output-block">
-                                        <div class="block-label">Output</div>
-                                        <div class="block-content">"I'm doing well!"</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="architecture-explanation">
-                                <h4>Key Concepts</h4>
-                                <div class="concept-grid">
-                                    <div class="concept-card">
-                                        <h5>Encoder</h5>
-                                        <p>Processes the entire input sequence at once. Uses bidirectional self-attention to understand context from both directions.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Decoder</h5>
-                                        <p>Generates output one token at a time. Uses masked self-attention (can only see previous tokens) and cross-attention to the encoder output.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Cross-Attention</h5>
-                                        <p>Allows the decoder to "look at" the encoder's representation of the input while generating each output token.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Tokenization</h5>
-                                        <p>Breaks text into subword units (BPE). "Hello" might become ["Hel", "lo"]. Enables handling of any text.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="model-specs">
-                                <h4>BlenderBot Small Specifications</h4>
-                                <table class="specs-table">
-                                    <tr><td>Parameters</td><td>90 Million</td></tr>
-                                    <tr><td>Architecture</td><td>Encoder-Decoder Transformer</td></tr>
-                                    <tr><td>Layers</td><td>6 encoder + 6 decoder</td></tr>
-                                    <tr><td>Hidden Size</td><td>512</td></tr>
-                                    <tr><td>Attention Heads</td><td>8</td></tr>
-                                    <tr><td>Training Data</td><td>Blended Skill Talk, ConvAI2, Empathetic Dialogues</td></tr>
-                                    <tr><td>Year</td><td>2020 (Facebook AI)</td></tr>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- GPT/Transformer (2020s) -->
-                <div class="chatbot-era" id="era-2020s">
-                    <div class="era-header">
-                        <h2>2020s: GPT & Transformers</h2>
-                        <span class="era-badge">Instruction-Tuned Models</span>
-                    </div>
-
-                    <div class="chatbot-info">
-                        <div class="info-card">
-                            <h3>About SmolLM2</h3>
-                            <p><strong>Creator:</strong> HuggingFace (2024)</p>
-                            <p><strong>Models:</strong> 135M and 360M parameters</p>
-                            <p><strong>Method:</strong> Decoder-only transformer with chat templates</p>
-                            <p><strong>Innovation:</strong> Optimized for browser/edge deployment</p>
-                        </div>
-
-                        <div class="info-card">
-                            <h3>How It Works</h3>
-                            <ul>
-                                <li>Auto-selects model based on your device RAM</li>
-                                <li>Pre-trained on web text, code, and reasoning data</li>
-                                <li>Instruction-tuned for helpful conversations</li>
-                                <li>Runs entirely in your browser (WebGPU/WASM)</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- Tab Navigation for GPT -->
-                    <div class="chatbot-tabs">
-                        <button class="chatbot-tab-button active" data-bot="gpt" data-tab="chat">Chat</button>
-                        <button class="chatbot-tab-button" data-bot="gpt" data-tab="architecture">Architecture</button>
-                    </div>
-
-                    <!-- Chat Tab -->
-                    <div class="chatbot-tab-content active" id="gpt-chat-tab">
-                        <div class="chat-interface">
-                            <div class="model-loading-status hidden" id="gpt-loading-status">
-                                <div class="loading-spinner"></div>
-                                <div class="loading-text">Loading model...</div>
-                                <div class="loading-progress" id="gpt-progress">Initializing...</div>
-                            </div>
-                            <div class="chat-messages" id="gpt-messages"></div>
-                            <div class="chat-input-area">
-                                <div class="model-selector-row">
-                                    <select id="gpt-model-selector" class="model-selector"></select>
-                                    <button class="btn-clear-chat" id="gpt-clear-btn" title="Clear chat history">Clear</button>
-                                </div>
-                                <input type="text" class="chat-input" id="gpt-input" placeholder="Talk to the model...">
-                                <button class="chat-send" id="gpt-send-btn" onclick="sendMessage('gpt')">Send</button>
-                            </div>
-                            <p class="demo-note">Model auto-selected based on your device RAM. First message loads the model (~30-60s).</p>
-                        </div>
-                    </div>
-
-                    <!-- Architecture Tab -->
-                    <div class="chatbot-tab-content" id="gpt-architecture-tab">
-                        <div class="architecture-content">
-                            <div class="architecture-diagram">
-                                <h4>Decoder-Only Transformer (SmolLM2)</h4>
-                                <div class="arch-flow">
-                                    <div class="arch-block input-block">
-                                        <div class="block-label">Input Prompt</div>
-                                        <div class="block-content">"What is AI?"</div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block">
-                                        <div class="block-label">Tokenizer + RoPE Embeddings</div>
-                                        <div class="block-content">Token IDs + Rotary Position</div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block decoder-only-block">
-                                        <div class="block-label">Transformer Decoder Stack</div>
-                                        <div class="block-content">
-                                            <div class="sub-block">Grouped-Query Attention</div>
-                                            <div class="sub-block">SwiGLU FFN</div>
-                                            <div class="sub-block">RMSNorm</div>
-                                            <div class="block-note">x9 (135M) / x16 (360M) layers</div>
-                                        </div>
-                                    </div>
-                                    <div class="arch-arrow">&#8595;</div>
-                                    <div class="arch-block output-block">
-                                        <div class="block-label">Generated Response</div>
-                                        <div class="block-content">"AI is..." &#8594; token by token</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="architecture-explanation">
-                                <h4>Key Concepts</h4>
-                                <div class="concept-grid">
-                                    <div class="concept-card">
-                                        <h5>Instruction Tuning</h5>
-                                        <p>Models are fine-tuned on instruction-response pairs, learning to follow user requests and generate helpful outputs.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Chat Templates</h5>
-                                        <p>System prompts and message formatting guide model behavior, enabling multi-turn conversations with context.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Grouped-Query Attention</h5>
-                                        <p>GQA reduces memory usage by sharing key-value heads across query heads, enabling efficient browser inference.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Quantization (q4)</h5>
-                                        <p>4-bit quantization shrinks model size by ~4x while preserving quality, essential for browser deployment.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="model-specs">
-                                <h4>SmolLM2 Model Family</h4>
-                                <table class="specs-table">
-                                    <tr><th>Spec</th><th>SmolLM2 135M</th><th>SmolLM2 360M</th></tr>
-                                    <tr><td>Parameters</td><td>135 Million</td><td>360 Million</td></tr>
-                                    <tr><td>Layers</td><td>9</td><td>16</td></tr>
-                                    <tr><td>Hidden Size</td><td>576</td><td>960</td></tr>
-                                    <tr><td>Download (q4)</td><td>~172 MB</td><td>~368 MB</td></tr>
-                                    <tr><td>Min RAM</td><td>2 GB</td><td>4 GB</td></tr>
-                                    <tr><td>Context Length</td><td colspan="2">8,192 tokens</td></tr>
-                                </table>
-                                <div class="model-note">
-                                    <strong>Model Links:</strong> 
-                                    <a href="https://huggingface.co/onnx-community/SmolLM2-135M-Instruct-ONNX" target="_blank">SmolLM2 135M</a> | 
-                                    <a href="https://huggingface.co/onnx-community/SmolLM2-360M-Instruct-ONNX" target="_blank">SmolLM2 360M</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Sidebar -->
-            <aside class="sidebar">
-                <!-- Comparison Panel -->
-                <div class="panel comparison-panel">
-                    <h3>Compare All Bots</h3>
-                    <p>Send the same prompt to all chatbots simultaneously</p>
-                    <textarea id="compare-prompt" rows="3" placeholder="Enter your prompt...">Hello, how are you today?</textarea>
-                    <button id="compare-btn" class="btn btn-primary">Compare Responses</button>
-                    <div id="comparison-results"></div>
-                </div>
-
-                <!-- Architecture Evolution -->
-                <div class="panel architecture-panel">
-                    <h3>Architecture Evolution</h3>
-                    <div id="architecture-viz"></div>
-                </div>
-
-                <!-- Key Papers -->
-                <div class="panel papers-panel">
-                    <h3>Key Papers</h3>
-                    <div class="papers-list">
-                        <a href="https://dl.acm.org/doi/10.1145/365153.365168" target="_blank" class="paper-item">
-                            <strong>1966</strong> - ELIZA<br>
-                            <small>Weizenbaum, J. "ELIZA - A Computer Program for the Study of Natural Language Communication"</small>
-                        </a>
-                        <a href="https://www.sciencedirect.com/science/article/abs/pii/0004370272900495" target="_blank" class="paper-item">
-                            <strong>1972</strong> - PARRY<br>
-                            <small>Colby, K. "Simulating Paranoid Thought in a Computer"</small>
-                        </a>
-                        <a href="https://arxiv.org/abs/1409.3215" target="_blank" class="paper-item">
-                            <strong>2014</strong> - Seq2Seq<br>
-                            <small>Sutskever et al. "Sequence to Sequence Learning with Neural Networks"</small>
-                        </a>
-                        <a href="https://arxiv.org/abs/1706.03762" target="_blank" class="paper-item">
-                            <strong>2017</strong> - Transformers<br>
-                            <small>Vaswani et al. "Attention Is All You Need"</small>
-                        </a>
-                        <a href="https://arxiv.org/abs/2005.14165" target="_blank" class="paper-item">
-                            <strong>2020</strong> - GPT-3<br>
-                            <small>Brown et al. "Language Models are Few-Shot Learners"</small>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Statistics -->
-                <div class="panel stats-panel">
-                    <h3>Evolution Stats</h3>
-                    <div class="stats-grid">
-                        <div class="stat-item clickable-stat" data-era="1960s">
-                            <span class="stat-label">ELIZA (1966)</span>
-                            <span class="stat-value">~200 rules</span>
-                        </div>
-                        <div class="stat-item clickable-stat" data-era="1990s">
-                            <span class="stat-label">ALICE (1995)</span>
-                            <span class="stat-value">~41K patterns</span>
-                        </div>
-                        <div class="stat-item clickable-stat" data-era="2010s">
-                            <span class="stat-label">BlenderBot (2020)</span>
-                            <span class="stat-value">90M params</span>
-                        </div>
-                        <div class="stat-item clickable-stat" data-era="2020s">
-                            <span class="stat-label">SmolLM2 (2024)</span>
-                            <span class="stat-value">135M-360M params</span>
-                        </div>
-                        <div class="stat-item external-link" data-url="https://claude.ai/">
-                            <span class="stat-label">Claude 4.5 Opus (2025)</span>
-                            <span class="stat-value">~2T params*</span>
-                        </div>
-                    </div>
-                    <div id="evolution-chart" style="width: 100%; height: 200px; margin-top: 15px;"></div>
-                    <p class="stats-note">*Estimated, not public</p>
-                </div>
-
-            </aside>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <script type="module" src="js/eliza.js"></script>
-    <script type="module" src="js/parry.js"></script>
-    <script type="module" src="js/alice.js"></script>
-    <script type="module" src="js/seq2seq-bot.js"></script>
-    <script type="module" src="js/gpt-bot.js"></script>
-    <script type="module" src="js/timeline-app.js"></script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        const chartData = [
-            { year: 1966, name: 'ELIZA', label: 'A', params: 200 },
-            { year: 1995, name: 'ALICE', label: 'B', params: 41000 },
-            { year: 2020, name: 'BlenderBot', label: 'C', params: 90000000 },
-            { year: 2024, name: 'SmolLM2', label: 'D', params: 360000000 },
-            { year: 2025, name: 'Claude 4.5', label: 'E', params: 2000000000000 }
-        ];
-
-        function renderEvolutionChart() {
-            const chartEl = document.getElementById('evolution-chart');
-            if (!chartEl) return;
-
-            const isDark = html.getAttribute('data-theme') === 'dark';
-            const plotConfig = {
-                x: chartData.map(d => d.year),
-                y: chartData.map(d => d.params),
-                text: chartData.map(d => d.label),
-                mode: 'lines+markers+text',
-                type: 'scatter',
-                textposition: ['top center', 'top center', 'top center', 'bottom center', 'bottom center'],
-                textfont: { size: 11, color: isDark ? '#e0e0e0' : '#333', family: 'system-ui, sans-serif' },
-                line: { color: '#6366f1', width: 3 },
-                marker: { size: 8, color: '#6366f1' }
-            };
-
-            const layout = {
-                margin: { l: 55, r: 25, t: 40, b: 40 },
-                paper_bgcolor: 'transparent',
-                plot_bgcolor: 'transparent',
-                xaxis: {
-                    title: { text: 'Year', font: { size: 10, color: isDark ? '#aaa' : '#666' } },
-                    tickfont: { size: 9, color: isDark ? '#aaa' : '#666' },
-                    gridcolor: isDark ? '#333' : '#ddd',
-                    range: [1955, 2035]
-                },
-                yaxis: {
-                    title: { text: 'Rules / Params', font: { size: 10, color: isDark ? '#aaa' : '#666' } },
-                    type: 'log',
-                    tickfont: { size: 9, color: isDark ? '#aaa' : '#666' },
-                    gridcolor: isDark ? '#333' : '#ddd',
-                    range: [1.5, 13.5]
-                },
-                showlegend: false
-            };
-
-            Plotly.react('evolution-chart', [plotConfig], layout, { displayModeBar: false, responsive: true });
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-                renderEvolutionChart();
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.clickable-stat').forEach(el => {
-                el.addEventListener('click', () => {
-                    const era = el.dataset.era;
-                    if (era && window.timelineApp) {
-                        window.timelineApp.switchEra(era);
-                    }
-                });
-            });
-
-            document.querySelectorAll('.external-link').forEach(el => {
-                el.addEventListener('click', () => {
-                    const url = el.dataset.url;
-                    if (url) window.open(url, '_blank');
-                });
-            });
-
-            if (document.getElementById('evolution-chart')) {
-                renderEvolutionChart();
-                
-                const keyHtml = chartData.map(d => 
-                    `<span style="margin-right:10px;font-size:0.75em;"><strong>${d.label}</strong>=${d.name}</span>`
-                ).join('');
-                const keyDiv = document.createElement('div');
-                keyDiv.style.cssText = 'text-align:center;margin-top:5px;color:var(--text-secondary);line-height:1.6;';
-                keyDiv.innerHTML = keyHtml;
-                document.getElementById('evolution-chart').parentNode.insertBefore(keyDiv, document.getElementById('evolution-chart').nextSibling);
-            }
-        });
-    </script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

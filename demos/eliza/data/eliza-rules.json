@@ -611,6 +611,15 @@
         {
           "pattern": "$ * my *",
           "responses": [
+            "Your (2) .",
+            "Let's discuss your (2) further .",
+            "What does your (2) mean to you ?",
+            "Tell me more about your (2) ."
+          ]
+        },
+        {
+          "pattern": "* my *",
+          "responses": [
             "Your (2) ?",
             "Why do you mention your (2) ?",
             "Is your (2) important ?",
@@ -765,6 +774,7 @@
     },
     {
       "keyword": "always",
+      "rank": 1,
       "patterns": [
         {
           "pattern": "*",

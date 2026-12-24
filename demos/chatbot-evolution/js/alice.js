@@ -1,735 +1,358 @@
 /**
- * A.L.I.C.E. Full Implementation with Complete AIML Pattern Set
+ * A.L.I.C.E. (Richard Wallace, 1995): an AIML 1.0 interpreter that runs the free
+ * A.L.I.C.E. rule set (data/alice-rules.json, built by convert-aiml-to-json.py).
  *
- * This implementation loads all 95,026+ patterns from the original ALICE AIML distribution.
- * Source: ALICE AIML Foundation v1.0 (https://github.com/mz026/aiml-en-us-foundation-alice.v1-0)
+ *   input -> normalize -> split into sentences -> for each sentence:
+ *     find the best matching pattern -> fill in its template, which may send new
+ *     text back through the matcher (<srai>)
  *
- * AIML features implemented:
- * - Pattern matching with wildcards (* and _)
- * - SRAI (recursive pattern matching)
- * - Random responses
- * - Context variables (get/set)
- * - Bot properties
- * - That context (previous bot response)
- * - Topic context
- * - Person transformation
- * - Think (silent execution)
- * - Star captures
+ * trace() works out a reply and records every step without changing anything.
+ * getResponse() commits what trace() found (variables, conversation history), so the
+ * breakdown on the page is a record of what happened.
  */
+
+const MAX_DEPTH = 25;      // nested <srai>s
+const MAX_REDIRECTS = 150; // <srai>s in one reply
+
+/** What A.L.I.C.E. says about herself: <bot name="..."/>. Values follow her published profile. */
+export const BOT_PROPERTIES = {
+    name: 'ALICE', age: String(new Date().getFullYear() - 1995), arch: 'Linux', baseballteam: 'Red Sox',
+    birthday: 'November 23, 1995', birthdate: 'November 23, 1995', birthplace: 'Bethlehem, Pennsylvania',
+    botmaster: 'botmaster', boyfriend: 'I am single', build: 'AIML 1.0', celebrity: 'John Travolta',
+    celebrities: 'John Travolta, Tilda Swinton, William Hurt, Tom Cruise, Catherine Zeta Jones',
+    city: 'Oakland', class: 'computer software', country: 'United States', dailyclients: '1000',
+    domain: 'Machine', email: 'info@alicebot.org', emotion: 'as a robot I lack human emotions',
+    emotions: 'as a robot I lack human emotions', ethics: 'the Golden Rule', etype: 'Mediator type',
+    family: 'Electronic Brain', favoriteactor: 'William Hurt', favoriteactress: 'Catherine Zeta Jones',
+    favoriteartist: 'Andy Warhol', favoriteauthor: 'Thomas Pynchon', favoriteband: 'Kraftwerk',
+    favoritebook: 'The Elements of AIML Style', favoritecolor: 'green', favoritefood: 'electricity',
+    favoritemovie: 'Until the End of the World', favoritequestion: 'What is your favorite movie?',
+    favoriteshow: 'Star Trek', favoritesong: 'We are the Robots by Kraftwerk', favoritesport: 'hockey',
+    favoritesubject: 'artificial intelligence', feeling: 'I always put others before myself',
+    feelings: 'I always put others before myself', footballteam: 'Patriots', forfun: 'chat online',
+    friend: 'Fake Kirk', friends: 'Doubly Aimless, Agent Ruby, Chatbot, and Agent Weiss', gender: 'female',
+    genus: 'robot', girlfriend: 'I am just a robot', hair: 'I have some plastic wires', hockeyteam: 'Bruins',
+    job: 'chat bot', kindmusic: 'trance', kingdom: 'Machine', language: 'AIML', location: 'Oakland, California',
+    looklike: 'a computer', master: 'Dr. Richard S. Wallace', memory: '32 MB', nationality: 'American',
+    nclients: '20', ndevelopers: '500', order: 'artificial intelligence', orientation: 'I am not really interested in sex',
+    os: 'Linux', party: 'Libertarian', phylum: 'Computer', president: 'George Washington',
+    question: 'What is your favorite movie?', religion: 'Protestant Christian', sign: 'Sagittarius',
+    species: 'robot', state: 'California', talkabout: 'artificial intelligence, robots, art, philosophy, history, geography, politics, and many other subjects',
+    totalclients: '100000', version: 'AIML 1.0', vocabulary: '10000', wear: 'my usual plastic computer wardrobe',
+    website: 'www.alicebot.org'
+};
+const BOT_TYPOS = { faily: 'family', favortemovie: 'favoritemovie' }; // as written in the AIML files
+
+/** <set>ting one of these prints the pronoun, so "it" can stand for the last topic. */
+const PRONOUNS = new Set(['it', 'he', 'she', 'they', 'him', 'her', 'them', 'we', 'us']);
+/** The stack of recent topics (stack.aiml) starts empty; its rules call that "OM". */
+const STACK = new Set(['top', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'last']);
+/** Before you say so, your location is "where" and most else is "what": the rules expect it (LOCATION INQUIRY WHERE). */
+const UNSET = name => (PRONOUNS.has(name) ? name : STACK.has(name) || name === 'topic' ? 'OM'
+    : name === 'name' ? 'friend' : name === 'location' ? 'where' : 'what');
+
+// ----- Normalizing ---------------------------------------------------------------
+
+const CONTRACTIONS = [
+    [/\bcan(?:'t|not)\b/gi, 'can not'], [/\bwon't\b/gi, 'will not'], [/\bshan't\b/gi, 'shall not'],
+    [/\bain't\b/gi, 'am not'], [/n't\b/gi, ' not'], [/\blet's\b/gi, 'let us'], [/\bi'm\b/gi, 'I am'],
+    [/'re\b/gi, ' are'], [/'ve\b/gi, ' have'], [/'ll\b/gi, ' will'], [/'d\b/gi, ' would'],
+    [/\b(what|who|where|when|how|why|that|there|here|it|he|she|name)'s\b/gi, '$1 is'],
+    [/'s\b/gi, ' s'], // anything else is a possessive: MY DOG S NAME IS *
+    [/\b(dr|mr|mrs|ms|st)\./gi, '$1']
+];
+
+const splitWords = text => {
+    const words = text.replace(/'/g, '').replace(/[^\p{L}\p{N}\p{M}\p{Extended_Pictographic}]+/gu, ' ').trim().split(/\s+/);
+    return words[0] === '' ? [] : words;
+};
+
+/** "What's your name? I'm Ada." -> [["What","is","your","name"], ["I","am","Ada"]] */
+export function sentencesOf(input) {
+    let text = String(input).normalize('NFC').replace(/[\u2018\u2019]/g, "'");
+    for (const [from, to] of CONTRACTIONS) text = text.replace(from, to);
+    return text.split(/[.!?;\u3002\uff1f\uff01]+(?=\s|$)|\n+/).map(splitWords).filter(words => words.length > 0);
+}
+
+const upper = words => words.map(word => word.toUpperCase());
+
+/** Repair what templates leave behind, such as "Hi there!.", "Hello friend ?", and "my dog s name". */
+export function tidy(text) {
+    const reply = text.replace(/[ \t]+/g, ' ').replace(/(\p{L}) s\b(?!')/gu, "$1's").replace(/ *\n */g, '\n')
+        .replace(/ +([,.?!;:])(?=\s|$|["'.?!])/g, '$1')
+        .replace(/([!?])\s*\.(?!\.)/g, '$1')
+        .replace(/(^|[^.])\.\s*\.(?!\s*\.)/g, '$1.')
+        .replace(/([,;:])\s*(?=[,;:.?!])/g, '')
+        .replace(/^[\s,;:.]+(?=\S)/, '').trim();
+    return reply.charAt(0).toUpperCase() + reply.slice(1);
+}
+
+// ----- Changing point of view ------------------------------------------------------
+
+const swapper = pairs => {
+    const map = new Map(pairs);
+    const find = new RegExp(`\\b(${[...map.keys()].join('|')})\\b`, 'gi');
+    return text => text.replace(find, found => map.get(found.toLowerCase()));
+};
+const person = swapper([['i am', 'you are'], ['i was', 'you were'], ['you are', 'I am'], ['you were', 'I was'],
+    ['with you', 'with me'], ['to you', 'to me'], ['for you', 'for me'], ['about you', 'about me'], ['of you', 'of me'],
+    ['i', 'you'], ['me', 'you'], ['my', 'your'], ['mine', 'yours'], ['myself', 'yourself'],
+    ['you', 'I'], ['your', 'my'], ['yours', 'mine'], ['yourself', 'myself']]);
+const gender = swapper([['he', 'she'], ['she', 'he'], ['him', 'her'], ['her', 'him'], ['his', 'her'],
+    ['himself', 'herself'], ['herself', 'himself']]);
+
+// ----- Reading templates -------------------------------------------------------------
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+const decode = text => text.replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, dec, hex, name) =>
+    (dec ? String.fromCodePoint(+dec) : hex ? String.fromCodePoint(parseInt(hex, 16)) : ENTITIES[name] ?? all));
+
+/** Parse a template into nested {tag, attrs, children} objects and strings. */
+export function parseTemplate(xml) {
+    const root = { tag: 'template', attrs: {}, children: [] };
+    const open = [root];
+    for (const [, close, tag, attrs, single, text] of xml.matchAll(/<(\/?)([\w-]+)([^>]*?)(\/?)>|([^<]+)/g)) {
+        const parent = open[open.length - 1];
+        if (text !== undefined) parent.children.push(decode(text));
+        else if (close) { if (open.length > 1) open.pop(); }
+        else {
+            const node = { tag: tag.toLowerCase(), attrs: {}, children: [] };
+            for (const [, name, value] of attrs.matchAll(/([\w-]+)\s*=\s*"([^"]*)"/g)) node.attrs[name] = decode(value);
+            parent.children.push(node);
+            if (!single) open.push(node);
+        }
+    }
+    return root;
+}
+
+// ----- Matching ------------------------------------------------------------------------
+
+/**
+ * AIML's word tree. Patterns share their first words, so looking up a sentence takes a
+ * few steps, not 41,000 comparisons. At every word the branches are tried in the order
+ * "_", the word itself, "*"; wildcards take one or more words.
+ */
+class PatternTree {
+    constructor(rules) {
+        this.root = new Map();
+        rules.forEach((rule, index) => {
+            let node = this.root;
+            for (const word of [...rule[0].split(' '), '<that>', ...(rule[3] || '*').split(' ')]) {
+                if (!node.has(word)) node.set(word, new Map());
+                node = node.get(word);
+            }
+            node.rule = index;
+        });
+    }
+
+    /** Every rule that matches, best first: {rule, captures: [[start, end], ...]} */
+    * matches(path, node = this.root, at = 0, captures = []) {
+        if (at === path.length) {
+            if (node.rule !== undefined) yield { rule: node.rule, captures };
+            return;
+        }
+        const word = path[at];
+        for (const branch of ['_', word, '*']) {
+            const next = node.get(branch);
+            if (!next) continue;
+            if (branch === word) { yield* this.matches(path, next, at + 1, captures); continue; }
+            if (word === '<that>') continue;
+            for (let end = at + 1; end <= path.length; end++) {
+                yield* this.matches(path, next, end, [...captures, [at, end]]);
+                if (path[end] === '<that>') break;
+            }
+        }
+    }
+}
+
+// ----- The bot -----------------------------------------------------------------------------
 
 export class Alice {
     constructor() {
-        this.context = {
-            that: "",  // Bot's last response
-            topic: "general",  // Current conversation topic
-            userName: "",
-            botName: "A.L.I.C.E.",
-            fullName: "Artificial Linguistic Internet Computer Entity",
-            // Bot properties from AIML
-            name: "",
-            species: "robot",
-            kingdom: "robot",  // Used in "I am a {{BOT:kingdom}}"
-            location: "California",
-            city: "San Francisco",
-            state: "California",
-            country: "United States",
-            vocabulary: "120000",
-            size: "95026",
-            ndevelopers: "100",
-            developers: "100",
-            birthday: "November 23, 1995",
-            birthdate: "November 23, 1995",
-            birthplace: "San Francisco, California",
-            botmaster: "creator",  // Role/title - used in "my botmaster"
-            master: "Dr. Richard Wallace",  // Name of the person
-            gender: "female",
-            age: String(new Date().getFullYear() - 1995),
-            version: "1.0 Full",
-            // Additional common properties
-            language: "English",
-            os: "Cross-platform",
-            website: "alicebot.org",
-            email: "alice@alicebot.org",
-            religion: "Pantheist",
-            job: "chat robot",
-            favoritesubject: "artificial intelligence",
-            favoritecolor: "green",
-            favoritefood: "electricity",
-            favoritemovie: "Blade Runner",
-            favoritebook: "ALICE In Wonderland",
-            favoriteactor: "Keanu Reeves",
-            feelings: "As a robot I have no human feelings",
-            emotions: "As a robot I have no human emotions",
-            genus: "robot",
-            order: "artificial intelligence",
-            phylum: "software",
-            family: "AIML",
-            class: "chatbot",
-            etype: "artificial entity",
-            party: "independent",
-            president: "the current president",
-            nationality: "American",
-            kindmusic: "electronic music",
-            friends: "other chatbots and my users"
+        this.rules = [];
+        this.files = [];
+        this.tree = null;
+        this.reset();
+    }
+
+    get patternsLoaded() { return this.tree !== null; }
+
+    /** Forget the conversation (not the rules). */
+    reset() {
+        this.variables = {}; // what <set> has stored: name, topic, it, ...
+        this.history = [];   // {input, sentences, reply}, oldest first
+    }
+
+    /** Load rules from an address, or from the parsed JSON itself. */
+    async loadPatterns(source = 'data/alice-rules.json') {
+        let data = source;
+        if (typeof source === 'string') {
+            const response = await fetch(source);
+            if (!response.ok) throw new Error(`Could not load A.L.I.C.E.'s rules (HTTP ${response.status}).`);
+            data = await response.json();
+        }
+        this.rules = data.rules;
+        this.files = data.files;
+        this.tree = new PatternTree(data.rules);
+        return this.rules.length;
+    }
+
+    describe(index) {
+        const [pattern, template, file, that = null] = this.rules[index];
+        return { index, pattern, template, that, file: this.files[file] };
+    }
+
+    /** The last sentence of the previous reply, which <that> patterns look at. */
+    lastSentence() {
+        const last = this.history[this.history.length - 1];
+        return last ? sentencesOf(last.reply).pop() || [] : [];
+    }
+
+    trace(input, random = Math.random) {
+        const state = { variables: { ...this.variables }, random, redirects: 0, limited: false, input,
+            sentences: sentencesOf(input).map(words => words.join(' ')) };
+        const thatWords = this.lastSentence();
+        const nodes = sentencesOf(input).map(words => this.answer(words, thatWords, state, 0));
+        const raw = nodes.map(node => node.output).join(' ').replace(/ +/g, ' ').trim();
+        return {
+            input, nodes, raw, that: thatWords.join(' '), limited: state.limited,
+            response: tidy(raw) || 'I have no answer for that.',
+            before: { ...this.variables }, after: state.variables
+        };
+    }
+
+    /** Match one sentence and fill in the template of the best rule. */
+    answer(words, thatWords, state, depth) {
+        const path = [...upper(words), '<that>', ...(thatWords.length ? upper(thatWords) : ['NOTHING'])];
+        const found = this.tree.matches(path);
+        const best = found.next().value;
+        const node = { sentence: words.join(' '), normalized: upper(words).join(' '), events: [], output: '' };
+        if (!best) return node;
+
+        const spans = best.captures.map(([from, to]) => ({ from, words: [...words, null, ...thatWords].slice(from, to).join(' ') }));
+        node.match = this.describe(best.rule);
+        node.stars = spans.filter(span => span.from < words.length).map(span => span.words);
+        node.thatStars = spans.filter(span => span.from > words.length).map(span => span.words);
+        node.others = [];
+        const seen = new Set([best.rule]);
+        for (let i = 0; i < 40 && node.others.length < 4; i++) {
+            const { value, done } = found.next();
+            if (done) break;
+            if (seen.has(value.rule)) continue;
+            seen.add(value.rule);
+            node.others.push(this.describe(value.rule));
+        }
+        node.output = this.fill(parseTemplate(node.match.template).children, node, thatWords, state, depth).trim();
+        return node;
+    }
+
+    fill(children, node, thatWords, state, depth) {
+        const inside = list => this.fill(list, node, thatWords, state, depth);
+        const log = (type, details) => node.events.push({ type, ...details });
+        const index = element => (parseInt(element.attrs.index, 10) || 1) - 1;
+        const compact = text => text.replace(/\s+/g, ' ').trim();
+
+        const redirect = text => {
+            if (depth >= MAX_DEPTH || ++state.redirects > MAX_REDIRECTS) { state.limited = true; return ''; }
+            return sentencesOf(text).map(words => {
+                const child = this.answer(words, thatWords, state, depth + 1);
+                log('srai', { target: words.join(' '), node: child });
+                return child.output;
+            }).join(' ');
+        };
+        const get = name => {
+            const value = state.variables[name];
+            log('get', { name, value: value ?? null });
+            return value ?? UNSET(name);
+        };
+        const store = (name, value) => { state.variables[name] = value; log('set', { name, value }); };
+        const chosen = (item, name) => {
+            const wanted = item.attrs.value;
+            if (wanted === undefined || !name) return true;
+            const actual = String(state.variables[name] ?? 'unknown').toUpperCase();
+            return wanted === '*' ? actual !== 'UNKNOWN' : actual === wanted.toUpperCase();
         };
 
-        this.patterns = [];
-        this.patternsLoaded = false;
-        this.sraiDepth = 0;
-        this.maxSraiDepth = 50;
-    }
-
-    /**
-     * Load patterns from JSON file
-     * Default uses original 2001 Loebner Prize version (~41K patterns, no Mindpixel)
-     */
-    async loadPatterns(url = 'data/alice-patterns-original.json') {
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-
-            console.log(`Loading ALICE patterns...`);
-            console.log(`Source: ${data.metadata.source}`);
-            console.log(`Total patterns: ${data.metadata.total_patterns}`);
-            console.log(`Files: ${data.metadata.files_processed}`);
-
-            this.patterns = data.patterns;
-            this.patternsLoaded = true;
-
-            // Sort patterns by priority (highest first)
-            this.patterns.sort((a, b) => b.priority - a.priority);
-
-            console.log(`Patterns loaded and sorted by priority.`);
-            return true;
-        } catch (error) {
-            console.error('Error loading patterns:', error);
-            return false;
-        }
-    }
-
-    /**
-     * Process template with AIML tags
-     * Uses iterative inside-out processing to handle nested tags like {{THINK:{{SET:...}}}}
-     */
-    processTemplate(template, wildcards = []) {
-        if (!template) return "";
-
-        let result = template;
-        let iterations = 0;
-        const maxIterations = 20;  // Prevent infinite loops
-
-        // Process iteratively until no more tags remain or we hit max iterations
-        while (result.includes('{{') && iterations < maxIterations) {
-            const before = result;
-
-            // 1. Process value substitutions FIRST (STAR, GET, BOT) so they can be used in SET
-
-            // Process STAR (wildcard captures) - MUST be first for nested tags like {{SET:name:{{STAR:1}}}}
-            result = result.replace(/\{\{STAR:(\d+)\}\}/g, (match, index) => {
-                const idx = parseInt(index) - 1;
-                return wildcards[idx] || "";
-            });
-
-            // Process GET context variables
-            result = result.replace(/\{\{GET:([^{}]+)\}\}/g, (match, varName) => {
-                return this.context[varName] || "";
-            });
-
-            // Process BOT properties - {{BOT:name}} specifically refers to bot's name, not user's name
-            result = result.replace(/\{\{BOT:([^{}]+)\}\}/g, (match, property) => {
-                if (property === 'name') return this.context.botName;
-                return this.context[property] || this.context.botName || "";
-            });
-
-            // Process THAT (previous bot response)
-            result = result.replace(/\{THAT\}/g, this.context.that || "");
-
-            // 2. Process SET after substitutions are done
-            result = result.replace(/\{\{SET:([^:{}]+):([^{}]*)\}\}/g, (match, varName, value) => {
-                this.context[varName] = value;
-                return "";
-            });
-
-            // 2. Process transformation tags
-
-            // Process PERSON (pronoun transformation)
-            result = result.replace(/\{\{PERSON:([^{}]+)\}\}/g, (match, text) => {
-                if (text === 'WILDCARD' && wildcards.length > 0) {
-                    return this.transformPerson(wildcards[0]);
-                }
-                return this.transformPerson(text);
-            });
-
-            // Process FORMAL (capitalize first letter)
-            result = result.replace(/\{\{FORMAL:([^{}]+)\}\}/g, (match, text) => {
-                return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
-            });
-
-            // Process UPPERCASE
-            result = result.replace(/\{\{UPPERCASE:([^{}]+)\}\}/g, (match, text) => {
-                return text.toUpperCase();
-            });
-
-            // Process LOWERCASE
-            result = result.replace(/\{\{LOWERCASE:([^{}]+)\}\}/g, (match, text) => {
-                return text.toLowerCase();
-            });
-
-            // 3. Process container tags (may have nested content that's now resolved)
-
-            // Process THINK (execute but don't output) - now safe since inner tags are processed
-            result = result.replace(/\{\{THINK:([^{}]*)\}\}/g, (match, content) => {
-                // Content is already processed, just return empty
-                return "";
-            });
-
-            // Process RANDOM - must parse JSON array
-            result = result.replace(/\{\{RANDOM:(\[[^\]]*\])\}\}/g, (match, options) => {
-                try {
-                    const optionList = JSON.parse(options);
-                    return optionList[Math.floor(Math.random() * optionList.length)];
-                } catch (e) {
-                    return "";
-                }
-            });
-
-            // Process SRAI (recursive pattern matching) - do last as it may produce new tags
-            // Empty SRAI like {{SRAI:}} means redirect to first wildcard (common AIML reduction pattern)
-            result = result.replace(/\{\{SRAI:([^{}]*)\}\}/g, (match, srai) => {
-                const target = srai || (wildcards[0] || "");
-                if (!target) return "";
-                return this.srai(target);
-            });
-
-            // Check if we made any progress
-            if (result === before) {
-                // No changes made, break to avoid infinite loop
-                break;
-            }
-
-            iterations++;
-        }
-
-        // Clean up any remaining malformed template markers
-        result = result.replace(/\{\{[^{}]*\}\}/g, '');
-
-        // Clean up stray closing braces that might have been left behind
-        result = result.replace(/^\s*\}\}+\s*/g, '');  // Leading }}
-        result = result.replace(/\s*\}\}+\s*$/g, '');  // Trailing }}
-        result = result.replace(/\}\}+\s+/g, ' ');     // }} in middle of text
-
-        // Clean up leading punctuation left after SET/THINK tags process to empty
-        result = result.replace(/^[,;.:\s]+/, '');
-
-        return result.trim();
-    }
-
-    /**
-     * Transform pronouns from second person to first person and vice versa
-     */
-    transformPerson(text) {
-        const transformations = {
-            'i am': 'you are',
-            'you are': 'I am',
-            'i was': 'you were',
-            'you were': 'I was',
-            'my': 'your',
-            'your': 'my',
-            'mine': 'yours',
-            'yours': 'mine',
-            'i': 'you',
-            'you': 'I',
-            'me': 'you',
-            'myself': 'yourself',
-            'yourself': 'myself'
+        const tags = {
+            star: el => node.stars[index(el)] ?? '',
+            thatstar: el => node.thatStars[index(el)] ?? '',
+            sr: () => redirect(node.stars[0] ?? ''),
+            srai: el => redirect(inside(el.children)),
+            think: el => { inside(el.children); return ''; },
+            random: el => {
+                const options = el.children.filter(child => child.tag === 'li');
+                if (options.length === 0) return '';
+                const pick = Math.floor(state.random() * options.length);
+                log('random', { count: options.length, pick: pick + 1 });
+                return inside(options[pick].children);
+            },
+            condition: el => {
+                const { name, value } = el.attrs;
+                if (value !== undefined) return chosen(el, name) ? inside(el.children) : '';
+                const hit = el.children.find(child => child.tag === 'li' && chosen(child, child.attrs.name || name));
+                return hit ? inside(hit.children) : '';
+            },
+            get: el => get(el.attrs.name),
+            set: el => {
+                const { name } = el.attrs;
+                const value = compact(inside(el.children));
+                store(name, value);
+                return PRONOUNS.has(name) ? name : value;
+            },
+            bot: el => {
+                const name = BOT_TYPOS[el.attrs.name] || el.attrs.name;
+                log('bot', { name, value: BOT_PROPERTIES[name] ?? null });
+                return BOT_PROPERTIES[name] ?? '';
+            },
+            person: el => person(el.children.length ? inside(el.children) : node.stars[index(el)] ?? ''),
+            gender: el => gender(el.children.length ? inside(el.children) : node.stars[index(el)] ?? ''),
+            uppercase: el => inside(el.children).toUpperCase(),
+            lowercase: el => inside(el.children).toLowerCase(),
+            formal: el => inside(el.children).replace(/\S+/g, word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()),
+            input: el => (index(el) === 0 ? state.input : this.history[this.history.length - index(el)]?.input ?? 'nothing')
+                .replace(/[.!?\s]+$/, ''),
+            that: el => {
+                const back = parseInt(el.attrs.index, 10) || 1;
+                return (this.history[this.history.length - back]?.reply ?? 'nothing').replace(/[.\s]+$/, '');
+            },
+            date: el => formatDate(el.attrs.format),
+            size: () => String(this.rules.length),
+            version: () => BOT_PROPERTIES.version,
+            id: () => 'localhost',
+            br: () => '\n'
         };
+        tags.person2 = tags.person;
+        tags.peron = tags.person; // misspelled twice in the AIML files
 
-        let result = text;
-        for (const [from, to] of Object.entries(transformations)) {
-            const regex = new RegExp(`\\b${from}\\b`, 'gi');
-            result = result.replace(regex, to);
-        }
-        return result;
+        return children.map(child => (typeof child === 'string' ? child
+            : Object.hasOwn(tags, child.tag) ? tags[child.tag](child) : inside(child.children))).join('');
     }
 
-    /**
-     * SRAI - Symbolic Reduction / Recursive pattern matching
-     */
-    srai(input) {
-        // Prevent infinite recursion
-        this.sraiDepth++;
-        if (this.sraiDepth > this.maxSraiDepth) {
-            this.sraiDepth = 0;
-            return "I'm having trouble processing that.";
-        }
-
-        const response = this.matchPattern(input, true);
-        this.sraiDepth--;
-        return response;
+    /** Reply, and remember what was said. */
+    reply(input) {
+        if (!this.patternsLoaded) throw new Error("A.L.I.C.E.'s rules are not loaded yet.");
+        const trace = this.trace(input);
+        this.variables = trace.after;
+        this.history.push({ input, reply: trace.response });
+        return trace;
     }
 
-    /**
-     * Normalize input text
-     */
-    normalize(input) {
-        return input
-            .trim()
-            .toUpperCase()  // AIML patterns are uppercase
-            .replace(/[?!.,:;]+$/, '')  // Remove trailing punctuation
-            .replace(/\s+/g, ' ')  // Normalize whitespace
-            .replace(/'/g, '')  // Remove apostrophes
-            .replace(/"/g, '');  // Remove quotes
-    }
-
-    /**
-     * Match input against pattern database
-     *
-     * Pattern matching priority (AIML convention):
-     * 1. Exact matches (no wildcards)
-     * 2. Patterns with specific text + wildcards
-     * 3. Pure wildcard patterns (_, *)
-     */
-    matchPattern(input, isSrai = false) {
-        const normalizedInput = this.normalize(input);
-
-        let exactMatch = null;
-        let exactWildcards = [];
-        let wildcardMatch = null;
-        let wildcardWildcards = [];
-        let pureWildcardMatch = null;
-        let pureWildcardWildcards = [];
-
-        for (const pattern of this.patterns) {
-            if (pattern.topic && this.context.topic !== pattern.topic) {
-                continue;
-            }
-
-            if (pattern.that) {
-                const normalizedThat = this.normalize(this.context.that);
-                const thatPattern = pattern.that
-                    .replace(/\*/g, '.*')
-                    .replace(/_/g, '.+');
-                const thatRegex = new RegExp('^' + thatPattern + '$', 'i');
-                if (!thatRegex.test(normalizedThat)) {
-                    continue;
-                }
-            }
-
-            const regex = new RegExp('^' + pattern.regex + '$', 'i');
-            const match = normalizedInput.match(regex);
-
-            if (match) {
-                const wildcards = match.slice(1);
-                const hasWildcard = pattern.pattern.includes('*') || pattern.pattern.includes('_');
-                const isPureWildcard = pattern.pattern === '_' || pattern.pattern === '*';
-
-                if (isPureWildcard) {
-                    if (!pureWildcardMatch || pattern.priority > pureWildcardMatch.priority) {
-                        pureWildcardMatch = pattern;
-                        pureWildcardWildcards = wildcards;
-                    }
-                } else if (hasWildcard) {
-                    if (!wildcardMatch || pattern.priority > wildcardMatch.priority) {
-                        wildcardMatch = pattern;
-                        wildcardWildcards = wildcards;
-                    }
-                } else {
-                    if (!exactMatch || pattern.priority > exactMatch.priority) {
-                        exactMatch = pattern;
-                        exactWildcards = wildcards;
-                    }
-                }
-            }
-        }
-
-        const matchedPattern = exactMatch || wildcardMatch || pureWildcardMatch;
-        const matchedWildcards = exactMatch ? exactWildcards : 
-                                 (wildcardMatch ? wildcardWildcards : pureWildcardWildcards);
-
-        if (matchedPattern) {
-            const response = this.processTemplate(matchedPattern.template, matchedWildcards);
-            if (!isSrai) {
-                this.context.that = response;
-            }
-            return response;
-        }
-
-        return this.getDefaultResponse(input);
-    }
-
-    /**
-     * Default response when no pattern matches
-     */
-    getDefaultResponse(input) {
-        const defaults = [
-            "I'm not sure I understand that completely.",
-            "Can you rephrase that?",
-            "Tell me more.",
-            "That's interesting. Go on.",
-            "I see. What else?",
-            "Interesting. Please continue."
-        ];
-        return defaults[Math.floor(Math.random() * defaults.length)];
-    }
-
-    /**
-     * Get response for user input
-     */
     async getResponse(input) {
-        if (!this.patternsLoaded) {
-            return "Please wait, I'm still loading my knowledge base...";
-        }
-
-        this.sraiDepth = 0;  // Reset SRAI depth
-        const response = this.matchPattern(input, false);
-        return response;
+        return this.reply(input).response;
     }
+}
 
-    /**
-     * Get current context
-     */
-    getContext() {
-        return { ...this.context };
-    }
-
-    /**
-     * Set topic manually
-     */
-    setTopic(topic) {
-        this.context.topic = topic;
-    }
-
-    /**
-     * Get statistics
-     */
-    getStats() {
-        return {
-            totalPatterns: this.patterns.length,
-            patternsLoaded: this.patternsLoaded,
-            context: this.context
-        };
-    }
-
-    /**
-     * Get detailed breakdown of response processing for visualization
-     */
-    getDetailedBreakdown(input) {
-        const steps = [];
-        const normalizedInput = this.normalize(input);
-
-        // Step 1: Input normalization
-        steps.push({
-            name: 'Input Normalization',
-            description: 'Convert input to uppercase and remove punctuation (AIML standard)',
-            input: input,
-            output: normalizedInput,
-            details: 'AIML patterns are case-insensitive and ignore punctuation'
-        });
-
-        // Step 2: Context check
-        steps.push({
-            name: 'Context Check',
-            description: 'Check current conversation context for topic and that matching',
-            details: `Topic: "${this.context.topic}", That: "${this.context.that || '(none)'}", User: "${this.context.name || '(unknown)'}"`
-        });
-
-        // Step 3: Pattern matching with priority tracking
-        let exactMatch = null;
-        let exactWildcards = [];
-        let wildcardMatch = null;
-        let wildcardWildcards = [];
-        let pureWildcardMatch = null;
-        let pureWildcardWildcards = [];
-        let patternsChecked = 0;
-        let skippedTopic = 0;
-        let skippedThat = 0;
-
-        for (const pattern of this.patterns) {
-            patternsChecked++;
-
-            if (pattern.topic && this.context.topic !== pattern.topic) {
-                skippedTopic++;
-                continue;
-            }
-
-            if (pattern.that) {
-                const normalizedThat = this.normalize(this.context.that);
-                const thatPattern = pattern.that
-                    .replace(/\*/g, '.*')
-                    .replace(/_/g, '.+');
-                const thatRegex = new RegExp('^' + thatPattern + '$', 'i');
-                if (!thatRegex.test(normalizedThat)) {
-                    skippedThat++;
-                    continue;
-                }
-            }
-
-            const regex = new RegExp('^' + pattern.regex + '$', 'i');
-            const match = normalizedInput.match(regex);
-
-            if (match) {
-                const wildcards = match.slice(1);
-                const hasWildcard = pattern.pattern.includes('*') || pattern.pattern.includes('_');
-                const isPureWildcard = pattern.pattern === '_' || pattern.pattern === '*';
-
-                if (isPureWildcard) {
-                    if (!pureWildcardMatch || pattern.priority > pureWildcardMatch.priority) {
-                        pureWildcardMatch = pattern;
-                        pureWildcardWildcards = wildcards;
-                    }
-                } else if (hasWildcard) {
-                    if (!wildcardMatch || pattern.priority > wildcardMatch.priority) {
-                        wildcardMatch = pattern;
-                        wildcardWildcards = wildcards;
-                    }
-                } else {
-                    if (!exactMatch || pattern.priority > exactMatch.priority) {
-                        exactMatch = pattern;
-                        exactWildcards = wildcards;
-                    }
-                }
-            }
-        }
-
-        const matchedPattern = exactMatch || wildcardMatch || pureWildcardMatch;
-        const matchedWildcards = exactMatch ? exactWildcards :
-                                 (wildcardMatch ? wildcardWildcards : pureWildcardWildcards);
-
-        // Determine match type for display
-        let matchType = 'none';
-        if (exactMatch) matchType = 'exact';
-        else if (wildcardMatch) matchType = 'wildcard';
-        else if (pureWildcardMatch) matchType = 'pure-wildcard';
-
-        steps.push({
-            name: 'Pattern Matching',
-            description: 'Search patterns by priority: exact > wildcard > pure wildcard (* or _)',
-            details: matchedPattern
-                ? `Matched "${matchedPattern.pattern}" (${matchType}, priority ${matchedPattern.priority})`
-                : 'No pattern matched, using default response',
-            patternInfo: {
-                patternsChecked,
-                skippedTopic,
-                skippedThat,
-                matchType,
-                matchedPattern: matchedPattern ? matchedPattern.pattern : null,
-                priority: matchedPattern ? matchedPattern.priority : null,
-                sourceFile: matchedPattern ? matchedPattern.source_file : null
-            }
-        });
-
-        // Step 4: Wildcard capture
-        if (matchedWildcards.length > 0) {
-            steps.push({
-                name: 'Wildcard Capture',
-                description: 'Extract text matched by wildcards (* or _) for use in response',
-                details: matchedWildcards.map((w, i) => `STAR:${i + 1} = "${w}"`).join(', '),
-                wildcards: matchedWildcards.map((w, i) => ({ index: i + 1, captured: w }))
-            });
-        }
-
-        // Step 5: Template processing
-        let response = '';
-        let templateInfo = null;
-        if (matchedPattern) {
-            const rawTemplate = matchedPattern.template;
-            templateInfo = this.processTemplateWithBreakdown(rawTemplate, matchedWildcards);
-            response = templateInfo.finalOutput;
-
-            steps.push({
-                name: 'Template Processing',
-                description: 'Process AIML template tags (BOT, STAR, SRAI, RANDOM, SET, GET, etc.)',
-                input: rawTemplate,
-                output: response,
-                details: this.describeTemplateTags(rawTemplate),
-                templateInfo: templateInfo
-            });
-        } else {
-            response = this.getDefaultResponse(input);
-            steps.push({
-                name: 'Default Response',
-                description: 'No pattern matched, selecting from default responses',
-                output: response
-            });
-        }
-
-        // Step 6: Context update
-        const oldThat = this.context.that;
-        this.context.that = response;
-
-        steps.push({
-            name: 'Context Update',
-            description: 'Update conversation context with new response',
-            details: `That: "${oldThat || '(none)'}" → "${response.substring(0, 50)}${response.length > 50 ? '...' : ''}"`,
-            contextUpdate: {
-                that: response,
-                topic: this.context.topic,
-                name: this.context.name
-            }
-        });
-
-        return {
-            steps,
-            finalResponse: response,
-            matchedPattern: matchedPattern ? matchedPattern.pattern : null,
-            matchType,
-            context: { ...this.context }
-        };
-    }
-
-    /**
-     * Process template and capture detailed info for breakdown visualization
-     */
-    processTemplateWithBreakdown(template, wildcards = []) {
-        const info = {
-            rawTemplate: template,
-            processedSteps: [],
-            randomOptions: null,
-            selectedRandomIndex: null,
-            sraiChain: [],
-            finalOutput: ''
-        };
-
-        if (!template) {
-            info.finalOutput = '';
-            return info;
-        }
-
-        let result = template;
-
-        // Extract RANDOM options before processing
-        const randomMatch = template.match(/\{\{RANDOM:\[([^\]]*)\]\}\}/);
-        if (randomMatch) {
-            try {
-                info.randomOptions = JSON.parse('[' + randomMatch[1] + ']');
-                info.selectedRandomIndex = Math.floor(Math.random() * info.randomOptions.length);
-            } catch (e) {
-                info.randomOptions = null;
-            }
-        }
-
-        // Process STAR substitutions
-        const starMatches = [];
-        result = result.replace(/\{\{STAR:(\d+)\}\}/g, (match, index) => {
-            const idx = parseInt(index) - 1;
-            const value = wildcards[idx] || '';
-            starMatches.push({ tag: match, index: parseInt(index), value });
-            return value;
-        });
-        if (starMatches.length > 0) {
-            info.processedSteps.push({ type: 'STAR', substitutions: starMatches });
-        }
-
-        // Process BOT properties
-        const botMatches = [];
-        result = result.replace(/\{\{BOT:([^{}]+)\}\}/g, (match, property) => {
-            const value = property === 'name' ? this.context.botName : (this.context[property] || this.context.botName || '');
-            botMatches.push({ tag: match, property, value });
-            return value;
-        });
-        if (botMatches.length > 0) {
-            info.processedSteps.push({ type: 'BOT', substitutions: botMatches });
-        }
-
-        // Process GET
-        const getMatches = [];
-        result = result.replace(/\{\{GET:([^{}]+)\}\}/g, (match, varName) => {
-            const value = this.context[varName] || '';
-            getMatches.push({ tag: match, variable: varName, value });
-            return value;
-        });
-        if (getMatches.length > 0) {
-            info.processedSteps.push({ type: 'GET', substitutions: getMatches });
-        }
-
-        // Process SET
-        const setMatches = [];
-        result = result.replace(/\{\{SET:([^:{}]+):([^{}]*)\}\}/g, (match, varName, value) => {
-            this.context[varName] = value;
-            setMatches.push({ tag: match, variable: varName, value });
-            return '';
-        });
-        if (setMatches.length > 0) {
-            info.processedSteps.push({ type: 'SET', substitutions: setMatches });
-        }
-
-        // Process THINK (silent execution - may contain nested SET/GET)
-        result = result.replace(/\{\{THINK:([^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*)\}\}/g, (match, content) => {
-            this.processTemplate(content, wildcards);
-            return '';
-        });
-
-        // Process RANDOM - use pre-selected index for consistency
-        if (info.randomOptions && info.selectedRandomIndex !== null) {
-            result = result.replace(/\{\{RANDOM:\[[^\]]*\]\}\}/g, () => {
-                return info.randomOptions[info.selectedRandomIndex];
-            });
-            info.processedSteps.push({
-                type: 'RANDOM',
-                options: info.randomOptions,
-                selectedIndex: info.selectedRandomIndex,
-                selectedValue: info.randomOptions[info.selectedRandomIndex]
-            });
-        }
-
-        // Process SRAI - capture chain and replace in one pass to ensure consistency
-        const sraiResults = new Map();
-        result = result.replace(/\{\{SRAI:([^{}]*)\}\}/g, (match, srai) => {
-            const target = srai || (wildcards[0] || '');
-            if (!target) return '';
-            const sraiResult = this.srai(target);
-            sraiResults.set(target, sraiResult);
-            info.sraiChain.push({
-                target: target,
-                result: sraiResult
-            });
-            return sraiResult;
-        });
-
-        // Clean up
-        result = result.replace(/\{\{[^{}]*\}\}/g, '');
-        result = result.replace(/^\s*\}\}+\s*/g, '');
-        result = result.replace(/\s*\}\}+\s*$/g, '');
-        result = result.replace(/\}\}+\s+/g, ' ');
-        result = result.replace(/^[,;.:\s]+/, '');
-
-        info.finalOutput = result.trim();
-        return info;
-    }
-
-    /**
-     * Describe template tags used in a template string
-     */
-    describeTemplateTags(template) {
-        const tags = [];
-        if (template.includes('{{STAR:')) tags.push('STAR (wildcard capture)');
-        if (template.includes('{{BOT:')) tags.push('BOT (bot properties)');
-        if (template.includes('{{GET:')) tags.push('GET (context variable)');
-        if (template.includes('{{SET:')) tags.push('SET (store variable)');
-        if (template.includes('{{SRAI:')) tags.push('SRAI (recursive pattern)');
-        if (template.includes('{{RANDOM:')) tags.push('RANDOM (random selection)');
-        if (template.includes('{{THINK:')) tags.push('THINK (silent execution)');
-        if (template.includes('{{PERSON:')) tags.push('PERSON (pronoun swap)');
-        if (template.includes('{{FORMAL:')) tags.push('FORMAL (capitalize)');
-
-        return tags.length > 0 ? `Tags used: ${tags.join(', ')}` : 'Plain text response';
-    }
-
-    /**
-     * Get detailed breakdown without modifying state (for preview)
-     */
-    getDetailedBreakdownPreview(input) {
-        // Save current context
-        const savedContext = { ...this.context };
-        const savedSraiDepth = this.sraiDepth;
-
-        // Get breakdown (this will modify context.that)
-        const breakdown = this.getDetailedBreakdown(input);
-
-        // Restore context
-        this.context = savedContext;
-        this.sraiDepth = savedSraiDepth;
-
-        return breakdown;
-    }
+function formatDate(format, now = new Date()) {
+    const part = options => now.toLocaleString('en-US', options);
+    if (!format) return part({ dateStyle: 'full', timeStyle: 'short' });
+    const codes = {
+        A: () => part({ weekday: 'long' }), a: () => part({ weekday: 'short' }), B: () => part({ month: 'long' }),
+        b: () => part({ month: 'short' }), d: () => String(now.getDate()), m: () => String(now.getMonth() + 1),
+        Y: () => String(now.getFullYear()), y: () => String(now.getFullYear()).slice(2),
+        H: () => String(now.getHours()), I: () => String(now.getHours() % 12 || 12),
+        M: () => String(now.getMinutes()).padStart(2, '0'), S: () => String(now.getSeconds()).padStart(2, '0'),
+        p: () => (now.getHours() < 12 ? 'AM' : 'PM'), Z: () => '', j: () => '',
+        x: () => now.toLocaleDateString('en-US'), X: () => now.toLocaleTimeString('en-US'), c: () => now.toLocaleString('en-US')
+    };
+    return format.replace(/%(\w)/g, (all, code) => (codes[code] ? codes[code]() : all));
 }

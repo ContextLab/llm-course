@@ -12,21 +12,21 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
 # Today's plan
 
-<div class="important-box" data-title="Final Project Due: March 9, 11:59 PM EST">
+<div class="important-box" data-title="Final Project Due: March 8, 11:59 PM EST">
 
-All final project materials must be submitted **before** today's presentations. Please ensure your notebook, video, and any supplementary materials are uploaded to your GitHub Classroom repository.
+You'll present **in class today**. The final versions of everything (notebook, writeup, video link, and any supplementary materials) are due in your private repository by **11:59 PM tonight**.
 
 </div>
 
 <div class="note-box" data-title="Schedule for today">
 
-1. **Project presentations** (~5 minutes each + Q&A)
+1. **Project presentations** (8-10 minutes each + brief Q&A)
 2. **Course wrap-up** and reflections
 3. **What comes next** in language and AI
 
@@ -40,10 +40,10 @@ All final project materials must be submitted **before** today's presentations. 
 
 | Section | Time | Content |
 |---------|------|---------|
-| Problem statement | ~1 min | What question did you investigate? |
-| Approach | ~1.5 min | What methods, models, or tools did you use? |
-| Results | ~1.5 min | What did you find? Show key figures or outputs. |
-| Reflection | ~1 min | What worked? What surprised you? What would you do differently? |
+| Problem statement | 1-2 min | What question did you investigate? |
+| Approach | 2-3 min | What methods, models, or tools did you use? |
+| Results | 3-4 min | What did you find? Show key figures or outputs. |
+| Reflection | 1 min | What worked? What surprised you? What would you do differently? |
 
 </div>
 
@@ -52,7 +52,7 @@ All final project materials must be submitted **before** today's presentations. 
 - **Show, don't tell**: Demos and visualizations are more compelling than bullet points
 - **Be honest**: Negative results and failed approaches are valuable and interesting
 - **Connect to course themes**: How does your project relate to concepts we covered?
-- **Keep it concise**: 5 minutes goes fast -- practice timing beforehand
+- **Keep it concise**: 10 minutes goes fast -- practice timing beforehand
 
 </div>
 
@@ -64,11 +64,11 @@ All final project materials must be submitted **before** today's presentations. 
 
 | Criterion | Weight | What we are looking for |
 |-----------|--------|------------------------|
-| **Technical depth** | 30% | Meaningful engagement with LLM concepts from the course |
-| **Implementation** | 25% | Working code, clear methodology, reproducibility |
-| **Creativity** | 20% | Original approach, interesting question, novel application |
+| **Implementation** | 45% | Well-documented, reproducible, working code that shows mastery of course concepts |
+| **Results and analysis** | 25% | Rigorous experiments, meaningful insights, thoughtful limitations |
 | **Presentation** | 15% | Clear communication, good visuals, within time limit |
-| **Reflection** | 10% | Thoughtful analysis of results, limitations, and lessons learned |
+| **Writeup** | 10% | Clear and well organized, with key findings and takeaways |
+| **Teamwork** | 5% | Everyone contributes and participates |
 
 </div>
 
@@ -103,13 +103,12 @@ Please be a supportive and engaged audience -- ask questions, offer feedback, an
 
 | Week | Topic | Key idea |
 |------|-------|----------|
-| 1 | Pattern matching (ELIZA, PARRY) | Rules can create the *illusion* of understanding |
-| 2 | Preprocessing and tokenization | How we represent text as numbers |
-| 3--4 | Embeddings (LSA → Word2Vec → ELMo) | Meaning lives in vector space |
-| 5 | Transformer architecture | Attention is all you need |
-| 6 | BERT and encoder models | Bidirectional understanding |
-| 7 | Diffusion models | Iterative refinement and generation beyond text |
-| 8 | *(Break)* | |
+| 1--2 | Pattern matching (ELIZA, PARRY) | Rules can create the *illusion* of understanding |
+| 2--3 | Preprocessing and tokenization | How we represent text as numbers |
+| 4--5 | Embeddings (LSA → Word2Vec → ELMo) | Meaning lives in vector space |
+| 6 | Transformer architecture | Attention is all you need |
+| 7 | BERT and encoder models | Bidirectional understanding |
+| 8 | Diffusion models | Iterative refinement and generation beyond text |
 | 9 | Agents, MoE, ethics | Action, efficiency, responsibility |
 | 10 | **Your projects** | Putting it all together |
 
@@ -141,7 +140,7 @@ Please be a supportive and engaged audience -- ask questions, offer feedback, an
 
 **Longer contexts and better memory**: Context windows growing to millions of tokens, plus persistent memory across conversations.
 
-**Agentic AI**: Models that can plan, use tools, write code, and take real-world actions autonomously -- the focus of Lecture 24.
+**Agentic AI**: Models that can plan, use tools, write code, and take real-world actions autonomously -- the focus of Lecture 25.
 
 **Efficient architectures**: State space models, mixture of experts, and new attention variants that reduce compute requirements while maintaining quality.
 

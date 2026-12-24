@@ -1,0 +1,942 @@
+[
+{
+"text": "Today only kinda sux! But I'll get by, lol",
+"vader": {
+"neg": 0.127,
+"neu": 0.556,
+"pos": 0.317,
+"compound": 0.5249
+},
+"afinn": 3
+},
+{
+"text": "VADER is VERY SMART, uber handsome, and FRIGGIN FUNNY!!!",
+"vader": {
+"neg": 0.0,
+"neu": 0.294,
+"pos": 0.706,
+"compound": 0.9469
+},
+"afinn": 8
+},
+{
+"text": "Make sure you :) or :D today!",
+"vader": {
+"neg": 0.0,
+"neu": 0.294,
+"pos": 0.706,
+"compound": 0.8633
+},
+"afinn": 0
+},
+{
+"text": "Catch utf-8 emoji such as 💘 and 💋 and 😁",
+"vader": {
+"neg": 0.0,
+"neu": 0.583,
+"pos": 0.417,
+"compound": 0.875
+},
+"afinn": 0
+},
+{
+"text": "Not bad at all",
+"vader": {
+"neg": 0.0,
+"neu": 0.513,
+"pos": 0.487,
+"compound": 0.431
+},
+"afinn": -3
+},
+{
+"text": "At least it isn't a horrible book.",
+"vader": {
+"neg": 0.0,
+"neu": 0.678,
+"pos": 0.322,
+"compound": 0.431
+},
+"afinn": -3
+},
+{
+"text": "The book was only kind of good.",
+"vader": {
+"neg": 0.0,
+"neu": 0.697,
+"pos": 0.303,
+"compound": 0.3832
+},
+"afinn": 3
+},
+{
+"text": "It was never so good????",
+"vader": {
+"neg": 0.0,
+"neu": 0.426,
+"pos": 0.574,
+"compound": 0.7496
+},
+"afinn": 3
+},
+{
+"text": "without a doubt excellent, without doubt great",
+"vader": {
+"neg": 0.0,
+"neu": 0.2,
+"pos": 0.8,
+"compound": 0.9005
+},
+"afinn": 4
+},
+{
+"text": "the least good, very least good, LEAST loved",
+"vader": {
+"neg": 0.404,
+"neu": 0.364,
+"pos": 0.231,
+"compound": -0.3343
+},
+"afinn": 9
+},
+{
+"text": "yeah right, a bus stop to die for",
+"vader": {
+"neg": 0.0,
+"neu": 0.761,
+"pos": 0.239,
+"compound": 0.296
+},
+"afinn": -3
+},
+{
+"text": "no good, no fun or joy, no very nice thing",
+"vader": {
+"neg": 0.688,
+"neu": 0.212,
+"pos": 0.1,
+"compound": -0.8784
+},
+"afinn": 4
+},
+{
+"text": "He is not at all a very nice, SO nice man",
+"vader": {
+"neg": 0.0,
+"neu": 0.531,
+"pos": 0.469,
+"compound": 0.8383
+},
+"afinn": 6
+},
+{
+"text": "I love this! 😊❤️ 👎👎",
+"vader": {
+"neg": 0.0,
+"neu": 0.5,
+"pos": 0.5,
+"compound": 0.8999
+},
+"afinn": 3
+},
+{
+"text": "!!!???",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "constructor toString __proto__",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "broken heart but broken heart but bad bad good good",
+"vader": {
+"neg": 0.464,
+"neu": 0.059,
+"pos": 0.476,
+"compound": 0.1027
+},
+"afinn": -2
+},
+{
+"text": "sort of good, just enough good, kind of a really good",
+"vader": {
+"neg": 0.0,
+"neu": 0.471,
+"pos": 0.529,
+"compound": 0.8399
+},
+"afinn": 9
+},
+{
+"text": "Müde naïve n00b İstanbul love",
+"vader": {
+"neg": 0.265,
+"neu": 0.306,
+"pos": 0.429,
+"compound": 0.3818
+},
+"afinn": -1
+},
+{
+"text": "nor NOT good; isn't THIS great, never this great",
+"vader": {
+"neg": 0.203,
+"neu": 0.37,
+"pos": 0.427,
+"compound": 0.5605
+},
+"afinn": 4
+},
+{
+"text": "",
+"vader": {
+"neg": 0.0,
+"neu": 0.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "  ",
+"vader": {
+"neg": 0.0,
+"neu": 0.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "good",
+"vader": {
+"neg": 0.0,
+"neu": 0.0,
+"pos": 1.0,
+"compound": 0.4404
+},
+"afinn": 3
+},
+{
+"text": "GREAT",
+"vader": {
+"neg": 0.0,
+"neu": 0.0,
+"pos": 1.0,
+"compound": 0.6249
+},
+"afinn": 3
+},
+{
+"text": "GREAT stuff",
+"vader": {
+"neg": 0.0,
+"neu": 0.171,
+"pos": 0.829,
+"compound": 0.7034
+},
+"afinn": 3
+},
+{
+"text": "This is so great",
+"vader": {
+"neg": 0.0,
+"neu": 0.364,
+"pos": 0.636,
+"compound": 0.7384
+},
+"afinn": 3
+},
+{
+"text": "I love this movie, it is wonderful.",
+"vader": {
+"neg": 0.0,
+"neu": 0.388,
+"pos": 0.612,
+"compound": 0.836
+},
+"afinn": 7
+},
+{
+"text": "The staff were kind and the room was beautiful.",
+"vader": {
+"neg": 0.0,
+"neu": 0.49,
+"pos": 0.51,
+"compound": 0.8074
+},
+"afinn": 5
+},
+{
+"text": "A funny, moving film with a great cast.",
+"vader": {
+"neg": 0.0,
+"neu": 0.462,
+"pos": 0.538,
+"compound": 0.7906
+},
+"afinn": 7
+},
+{
+"text": "This is the worst experience I have ever had.",
+"vader": {
+"neg": 0.339,
+"neu": 0.661,
+"pos": 0.0,
+"compound": -0.6249
+},
+"afinn": -3
+},
+{
+"text": "The food was awful and the waiter was rude.",
+"vader": {
+"neg": 0.462,
+"neu": 0.538,
+"pos": 0.0,
+"compound": -0.7184
+},
+"afinn": -5
+},
+{
+"text": "A boring, stupid waste of two hours.",
+"vader": {
+"neg": 0.68,
+"neu": 0.32,
+"pos": 0.0,
+"compound": -0.8176
+},
+"afinn": -6
+},
+{
+"text": "The movie was not good.",
+"vader": {
+"neg": 0.376,
+"neu": 0.624,
+"pos": 0.0,
+"compound": -0.3412
+},
+"afinn": -2
+},
+{
+"text": "This movie is not bad at all.",
+"vader": {
+"neg": 0.0,
+"neu": 0.678,
+"pos": 0.322,
+"compound": 0.431
+},
+"afinn": -3
+},
+{
+"text": "I don't dislike this product.",
+"vader": {
+"neg": 0.0,
+"neu": 0.647,
+"pos": 0.353,
+"compound": 0.2924
+},
+"afinn": -2
+},
+{
+"text": "Nobody in the audience laughed or enjoyed it.",
+"vader": {
+"neg": 0.0,
+"neu": 0.488,
+"pos": 0.512,
+"compound": 0.743
+},
+"afinn": 3
+},
+{
+"text": "I expected a good story and never got one.",
+"vader": {
+"neg": 0.0,
+"neu": 0.734,
+"pos": 0.266,
+"compound": 0.4404
+},
+"afinn": 3
+},
+{
+"text": "I would not say that the acting was in any way good.",
+"vader": {
+"neg": 0.0,
+"neu": 0.791,
+"pos": 0.209,
+"compound": 0.4404
+},
+"afinn": 3
+},
+{
+"text": "Oh great, another Monday meeting.",
+"vader": {
+"neg": 0.0,
+"neu": 0.494,
+"pos": 0.506,
+"compound": 0.6249
+},
+"afinn": 3
+},
+{
+"text": "This is the best movie I've ever fallen asleep to.",
+"vader": {
+"neg": 0.17,
+"neu": 0.544,
+"pos": 0.286,
+"compound": 0.4019
+},
+"afinn": 1
+},
+{
+"text": "I just love waiting two hours on hold.",
+"vader": {
+"neg": 0.0,
+"neu": 0.625,
+"pos": 0.375,
+"compound": 0.6369
+},
+"afinn": 3
+},
+{
+"text": "Wow, the printer is jammed again. Fantastic.",
+"vader": {
+"neg": 0.0,
+"neu": 0.403,
+"pos": 0.597,
+"compound": 0.8126
+},
+"afinn": 8
+},
+{
+"text": "Thanks a lot for ruining my weekend.",
+"vader": {
+"neg": 0.202,
+"neu": 0.505,
+"pos": 0.293,
+"compound": 0.2263
+},
+"afinn": 0
+},
+{
+"text": "What a perfect way to lose all my files.",
+"vader": {
+"neg": 0.201,
+"neu": 0.522,
+"pos": 0.276,
+"compound": 0.25
+},
+"afinn": 3
+},
+{
+"text": "I really wanted to love it, but it was dull.",
+"vader": {
+"neg": 0.249,
+"neu": 0.56,
+"pos": 0.191,
+"compound": -0.2067
+},
+"afinn": 1
+},
+{
+"text": "With such brilliant actors, it should have been much better.",
+"vader": {
+"neg": 0.0,
+"neu": 0.544,
+"pos": 0.456,
+"compound": 0.7717
+},
+"afinn": 6
+},
+{
+"text": "I was sure I would hate it, and I was so wrong.",
+"vader": {
+"neg": 0.405,
+"neu": 0.474,
+"pos": 0.121,
+"compound": -0.75
+},
+"afinn": -5
+},
+{
+"text": "It starts slowly and then breaks your heart in the best way.",
+"vader": {
+"neg": 0.0,
+"neu": 0.543,
+"pos": 0.457,
+"compound": 0.8555
+},
+"afinn": 3
+},
+{
+"text": "The hotel looks terrible from outside, but we loved every minute.",
+"vader": {
+"neg": 0.125,
+"neu": 0.549,
+"pos": 0.326,
+"compound": 0.6486
+},
+"afinn": 0
+},
+{
+"text": "This movie is sick!",
+"vader": {
+"neg": 0.545,
+"neu": 0.455,
+"pos": 0.0,
+"compound": -0.5562
+},
+"afinn": -2
+},
+{
+"text": "That concert was insane, my jaw hit the floor.",
+"vader": {
+"neg": 0.252,
+"neu": 0.748,
+"pos": 0.0,
+"compound": -0.4019
+},
+"afinn": -2
+},
+{
+"text": "Her new album is fire 🔥",
+"vader": {
+"neg": 0.545,
+"neu": 0.455,
+"pos": 0.0,
+"compound": -0.5859
+},
+"afinn": -2
+},
+{
+"text": "The sequel is hot garbage.",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": -1
+},
+{
+"text": "The plot went off the rails after ten minutes.",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "The package arrived on Tuesday.",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "The film is two hours long.",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "She studies cancer cells in Boston.",
+"vader": {
+"neg": 0.468,
+"neu": 0.532,
+"pos": 0.0,
+"compound": -0.6597
+},
+"afinn": -1
+},
+{
+"text": "The meeting moved from room 302 to room 110.",
+"vader": {
+"neg": 0.0,
+"neu": 1.0,
+"pos": 0.0,
+"compound": 0.0
+},
+"afinn": 0
+},
+{
+"text": "Great food but terrible service.",
+"vader": {
+"neg": 0.428,
+"neu": 0.309,
+"pos": 0.263,
+"compound": -0.3818
+},
+"afinn": 0
+},
+{
+"text": "Great camera, terrible battery life.",
+"vader": {
+"neg": 0.304,
+"neu": 0.294,
+"pos": 0.402,
+"compound": 0.25
+},
+"afinn": 0
+},
+{
+"text": "It's okay, I guess.",
+"vader": {
+"neg": 0.0,
+"neu": 0.612,
+"pos": 0.388,
+"compound": 0.2263
+},
+"afinn": 0
+},
+{
+"text": "I loved the first half and hated the second half.",
+"vader": {
+"neg": 0.261,
+"neu": 0.497,
+"pos": 0.242,
+"compound": -0.0772
+},
+"afinn": 0
+},
+{
+"text": "Woody Allen, when at his best, has one of the sharpest pens around. He can make an acute observation and wrap it around a punch line like nobody else. However, when he's at his worst his movies can stench of pretentiousness. Unfortunately, \"Melinda and Melinda\" has this stench from opening to closing. The set up is one of his more intriguing ideas in a while. Four friends sit in a restaurant discussing whether the essence of life is comedy or drama. To help settle the argument, one man relates the beginning of a story and asks the two other men arguing (one a comic playwright, the other a dramatic playwright) whether the story is a comedy or a tragedy. The two men then continue the story and the movie plays out the stories that they weave. Now, when I first heard about this film, my understanding was that they tell the exact same story, the genre (comedy or drama) only changes by how you look at it. Now that would have been interesting. However, the stories only share one main element",
+"vader": {
+"neg": 0.11,
+"neu": 0.765,
+"pos": 0.125,
+"compound": 0.0836
+},
+"afinn": 9
+},
+{
+"text": "As I saw the movie I was really shocked to see what the 60's was about. I know I may be wrong about some things, but it seemed like the 60's really had an effect on people of the time. Some people said they would want to go back to the 60's. From what I saw I would say yes for the excitement and no for the outcome. But that's my opinion.",
+"vader": {
+"neg": 0.079,
+"neu": 0.772,
+"pos": 0.149,
+"compound": 0.7847
+},
+"afinn": 2
+},
+{
+"text": "Susan Seidelman seems to have had a decent career with a few top notch credits under her belt. I'm certainly glad she bounced back from this film which seems to have its admirers. I'm not one of them. I've seen better acting in high school plays than I did in Smithereens. The plot such as it is involved young Susan Berman who is ambitious to make it in the world of music and is willing to do just about anything to get there. She even rejects the sincere advances of a young artist who is living out of his van off the East River played by Brad Rijn. Young Mr. Rijn contributes the worst performance in the film, in fact one of the worst acting jobs I've seen in a long time. No wonder he's not gone anywhere. I will say that Seidelman's eye for the camera is a good one in capturing the familiar East Village locations where the film was mostly shot. But her work with her live performers didn't measure up. I'm not sure she had that much raw material to work wit",
+"vader": {
+"neg": 0.056,
+"neu": 0.846,
+"pos": 0.098,
+"compound": 0.5357
+},
+"afinn": 6
+},
+{
+"text": "This movie was a real torture fest to sit through. Its first mistake is treating nuclear power as so self-evidently a 'bad thing' that it barely needs to convince the audience of it. When it does stoop to putting in its argument, it has the participants breathlessly deliver barely substantiated facts ; all that's missing is someone crying \"when is someone going to think of the children!\". While watching this movie, I kept thinking \"where'd you hear that?\" or \"that can't possibly be true\" - yet little of the info was backed up by any reliable sources. And bless 'em, the 'regular folks' in the movie came across more like Luddites than people with any understanding of the pros and cons of nuclear power; to be fair, that might be the fault of the film-makers, but equally fairly, it's a condition shared by the movie's rock stars. As for the performers........... Now some of these people are highly respected musicians whose music I've enjoyed, and I'm sure a few of them really did",
+"vader": {
+"neg": 0.079,
+"neu": 0.801,
+"pos": 0.119,
+"compound": 0.8689
+},
+"afinn": 4
+},
+{
+"text": "Michael Curtiz directed this 1930 very-stylish whodunit from a script by Robert Presnell Sr., Robert N. Lee and Peter Mine. The original novel they adapted was \"The Kennel Murder Case\", perhaps from a writer's standpoint the best of the Philo Vance mysteries by the strange S.S. Van Dine. Vance was a long-worded and superior detective genius, and his character being assigned to William Powell probably meant the executives at Warner Brothers were aware of the possibility that in less-engaging hands this detective might alienate viewers. Fortunately they assigned suave William Powell first to the character.; later he was played by Basil Rathbone, Warren William, and Paul Lukas before being consigned to \"B\" picture status.The other question as always with Warner Brothers executives is why they chose Vance as a character; their penchant was to choose men who operated outside the law, with no apparent discrimination between a vicious murderer and a champion of individual rights against all c",
+"vader": {
+"neg": 0.086,
+"neu": 0.796,
+"pos": 0.118,
+"compound": 0.7003
+},
+"afinn": 5
+},
+{
+"text": "I, like many die-hard Trekkers (or Trekkies, i don't care!) suffered through seven seasons of \"Star Trek Voyager\", dreaming of a better show when it was over, lamenting the end of \"Deep Space Nine\" in 1999. prayers, answered. \"Enterprise\" is fantastic. Fresh perspective, radically different characters, stunning new visuals, a pop-song for the intro. (I was shocked!) I can't think of anything I didn't like. sign me up for 10 seasons of this show. \"Star Trek\" is back - \"Voyager,\" nobody misses you! Keep on Trekkin'! >",
+"vader": {
+"neg": 0.113,
+"neu": 0.719,
+"pos": 0.168,
+"compound": 0.7755
+},
+"afinn": 9
+},
+{
+"text": "Sheesh! What a dreadful movie. Dodgy camera work, a script with more corn than Kellogg's, and acting so hammy you could open a pig farm with it. To cap it all, it doesn't know which audience to aim at - we have Cornel Wilde - or is that Corny Wilde? - getting on his soap box about the hazards of smoking any time someone lights a cigarette, dear oh dear, and in another awkward scene we have the baddie, Lobo, forcing his, ahem, if you will, 'male friend' to do a striptease dressed in a bikini. Try explaining that one to the kids... Throw in an overly contrived Treasure Island-cum-Jaws type storyline, and the result is a film so unintentionally funny, it's enjoyable - I shouldn't expect a Special Edition DVD any time soon, though.",
+"vader": {
+"neg": 0.057,
+"neu": 0.83,
+"pos": 0.113,
+"compound": 0.8524
+},
+"afinn": 6
+},
+{
+"text": "All I can say is, before watching the movie I did not have a hint indication who Annemarie Schwarzenbach was or what was her life story..and I have to confess that the movie was hardly a help to reach these data.. and even it was not successful to persuade me to do some research by typing few words on google website; however, all I can say is that the actress Jeanette Hain was great with her mute facial expression she really played well and showed a deep depression mental status, as it is in real. After all , based on the script the movie has happened in turkey and Tehran as well as Afghanistan.. but believe me I am familiar with the area , it was all about an Arabic desert in morocco.. Turkish people and persian people are completely different in face and culture as well as in language which is not arabic.. I suppose for making a film like this- documentary type- a thorough research about all these minor elements is mandatory..",
+"vader": {
+"neg": 0.024,
+"neu": 0.88,
+"pos": 0.096,
+"compound": 0.8541
+},
+"afinn": 10
+},
+{
+"text": "EUROPA (ZENTROPA) is a masterpiece that gives the viewer the excitement that must have come with the birth of the narrative film nearly a century ago. This film is truly unique, and a work of genius. The camerawork and the editing are brilliant, and combined with the narrative tropes of alienation used in the film, creates an eerie and unforgettable cinematic experience. The participation of Barbara Suwkowa and Eddie Constantine in the cast are two guilty pleasures that should be seen and enjoyed. Max Von Sydow provides his great voice as the narrator. A one of a kind movie! Four stars (highest rating).",
+"vader": {
+"neg": 0.058,
+"neu": 0.708,
+"pos": 0.234,
+"compound": 0.9741
+},
+"afinn": 11
+},
+{
+"text": "Well, I have finally caught up with \"Rock 'N' Roll High School,\" almost 30 years after it first became a midnight movie sensation in 1979. (Latecomer that I am, I will probably first see this summer's new documentary \"Patti Smith: Dream of Life\" sometime around 2040!) And no, the film doesn't feel dated one bit, and yes, it was worth the wait. This is a very high-energy comedy that features loads of great music and some surprising moments. It tells the story of Riff Randell, adorably played by P.J. Soles, and the battle that she and her fellow students at Vince Lombardi High wage against their new repressive principal, Miss Togar. (Danny Peary, in his book \"Cult Movies,\" quite accurately describes Mary Woronov's performance as an \"evil Eve Arden.\") A typical teens vs. Establishment story line is beefed up here with some absurdist humor (those exploding mice, that giant mouse, the Hansel and Gretel hall monitors) and some truly rousing tunes. Riff is, of course, the #1 fan of that origi",
+"vader": {
+"neg": 0.056,
+"neu": 0.788,
+"pos": 0.156,
+"compound": 0.9499
+},
+"afinn": 6
+},
+{
+"text": "First off, I knew nothing about 'Mazes and Monster' before I watched it. I had no knowledge of the Role-playing controversy behind it or the fact that it was a Made-For-TV movie. When I looked at the cover (the updated DVD one) I seriously thought it would be another Fantasy adventure like 'Legend', with Tom Hank as the nerdy hero from 1980s earth entering a mythical world to save a princess from an evil maze filled with monsters. Sounds exciting, right? That is what the cover suggests to you at first glance. I was given this movie as a gift, obviously under the same premise because my aunt knows I'm into action movies with a medieval myth theme. And it has Tom Hanks, one of my favorite actors. So I popped this movie in, expecting a feel good movie with Tom Hanks in a 80s special effects world that would be good for a laugh. No! None of this happens. Now before I continue I will confess, I am a nerd but I have no interest in Role-playing games. That is all this movie is abou",
+"vader": {
+"neg": 0.057,
+"neu": 0.833,
+"pos": 0.109,
+"compound": 0.8235
+},
+"afinn": 14
+},
+{
+"text": "I watched this movie on the grounds that Amber Benson rocks and Nick Stahl is generally pretty cool - I figured that any film featuring two actors I like and respect couldn't be all bad. And in that sense, I was right - considering the cringe-making dialogue they were given, both of them perform reasonably well. Not well enough to stop the movie from sucking, you understand, but well enough that I was able to make it through the 75-odd minutes of movie (and that's the main sign of an awful film: when, at 40 minutes through, you're already praying for it to be over). It's hard to know where to start with the problems in \"Taboo\". The dialogue, as mentioned, is appalling; wooden and completely unnatural. January Jones' acting is unbelievably bad, and since she's the character we spend most of our time following around the house, this is an unforgivable flaw. The plot manages to be so convoluted that it makes no sense while simultaneously being so clichéd as to be completely pre",
+"vader": {
+"neg": 0.118,
+"neu": 0.802,
+"pos": 0.08,
+"compound": -0.8903
+},
+"afinn": -16
+},
+{
+"text": "From a modern sensibility, it's sometimes hard to watch older films. It's annoying to have to watch the stereotypical wallflower librarian have to take off her glasses and become pretty and stupid to win a man. Especially such a shallow and inconstant man. He's obviously a player (I wouldn't trust him to stay true to her) who doesn't want to settle down, who only looks at dumb attractive women and always calls them \"baby\" (ick!). Even after she totally changes her appearance and her life for him, he only goes to her after he's (supposedly) rejected by another woman and learns that Connie spent all her money renovating a boat for him. I wanted her to stand up to him, not pathetically chase after him! His sudden conversion within a few minutes was totally unrealistic and did not work for me. Apart from that subplot, I did like the movie. How can you not like sailors dancing with each other?! (You can tell they were from San Francisco.... ;D) The \"rehearsal\" dance was great, wa",
+"vader": {
+"neg": 0.099,
+"neu": 0.79,
+"pos": 0.111,
+"compound": 0.6569
+},
+"afinn": 9
+},
+{
+"text": "I found this movie thought-provoking, and its ambiguity refreshing in a world of quick-fix films where we are manipulated into loving the \"good guy\" and hating the \"bad guy.\" Scott Cohen, a very handsome television actor, does a great job of portraying the family black sheep/lost child who aspires to gain his father's love and respect, as well as that of his widowed sister-in-law with whom he apparently has a history. Judd Hirsch plays against his usual good guy image as a father who triangulated his sons and now is left with the one he always rejected. When I saw this at the Tribeca Film Festival, I was enchanted by the lovely way the sawdust was used to portray a family tradition, as explained by the director. This is a fitting successor to the classic \"Ordinary People.\" I just realized, Judd Hirsch was in that, too!",
+"vader": {
+"neg": 0.085,
+"neu": 0.68,
+"pos": 0.235,
+"compound": 0.98
+},
+"afinn": 13
+},
+{
+"text": "I have not seen the first film and if it anything like this have no great desire to. Having just watched it a few hours ago I am struggling to remember a thing about it. From what I remember it's main plot seems to be a group of very annoying people stay at a house with that dodgy old woman from Friday the 13th and are stalked by plank of wood man. Some people die, the film ends, I am starting a law suit against the person who sold me this film as I want compensation for the missing time in my life. I will pay u £1 to take this film off my hands......oh wait I already gave it away to a \"friend\".",
+"vader": {
+"neg": 0.147,
+"neu": 0.803,
+"pos": 0.05,
+"compound": -0.9143
+},
+"afinn": -5
+},
+{
+"text": "This is why i so love this website ! I saw this film in the 1980's on British television. Over the years it is one i have wished i knew more about as it has stayed with me as one of the single most extraordinary things i have ever seen in my life. With barely a few key words to remember it by, i traced the film here, and much information, including the fact it's about to become an off-Broadway musical ! Interestingly, unlike the previous comment maker, i do not remember finding this film sad, or exploitative. On the contrary, the extraordinary relationship between the mother and daughter stuck in the mind as a testimony of great strength, honour and dignity. Ironic you may think, considering the squalor of their lives. Maybe it's because i live in Britain, where fading grandeur has an established language in the lives of old money, where squalor is often tolerated as evidence of good breeding; I saw it as a rare and unique portrayal of enormous spirit, deep and profound humo",
+"vader": {
+"neg": 0.032,
+"neu": 0.817,
+"pos": 0.151,
+"compound": 0.9777
+},
+"afinn": 11
+},
+{
+"text": "The monster from Enemy Mine somehow made his way into a small mountain community, where he has taken up residence. He's being hunted by a female doctor-turned-vigilante who is out to exterminate him. This female assassin, who looks like a refugee from a Motley Crue video, rides around on a motorcycle and tries to save a bunch of kids who have chosen to have a Big Chill weekend right smack dab in the middle of the monster's turf. Decapitations and lots of blood are primarily in place to draw attention away from the story which limps along like a bad version of the Island of Dr. Moreau (and yes, it's worse than the one with Val Kilmer).",
+"vader": {
+"neg": 0.077,
+"neu": 0.84,
+"pos": 0.083,
+"compound": -0.0516
+},
+"afinn": 0
+},
+{
+"text": "Fairly good movie, but not a true story. Rubin \"Hurricane\" Carter was a notorius liar, a murder and was never found not guilty. New Jersey State just didn't go for it a third time as 20 years had gone. Carter got an offer in 1976: \"Pass a lie test and go free\". He didn't take it. This film should never have been made, but money talks. A lot of people have unjustly spend their lives in prison and undoubtedly more blacks than white. Why choose a fake story? Jens",
+"vader": {
+"neg": 0.223,
+"neu": 0.72,
+"pos": 0.057,
+"compound": -0.9669
+},
+"afinn": -7
+},
+{
+"text": "My evaluation: 8/10 I like a lot this movie. Compare to today brainless movie (just action and special effet and nothing new about ideas), \"Soylent Green\" ask to something that today doesn't exist anymore: To Think. Well it would not a big surprise a day human eat \"cookies\" which are create with body of human. With all what happen on this planet, and to see how people are so indifferent to all, this kind of future is possible. Sure this movie take some age but the idea behind the movie is actual again. Rich at Paradise, other in the hell. Well a luck today they are TV and idiocy like \"Reality Show\". TV is a good wash brain. It's pity to see that intelligence of human have not progress like technologies. Since writing all stop. If you like reality show this movie is not for you. If you believe all politician same too. If you don't like ask yourself question about now and future well never look this movie.",
+"vader": {
+"neg": 0.11,
+"neu": 0.689,
+"pos": 0.201,
+"compound": 0.9609
+},
+"afinn": 12
+},
+{
+"text": "I was 10 years old when this show was on TV. By far it was my favorite. The actors were very credible. Alexandra Bastedo was just gorgeous.... I just order the DVD (15 episodes). They didn't have super-powers. They just had superior human skills (strength, hearing, sight). The 3 actors were very good in their rolls, very believable. There was a good story in each episode. At the time, there were no special effects or explosions everywhere, so the script was suppose to be good, and the characters performs were great. There was no fancy stuff, like in other shows. They didn't try to make a joke every 2 minutes to make a light show. I highly recommend this TV show to anybody that like good stuff.",
+"vader": {
+"neg": 0.029,
+"neu": 0.717,
+"pos": 0.254,
+"compound": 0.9875
+},
+"afinn": 30
+},
+{
+"text": "This is excellent",
+"vader": {
+"neg": 0.0,
+"neu": 0.351,
+"pos": 0.649,
+"compound": 0.5719
+},
+"afinn": 3
+},
+{
+"text": "This is terrible",
+"vader": {
+"neg": 0.608,
+"neu": 0.392,
+"pos": 0.0,
+"compound": -0.4767
+},
+"afinn": -3
+},
+{
+"text": "Never awful, never bad",
+"vader": {
+"neg": 0.346,
+"neu": 0.292,
+"pos": 0.362,
+"compound": 0.0286
+},
+"afinn": -6
+},
+{
+"text": "No problem at all",
+"vader": {
+"neg": 0.0,
+"neu": 0.571,
+"pos": 0.429,
+"compound": 0.3089
+},
+"afinn": -3
+},
+{
+"text": "This isn't terrible but isn't great",
+"vader": {
+"neg": 0.435,
+"neu": 0.391,
+"pos": 0.174,
+"compound": -0.5667
+},
+"afinn": 0
+},
+{
+"text": "extremely good",
+"vader": {
+"neg": 0.0,
+"neu": 0.238,
+"pos": 0.762,
+"compound": 0.4927
+},
+"afinn": 3
+},
+{
+"text": "I love the design but hate the performance",
+"vader": {
+"neg": 0.37,
+"neu": 0.44,
+"pos": 0.19,
+"compound": -0.5346
+},
+"afinn": 0
+},
+{
+"text": "Great features, terrible support",
+"vader": {
+"neg": 0.284,
+"neu": 0.092,
+"pos": 0.624,
+"compound": 0.5719
+},
+"afinn": 2
+},
+{
+"text": "Not bad, but not great either",
+"vader": {
+"neg": 0.428,
+"neu": 0.386,
+"pos": 0.186,
+"compound": -0.5448
+},
+"afinn": 0
+},
+{
+"text": "Excellent quality but disappointing delivery",
+"vader": {
+"neg": 0.446,
+"neu": 0.311,
+"pos": 0.244,
+"compound": -0.4497
+},
+"afinn": 3
+},
+{
+"text": "I really wanted to love it, but it was disappointing",
+"vader": {
+"neg": 0.286,
+"neu": 0.532,
+"pos": 0.182,
+"compound": -0.3753
+},
+"afinn": 1
+},
+{
+"text": "I can't say it's bad, but it's not great either",
+"vader": {
+"neg": 0.309,
+"neu": 0.557,
+"pos": 0.134,
+"compound": -0.5448
+},
+"afinn": 0
+}
+]

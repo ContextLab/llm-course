@@ -1,469 +1,204 @@
 /**
- * Word Embedding Model for Analogies
- * Handles vector operations and similarity computations
+ * Word vectors: lookup, arithmetic, nearest words and analogies.
+ *
+ * Every vector is scaled to length 1 when the model is set up, so the cosine
+ * similarity of two words is just the dot product of their rows.
  */
 
+/** How a typed word is looked up: no case, no outer spaces, "computer programmer" -> "computer_programmer". */
+export function toKey(word) {
+    return String(word).normalize('NFC').trim().toLowerCase().replace(/\s+/g, '_');
+}
+
+/** How a stored word is shown: "computer_programmer" -> "computer programmer". */
+export const toDisplay = (word) => word.replace(/_/g, ' ');
+
 export class EmbeddingModel {
+    /**
+     * @param {Object<string, number[]>|{words: string[], data: ArrayLike<number>}} embeddings
+     *   either {word: vector, ...} or a word list plus one flat array holding a row per word
+     */
     constructor(embeddings) {
-        this.embeddings = embeddings; // Map of word -> vector
-        this.words = [];
-        this.vectors = [];
-        this.dimensions = 0;
-        this.vocabularySize = 0;
+        if (Array.isArray(embeddings.words) && ArrayBuffer.isView(embeddings.data)) {
+            this.words = embeddings.words;
+            this.data = embeddings.data;
+            this.dimensions = this.data.length / this.words.length;
+        } else {
+            this.words = Object.keys(embeddings);
+            this.data = Object.values(embeddings).flat();
+            this.dimensions = this.words.length ? this.data.length / this.words.length : 0;
+        }
+        if (!Number.isInteger(this.dimensions)) throw new Error('The word list and the vectors do not match.');
+        this.vocabularySize = this.words.length;
+        this.index = new Map();
+        this.words.forEach((word, i) => { if (!this.index.has(toKey(word))) this.index.set(toKey(word), i); });
     }
 
-    /**
-     * Initialize the model
-     */
     async initialize() {
-        this.words = Object.keys(this.embeddings);
-        this.vectors = Object.values(this.embeddings);
-        this.vocabularySize = this.words.length;
-        this.dimensions = this.vectors[0].length;
-
-        console.log(`Initialized model with ${this.vocabularySize} words, ${this.dimensions} dimensions`);
-
-        // Normalize all vectors for faster cosine similarity
-        this.normalizedVectors = this.vectors.map(v => this.normalize(v));
-
+        const { data, dimensions: d, vocabularySize: n } = this;
+        this.normalizedVectors = new Float32Array(n * d);
+        for (let i = 0; i < n; i++) {
+            let sum = 0;
+            for (let j = i * d; j < (i + 1) * d; j++) sum += data[j] * data[j];
+            const scale = sum ? 1 / Math.sqrt(sum) : 0;
+            for (let j = i * d; j < (i + 1) * d; j++) this.normalizedVectors[j] = data[j] * scale;
+        }
         return true;
     }
 
-    /**
-     * Get vector for a word
-     */
+    /** Position of a word in the frequency-ordered list, or -1. */
+    indexOf(word) { return this.index.get(toKey(word)) ?? -1; }
+
+    hasWord(word) { return this.indexOf(word) >= 0; }
+
+    /** The stored vector, or null. */
     getVector(word) {
-        word = word.toLowerCase();
-        return this.embeddings[word] || null;
+        const i = this.indexOf(word);
+        return i < 0 ? null : Array.from(this.data.slice(i * this.dimensions, (i + 1) * this.dimensions));
     }
 
-    /**
-     * Check if word exists in vocabulary
-     */
-    hasWord(word) {
-        return word.toLowerCase() in this.embeddings;
+    /** The vector scaled to length 1, or null. */
+    getUnitVector(word) {
+        const i = this.indexOf(word);
+        return i < 0 ? null : Array.from(this.normalizedVectors.subarray(i * this.dimensions, (i + 1) * this.dimensions));
     }
 
-    /**
-     * Normalize a vector
-     */
-    normalize(vector) {
-        const magnitude = this.vectorMagnitude(vector);
-        if (magnitude === 0) return vector;
-        return vector.map(v => v / magnitude);
+    // Vector arithmetic ----------------------------------------------------
+
+    vectorAdd(v1, v2) { return v1.map((x, i) => x + v2[i]); }
+    vectorSubtract(v1, v2) { return v1.map((x, i) => x - v2[i]); }
+    dotProduct(v1, v2) { return v1.reduce((sum, x, i) => sum + x * v2[i], 0); }
+    vectorMagnitude(v) { return Math.sqrt(this.dotProduct(v, v)); }
+
+    normalize(v) {
+        const magnitude = this.vectorMagnitude(v);
+        return magnitude === 0 ? v : v.map((x) => x / magnitude);
     }
 
-    /**
-     * Calculate vector magnitude
-     */
-    vectorMagnitude(vector) {
-        return Math.sqrt(vector.reduce((sum, val) => sum + val * val, 0));
-    }
-
-    /**
-     * Add two vectors
-     */
-    vectorAdd(v1, v2) {
-        return v1.map((val, i) => val + v2[i]);
-    }
-
-    /**
-     * Subtract two vectors
-     */
-    vectorSubtract(v1, v2) {
-        return v1.map((val, i) => val - v2[i]);
-    }
-
-    /**
-     * Cosine similarity between two vectors
-     */
     cosineSimilarity(v1, v2) {
-        const dotProduct = v1.reduce((sum, val, i) => sum + val * v2[i], 0);
-        const mag1 = this.vectorMagnitude(v1);
-        const mag2 = this.vectorMagnitude(v2);
-
-        if (mag1 === 0 || mag2 === 0) return 0;
-        return dotProduct / (mag1 * mag2);
+        const magnitudes = this.vectorMagnitude(v1) * this.vectorMagnitude(v2);
+        return magnitudes === 0 ? 0 : this.dotProduct(v1, v2) / magnitudes;
     }
-
-    /**
-     * Solve word analogy: a - b + c = ?
-     * Example: king - man + woman = queen
-     */
-    solveAnalogy(wordA, wordB, wordC, topK = 10) {
-        const vecA = this.getVector(wordA);
-        const vecB = this.getVector(wordB);
-        const vecC = this.getVector(wordC);
-
-        if (!vecA || !vecB || !vecC) {
-            console.error('One or more words not found:', { wordA, wordB, wordC });
-            return null;
-        }
-
-        // Calculate: vecA - vecB + vecC
-        const diff = this.vectorSubtract(vecA, vecB);
-        const result = this.vectorAdd(diff, vecC);
-
-        // Find most similar words (excluding input words)
-        const excludeWords = new Set([wordA, wordB, wordC]);
-        const predictions = this.findNearestNeighbors(result, topK + 3, excludeWords);
-
-        return {
-            predictions: predictions.slice(0, topK),
-            resultVector: result,
-            intermediateVectors: {
-                vecA,
-                vecB,
-                vecC,
-                diff,
-                result
-            }
-        };
-    }
-
-    /**
-     * Find k nearest neighbors to a vector
-     */
-    findNearestNeighbors(targetVector, k, excludeWords = new Set()) {
-        const similarities = this.words.map((word, idx) => {
-            if (excludeWords.has(word)) return null;
-
-            const similarity = this.cosineSimilarity(targetVector, this.vectors[idx]);
-            return { word, similarity };
-        }).filter(item => item !== null);
-
-        similarities.sort((a, b) => b.similarity - a.similarity);
-        return similarities.slice(0, k);
-    }
-
-    /**
-     * Find similar words
-     */
-    findSimilar(word, k = 10) {
-        const vector = this.getVector(word);
-        if (!vector) {
-            console.error('Word not found:', word);
-            return null;
-        }
-
-        const excludeWords = new Set([word]);
-        return this.findNearestNeighbors(vector, k, excludeWords);
-    }
-
-    /**
-     * Get random words from vocabulary
-     */
-    getRandomWords(count) {
-        const shuffled = [...this.words].sort(() => Math.random() - 0.5);
-        return shuffled.slice(0, count);
-    }
-
-    /**
-     * Compute PCA (Principal Component Analysis) for dimensionality reduction
-     */
-    async computePCA(numComponents = 2) {
-        // Center the data
-        const mean = this.computeMean(this.vectors);
-        const centered = this.vectors.map(v => this.vectorSubtract(v, mean));
-
-        // Compute covariance matrix
-        const n = centered.length;
-        const d = this.dimensions;
-
-        // For efficiency, compute X^T X instead of X X^T when n < d
-        const useTranspose = n < d;
-
-        let eigenvectors, eigenvalues;
-
-        if (useTranspose) {
-            // Compute X X^T (n x n matrix)
-            const gram = this.computeGramMatrix(centered);
-            const eigen = this.powerIteration(gram, numComponents);
-
-            eigenvalues = eigen.values;
-
-            // Transform back to original space
-            eigenvectors = [];
-            for (let i = 0; i < numComponents; i++) {
-                const v = new Array(d).fill(0);
-                for (let j = 0; j < n; j++) {
-                    for (let k = 0; k < d; k++) {
-                        v[k] += centered[j][k] * eigen.vectors[i][j];
-                    }
-                }
-                eigenvectors.push(this.normalize(v));
-            }
-        } else {
-            // Compute X^T X (d x d matrix) - standard PCA
-            const cov = this.computeCovarianceMatrix(centered);
-            const eigen = this.powerIteration(cov, numComponents);
-
-            eigenvalues = eigen.values;
-            eigenvectors = eigen.vectors.map(v => this.normalize(v));
-        }
-
-        // Project data onto principal components
-        const projected = centered.map(point => {
-            return eigenvectors.map(component =>
-                this.dotProduct(point, component)
-            );
-        });
-
-        return {
-            projected,
-            components: eigenvectors,
-            eigenvalues,
-            mean
-        };
-    }
-
-    /**
-     * Compute t-SNE for dimensionality reduction
-     */
-    async computeTSNE(numComponents = 2, perplexity = 30, iterations = 500) {
-        const n = this.vectors.length;
-
-        // Compute pairwise distances
-        const distances = this.computePairwiseDistances();
-
-        // Convert distances to probabilities
-        const P = this.computeGaussianSimilarities(distances, perplexity);
-
-        // Initialize solution randomly
-        let Y = Array(n).fill(0).map(() =>
-            Array(numComponents).fill(0).map(() => (Math.random() - 0.5) * 0.0001)
-        );
-
-        // Gradient descent
-        const learningRate = 200;
-        const momentum = 0.5;
-        let gains = Array(n).fill(0).map(() => Array(numComponents).fill(1));
-        let velocity = Array(n).fill(0).map(() => Array(numComponents).fill(0));
-
-        for (let iter = 0; iter < iterations; iter++) {
-            // Compute Q (low-dimensional similarities)
-            const Q = this.computeStudentTSimilarities(Y);
-
-            // Compute gradient
-            const gradient = this.computeTSNEGradient(P, Q, Y);
-
-            // Update with momentum
-            for (let i = 0; i < n; i++) {
-                for (let j = 0; j < numComponents; j++) {
-                    // Adaptive learning rate
-                    if (Math.sign(gradient[i][j]) !== Math.sign(velocity[i][j])) {
-                        gains[i][j] += 0.2;
-                    } else {
-                        gains[i][j] *= 0.8;
-                        if (gains[i][j] < 0.01) gains[i][j] = 0.01;
-                    }
-
-                    velocity[i][j] = momentum * velocity[i][j] -
-                                    learningRate * gains[i][j] * gradient[i][j];
-                    Y[i][j] += velocity[i][j];
-                }
-            }
-
-            // Center Y
-            const mean = this.computeMean(Y);
-            Y = Y.map(point => this.vectorSubtract(point, mean));
-
-            if (iter % 50 === 0) {
-                console.log(`t-SNE iteration ${iter}/${iterations}`);
-            }
-        }
-
-        return Y;
-    }
-
-    /**
-     * Helper functions for PCA and t-SNE
-     */
 
     computeMean(vectors) {
-        const n = vectors.length;
-        const d = vectors[0].length;
-        const mean = new Array(d).fill(0);
+        return vectors[0].map((_, j) => vectors.reduce((sum, v) => sum + v[j], 0) / vectors.length);
+    }
 
-        for (let vec of vectors) {
-            for (let i = 0; i < d; i++) {
-                mean[i] += vec[i];
+    // Search ---------------------------------------------------------------
+
+    /** Cosine similarity of a vector to every word, in word order. */
+    similarities(target) {
+        const { normalizedVectors: rows, dimensions: d, vocabularySize: n } = this;
+        const t = Float32Array.from(this.normalize(Array.from(target)));
+        const out = new Float32Array(n);
+        const even = d - d % 4;
+        for (let i = 0, p = 0; i < n; i++, p += d) {
+            // Four running sums at once run faster than one.
+            let s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+            for (let j = 0; j < even; j += 4) {
+                s0 += rows[p + j] * t[j];
+                s1 += rows[p + j + 1] * t[j + 1];
+                s2 += rows[p + j + 2] * t[j + 2];
+                s3 += rows[p + j + 3] * t[j + 3];
             }
+            for (let j = even; j < d; j++) s0 += rows[p + j] * t[j];
+            out[i] = s0 + s1 + s2 + s3;
         }
-
-        return mean.map(v => v / n);
+        return out;
     }
 
-    dotProduct(v1, v2) {
-        return v1.reduce((sum, val, i) => sum + val * v2[i], 0);
-    }
-
-    computeGramMatrix(vectors) {
-        const n = vectors.length;
-        const gram = Array(n).fill(0).map(() => Array(n).fill(0));
-
-        for (let i = 0; i < n; i++) {
-            for (let j = i; j < n; j++) {
-                const dot = this.dotProduct(vectors[i], vectors[j]);
-                gram[i][j] = dot;
-                gram[j][i] = dot;
-            }
+    /** The k words nearest to a vector, best first. */
+    findNearestNeighbors(target, k, excludeWords = new Set()) {
+        const skip = new Set([...excludeWords].map((w) => this.indexOf(w)));
+        const scores = this.similarities(target);
+        const best = [];
+        for (let i = 0; i < scores.length && k > 0; i++) {
+            if (skip.has(i) || (best.length === k && scores[i] <= best[k - 1].similarity)) continue;
+            let at = best.length;
+            while (at > 0 && best[at - 1].similarity < scores[i]) at--;
+            best.splice(at, 0, { word: this.words[i], similarity: scores[i] });
+            if (best.length > k) best.pop();
         }
-
-        return gram;
+        return best;
     }
 
-    computeCovarianceMatrix(centered) {
-        const n = centered.length;
-        const d = centered[0].length;
-        const cov = Array(d).fill(0).map(() => Array(d).fill(0));
+    /** Words nearest to a word (not counting itself), or null if it is unknown. */
+    findSimilar(word, k = 10) {
+        const vector = this.getUnitVector(word);
+        return vector && this.findNearestNeighbors(vector, k, new Set([word]));
+    }
 
-        for (let i = 0; i < d; i++) {
-            for (let j = i; j < d; j++) {
-                let sum = 0;
-                for (let k = 0; k < n; k++) {
-                    sum += centered[k][i] * centered[k][j];
-                }
-                cov[i][j] = sum / n;
-                cov[j][i] = sum / n;
-            }
+    /**
+     * A - B + C = ? ("B is to A as C is to ?"), using unit-length vectors.
+     * `predictions` leaves out the three input words; `everything` does not.
+     * Returns null if any word is unknown.
+     */
+    solveAnalogy(wordA, wordB, wordC, topK = 10) {
+        const [vecA, vecB, vecC] = [wordA, wordB, wordC].map((w) => this.getUnitVector(w));
+        if (!vecA || !vecB || !vecC) return null;
+        const diff = this.vectorSubtract(vecA, vecB);
+        const result = this.vectorAdd(diff, vecC);
+        const inputs = new Set([wordA, wordB, wordC].map((w) => this.indexOf(w)));
+        const everything = this.findNearestNeighbors(result, topK + inputs.size)
+            .map((p) => ({ ...p, isInput: inputs.has(this.indexOf(p.word)) }));
+        return {
+            predictions: everything.filter((p) => !p.isInput).slice(0, topK),
+            everything: everything.slice(0, topK),
+            resultVector: result,
+            intermediateVectors: { vecA, vecB, vecC, diff, result }
+        };
+    }
+
+    /**
+     * How much closer a word is to `left` than to `right`: sim(word, left) - sim(word, right).
+     * Positive means closer to `left`.
+     */
+    leaning(word, left, right) {
+        const [w, l, r] = [word, left, right].map((x) => this.getUnitVector(x));
+        return w && l && r ? this.dotProduct(w, l) - this.dotProduct(w, r) : null;
+    }
+
+    /** The range that holds the middle `share` of all words' leanings. */
+    leaningRange(left, right, share = 0.9) {
+        const a = this.similarities(this.getUnitVector(left));
+        const b = this.similarities(this.getUnitVector(right));
+        const all = a.map((x, i) => x - b[i]).sort();
+        const at = (q) => all[Math.round(q * (all.length - 1))];
+        return [at((1 - share) / 2), at((1 + share) / 2)];
+    }
+
+    getRandomWords(count) {
+        const picked = new Set();
+        while (picked.size < Math.min(count, this.vocabularySize)) {
+            picked.add(this.words[Math.floor(Math.random() * this.vocabularySize)]);
         }
-
-        return cov;
+        return [...picked];
     }
 
-    powerIteration(matrix, numComponents) {
-        const n = matrix.length;
-        const vectors = [];
-        const values = [];
+    /** Known words spelled most like this one (common words first when tied). */
+    suggest(word, count = 3) {
+        const key = toKey(word);
+        if (key.length < 3 || key.length > 30) return [];
+        const limit = key.length < 6 ? 1 : 2;
+        const found = [];
+        this.words.forEach((candidate, rank) => {
+            const other = toKey(candidate);
+            if (Math.abs(other.length - key.length) > limit) return;
+            const distance = editDistance(key, other);
+            if (distance <= limit) found.push({ candidate, distance, rank });
+        });
+        return found.sort((a, b) => a.distance - b.distance || a.rank - b.rank).slice(0, count).map((f) => f.candidate);
+    }
+}
 
-        for (let comp = 0; comp < numComponents; comp++) {
-            let v = Array(n).fill(0).map(() => Math.random());
-            v = this.normalize(v);
-
-            // Power iteration
-            for (let iter = 0; iter < 100; iter++) {
-                const Mv = this.matrixVectorMultiply(matrix, v);
-                v = this.normalize(Mv);
-            }
-
-            // Compute eigenvalue
-            const Mv = this.matrixVectorMultiply(matrix, v);
-            const eigenvalue = this.dotProduct(v, Mv);
-
-            vectors.push(v);
-            values.push(eigenvalue);
-
-            // Deflate matrix
-            for (let i = 0; i < n; i++) {
-                for (let j = 0; j < n; j++) {
-                    matrix[i][j] -= eigenvalue * v[i] * v[j];
-                }
-            }
+function editDistance(a, b) {
+    let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j++) {
+            next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
         }
-
-        return { vectors, values };
+        row = next;
     }
-
-    matrixVectorMultiply(matrix, vector) {
-        return matrix.map(row => this.dotProduct(row, vector));
-    }
-
-    computePairwiseDistances() {
-        const n = this.vectors.length;
-        const distances = Array(n).fill(0).map(() => Array(n).fill(0));
-
-        for (let i = 0; i < n; i++) {
-            for (let j = i + 1; j < n; j++) {
-                const diff = this.vectorSubtract(this.vectors[i], this.vectors[j]);
-                const dist = this.vectorMagnitude(diff);
-                distances[i][j] = dist;
-                distances[j][i] = dist;
-            }
-        }
-
-        return distances;
-    }
-
-    computeGaussianSimilarities(distances, perplexity) {
-        const n = distances.length;
-        const P = Array(n).fill(0).map(() => Array(n).fill(0));
-
-        for (let i = 0; i < n; i++) {
-            // Binary search for sigma
-            const beta = this.findBeta(distances[i], i, perplexity);
-
-            for (let j = 0; j < n; j++) {
-                if (i !== j) {
-                    P[i][j] = Math.exp(-beta * distances[i][j] * distances[i][j]);
-                }
-            }
-
-            // Normalize
-            const sum = P[i].reduce((a, b) => a + b, 0);
-            if (sum > 0) {
-                P[i] = P[i].map(p => p / sum);
-            }
-        }
-
-        return P;
-    }
-
-    findBeta(distances, i, perplexity) {
-        let beta = 1.0;
-        const targetEntropy = Math.log(perplexity);
-
-        // Simple beta = 1 for efficiency
-        return beta;
-    }
-
-    computeStudentTSimilarities(Y) {
-        const n = Y.length;
-        const Q = Array(n).fill(0).map(() => Array(n).fill(0));
-        let sum = 0;
-
-        for (let i = 0; i < n; i++) {
-            for (let j = i + 1; j < n; j++) {
-                const diff = this.vectorSubtract(Y[i], Y[j]);
-                const dist2 = this.dotProduct(diff, diff);
-                const q = 1 / (1 + dist2);
-                Q[i][j] = q;
-                Q[j][i] = q;
-                sum += 2 * q;
-            }
-        }
-
-        // Normalize
-        if (sum > 0) {
-            for (let i = 0; i < n; i++) {
-                for (let j = 0; j < n; j++) {
-                    Q[i][j] /= sum;
-                }
-            }
-        }
-
-        return Q;
-    }
-
-    computeTSNEGradient(P, Q, Y) {
-        const n = Y.length;
-        const d = Y[0].length;
-        const gradient = Array(n).fill(0).map(() => Array(d).fill(0));
-
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-                if (i === j) continue;
-
-                const diff = this.vectorSubtract(Y[i], Y[j]);
-                const dist2 = this.dotProduct(diff, diff);
-                const factor = 4 * (P[i][j] - Q[i][j]) / (1 + dist2);
-
-                for (let k = 0; k < d; k++) {
-                    gradient[i][k] += factor * diff[k];
-                }
-            }
-        }
-
-        return gradient;
-    }
+    return row[b.length];
 }

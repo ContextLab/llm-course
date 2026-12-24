@@ -232,8 +232,8 @@
         
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="https://classroom.github.com/a/ttYZnDoc" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';"><i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>
-    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: January 26, 2026 at 11:59 PM EST</p>
+    <p><strong>Getting your repository:</strong> GitHub will email you an invitation to your own private repository (<a href="#getting-your-repository">details below</a>)</p>
+    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 1, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-2-advanced-spam-classifier-with-multi-method-comparison">Assignment 2: Advanced SPAM Classifier with Multi-Method Comparison</h1>
 <h2 id="overview">Overview</h2>
@@ -259,7 +259,7 @@ By completing this assignment, you will:
 <li>Make informed decisions about model selection based on performance/efficiency trade-offs</li>
 </ul>
 <h2 id="dataset">Dataset</h2>
-A sample dataset is provided (<a href="training.zip"><code>training.zip</code></a>), consisting of two folders:
+A sample dataset is provided (<a href="../spam-classifier-llm-course/training.zip"><code>training.zip</code></a>), consisting of two folders:
 <ul>
 <li><strong>spam/</strong>: Contains spam emails in plain text format.</li>
 <li><strong>ham/</strong>: Contains ham emails in plain text format.</li>
@@ -476,7 +476,9 @@ For each classifier:
 <li>Reproducible results (set random seeds)</li>
 </ul>
 <h2 id="grading-rubric-100-points-total">Grading Rubric (100 points total)</h2>
+<p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
 <p>Your assignment will be graded according to the following breakdown:</p>
+<p>Clear code, writing, and figures count as part of each section below (rather than being scored separately).</p>
 <h3 id="technical-implementation-40-points">Technical Implementation (40 points)</h3>
 <ul>
 <li><strong>Traditional ML Models (15 points)</strong>
@@ -541,22 +543,15 @@ For each classifier:
 <li>Discussion of class imbalance handling (2 pts)</li>
 <li>Deployment scenario recommendations with justification (3 pts)</li>
 </ul>
-<h3 id="documentation-and-presentation-15-points">Documentation and Presentation (15 points)</h3>
+<h3 id="bonus-points-1-point-each-up-to-5">Bonus Points (+1 point each, up to +5)</h3>
 <ul>
-<li>Code quality: clean, readable, well-commented (5 pts)</li>
-<li>Markdown documentation: clear, thorough, well-organized (5 pts)</li>
-<li>Visualizations: informative and professional (3 pts)</li>
-<li>Reflection and insights: thoughtful and substantive (2 pts)</li>
+<li><strong>Exceptionally thorough analysis</strong> that goes beyond requirements</li>
+<li><strong>Novel techniques or insights</strong> not covered in class</li>
+<li><strong>Additional robustness tests</strong> (e.g., multilingual spam, zero-day attacks)</li>
+<li><strong>Deployment-ready code</strong> with API endpoint or containerization</li>
+<li><strong>Interactive demo</strong> or visualization tool</li>
 </ul>
-<h3 id="bonus-points-up-to-10-points">Bonus Points (up to 10 points)</h3>
-<ul>
-<li><strong>Exceptionally thorough analysis</strong> that goes beyond requirements (+5 pts)</li>
-<li><strong>Novel techniques or insights</strong> not covered in class (+5 pts)</li>
-<li><strong>Additional robustness tests</strong> (e.g., multilingual spam, zero-day attacks) (+3 pts)</li>
-<li><strong>Deployment-ready code</strong> with API endpoint or containerization (+5 pts)</li>
-<li><strong>Interactive demo</strong> or visualization tool (+3 pts)</li>
-</ul>
-Note: Maximum score is capped at 110/100.
+Note: Maximum score is capped at 105/100.
 <h2 id="evaluation-metrics">Evaluation Metrics</h2>
 <p>While your grade is based on the rubric above, your model's performance will also be tested on a held-out dataset. This serves as a sanity check—if your models perform poorly (e.g., below 0.85 AUC), you may lose points even if other components are complete.</p>
 <strong>Expected Performance Benchmarks:</strong>
@@ -571,54 +566,68 @@ import zipfile
 import shutil
 from pathlib import Path
 from sklearn.metrics import roc_auc_score
-<p>def evaluate_classifier(zip_path: str, classify_email_fn) -&gt; float:
+
+def evaluate_on_zip(zip_path: str, classify_email_fn) -&gt; float:
     """
-    Evaluate a classifier's performance on a dataset contained in a zip archive.</p>
-<p>Parameters:
+    Evaluate a classifier's performance on a dataset contained in a zip archive.
+
+    Parameters:
     zip_path (str): Path to the zip archive containing "spam" and "ham" folders.
-    classify_email_fn (function): A function handle to classify_email(email_text: str) -&gt; int.</p>
-<p>Returns:
+    classify_email_fn (function): A function handle to classify_email(email_text: str) -&gt; int.
+
+    Returns:
     float: The AUC (Area Under the Curve) score of the classifier.
     """
     # Step 1: Set up paths and directories
     dataset_dir = Path(zip_path).with_suffix('')  # Create a directory name based on the zip name (without .zip)
-    temp_extracted = False  # Track if we extracted the zip (for cleanup)</p>
-<p># Step 2: Check if the dataset is already extracted
+    temp_extracted = False  # Track if we extracted the zip (for cleanup)
+
+    # Step 2: Check if the dataset is already extracted
     if not dataset_dir.exists():
         print(f"Extracting {zip_path}...")
         with zipfile.ZipFile(zip_path, 'r') as zip_ref:
             zip_ref.extractall(dataset_dir)
-        temp_extracted = True  # Mark that we extracted files</p>
-<p># Step 3: Prepare to collect the data
+        temp_extracted = True  # Mark that we extracted files
+
+    # The spam and ham folders may sit inside another folder in the archive
+    data_root = next(dataset_dir.rglob("spam")).parent
+
+    # Step 3: Prepare to collect the data
     emails = []
-    labels = []</p>
-<p># Traverse the spam folder
-    spam_folder = dataset_dir / "spam"
+    labels = []
+
+    # Traverse the spam folder
+    spam_folder = data_root / "spam"
     for file_path in spam_folder.iterdir():
         if file_path.is_file():
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
                 email_text = file.read()
                 emails.append(email_text)
-                labels.append(1)  # Spam is labeled as 1</p>
-<p># Traverse the ham folder
-    ham_folder = dataset_dir / "ham"
+                labels.append(1)  # Spam is labeled as 1
+
+    # Traverse the ham folder
+    ham_folder = data_root / "ham"
     for file_path in ham_folder.iterdir():
         if file_path.is_file():
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as file:
                 email_text = file.read()
                 emails.append(email_text)
-                labels.append(0)  # Ham is labeled as 0</p>
-<p># Step 4: Classify all emails
-    predictions = [classify_email_fn(email) for email in emails]</p>
-<p># Step 5: Calculate AUC score
-    auc_score = roc_auc_score(labels, predictions)</p>
-<p># Step 6: Clean up if necessary
+                labels.append(0)  # Ham is labeled as 0
+
+    # Step 4: Classify all emails
+    predictions = [classify_email_fn(email) for email in emails]
+
+    # Step 5: Calculate AUC score
+    auc_score = roc_auc_score(labels, predictions)
+
+    # Step 6: Clean up if necessary
     if temp_extracted:
         print(f"Cleaning up extracted files from {dataset_dir}...")
-        shutil.rmtree(dataset_dir)</p>
-<p>return auc_score</code></pre></p>
+        shutil.rmtree(dataset_dir)
+
+    return auc_score</code></pre>
 <p>You can call this function in your notebook to evaluate individual models during development:
-<pre><code class="language-python">auc_score = evaluate_classifier('training.zip', classify_email)
+<pre><code class="language-python">auc_score = evaluate_on_zip('training.zip', classify_email)
 print(f"Model AUC Score: {auc_score:.4f}")</code></pre></p>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="complete-within-1-week-suggested-daily-schedule">Complete Within 1 Week: Suggested Daily Schedule</h3>
@@ -640,7 +649,7 @@ While this assignment is comprehensive in scope, it's designed to be completable
 <li>Use meaningful names for models and experiments.</li>
 </ul>
 <h3 id="leverage-genai-tools-effectively-critical-for-1-week-timeline">Leverage GenAI Tools Effectively (Critical for 1-Week Timeline)</h3>
-Since this assignment must be completed in 7 days, <strong>using AI coding assistants is essential</strong> to accelerate implementation while you focus on the analytical components:
+Since this assignment is designed to be completed in 7 days, <strong>using AI coding assistants is essential</strong> to accelerate implementation while you focus on the analytical components:
 <strong>DO use GenAI for:</strong>
 <ul>
 <li><strong>Boilerplate code</strong>: Data loading, train/test splits, metric computation</li>
@@ -739,12 +748,12 @@ If your models aren't performing well:
 </ul>
 If you use external datasets, you must cite them clearly in your notebook.
 <h2 id="submission-guidelines">Submission Guidelines</h2>
-<h3 id="github-classroom-submission">GitHub Classroom Submission</h3>
-<p>This assignment is submitted via <strong>GitHub Classroom</strong>. Follow these steps:</p>
+<h3 id="getting-your-repository">Getting Your Repository</h3>
+<p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
 <ol>
-<li><strong>Accept the assignment</strong>: Click the <a href="https://classroom.github.com/a/ttYZnDoc" target="_blank">assignment link</a> to create your private fork of the repository.
+<li><strong>Accept the invitation</strong>: Use the link in the email from GitHub
 <ul>
-<li>Assignment repository: <a href="https://github.com/ContextLab/spam-classifier-llm-course" target="_blank">github.com/ContextLab/spam-classifier-llm-course</a></li>
+<li>Template repository (your private version will be based on this template): <a href="https://github.com/ContextLab/spam-classifier-llm-course" target="_blank">github.com/ContextLab/spam-classifier-llm-course</a></li>
 </ul>
 </li>
 <li><strong>Clone your repository</strong>: </li>
@@ -765,9 +774,9 @@ If you use external datasets, you must cite them clearly in your notebook.
 <ol>
 <li><strong>Verify submission</strong>: Check that your latest commit appears in your GitHub repository before the deadline</li>
 </ol>
-<strong>Deadline</strong>: January 26, 2026 at 11:59 PM EST
+<strong>Deadline</strong>: February 1, 2027 at 11:59 PM EST
 <h3 id="what-to-submit">What to Submit</h3>
-Submit <strong>one Jupyter notebook</strong> (.ipynb file) in your GitHub Classroom repository.
+Submit <strong>one Jupyter notebook</strong> (.ipynb file) in your private repository.
 <h3 id="notebook-requirements">Notebook Requirements</h3>
 Your notebook must:
 <ol>
@@ -780,62 +789,44 @@ Your notebook must:
 <h3 id="organization">Organization</h3>
 Structure your notebook with clear sections:
 <pre><code>1. Introduction and Setup
-<ul>
-<li>Import libraries</li>
-<li>Load data</li>
-<li>Exploratory data analysis</li>
-</ul>
-<ol>
-<li>Data Preprocessing
-<ul>
-<li>Train/val/test split</li>
-<li>Text cleaning functions</li>
-<li>Feature engineering utilities</li>
-</ul>
-</li>
-<li>Model Implementations
-<ul>
-<li>Traditional ML models (separate subsections for each)</li>
-<li>Neural model (BERT/DistilBERT)</li>
-<li>Ensemble method</li>
-</ul>
-</li>
-<li>Evaluation
-<ul>
-<li>Metrics computation</li>
-<li>Comparison tables</li>
-<li>Visualizations</li>
-<li>Statistical tests</li>
-</ul>
-</li>
-<li>Error Analysis
-<ul>
-<li>Failure case examination</li>
-<li>Pattern identification</li>
-<li>Feature importance</li>
-</ul>
-</li>
-<li>Adversarial Testing
-<ul>
-<li>Adversarial examples</li>
-<li>Robustness tests</li>
-</ul>
-</li>
-<li>Discussion and Conclusions
-<ul>
-<li>Model comparison</li>
-<li>Real-world considerations</li>
-<li>Reflection</li>
-</ul>
-</li>
-<li>References
-<ul>
-<li>Papers cited</li>
-<li>Datasets used</li>
-<li>Resources consulted</code></pre></li>
-</ul>
-</li>
-</ol>
+   - Import libraries
+   - Load data
+   - Exploratory data analysis
+
+2. Data Preprocessing
+   - Train/val/test split
+   - Text cleaning functions
+   - Feature engineering utilities
+
+3. Model Implementations
+   - Traditional ML models (separate subsections for each)
+   - Neural model (BERT/DistilBERT)
+   - Ensemble method
+
+4. Evaluation
+   - Metrics computation
+   - Comparison tables
+   - Visualizations
+   - Statistical tests
+
+5. Error Analysis
+   - Failure case examination
+   - Pattern identification
+   - Feature importance
+
+6. Adversarial Testing
+   - Adversarial examples
+   - Robustness tests
+
+7. Discussion and Conclusions
+   - Model comparison
+   - Real-world considerations
+   - Reflection
+
+8. References
+   - Papers cited
+   - Datasets used
+   - Resources consulted</code></pre>
 <h3 id="formatting">Formatting</h3>
 <ul>
 <li>Use <strong>descriptive markdown headers</strong> for each section</li>
@@ -862,7 +853,7 @@ Before submitting, verify:
 <li><input type="checkbox" class="task-checkbox"> File is named correctly</li>
 </ul>
 <h3 id="deadline">Deadline</h3>
-<strong>One week from assignment release</strong> (7 calendar days)
+<strong>February 1, 2027 at 11:59 PM EST</strong>
 <p>Late submissions will be penalized according to the course late policy.</p>
 <h2 id="academic-integrity">Academic Integrity</h2>
 While you are encouraged to use AI coding assistants and discuss concepts with peers:
@@ -910,7 +901,7 @@ Good luck, and enjoy building your spam classifier in a week!
     </main>
 
     <footer>
-        <p>&copy; 2026 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
+        <p>&copy; 2027 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
         <p>PSYC 51.17: Models of Language and Communication</p>
     </footer>
 

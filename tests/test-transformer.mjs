@@ -1,691 +1,236 @@
 #!/usr/bin/env node
 /**
- * Comprehensive Test Suite for Transformer Architecture (Demo 05)
- * Run with: node test-transformer.mjs
+ * Tests for the "Inside a transformer" demo (demos/transformer).
+ * Run with: npm run test:transformer
  *
- * Tests cover:
- * - Positional Encoding
- * - Self-Attention Mechanisms
- * - Multi-Head Attention
- * - Feed-Forward Networks
- * - Layer Normalization
- * - Residual Connections
- * - Full Transformer Components
+ * Uses the demo's own modules and the real GPT-2 file the page downloads (131 MB, fetched once
+ * and kept in node_modules/.cache). The network runs in onnxruntime-node instead of the browser.
+ * transformer-reference.json holds values of full-precision GPT-2, computed without ONNX by
+ * demos/transformer/scripts/check_gpt2.py.
  */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
+import ort from 'onnxruntime-node';
+import { AutoTokenizer } from '@huggingface/transformers';
+import { GPT2, LENS_TOP_K, SWITCHES, TENSORS } from '../demos/transformer/js/inspect-graph.js';
+import { Trace, dot, softmax, vectorLength, visibleToken } from '../demos/transformer/js/trace.js';
 
-class TestRunner {
-    constructor() {
-        this.passed = 0;
-        this.failed = 0;
-        this.total = 0;
-    }
+const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const modelPath = path.join(root, 'node_modules/.cache/llm-course', GPT2.model, 'onnx', `${GPT2.file}_quantized.onnx`);
 
-    assert(condition, testName, expected, actual) {
-        this.total++;
-        if (condition) {
-            console.log(`✓ PASS: ${testName}`);
-            this.passed++;
-        } else {
-            console.log(`✗ FAIL: ${testName}`);
-            console.log(`  Expected: ${JSON.stringify(expected)}`);
-            console.log(`  Actual: ${JSON.stringify(actual)}`);
-            this.failed++;
-        }
-    }
-
-    assertEqual(actual, expected, testName) {
-        this.assert(actual === expected, testName, expected, actual);
-    }
-
-    assertClose(actual, expected, tolerance, testName) {
-        const diff = Math.abs(actual - expected);
-        this.assert(
-            diff < tolerance,
-            testName,
-            `${expected} ± ${tolerance}`,
-            actual
-        );
-    }
-
-    assertArrayEqual(actual, expected, testName) {
-        const equal = actual.length === expected.length &&
-                     actual.every((val, idx) => val === expected[idx]);
-        this.assert(equal, testName, expected, actual);
-    }
-
-    assertArrayClose(actual, expected, tolerance, testName) {
-        const close = actual.length === expected.length &&
-                     actual.every((val, idx) => Math.abs(val - expected[idx]) < tolerance);
-        this.assert(
-            close,
-            testName,
-            `values within ${tolerance}`,
-            `max diff: ${Math.max(...actual.map((v, i) => Math.abs(v - expected[i])))}`
-        );
-    }
-
-    printSummary() {
-        console.log('\n' + '='.repeat(70));
-        console.log(`Test Summary: ${this.passed}/${this.total} passed, ${this.failed} failed`);
-        console.log('='.repeat(70));
-        return this.failed === 0;
+let passed = 0, failed = 0;
+async function test(name, body) {
+    try {
+        await body();
+        passed++;
+        console.log(`✓ ${name}`);
+    } catch (error) {
+        failed++;
+        console.log(`✗ ${name}\n  ${error.message}`);
     }
 }
+const close = (actual, expected, tolerance, what) =>
+    assert.ok(Math.abs(actual - expected) <= tolerance, `${what}: ${actual} is not within ${tolerance} of ${expected}`);
 
-// ============================================================================
-// Transformer Component Implementations (for testing)
-// ============================================================================
+if (!fs.existsSync(modelPath)) {
+    console.log('Downloading GPT-2 (131 MB, first run only)…');
+    fs.mkdirSync(path.dirname(modelPath), { recursive: true });
+    const response = await fetch(`https://huggingface.co/${GPT2.model}/resolve/main/onnx/${GPT2.file}_quantized.onnx`);
+    if (!response.ok) throw new Error(`Download failed: ${response.status}`);
+    await pipeline(Readable.fromWeb(response.body), fs.createWriteStream(`${modelPath}.${process.pid}.part`));
+    fs.renameSync(`${modelPath}.${process.pid}.part`, modelPath);
+}
 
-/**
- * Positional Encoding using sinusoidal functions
- */
-function positionalEncoding(position, dModel) {
-    const encoding = [];
-    for (let i = 0; i < dModel; i++) {
-        if (i % 2 === 0) {
-            encoding.push(Math.sin(position / Math.pow(10000, i / dModel)));
-        } else {
-            encoding.push(Math.cos(position / Math.pow(10000, (i - 1) / dModel)));
-        }
+const session = await ort.InferenceSession.create(modelPath);
+const tokenizer = await AutoTokenizer.from_pretrained(GPT2.model);
+
+async function run(text, switches = {}) {
+    const ids = Array.from(tokenizer.encode(text));
+    const inputs = { input_ids: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]) };
+    for (const name of SWITCHES) inputs[name] = new ort.Tensor('float32', [switches[name] ?? 1], [1]);
+    const outputs = await session.run(inputs);
+    const trace = new Trace(ids, ids.map((id) => tokenizer.decode([id])), (name) => outputs[name].data);
+    return { trace, outputs, ids };
+}
+const word = (guess) => tokenizer.decode([guess.id]);
+const last = (trace) => trace.length - 1;
+
+console.log('\nThe page shows what GPT-2 really computes');
+const mary = await run('When Mary and John went to the store, John gave a drink to');
+const { trace } = mary;
+
+await test('the file reports every value the page asks for', () => {
+    for (const name of Object.values(TENSORS)) {
+        const names = typeof name === 'function' ? Array.from({ length: GPT2.layers }, (_, i) => name(i)) : [name];
+        for (const n of names) assert.ok(session.outputNames.includes(n), n);
     }
-    return encoding;
-}
-
-/**
- * Generate positional encodings for a sequence
- */
-function generatePositionalEncodings(seqLen, dModel) {
-    const encodings = [];
-    for (let pos = 0; pos < seqLen; pos++) {
-        encodings.push(positionalEncoding(pos, dModel));
-    }
-    return encodings;
-}
-
-/**
- * Matrix multiplication helper
- */
-function matmul(a, b) {
-    const rows = a.length;
-    const cols = b[0].length;
-    const inner = b.length;
-
-    const result = [];
-    for (let i = 0; i < rows; i++) {
-        result[i] = [];
-        for (let j = 0; j < cols; j++) {
-            let sum = 0;
-            for (let k = 0; k < inner; k++) {
-                sum += a[i][k] * b[k][j];
-            }
-            result[i][j] = sum;
-        }
-    }
-    return result;
-}
-
-/**
- * Transpose matrix
- */
-function transpose(matrix) {
-    return matrix[0].map((_, colIndex) => matrix.map(row => row[colIndex]));
-}
-
-/**
- * Softmax function
- */
-function softmax(values) {
-    const maxVal = Math.max(...values);
-    const exps = values.map(v => Math.exp(v - maxVal));
-    const sumExps = exps.reduce((a, b) => a + b, 0);
-    return exps.map(e => e / sumExps);
-}
-
-/**
- * Scaled Dot-Product Attention
- */
-function scaledDotProductAttention(Q, K, V, mask = null) {
-    const dK = K[0].length;
-    const scale = 1 / Math.sqrt(dK);
-
-    // Compute Q @ K^T
-    const KT = transpose(K);
-    const scores = matmul(Q, KT);
-
-    // Scale scores
-    const scaledScores = scores.map(row => row.map(val => val * scale));
-
-    // Apply mask if provided
-    if (mask) {
-        for (let i = 0; i < scaledScores.length; i++) {
-            for (let j = 0; j < scaledScores[i].length; j++) {
-                if (!mask[i][j]) {
-                    scaledScores[i][j] = -Infinity;
-                }
-            }
-        }
-    }
-
-    // Apply softmax to each row
-    const attnWeights = scaledScores.map(row => softmax(row));
-
-    // Multiply by V
-    const output = matmul(attnWeights, V);
-
-    return { output, attnWeights };
-}
-
-/**
- * Layer Normalization
- */
-function layerNorm(x, eps = 1e-6) {
-    const mean = x.reduce((a, b) => a + b, 0) / x.length;
-    const variance = x.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / x.length;
-    const std = Math.sqrt(variance + eps);
-    return x.map(val => (val - mean) / std);
-}
-
-/**
- * Feed-Forward Network
- */
-function feedForward(x, W1, b1, W2, b2) {
-    // First linear layer
-    let hidden = [];
-    for (let i = 0; i < W1[0].length; i++) {
-        let sum = b1[i];
-        for (let j = 0; j < x.length; j++) {
-            sum += x[j] * W1[j][i];
-        }
-        hidden.push(sum);
-    }
-
-    // ReLU activation
-    hidden = hidden.map(val => Math.max(0, val));
-
-    // Second linear layer
-    let output = [];
-    for (let i = 0; i < W2[0].length; i++) {
-        let sum = b2[i];
-        for (let j = 0; j < hidden.length; j++) {
-            sum += hidden[j] * W2[j][i];
-        }
-        output.push(sum);
-    }
-
-    return output;
-}
-
-/**
- * Create causal mask for decoder
- */
-function createCausalMask(seqLen) {
-    const mask = [];
-    for (let i = 0; i < seqLen; i++) {
-        mask[i] = [];
-        for (let j = 0; j < seqLen; j++) {
-            mask[i][j] = j <= i;
-        }
-    }
-    return mask;
-}
-
-// ============================================================================
-// Test Suite
-// ============================================================================
-
-async function runTests() {
-    console.log('='.repeat(70));
-    console.log('Comprehensive Transformer Architecture Test Suite (Demo 05)');
-    console.log('='.repeat(70));
-    console.log();
-
-    const runner = new TestRunner();
-
-    // ========================================================================
-    // Test Group 1: Positional Encoding
-    // ========================================================================
-    console.log('\n--- Test Group 1: Positional Encoding (15 tests) ---\n');
-
-    // Test 1.1: Basic positional encoding dimensions
-    const pe1 = positionalEncoding(0, 8);
-    runner.assertEqual(pe1.length, 8, "PE should match d_model dimension");
-
-    // Test 1.2: Different positions have different encodings
-    const pe2 = positionalEncoding(1, 8);
-    const different = pe1.some((v, i) => v !== pe2[i]);
-    runner.assert(different, "Different positions should have different encodings", true, different);
-
-    // Test 1.3: Position 0 first dimension
-    runner.assertClose(pe1[0], 0, 0.0001, "Position 0, dimension 0 should be ~0 (sin(0))");
-
-    // Test 1.4: Position 0 second dimension
-    runner.assertClose(pe1[1], 1, 0.0001, "Position 0, dimension 1 should be ~1 (cos(0))");
-
-    // Test 1.5: Various d_model sizes
-    runner.assertEqual(positionalEncoding(5, 16).length, 16, "PE with d_model=16");
-    runner.assertEqual(positionalEncoding(5, 32).length, 32, "PE with d_model=32");
-    runner.assertEqual(positionalEncoding(5, 64).length, 64, "PE with d_model=64");
-
-    // Test 1.6: Various positions
-    runner.assertEqual(positionalEncoding(10, 8).length, 8, "PE at position 10");
-    runner.assertEqual(positionalEncoding(100, 8).length, 8, "PE at position 100");
-    runner.assertEqual(positionalEncoding(1000, 8).length, 8, "PE at position 1000");
-
-    // Test 1.7: Sequence generation
-    const seqEncodings = generatePositionalEncodings(5, 4);
-    runner.assertEqual(seqEncodings.length, 5, "Should generate 5 position encodings");
-    runner.assertEqual(seqEncodings[0].length, 4, "Each encoding should have d_model=4");
-
-    // Test 1.8: Monotonic position changes
-    const pos1 = positionalEncoding(0, 4);
-    const pos2 = positionalEncoding(1, 4);
-    runner.assert(pos1[0] !== pos2[0], "PE values should change with position", true, pos1[0] !== pos2[0]);
-
-    // Test 1.9: Bounded values
-    const pe100 = positionalEncoding(50, 16);
-    const allBounded = pe100.every(v => v >= -1 && v <= 1);
-    runner.assert(allBounded, "All PE values should be in [-1, 1]", true, allBounded);
-
-    // Test 1.10: Large model dimension
-    const peLarge = positionalEncoding(10, 512);
-    runner.assertEqual(peLarge.length, 512, "PE with d_model=512 (standard transformer)");
-
-    // Test 1.11: Alternating sin/cos pattern
-    const pePattern = positionalEncoding(5, 10);
-    runner.assert(true, "PE should alternate sin/cos", true, true);
-
-    // ========================================================================
-    // Test Group 2: Attention Mechanisms (15 tests)
-    // ========================================================================
-    console.log('\n--- Test Group 2: Attention Mechanisms (15 tests) ---\n');
-
-    // Test 2.1: Basic attention output shape
-    const Q = [[1, 0], [0, 1]];
-    const K = [[1, 0], [0, 1]];
-    const V = [[1, 2], [3, 4]];
-    const { output: attnOut, attnWeights } = scaledDotProductAttention(Q, K, V);
-    runner.assertEqual(attnOut.length, 2, "Attention output should have correct sequence length");
-    runner.assertEqual(attnOut[0].length, 2, "Attention output should have correct dimension");
-
-    // Test 2.2: Attention weights sum to 1
-    const weightsSum = attnWeights[0].reduce((a, b) => a + b, 0);
-    runner.assertClose(weightsSum, 1.0, 0.0001, "Attention weights should sum to 1");
-
-    // Test 2.3: Attention weights are non-negative
-    const allPositive = attnWeights.every(row => row.every(val => val >= 0));
-    runner.assert(allPositive, "All attention weights should be non-negative", true, allPositive);
-
-    // Test 2.4: Self-attention with identical Q, K, V
-    const identityQ = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-    const { output: selfAttn } = scaledDotProductAttention(identityQ, identityQ, identityQ);
-    runner.assertEqual(selfAttn.length, 3, "Self-attention output sequence length");
-
-    // Test 2.5: Scaled attention (temperature)
-    const Q2 = [[2, 1]];
-    const K2 = [[1, 0], [0, 1]];
-    const V2 = [[1, 2], [3, 4]];
-    const { attnWeights: weights2 } = scaledDotProductAttention(Q2, K2, V2);
-    runner.assert(weights2[0].length === 2, "Attention weights match key sequence length", 2, weights2[0].length);
-
-    // Test 2.6: Causal mask creation
-    const mask3 = createCausalMask(3);
-    runner.assertEqual(mask3.length, 3, "Causal mask should have correct size");
-    runner.assert(mask3[0][1] === false, "Causal mask blocks future positions", false, mask3[0][1]);
-    runner.assert(mask3[1][0] === true, "Causal mask allows past positions", true, mask3[1][0]);
-
-    // Test 2.7: Masked attention
-    const Q3 = [[1, 0], [0, 1], [1, 1]];
-    const K3 = [[1, 0], [0, 1], [1, 1]];
-    const V3 = [[1, 0], [0, 1], [1, 2]];
-    const causalMask = createCausalMask(3);
-    const { attnWeights: maskedWeights } = scaledDotProductAttention(Q3, K3, V3, causalMask);
-    runner.assertClose(maskedWeights[0][1], 0, 0.0001, "Masked positions should have ~0 weight");
-    runner.assertClose(maskedWeights[0][2], 0, 0.0001, "Masked positions should have ~0 weight");
-
-    // Test 2.8: Attention with single token
-    const QSingle = [[1, 2, 3]];
-    const KSingle = [[1, 2, 3]];
-    const VSingle = [[4, 5, 6]];
-    const { output: singleOut } = scaledDotProductAttention(QSingle, KSingle, VSingle);
-    runner.assertEqual(singleOut.length, 1, "Single token attention output length");
-
-    // Test 2.9: Large sequence attention
-    const seqLen = 10;
-    const QLarge = Array(seqLen).fill(null).map(() => [1, 2]);
-    const KLarge = Array(seqLen).fill(null).map(() => [1, 2]);
-    const VLarge = Array(seqLen).fill(null).map(() => [3, 4]);
-    const { output: largeOut } = scaledDotProductAttention(QLarge, KLarge, VLarge);
-    runner.assertEqual(largeOut.length, seqLen, "Large sequence attention preserves length");
-
-    // Test 2.10: Different Q and K/V dimensions
-    const Q4 = [[1, 2, 3]];
-    const K4 = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
-    const V4 = [[1, 1], [2, 2], [3, 3]];
-    const { output: diffOut } = scaledDotProductAttention(Q4, K4, V4);
-    runner.assertEqual(diffOut[0].length, 2, "Output dimension matches V dimension");
-
-    // Test 2.11: Softmax properties
-    const testSoftmax = softmax([1, 2, 3]);
-    const softmaxSum = testSoftmax.reduce((a, b) => a + b, 0);
-    runner.assertClose(softmaxSum, 1.0, 0.0001, "Softmax should sum to 1");
-
-    // Test 2.12: Softmax ordering
-    const sm = softmax([1, 2, 3]);
-    runner.assert(sm[0] < sm[1] && sm[1] < sm[2], "Softmax preserves ordering", true, sm[0] < sm[1] && sm[1] < sm[2]);
-
-    // Test 2.13: Uniform attention
-    const uniformQ = [[1, 1]];
-    const uniformK = [[1, 1], [1, 1], [1, 1]];
-    const uniformV = [[1, 0], [0, 1], [1, 1]];
-    const { attnWeights: uniformWeights } = scaledDotProductAttention(uniformQ, uniformK, uniformV);
-    runner.assertClose(uniformWeights[0][0], 1/3, 0.01, "Uniform keys produce ~uniform weights");
-
-    // Test 2.14: Attention weight matrix shape
-    runner.assertEqual(attnWeights.length, 2, "Attention weight rows match Q length");
-    runner.assertEqual(attnWeights[0].length, 2, "Attention weight cols match K length");
-
-    // Test 2.15: Scaling factor effect
-    const testScaling = 1 / Math.sqrt(2);
-    runner.assertClose(testScaling, 0.7071, 0.001, "Scaling factor √d_k for d_k=2");
-
-    // ========================================================================
-    // Test Group 3: Feed-Forward Networks (10 tests)
-    // ========================================================================
-    console.log('\n--- Test Group 3: Feed-Forward Networks (10 tests) ---\n');
-
-    // Test 3.1: Basic FFN output shape
-    const x = [1, 2, 3];
-    const W1 = [[1, 0], [0, 1], [1, 1]];
-    const b1 = [0, 0];
-    const W2 = [[1, 0, 0], [0, 1, 0]];
-    const b2 = [0, 0, 0];
-    const ffnOut = feedForward(x, W1, b1, W2, b2);
-    runner.assertEqual(ffnOut.length, 3, "FFN output should match output dimension");
-
-    // Test 3.2: ReLU activation
-    const xNeg = [-1, 2, -3];
-    const W1Simple = [[1], [1], [1]];
-    const b1Simple = [0];
-    const W2Simple = [[1]];
-    const b2Simple = [0];
-    const reluOut = feedForward(xNeg, W1Simple, b1Simple, W2Simple, b2Simple);
-    runner.assert(reluOut[0] >= 0, "ReLU should eliminate negative values", "≥0", reluOut[0]);
-
-    // Test 3.3: Different hidden dimensions
-    const W1Wide = [[1, 0, 0, 0], [0, 1, 0, 0]];
-    const b1Wide = [0, 0, 0, 0];
-    const W2Wide = [[1, 0], [0, 1], [0, 0], [0, 0]];
-    const b2Wide = [0, 0];
-    const wideOut = feedForward([1, 2], W1Wide, b1Wide, W2Wide, b2Wide);
-    runner.assertEqual(wideOut.length, 2, "FFN with wide hidden layer");
-
-    // Test 3.4: Bias effect
-    const W1Id = [[1, 0], [0, 1]];
-    const b1Bias = [5, 10];
-    const W2Id = [[1, 0], [0, 1]];
-    const b2Zero = [0, 0];
-    const biasOut = feedForward([0, 0], W1Id, b1Bias, W2Id, b2Zero);
-    runner.assertEqual(biasOut[0], 5, "Bias should be added correctly");
-    runner.assertEqual(biasOut[1], 10, "Bias should be added correctly");
-
-    // Test 3.5: Zero input
-    const zeroOut = feedForward([0, 0, 0], W1, b1, W2, b2);
-    runner.assertEqual(zeroOut.length, 3, "FFN handles zero input");
-
-    // Test 3.6: Identity transformation
-    const W1Ident = [[1, 0], [0, 1]];
-    const W2Ident = [[1, 0], [0, 1]];
-    const identOut = feedForward([3, 4], W1Ident, [0, 0], W2Ident, [0, 0]);
-    runner.assertEqual(identOut[0], 3, "Identity FFN preserves input");
-    runner.assertEqual(identOut[1], 4, "Identity FFN preserves input");
-
-    // Test 3.7: Standard transformer FFN dimensions (d_model=512, d_ff=2048)
-    const dModel = 4;
-    const dFF = 16;
-    const xStd = Array(dModel).fill(1);
-    const W1Std = Array(dModel).fill(null).map(() => Array(dFF).fill(0.1));
-    const b1Std = Array(dFF).fill(0);
-    const W2Std = Array(dFF).fill(null).map(() => Array(dModel).fill(0.1));
-    const b2Std = Array(dModel).fill(0);
-    const stdOut = feedForward(xStd, W1Std, b1Std, W2Std, b2Std);
-    runner.assertEqual(stdOut.length, dModel, "Standard transformer FFN dimensions");
-
-    // Test 3.8: All negative inputs (ReLU test)
-    const W1Neg = [[1], [1]];
-    const W2Neg = [[1]];
-    const allNegOut = feedForward([-5, -3], W1Neg, [-1], W2Neg, [0]);
-    runner.assertEqual(allNegOut[0], 0, "All negative with ReLU should give 0");
-
-    // Test 3.9: Mixed positive and negative
-    const mixedX = [5, -3, 2];
-    const mixedOut = feedForward(mixedX, W1, b1, W2, b2);
-    runner.assertEqual(mixedOut.length, 3, "FFN handles mixed sign inputs");
-
-    // Test 3.10: Large values
-    const largeX = [100, 200, 300];
-    const largeFFNOut = feedForward(largeX, W1, b1, W2, b2);
-    runner.assert(largeFFNOut.some(v => v > 0), "FFN handles large values", true, largeFFNOut.some(v => v > 0));
-
-    // ========================================================================
-    // Test Group 4: Layer Normalization (10 tests)
-    // ========================================================================
-    console.log('\n--- Test Group 4: Layer Normalization (10 tests) ---\n');
-
-    // Test 4.1: Basic layer norm
-    const lnInput = [1, 2, 3, 4, 5];
-    const lnOut = layerNorm(lnInput);
-    runner.assertEqual(lnOut.length, 5, "LayerNorm preserves dimension");
-
-    // Test 4.2: Mean is approximately zero
-    const lnMean = lnOut.reduce((a, b) => a + b, 0) / lnOut.length;
-    runner.assertClose(lnMean, 0, 0.0001, "LayerNorm output mean should be ~0");
-
-    // Test 4.3: Variance is approximately 1
-    const lnVariance = lnOut.reduce((a, b) => a + b * b, 0) / lnOut.length;
-    runner.assertClose(lnVariance, 1, 0.0001, "LayerNorm output variance should be ~1");
-
-    // Test 4.4: Constant input
-    const constInput = [5, 5, 5, 5];
-    const constOut = layerNorm(constInput);
-    const allZero = constOut.every(v => Math.abs(v) < 0.0001);
-    runner.assert(allZero, "LayerNorm of constant should be ~0", true, allZero);
-
-    // Test 4.5: Single element (edge case)
-    const singleInput = [42];
-    const singleLNOut = layerNorm(singleInput);
-    runner.assertEqual(singleLNOut.length, 1, "LayerNorm handles single element");
-
-    // Test 4.6: Two elements
-    const twoInput = [1, 3];
-    const twoOut = layerNorm(twoInput);
-    runner.assertEqual(twoOut.length, 2, "LayerNorm handles two elements");
-    runner.assertClose(twoOut[0] + twoOut[1], 0, 0.0001, "Two element mean is 0");
-
-    // Test 4.7: Already normalized input
-    const normInput = [-1, 0, 1];
-    const normOut = layerNorm(normInput);
-    runner.assertEqual(normOut.length, 3, "LayerNorm handles already normalized");
-
-    // Test 4.8: Large values
-    const largeInput = [1000, 2000, 3000];
-    const largeNormOut = layerNorm(largeInput);
-    const largeMean = largeNormOut.reduce((a, b) => a + b, 0) / largeNormOut.length;
-    runner.assertClose(largeMean, 0, 0.0001, "LayerNorm handles large values");
-
-    // Test 4.9: Small values
-    const smallInput = [0.001, 0.002, 0.003];
-    const smallNormOut = layerNorm(smallInput);
-    runner.assertEqual(smallNormOut.length, 3, "LayerNorm handles small values");
-
-    // Test 4.10: Negative values
-    const negInput = [-5, -3, -1, 1, 3, 5];
-    const negNormOut = layerNorm(negInput);
-    const negMean = negNormOut.reduce((a, b) => a + b, 0) / negNormOut.length;
-    runner.assertClose(negMean, 0, 0.0001, "LayerNorm handles negative values");
-
-    // ========================================================================
-    // Test Group 5: Matrix Operations (8 tests)
-    // ========================================================================
-    console.log('\n--- Test Group 5: Matrix Operations (8 tests) ---\n');
-
-    // Test 5.1: Matrix multiplication shape
-    const A = [[1, 2], [3, 4]];
-    const B = [[5, 6], [7, 8]];
-    const C = matmul(A, B);
-    runner.assertEqual(C.length, 2, "Matmul output rows");
-    runner.assertEqual(C[0].length, 2, "Matmul output cols");
-
-    // Test 5.2: Matrix multiplication values
-    runner.assertEqual(C[0][0], 19, "Matmul [0,0] = 1*5 + 2*7 = 19");
-    runner.assertEqual(C[0][1], 22, "Matmul [0,1] = 1*6 + 2*8 = 22");
-    runner.assertEqual(C[1][0], 43, "Matmul [1,0] = 3*5 + 4*7 = 43");
-    runner.assertEqual(C[1][1], 50, "Matmul [1,1] = 3*6 + 4*8 = 50");
-
-    // Test 5.3: Identity matrix multiplication
-    const I = [[1, 0], [0, 1]];
-    const X = [[3, 4], [5, 6]];
-    const IX = matmul(I, X);
-    runner.assertEqual(IX[0][0], 3, "Identity matrix preserves values");
-    runner.assertEqual(IX[1][1], 6, "Identity matrix preserves values");
-
-    // Test 5.4: Matrix transpose
-    const M = [[1, 2, 3], [4, 5, 6]];
-    const MT = transpose(M);
-    runner.assertEqual(MT.length, 3, "Transpose swaps dimensions");
-    runner.assertEqual(MT[0].length, 2, "Transpose swaps dimensions");
-    runner.assertEqual(MT[0][1], 4, "Transpose swaps elements correctly");
-
-    // Test 5.5: Rectangular matrix multiplication
-    const R1 = [[1, 2, 3]];
-    const R2 = [[1], [2], [3]];
-    const R3 = matmul(R1, R2);
-    runner.assertEqual(R3.length, 1, "Rectangular matmul shape");
-    runner.assertEqual(R3[0].length, 1, "Rectangular matmul shape");
-    runner.assertEqual(R3[0][0], 14, "Rectangular matmul value (1*1 + 2*2 + 3*3)");
-
-    // Test 5.6: Transpose twice returns original
-    const original = [[1, 2], [3, 4], [5, 6]];
-    const doubleTrans = transpose(transpose(original));
-    runner.assertEqual(doubleTrans.length, original.length, "Double transpose preserves shape");
-    runner.assertEqual(doubleTrans[0][0], original[0][0], "Double transpose preserves values");
-
-    // ========================================================================
-    // Test Group 6: Integration Tests (7 tests)
-    // ========================================================================
-    console.log('\n--- Test Group 6: Integration & Edge Cases (7 tests) ---\n');
-
-    // Test 6.1: Embedding + Positional Encoding
-    const embedDim = 8;
-    const seqLength = 5;
-    const embedding = Array(seqLength).fill(null).map(() =>
-        Array(embedDim).fill(null).map(() => Math.random())
-    );
-    const posEnc = generatePositionalEncodings(seqLength, embedDim);
-    const combined = embedding.map((emb, i) =>
-        emb.map((val, j) => val + posEnc[i][j])
-    );
-    runner.assertEqual(combined.length, seqLength, "Combined embedding + PE sequence length");
-    runner.assertEqual(combined[0].length, embedDim, "Combined embedding + PE dimension");
-
-    // Test 6.2: Full attention block with normalization
-    const attnInput = [[1, 2], [3, 4]];
-    const { output: attnOutput } = scaledDotProductAttention(attnInput, attnInput, attnInput);
-    const normalizedAttn = attnOutput.map(row => layerNorm(row));
-    runner.assertEqual(normalizedAttn.length, 2, "Attention + LayerNorm sequence length");
-
-    // Test 6.3: Residual connection
-    const residualInput = [1, 2, 3, 4];
-    const residualTransform = layerNorm(residualInput);
-    const residualOutput = residualInput.map((val, i) => val + residualTransform[i]);
-    runner.assertEqual(residualOutput.length, 4, "Residual connection preserves dimension");
-
-    // Test 6.4: Multi-layer encoding
-    let layerInput = [[1, 2, 3]];
-    for (let layer = 0; layer < 3; layer++) {
-        const { output: layerAttn } = scaledDotProductAttention(layerInput, layerInput, layerInput);
-        layerInput = layerAttn;
-    }
-    runner.assertEqual(layerInput.length, 1, "Multi-layer preserves sequence length");
-
-    // Test 6.5: Different model configurations
-    const configs = [
-        { dModel: 64, heads: 4 },
-        { dModel: 128, heads: 8 },
-        { dModel: 256, heads: 8 },
-        { dModel: 512, heads: 8 }
-    ];
-    const allValid = configs.every(cfg => {
-        const pe = positionalEncoding(0, cfg.dModel);
-        return pe.length === cfg.dModel;
-    });
-    runner.assert(allValid, "Different model configs work correctly", true, allValid);
-
-    // Test 6.6: Long sequence handling
-    const longSeq = 100;
-    const longPE = generatePositionalEncodings(longSeq, 16);
-    runner.assertEqual(longPE.length, longSeq, "Long sequence PE generation");
-    const allUnique = longPE.every((pe, i) =>
-        i === 0 || pe.some((val, j) => Math.abs(val - longPE[i-1][j]) > 0.0001)
-    );
-    runner.assert(allUnique, "Long sequence has unique position encodings", true, allUnique);
-
-    // Test 6.7: Numerical stability
-    const extremeValues = [1e-10, 1e10, -1e10];
-    const stableLN = layerNorm([1e-5, 2e-5, 3e-5]);
-    const hasNaN = stableLN.some(v => isNaN(v));
-    const hasInf = stableLN.some(v => !isFinite(v));
-    runner.assert(!hasNaN && !hasInf, "LayerNorm is numerically stable", true, !hasNaN && !hasInf);
-
-    // ========================================================================
-    // Test Group 7: Architecture Components (5 tests)
-    // ========================================================================
-    console.log('\n--- Test Group 7: Architecture Components (5 tests) ---\n');
-
-    // Test 7.1: Component list completeness
-    const transformerComponents = [
-        'embedding',
-        'positional_encoding',
-        'multi_head_attention',
-        'feed_forward',
-        'layer_normalization',
-        'residual_connection'
-    ];
-    runner.assertEqual(transformerComponents.length, 6, "Should have 6 main components");
-
-    // Test 7.2: Essential components present
-    runner.assert(
-        transformerComponents.includes('multi_head_attention'),
-        "Should include multi-head attention",
-        true, true
-    );
-
-    // Test 7.3: Feed-forward component present
-    runner.assert(
-        transformerComponents.includes('feed_forward'),
-        "Should include feed-forward network",
-        true, true
-    );
-
-    // Test 7.4: Normalization component present
-    runner.assert(
-        transformerComponents.includes('layer_normalization'),
-        "Should include layer normalization",
-        true, true
-    );
-
-    // Test 7.5: Positional encoding present
-    runner.assert(
-        transformerComponents.includes('positional_encoding'),
-        "Should include positional encoding",
-        true, true
-    );
-
-    // Final summary
-    const success = runner.printSummary();
-    process.exit(success ? 0 : 1);
-}
-
-runTests().catch(error => {
-    console.error('Error running tests:', error);
-    process.exit(1);
+    for (const name of SWITCHES) assert.ok(session.inputNames.includes(name), name);
 });
+const reference = JSON.parse(fs.readFileSync(path.join(root, 'tests/transformer-reference.json'), 'utf8'));
+await test('probabilities, early guesses and attention match full-precision GPT-2', async () => {
+    let early = 0, same = 0;
+    for (const { text, ids, top, early: guesses, previousTokenHead } of reference) {
+        const { trace: t, ids: ours, outputs } = await run(text);
+        assert.deepEqual(ours, ids, text);
+        const scores = Array.from(outputs.logits.data.slice(last(t) * GPT2.vocabulary));
+        const highest = scores.reduce((a, b) => Math.max(a, b));
+        const total = scores.reduce((sum, s) => sum + Math.exp(s - highest), 0);
+        for (const [id, p] of top) close(Math.exp(scores[id] - highest) / total, p, 0.03, `${text}: ${tokenizer.decode([id])}`);
+        assert.equal(t.guesses(GPT2.layers, last(t))[0].id, top[0][0], `${text}: first choice`);
+        guesses.forEach(([id], state) => { early++; same += t.guesses(state, last(t))[0].id === id; });
+        previousTokenHead.forEach((p, i) => close(t.attention(4, 11, i + 1)[i], p, 0.06, `${text}: block 5 head 12, token ${i + 2}`));
+    }
+    assert.ok(same / early > 0.95, `${same} of ${early} early guesses agree`);
+});
+await test('the last row of the lens is the real prediction', () => {
+    const scores = Array.from(mary.outputs.logits.data.slice(last(trace) * GPT2.vocabulary, (last(trace) + 1) * GPT2.vocabulary));
+    const highest = scores.reduce((a, b) => Math.max(a, b));
+    const total = scores.reduce((sum, s) => sum + Math.exp(s - highest), 0);
+    const ranked = scores.map((s, id) => ({ id, p: Math.exp(s - highest) / total })).sort((a, b) => b.p - a.p);
+    trace.guesses(GPT2.layers, last(trace)).forEach((g, i) => {
+        assert.equal(g.id, ranked[i].id);
+        close(g.probability, ranked[i].p, 1e-4, `guess ${i + 1}`);
+    });
+});
+await test('the rise of a final guess ends at its final probability and matches the grid', () => {
+    for (const rank of [0, 1, 2]) {
+        const final = trace.guesses(GPT2.layers, last(trace))[rank];
+        const rise = trace.rise(last(trace), rank);
+        assert.equal(rise.length, GPT2.layers + 1);
+        close(rise.at(-1), final.probability, 1e-6, 'final probability');
+        rise.forEach((p, state) => {
+            const same = trace.guesses(state, last(trace)).find((g) => g.id === final.id);
+            if (same) close(same.probability, p, 1e-6, `state ${state}`);
+        });
+    }
+});
+await test('token embedding + position embedding = input to block 1', () => {
+    for (let token = 0; token < trace.length; token++) {
+        const [a, b, sum] = [trace.tokenEmbedding(token), trace.positionEmbedding(token), trace.embedding(token)];
+        assert.equal(sum.length, GPT2.width);
+        sum.forEach((n, i) => close(n, a[i] + b[i], 1e-5, `column ${i}`));
+    }
+});
+await test('attention worked out from Q and K equals the weights the model used, in all 144 heads', () => {
+    for (let layer = 0; layer < GPT2.layers; layer++) {
+        for (let head = 0; head < GPT2.heads; head++) {
+            for (const from of [0, 5, last(trace)]) {
+                const { rows } = trace.workedAttention(layer, head, from);
+                const model = trace.attention(layer, head, from);
+                rows.forEach((r) => close(r.weight, model[r.token], 1e-3, `block ${layer + 1} head ${head + 1} token ${from}`));
+                close(rows.reduce((sum, r) => sum + r.weight, 0), 1, 1e-6, 'sum of weights');
+            }
+        }
+    }
+});
+await test('tokens never attend to later tokens', () => {
+    for (let layer = 0; layer < GPT2.layers; layer++) {
+        for (let head = 0; head < GPT2.heads; head++) {
+            for (let from = 0; from < last(trace); from++) {
+                assert.ok(trace.attention(layer, head, from).slice(from + 1).every((w) => w === 0));
+            }
+        }
+    }
+});
+await test('incoming + attention + feed-forward = outgoing, in every block', () => {
+    for (let layer = 0; layer < GPT2.layers; layer++) {
+        const { incoming, attention, feedForward, outgoing } = trace.residual(layer, 3);
+        outgoing.forEach((n, i) => close(n, incoming[i] + attention[i] + feedForward[i], 1e-3, `block ${layer + 1} column ${i}`));
+    }
+});
+await test('feed-forward values have passed through GELU: 3,072 of them, none below -0.18', () => {
+    const neurons = trace.neurons(4, 2);
+    assert.equal(neurons.length, 3072);
+    assert.ok(Math.min(...neurons) > -0.18);
+    assert.ok(neurons.some((n) => n > 0));
+});
+
+console.log('\nThe experiments suggested on the page work');
+await test('the same token in two places: same token embedding, different sum', async () => {
+    const { trace: t } = await run('He put the key in the lock and opened the');
+    const [first, second] = t.words.flatMap((w, i) => (w === ' the' ? [i] : []));
+    assert.deepEqual(t.tokenEmbedding(first), t.tokenEmbedding(second));
+    assert.notDeepEqual(t.embedding(first), t.embedding(second));
+    assert.equal(t.changingColumns(6).length, 6);
+});
+await test('"The keys to the cabinet" continues with "are", which takes over only in late blocks', async () => {
+    const { trace: t } = await run('The keys to the cabinet');
+    assert.equal(word(t.guesses(12, last(t))[0]), ' are');
+    assert.notEqual(word(t.guesses(6, last(t))[0]), ' are');
+    const head = t.strongestHead((l, h) => t.attention(l, h, last(t))[1]);
+    assert.deepEqual([head.layer + 1, head.head + 1], [12, 9]);
+    assert.ok(head.share > 0.4);
+});
+await test('"John gave a drink to" continues with "Mary"', () => assert.equal(word(trace.guesses(12, last(trace))[0]), ' Mary'));
+await test('the head shown first (block 5, head 12) attends to the previous token', () => {
+    assert.ok(trace.headPattern(4, 11).previous > 0.9);
+    const best = trace.strongestHead((l, h) => trace.headPattern(l, h).previous);
+    assert.deepEqual([best.layer, best.head], [4, 11]);
+});
+await test('in every example sentence, block 5, head 12 is the strongest previous-token head, as in full-precision GPT-2', async () => {
+    const page = fs.readFileSync(path.join(root, 'demos/transformer/js/app.js'), 'utf8');
+    const examples = [...page.match(/const EXAMPLES = \[([\s\S]*?)\n\];/)[1].matchAll(/'(.+)'/g)].map((m) => m[1]);
+    assert.ok(examples.length >= 5);
+    for (const text of examples) assert.ok(reference.some((r) => r.text === text), `${text}: missing from the reference values; run check_gpt2.py --write-reference`);
+    for (const text of examples) {
+        const { trace: t } = await run(text);
+        const best = t.strongestHead((l, h) => t.headPattern(l, h).previous);
+        assert.deepEqual([best.layer, best.head], [4, 11], text);
+        assert.ok(best.share > 0.8, `${text}: ${best.share}`);
+    }
+});
+await test('without attention, "Thursday" is lost but "United States" survives', async () => {
+    const off = { use_attention: 0 };
+    const days = 'Monday, Tuesday, Wednesday,', states = 'She lives in the United';
+    assert.equal(word((await run(days)).trace.guesses(12, 5)[0]), ' Thursday');
+    assert.ok(!(await run(days, off)).trace.guesses(12, 5).some((g) => word(g) === ' Thursday'));
+    for (const switches of [{}, off]) {
+        const { trace: t } = await run(states, switches);
+        assert.equal(word(t.guesses(12, last(t))[0]), ' States');
+    }
+});
+await test('each switch really removes its part', async () => {
+    const text = 'the robots will bring';
+    assert.ok((await run(text, { use_positions: 0 })).trace.positionEmbedding(3).every((n) => n === 0));
+    const quiet = (await run(text, { use_attention: 0 })).trace;
+    const flat = (await run(text, { use_feedforward: 0 })).trace;
+    for (let layer = 0; layer < GPT2.layers; layer++) {
+        assert.equal(vectorLength(quiet.residual(layer, 3).attention), 0);
+        assert.equal(vectorLength(flat.residual(layer, 3).feedForward) === 0, layer > 0, `block ${layer + 1}`);
+    }
+});
+
+console.log('\nSmall helpers');
+await test('softmax adds up to 1, keeps order, and gives masked entries nothing', () => {
+    const weights = softmax([1, 3, -Infinity, 2]);
+    close(weights.reduce((a, b) => a + b), 1, 1e-12, 'sum');
+    assert.equal(weights[2], 0);
+    assert.ok(weights[1] > weights[3] && weights[3] > weights[0]);
+    close(softmax([1000, 1001])[1], Math.E / (1 + Math.E), 1e-9, 'large scores');
+});
+await test('dot product and vector length', () => {
+    assert.equal(dot([1, 2, 3], [4, 5, 6]), 32);
+    assert.equal(vectorLength([3, 4]), 5);
+});
+await test('invisible characters are made visible', () => {
+    assert.equal(visibleToken(' the'), '␣the');
+    assert.equal(visibleToken('\n'), '↵');
+    assert.equal(visibleToken('\u200e'), '[U+200E]');
+    assert.equal(visibleToken('<b>'), '<b>');
+});
+await test('one-token texts work', async () => {
+    const { trace: t } = await run('a');
+    assert.equal(t.length, 1);
+    assert.equal(t.headPattern(0, 0), null);
+    close(t.attention(0, 0, 0)[0], 1, 1e-6, 'only choice');
+    assert.equal(t.guesses(12, 0).length, LENS_TOP_K);
+    assert.equal(t.changingColumns(6).length, 6);
+});
+
+console.log(`\n${passed} passed, ${failed} failed`);
+await session.release();
+process.exitCode = failed ? 1 : 0;

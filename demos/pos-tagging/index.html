@@ -3,443 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive POS Tagging & Dependency Parser</title>
+    <title>Part-of-speech tagging and parsing</title>
+    <link rel="icon" href="data:,">
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/pos.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/compromise@14.10.0/builds/compromise.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/compromise@14.14.5/builds/compromise.js"></script>
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light theme"><span id="theme-icon">&#127769;</span></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Interactive POS Tagging & Dependency Parser</h1>
-            <p class="hero-subtitle">Explore linguistic structure through part-of-speech tagging, dependency parsing, and named entity recognition using real Wikipedia passages</p>
-        </div>
-    </div>
-    <div class="container">
+    <main class="demo-container">
+        <header class="page-header">
+            <h1>Part-of-speech tagging and parsing</h1>
+            <p>Is “book” a thing or an action? It depends on the sentence. Give the same sentence to a program built from
+                hand-written rules and to a neural network, and see where they disagree about each word’s part of speech.</p>
+        </header>
 
-        <div class="input-section">
-            <div class="input-container">
-                <label for="text-input">Enter text to analyze:</label>
-                <textarea id="text-input" rows="4" placeholder="The quick brown fox jumps over the lazy dog in the park.">The quick brown fox jumps over the lazy dog in the park.</textarea>
-                <div class="button-group">
-                    <button id="analyze-btn" class="primary-btn">Analyze Text</button>
-                    <button id="clear-btn" class="secondary-btn">Clear</button>
-                    <button id="random-passage-btn" class="secondary-btn">Load Random Passage</button>
-                </div>
-                <div class="wikipedia-selector" style="margin-top: 15px;">
-                    <label for="passage-select">Or select a Wikipedia passage:</label>
-                    <select id="passage-select" style="width: 100%; padding: 8px; margin-top: 5px; font-size: 14px;">
-                        <option value="">-- Select a passage --</option>
-                    </select>
-                </div>
+        <div class="layout">
+        <details class="demo-guide" id="guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>One word, two jobs.</strong> <button type="button" class="example" data-text="I read a book.">I read a book.</button> then
+                    <button type="button" class="example" data-text="Please book a table.">Please book a table.</button> Watch the tag of “book”. What told the tagger which one it is?</li>
+                <li><strong>Rules against a neural network.</strong> Load the neural tagger, then try
+                    <button type="button" class="example" data-text="I will fast today.">I will fast today.</button> and
+                    <button type="button" class="example" data-text="Time flies like an arrow.">Time flies like an arrow.</button> Who is right about “fast” and “like”?</li>
+                <li><strong>One small change.</strong> <button type="button" class="example" data-text="I saw her duck.">I saw her duck.</button> A bird, or a sudden movement? Click “duck”:
+                    does the network notice that there are two readings? Then try <button type="button" class="example" data-text="I saw him duck.">I saw him duck.</button></li>
+                <li><strong>Fool both of them.</strong> <button type="button" class="example" data-text="The old man the boat.">The old man the boat.</button> This is a correct
+                    sentence: “the old” means old people, and “man” is a verb, to operate. Then try <button type="button" class="example" data-text="Elderly people man the boat.">Elderly people man the boat.</button></li>
+                <li><strong>Which noun goes with the verb?</strong> <button type="button" class="example" data-text="The key to the cabinets is on the table." data-view="structure">The key to the cabinets is on the table.</button>
+                    In “Sentence structure”, follow the <code>nsubj</code> (subject) arrow from “is”. Does it land on the nearest noun?</li>
+                <li><strong>Break it yourself.</strong> Type a sentence of your own with slang, a headline or a made-up word, and look for a tag that is wrong.</li>
+            </ol>
+        </details>
+
+        <div class="workspace">
+        <section class="demo-section" aria-label="Your text">
+            <div class="form-group">
+                <label class="form-label" for="text-input">Type an English sentence; the tags update as you type</label>
+                <textarea id="text-input" class="form-textarea" rows="2" maxlength="20000" spellcheck="false">Please book a table and bring me a book.</textarea>
+                <p id="input-note" class="form-help" role="status"></p>
             </div>
-        </div>
-
-        <div class="tabs">
-            <button class="tab-btn active" data-tab="pos">POS Tagging</button>
-            <button class="tab-btn" data-tab="dependency">Dependency Tree</button>
-            <button class="tab-btn" data-tab="arc">Arc Diagram</button>
-            <button class="tab-btn" data-tab="ner">Named Entities</button>
-        </div>
-
-        <div class="content">
-            <!-- POS Tagging Tab -->
-            <div id="pos-tab" class="tab-content active">
-                <div class="section-header">
-                    <h2>Part-of-Speech Tagging</h2>
-                    <div class="controls">
-                        <button id="toggle-tags" class="control-btn">Hide Tags</button>
-                        <button id="toggle-colors" class="control-btn">Toggle Colors</button>
-                    </div>
-                </div>
-                <div id="pos-output" class="output-box">
-                    <p class="placeholder">Click "Analyze Text" to see POS tags</p>
-                </div>
-                <div id="pos-stats" class="stats-box">
-                    <h3>Tag Statistics</h3>
-                    <div id="pos-stats-content"></div>
-                </div>
-                <div class="legend">
-                    <h3>POS Tag Legend</h3>
-                    <div class="legend-grid">
-                        <div class="legend-item"><span class="tag-color noun"></span> Noun</div>
-                        <div class="legend-item"><span class="tag-color verb"></span> Verb</div>
-                        <div class="legend-item"><span class="tag-color adjective"></span> Adjective</div>
-                        <div class="legend-item"><span class="tag-color adverb"></span> Adverb</div>
-                        <div class="legend-item"><span class="tag-color pronoun"></span> Pronoun</div>
-                        <div class="legend-item"><span class="tag-color preposition"></span> Preposition</div>
-                        <div class="legend-item"><span class="tag-color conjunction"></span> Conjunction</div>
-                        <div class="legend-item"><span class="tag-color determiner"></span> Determiner</div>
-                    </div>
-                </div>
+            <div class="input-row">
+                <label for="passage-select">Or tag a Wikipedia passage</label>
+                <select id="passage-select" class="form-select"><option value="">Choose a passage…</option></select>
+                <button id="random-passage" type="button" class="btn btn-secondary btn-small">Random passage</button>
+                <button id="clear" type="button" class="btn btn-secondary btn-small">Clear</button>
             </div>
-
-            <!-- Dependency Tree Tab -->
-            <div id="dependency-tab" class="tab-content">
-                <div class="section-header">
-                    <h2>Dependency Tree Visualization</h2>
-                    <div class="controls">
-                        <button id="zoom-in" class="control-btn">Zoom In</button>
-                        <button id="zoom-out" class="control-btn">Zoom Out</button>
-                        <button id="reset-zoom" class="control-btn">Reset</button>
-                    </div>
-                </div>
-                <div id="dependency-tree" class="visualization-box"></div>
-                <div id="dependency-info" class="info-box">
-                    <h3>Dependency Information</h3>
-                    <p>Click on a node to see detailed dependency information</p>
-                </div>
+            <div class="neural-panel" id="neural-panel">
+                <button id="load-neural" type="button" class="btn btn-primary">Add the neural tagger (30 MB)</button>
+                <div id="parser-status"></div>
             </div>
+        </section>
 
-            <!-- Arc Diagram Tab -->
-            <div id="arc-tab" class="tab-content">
-                <div class="section-header">
-                    <h2>Dependency Arc Diagram</h2>
-                    <div class="controls">
-                        <button id="toggle-labels" class="control-btn">Toggle Labels</button>
-                    </div>
-                </div>
-                <div id="arc-diagram" class="visualization-box arc-box"></div>
-                <div class="arc-legend">
-                    <h3>Common Dependencies</h3>
-                    <div class="legend-grid">
-                        <div class="legend-item"><strong>nsubj:</strong> Nominal subject</div>
-                        <div class="legend-item"><strong>obj:</strong> Direct object</div>
-                        <div class="legend-item"><strong>det:</strong> Determiner</div>
-                        <div class="legend-item"><strong>amod:</strong> Adjectival modifier</div>
-                        <div class="legend-item"><strong>prep:</strong> Prepositional modifier</div>
-                        <div class="legend-item"><strong>pobj:</strong> Object of preposition</div>
-                        <div class="legend-item"><strong>advmod:</strong> Adverbial modifier</div>
-                        <div class="legend-item"><strong>aux:</strong> Auxiliary</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- NER Tab -->
-            <div id="ner-tab" class="tab-content">
-                <div class="section-header">
-                    <h2>Named Entity Recognition</h2>
-                    <div class="controls">
-                        <button id="toggle-entity-colors" class="control-btn">Toggle Colors</button>
-                    </div>
-                </div>
-                <div id="ner-output" class="output-box">
-                    <p class="placeholder">Click "Analyze Text" to see named entities</p>
-                </div>
-                <div id="ner-stats" class="stats-box">
-                    <h3>Entity Statistics</h3>
-                    <div id="ner-stats-content"></div>
-                </div>
-                <div class="legend">
-                    <h3>Entity Type Legend</h3>
-                    <div class="legend-grid">
-                        <div class="legend-item"><span class="entity-color person"></span> Person</div>
-                        <div class="legend-item"><span class="entity-color place"></span> Place</div>
-                        <div class="legend-item"><span class="entity-color organization"></span> Organization</div>
-                        <div class="legend-item"><span class="entity-color date"></span> Date</div>
-                        <div class="legend-item"><span class="entity-color value"></span> Value/Number</div>
-                        <div class="legend-item"><span class="entity-color misc"></span> Miscellaneous</div>
-                    </div>
-                </div>
-            </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Views">
+            <button type="button" role="tab" id="tab-tags" aria-controls="view-tags" aria-selected="true">Word tags</button>
+            <button type="button" role="tab" id="tab-structure" aria-controls="view-structure" aria-selected="false" tabindex="-1">Sentence structure</button>
+            <button type="button" role="tab" id="tab-entities" aria-controls="view-entities" aria-selected="false" tabindex="-1">Named entities</button>
         </div>
 
-        <div id="detail-modal" class="modal">
-            <div class="modal-content">
-                <span class="close">&times;</span>
-                <h3 id="modal-title">Tag Details</h3>
-                <div id="modal-body"></div>
+        <section id="view-tags" class="demo-section view" role="tabpanel" aria-labelledby="tab-tags">
+            <div class="view-header">
+                <h2>Word tags</h2>
+                <fieldset class="choice">
+                    <legend>Tagset</legend>
+                    <label><input type="radio" name="tagset" value="universal" checked> Universal (17 tags)</label>
+                    <label><input type="radio" name="tagset" value="penn"> Penn Treebank (45+)</label>
+                </fieldset>
             </div>
+            <p id="tag-summary" class="summary" role="status"></p>
+            <div id="tags" class="tokens"></div>
+            <div id="word-details" class="details" aria-live="polite"></div>
+            <h3>Tags in this text</h3>
+            <div class="table-scroll"><table id="legend"></table></div>
+            <details class="more">
+                <summary>How do the two taggers work, and how good are they?</summary>
+                <p><strong>Rules:</strong> <a href="https://github.com/spencermountain/compromise">compromise</a>, a JavaScript library with a small dictionary and
+                    hand-written rules such as “a word after <em>the</em> is probably a noun”. It has its own labels, which this page converts to Universal tags.</p>
+                <p><strong>Neural:</strong> <a href="https://huggingface.co/shonenash/electra-small-tagger-parser">ELECTRA-small</a>, a transformer with about 14 million parameters. It was trained to
+                    copy the answers of spaCy’s <code>en_core_web_sm</code>, so it also copies some of spaCy’s mistakes. It predicts Penn tags; this page converts them to Universal tags with a fixed table.</p>
+                <p>Both were run on the 2,077 test sentences of the <a href="https://universaldependencies.org/treebanks/en_ewt/index.html">English Web Treebank</a>, which people labeled by hand.
+                    Percentage of words tagged correctly, leaving out punctuation and the 4% of words that this page splits differently from the treebank:</p>
+                <div class="table-scroll"><table class="accuracy">
+                    <thead><tr><th scope="col">Method</th><th scope="col">Universal</th><th scope="col">Penn</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Always pick the word’s most common tag</th><td>87.1%</td><td>–</td></tr>
+                        <tr><th scope="row">Rules</th><td>83.7%</td><td>74.8%</td></tr>
+                        <tr><th scope="row">Neural</th><td>93.8%</td><td>94.0%</td></tr>
+                    </tbody>
+                </table></div>
+                <p>Guessing without looking at the sentence beats the rules here, because most words nearly always have the same tag. The hard part is the remaining words.</p>
+                <p>The treebank is blog posts, emails and reviews. Models trained and tested on the same kind of text score above 97%.</p>
+                <p><strong>Passages:</strong> the openings of 500 articles by the contributors to <a href="https://en.wikipedia.org/">Wikipedia</a>, under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a> license, each cut at 1,000 characters.</p>
+            </details>
+        </section>
+
+        <section id="view-structure" class="demo-section view" role="tabpanel" aria-labelledby="tab-structure" hidden>
+            <div class="view-header">
+                <h2>Sentence structure</h2>
+                <fieldset class="choice" id="diagram-choice">
+                    <legend>Draw as</legend>
+                    <label><input type="radio" name="diagram" value="arcs" checked> Arcs</label>
+                    <label><input type="radio" name="diagram" value="tree"> Tree</label>
+                </fieldset>
+            </div>
+            <p class="hint">A dependency parse links every word to the word it depends on, its head. Each arrow runs from the head to the word that depends on it, and its label names the relation. The neural tagger predicts these links along with the tags.</p>
+            <div id="structure"></div>
+        </section>
+
+        <section id="view-entities" class="demo-section view" role="tabpanel" aria-labelledby="tab-entities" hidden>
+            <div class="view-header"><h2>Named entities</h2></div>
+            <p class="hint">Finding names of people, places and organizations is also a word-tagging task: each word is labeled as inside or outside a name.
+                Try <button type="button" class="example" data-text="Jordan flew to Jordan with Michael Jordan." data-view="entities">Jordan flew to Jordan with Michael Jordan.</button> and
+                <button type="button" class="example" data-text="Paris Hilton visited Paris." data-view="entities">Paris Hilton visited Paris.</button> The neural name finder is not always the better one.</p>
+            <div id="entities"></div>
+            <div class="neural-panel">
+                <button id="load-ner" type="button" class="btn btn-primary">Add a neural name finder (66 MB)</button>
+                <div id="ner-status"></div>
+            </div>
+        </section>
         </div>
-    </div>
+        </div>
+    </main>
 
-    <script src="js/pos-tagger.js"></script>
-    <script src="js/dependency-parser.js"></script>
-    <script src="js/tree-visualizer.js"></script>
-    <script>
-        // Main application logic
-        const app = {
-            currentDoc: null,
-            showTags: true,
-            showColors: true,
-            showLabels: true,
-            wikipediaPassages: [],
-
-            async init() {
-                await this.loadWikipediaPassages();
-                this.bindEvents();
-                this.analyze(); // Analyze default text
-            },
-
-            async loadWikipediaPassages() {
-                try {
-                    const response = await fetch('data/wikipedia-passages.json');
-                    this.wikipediaPassages = await response.json();
-                    this.populatePassageSelector();
-                } catch (error) {
-                    console.error('Error loading Wikipedia passages:', error);
-                    this.wikipediaPassages = [];
-                }
-            },
-
-            populatePassageSelector() {
-                const select = document.getElementById('passage-select');
-                this.wikipediaPassages.forEach((passage, index) => {
-                    const option = document.createElement('option');
-                    option.value = index;
-                    option.textContent = passage.title;
-                    select.appendChild(option);
-                });
-            },
-
-            bindEvents() {
-                document.getElementById('analyze-btn').addEventListener('click', () => this.analyze());
-                document.getElementById('clear-btn').addEventListener('click', () => this.clear());
-                document.getElementById('random-passage-btn').addEventListener('click', () => this.loadRandomPassage());
-                document.getElementById('passage-select').addEventListener('change', (e) => this.loadSelectedPassage(e.target.value));
-
-                // Tab switching
-                document.querySelectorAll('.tab-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => this.switchTab(e.target.dataset.tab));
-                });
-
-                // POS controls
-                document.getElementById('toggle-tags').addEventListener('click', () => this.toggleTags());
-                document.getElementById('toggle-colors').addEventListener('click', () => this.toggleColors());
-
-                // Dependency controls
-                document.getElementById('zoom-in').addEventListener('click', () => TreeVisualizer.zoom(1.2));
-                document.getElementById('zoom-out').addEventListener('click', () => TreeVisualizer.zoom(0.8));
-                document.getElementById('reset-zoom').addEventListener('click', () => TreeVisualizer.resetZoom());
-
-                // Arc controls
-                document.getElementById('toggle-labels').addEventListener('click', () => this.toggleArcLabels());
-
-                // NER controls
-                document.getElementById('toggle-entity-colors').addEventListener('click', () => this.toggleEntityColors());
-
-                // Modal
-                document.querySelector('.close').addEventListener('click', () => this.closeModal());
-                window.addEventListener('click', (e) => {
-                    if (e.target.classList.contains('modal')) {
-                        this.closeModal();
-                    }
-                });
-            },
-
-            analyze() {
-                const text = document.getElementById('text-input').value.trim();
-                if (!text) {
-                    alert('Please enter some text to analyze');
-                    return;
-                }
-
-                this.currentDoc = nlp(text);
-
-                POSTagger.analyze(this.currentDoc, text);
-                DependencyParser.analyze(this.currentDoc, text);
-                this.analyzeNER();
-            },
-
-            analyzeNER() {
-                const output = document.getElementById('ner-output');
-                const statsContent = document.getElementById('ner-stats-content');
-
-                // Helper function to safely extract entities
-                // Compromise v14 moved some methods to plugins, so we handle missing methods gracefully
-                const safeExtract = (method) => {
-                    try {
-                        if (typeof this.currentDoc[method] === 'function') {
-                            return this.currentDoc[method]().out('array');
-                        }
-                        return [];
-                    } catch (e) {
-                        console.warn(`NER method ${method}() not available:`, e.message);
-                        return [];
-                    }
-                };
-
-                const entities = {
-                    people: safeExtract('people'),
-                    places: safeExtract('places'),
-                    organizations: safeExtract('organizations'),
-                    dates: safeExtract('dates'),
-                    values: safeExtract('values')
-                };
-
-                let html = '<div class="ner-tokens">';
-                const text = document.getElementById('text-input').value;
-                const words = text.split(/\s+/);
-
-                words.forEach(word => {
-                    let entityType = null;
-                    let cleanWord = word.replace(/[.,!?;:]$/, '');
-                    let cleanLower = cleanWord.toLowerCase();
-
-                    if (entities.people.some(e => e.toLowerCase().split(/\s+/).includes(cleanLower) || e.toLowerCase() === cleanLower)) {
-                        entityType = 'person';
-                    } else if (entities.places.some(e => e.toLowerCase().split(/\s+/).includes(cleanLower) || e.toLowerCase() === cleanLower)) {
-                        entityType = 'place';
-                    } else if (entities.organizations.some(e => e.toLowerCase().split(/\s+/).includes(cleanLower) || e.toLowerCase() === cleanLower)) {
-                        entityType = 'organization';
-                    } else if (entities.dates.some(e => e.toLowerCase().split(/\s+/).includes(cleanLower) || e.toLowerCase() === cleanLower)) {
-                        entityType = 'date';
-                    } else if (entities.values.some(e => e.toLowerCase().split(/\s+/).includes(cleanLower) || e.toLowerCase() === cleanLower)) {
-                        entityType = 'value';
-                    }
-
-                    if (entityType) {
-                        html += `<span class="entity ${entityType}" title="${entityType}">${word}</span> `;
-                    } else {
-                        html += `<span>${word}</span> `;
-                    }
-                });
-                html += '</div>';
-                output.innerHTML = html;
-
-                // Statistics
-                let statsHtml = '<div class="stats-grid">';
-                const totalEntities = Object.values(entities).flat().length;
-
-                statsHtml += `<div class="stat-item"><strong>Total Entities:</strong> ${totalEntities}</div>`;
-                statsHtml += `<div class="stat-item"><strong>People:</strong> ${entities.people.length}</div>`;
-                statsHtml += `<div class="stat-item"><strong>Places:</strong> ${entities.places.length}</div>`;
-                statsHtml += `<div class="stat-item"><strong>Organizations:</strong> ${entities.organizations.length}</div>`;
-                statsHtml += `<div class="stat-item"><strong>Dates:</strong> ${entities.dates.length}</div>`;
-                statsHtml += `<div class="stat-item"><strong>Values:</strong> ${entities.values.length}</div>`;
-
-                if (entities.people.length > 0) {
-                    statsHtml += `<div class="stat-item full-width"><strong>Detected People:</strong> ${entities.people.join(', ')}</div>`;
-                }
-                if (entities.places.length > 0) {
-                    statsHtml += `<div class="stat-item full-width"><strong>Detected Places:</strong> ${entities.places.join(', ')}</div>`;
-                }
-                if (entities.organizations.length > 0) {
-                    statsHtml += `<div class="stat-item full-width"><strong>Detected Organizations:</strong> ${entities.organizations.join(', ')}</div>`;
-                }
-
-                statsHtml += '</div>';
-                statsContent.innerHTML = statsHtml;
-            },
-
-            clear() {
-                document.getElementById('text-input').value = '';
-                document.getElementById('passage-select').value = '';
-                document.getElementById('pos-output').innerHTML = '<p class="placeholder">Click "Analyze Text" to see POS tags</p>';
-                document.getElementById('ner-output').innerHTML = '<p class="placeholder">Click "Analyze Text" to see named entities</p>';
-                document.getElementById('dependency-tree').innerHTML = '';
-                document.getElementById('arc-diagram').innerHTML = '';
-                document.getElementById('pos-stats-content').innerHTML = '';
-                document.getElementById('ner-stats-content').innerHTML = '';
-            },
-
-            loadRandomPassage() {
-                if (this.wikipediaPassages.length === 0) {
-                    alert('Wikipedia passages not loaded yet. Please wait a moment and try again.');
-                    return;
-                }
-
-                const randomIndex = Math.floor(Math.random() * this.wikipediaPassages.length);
-                const passage = this.wikipediaPassages[randomIndex];
-                document.getElementById('text-input').value = passage.text;
-                document.getElementById('passage-select').value = randomIndex;
-                this.analyze();
-            },
-
-            loadSelectedPassage(index) {
-                if (!index || index === '') {
-                    return;
-                }
-
-                const passage = this.wikipediaPassages[parseInt(index)];
-                if (passage) {
-                    document.getElementById('text-input').value = passage.text;
-                    this.analyze();
-                }
-            },
-
-            switchTab(tabName) {
-                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-
-                document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-                document.getElementById(`${tabName}-tab`).classList.add('active');
-            },
-
-            toggleTags() {
-                this.showTags = !this.showTags;
-                const btn = document.getElementById('toggle-tags');
-                btn.textContent = this.showTags ? 'Hide Tags' : 'Show Tags';
-                document.querySelectorAll('.pos-tag').forEach(tag => {
-                    tag.style.display = this.showTags ? 'inline-block' : 'none';
-                });
-            },
-
-            toggleColors() {
-                this.showColors = !this.showColors;
-                document.getElementById('pos-output').classList.toggle('no-colors');
-            },
-
-            toggleArcLabels() {
-                this.showLabels = !this.showLabels;
-                document.querySelectorAll('.arc-label').forEach(label => {
-                    label.style.opacity = this.showLabels ? '1' : '0';
-                });
-            },
-
-            toggleEntityColors() {
-                document.getElementById('ner-output').classList.toggle('no-colors');
-            },
-
-            showModal(title, content) {
-                document.getElementById('modal-title').textContent = title;
-                document.getElementById('modal-body').innerHTML = content;
-                document.getElementById('detail-modal').style.display = 'block';
-            },
-
-            closeModal() {
-                document.getElementById('detail-modal').style.display = 'none';
-            }
-        };
-
-        // Initialize app when DOM is loaded
-        document.addEventListener('DOMContentLoaded', () => app.init());
-    </script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

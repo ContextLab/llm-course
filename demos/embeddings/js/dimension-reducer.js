@@ -1,533 +1,501 @@
 /**
- * DimensionReducer - Implements UMAP, t-SNE, and PCA for dimension reduction
- * Uses simplified implementations suitable for browser-based visualization
+ * PCA, t-SNE and UMAP, written out in plain JavaScript.
+ *
+ * All three take the data as one flat Float32Array (n rows of d numbers) and
+ * return a flat Float64Array (n rows of `dims` numbers).
+ *
+ *  - PCA is exact (full eigendecomposition), so its variance shares are exact.
+ *  - t-SNE is the exact O(n²) algorithm with scikit-learn's default settings.
+ *  - UMAP follows umap-learn's default settings, with exact nearest neighbors
+ *    and a PCA starting layout (umap-learn's init="pca").
+ *
+ * The iterative methods are async: they call `onFrame(layout, fractionDone)`
+ * now and then, and stop when it resolves to false.
  */
 
-export class DimensionReducer {
-    constructor() {
-        this.fittedReducer = null;
-        this.method = null;
-        this.params = null;
-    }
+/** Small seeded random number generator (mulberry32), so that runs can be repeated. */
+export function seededRandom(seed) {
+    let state = seed >>> 0;
+    return () => {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
 
-    /**
-     * Reduce dimensions of embeddings
-     */
-    async reduce(embeddings, method, params) {
-        this.method = method;
-        this.params = params;
+export function gaussian(random) {
+    return Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+}
 
-        console.log(`Reducing ${embeddings.length} embeddings using ${method}...`);
-
-        let reduced;
-        switch (method) {
-            case 'pca':
-                reduced = await this.pca(embeddings, params.nComponents);
-                break;
-            case 'tsne':
-                reduced = await this.tsne(embeddings, params.nComponents, params.perplexity);
-                break;
-            case 'umap':
-                reduced = await this.umap(embeddings, params.nComponents, params.nNeighbors, params.minDist);
-                break;
-            default:
-                throw new Error(`Unknown reduction method: ${method}`);
-        }
-
-        console.log(`Reduction complete: ${reduced.length} points in ${reduced[0].length}D`);
-        return reduced;
-    }
-
-    /**
-     * PCA (Principal Component Analysis)
-     */
-    async pca(data, nComponents) {
-        const n = data.length;
-        const d = data[0].length;
-
-        // Center the data
-        const mean = this.computeMean(data);
-        const centered = data.map(row =>
-            row.map((val, i) => val - mean[i])
-        );
-
-        // Compute covariance matrix
-        const cov = this.computeCovariance(centered);
-
-        // Compute eigenvectors using power iteration (simplified)
-        const { vectors } = this.powerIteration(cov, nComponents);
-
-        // Project data onto principal components
-        const reduced = centered.map(row => {
-            const projected = [];
-            for (let i = 0; i < nComponents; i++) {
-                let val = 0;
-                for (let j = 0; j < d; j++) {
-                    val += row[j] * vectors[i][j];
-                }
-                projected.push(val);
-            }
-            return projected;
-        });
-
-        this.fittedReducer = { method: 'pca', mean, vectors, nComponents };
-        return reduced;
-    }
-
-    /**
-     * t-SNE (t-Distributed Stochastic Neighbor Embedding)
-     * Simplified implementation for browser use
-     */
-    async tsne(data, nComponents, perplexity = 30) {
-        const n = data.length;
-
-        // Initialize with PCA
-        const initial = await this.pca(data, nComponents);
-
-        // Compute pairwise distances
-        const distances = this.pairwiseDistances(data);
-
-        // Compute P (joint probabilities)
-        const P = this.computeP(distances, perplexity);
-
-        // Gradient descent
-        let Y = initial.map(row => [...row]);
-        const learningRate = 100;
-        const iterations = 500;
-
-        for (let iter = 0; iter < iterations; iter++) {
-            // Compute Q (low-dimensional probabilities)
-            const Q = this.computeQ(Y, nComponents);
-
-            // Compute gradient
-            const gradient = this.computeGradient(P, Q, Y, n, nComponents);
-
-            // Update Y
-            for (let i = 0; i < n; i++) {
-                for (let j = 0; j < nComponents; j++) {
-                    Y[i][j] -= learningRate * gradient[i][j];
-                }
-            }
-
-            // Progress update every 100 iterations
-            if (iter % 100 === 0) {
-                await new Promise(resolve => setTimeout(resolve, 0)); // Allow UI to update
-            }
-        }
-
-        return Y;
-    }
-
-    /**
-     * UMAP (Uniform Manifold Approximation and Projection)
-     * Simplified implementation
-     */
-    async umap(data, nComponents, nNeighbors = 15, minDist = 0.1) {
-        const n = data.length;
-
-        // Start with PCA initialization
-        const initial = await this.pca(data, nComponents);
-
-        // Compute k-nearest neighbors
-        const distances = this.pairwiseDistances(data);
-        const neighbors = this.knn(distances, nNeighbors);
-
-        // Compute fuzzy simplicial set
-        const graph = this.computeFuzzySimplicialSet(neighbors, distances, nNeighbors);
-
-        // Optimize embedding
-        let Y = initial.map(row => [...row]);
-        const learningRate = 1.0;
-        const iterations = 500;
-        const negSampleRate = 5;
-
-        for (let iter = 0; iter < iterations; iter++) {
-            const alpha = learningRate * (1 - iter / iterations); // Decay learning rate
-
-            for (let i = 0; i < n; i++) {
-                // Positive samples (edges in graph)
-                for (let j = 0; j < neighbors[i].length; j++) {
-                    const neighbor = neighbors[i][j];
-                    const weight = graph[i][neighbor] || 0;
-
-                    if (weight > 0) {
-                        this.attractForce(Y, i, neighbor, alpha, minDist);
-                    }
-                }
-
-                // Negative samples
-                for (let k = 0; k < negSampleRate; k++) {
-                    const j = Math.floor(Math.random() * n);
-                    if (i !== j) {
-                        this.repelForce(Y, i, j, alpha, minDist);
-                    }
-                }
-            }
-
-            // Progress update
-            if (iter % 100 === 0) {
-                await new Promise(resolve => setTimeout(resolve, 0));
-            }
-        }
-
-        return Y;
-    }
-
-    /**
-     * Transform a single point using fitted reducer
-     */
-    async transformSingle(embedding, method) {
-        if (!this.fittedReducer || this.fittedReducer.method !== method) {
-            throw new Error('Reducer not fitted. Call reduce() first.');
-        }
-
-        if (method === 'pca') {
-            const { mean, vectors, nComponents } = this.fittedReducer;
-            const centered = embedding.map((val, i) => val - mean[i]);
-
-            const projected = [];
-            for (let i = 0; i < nComponents; i++) {
-                let val = 0;
-                for (let j = 0; j < embedding.length; j++) {
-                    val += centered[j] * vectors[i][j];
-                }
-                projected.push(val);
-            }
-            return projected;
-        }
-
-        // For t-SNE and UMAP, we'd need to refit (approximation)
-        // Return random position near center as placeholder
-        const nComponents = this.params.nComponents;
-        return Array(nComponents).fill(0).map(() => (Math.random() - 0.5) * 0.1);
-    }
-
-    /**
-     * Helper: Compute mean of data
-     */
-    computeMean(data) {
-        const n = data.length;
-        const d = data[0].length;
-        const mean = Array(d).fill(0);
-
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < d; j++) {
-                mean[j] += data[i][j];
-            }
-        }
-
-        return mean.map(val => val / n);
-    }
-
-    /**
-     * Helper: Compute covariance matrix
-     */
-    computeCovariance(centered) {
-        const n = centered.length;
-        const d = centered[0].length;
-        const cov = Array(d).fill(0).map(() => Array(d).fill(0));
-
-        for (let i = 0; i < d; i++) {
-            for (let j = i; j < d; j++) {
-                let sum = 0;
-                for (let k = 0; k < n; k++) {
-                    sum += centered[k][i] * centered[k][j];
-                }
-                cov[i][j] = sum / (n - 1);
-                cov[j][i] = cov[i][j];
-            }
-        }
-
-        return cov;
-    }
-
-    /**
-     * Helper: Power iteration for eigenvalue decomposition
-     */
-    powerIteration(matrix, nComponents) {
-        const d = matrix.length;
-        const vectors = [];
-        const values = [];
-
-        for (let comp = 0; comp < nComponents; comp++) {
-            let v = Array(d).fill(0).map(() => Math.random());
-
-            // Normalize
-            let norm = Math.sqrt(v.reduce((sum, val) => sum + val * val, 0));
-            v = v.map(val => val / norm);
-
-            // Power iteration
-            for (let iter = 0; iter < 100; iter++) {
-                const v_new = Array(d).fill(0);
-
-                // Matrix-vector multiplication
-                for (let i = 0; i < d; i++) {
-                    for (let j = 0; j < d; j++) {
-                        v_new[i] += matrix[i][j] * v[j];
-                    }
-                }
-
-                // Normalize
-                norm = Math.sqrt(v_new.reduce((sum, val) => sum + val * val, 0));
-                v = v_new.map(val => val / norm);
-            }
-
-            vectors.push(v);
-
-            // Compute eigenvalue
-            let eigenvalue = 0;
-            for (let i = 0; i < d; i++) {
-                for (let j = 0; j < d; j++) {
-                    eigenvalue += v[i] * matrix[i][j] * v[j];
-                }
-            }
-            values.push(eigenvalue);
-
-            // Deflate matrix for next component
-            for (let i = 0; i < d; i++) {
-                for (let j = 0; j < d; j++) {
-                    matrix[i][j] -= eigenvalue * v[i] * v[j];
-                }
-            }
-        }
-
-        return { vectors, values };
-    }
-
-    /**
-     * Helper: Compute pairwise distances
-     */
-    pairwiseDistances(data) {
-        const n = data.length;
-        const distances = Array(n).fill(0).map(() => Array(n).fill(0));
-
-        for (let i = 0; i < n; i++) {
-            for (let j = i + 1; j < n; j++) {
-                const dist = this.euclideanDistance(data[i], data[j]);
-                distances[i][j] = dist;
-                distances[j][i] = dist;
-            }
-        }
-
-        return distances;
-    }
-
-    /**
-     * Helper: Euclidean distance
-     */
-    euclideanDistance(a, b) {
-        let sum = 0;
-        for (let i = 0; i < a.length; i++) {
-            const diff = a[i] - b[i];
-            sum += diff * diff;
-        }
-        return Math.sqrt(sum);
-    }
-
-    /**
-     * Helper: K-nearest neighbors
-     */
-    knn(distances, k) {
-        const n = distances.length;
-        const neighbors = [];
-
-        for (let i = 0; i < n; i++) {
-            const dists = distances[i].map((d, idx) => ({ idx, dist: d }));
-            dists.sort((a, b) => a.dist - b.dist);
-            neighbors.push(dists.slice(1, k + 1).map(x => x.idx));
-        }
-
-        return neighbors;
-    }
-
-    /**
-     * Helper: Compute P matrix for t-SNE
-     */
-    computeP(distances, perplexity) {
-        const n = distances.length;
-        const P = Array(n).fill(0).map(() => Array(n).fill(0));
-
-        for (let i = 0; i < n; i++) {
-            const beta = this.findBeta(distances[i], perplexity);
-
+/** All pairwise Euclidean distances as an n × n Float32Array. */
+export function distanceMatrix(X, n, d) {
+    const D = new Float32Array(n * n);
+    for (let i = 0; i < n; i++) {
+        const a = i * d;
+        for (let j = i + 1; j < n; j++) {
+            const b = j * d;
             let sum = 0;
-            for (let j = 0; j < n; j++) {
-                if (i !== j) {
-                    P[i][j] = Math.exp(-distances[i][j] * distances[i][j] * beta);
-                    sum += P[i][j];
-                }
+            for (let k = 0; k < d; k++) {
+                const diff = X[a + k] - X[b + k];
+                sum += diff * diff;
             }
+            D[i * n + j] = D[j * n + i] = Math.sqrt(sum);
+        }
+    }
+    return D;
+}
 
-            // Normalize
-            for (let j = 0; j < n; j++) {
-                if (i !== j) {
-                    P[i][j] /= sum;
+/** For each point, the indices of its k nearest other points, nearest first. */
+export function nearestNeighbors(D, n, k) {
+    const out = new Int32Array(n * k);
+    const order = Array.from({ length: n }, (_, i) => i);
+    for (let i = 0; i < n; i++) {
+        const row = D.subarray(i * n, i * n + n);
+        const sorted = order.filter((j) => j !== i).sort((a, b) => row[a] - row[b] || a - b);
+        for (let r = 0; r < k; r++) out[i * k + r] = sorted[r];
+    }
+    return out;
+}
+
+/**
+ * Eigenvalues and eigenvectors of a symmetric m × m matrix, largest first.
+ * Householder reduction to tridiagonal form, then QL iterations
+ * (the classic EISPACK tred2/tql2 pair).
+ * @returns {{values: Float64Array, vectors: Float64Array}} vectors[r * m + k] is entry r of eigenvector k
+ */
+export function symmetricEigen(A, m) {
+    const V = Float64Array.from(A);
+    const d = new Float64Array(m), e = new Float64Array(m);
+    const at = (i, j) => i * m + j;
+    for (let j = 0; j < m; j++) d[j] = V[at(m - 1, j)];
+
+    for (let i = m - 1; i > 0; i--) {
+        let scale = 0, h = 0;
+        for (let k = 0; k < i; k++) scale += Math.abs(d[k]);
+        if (scale === 0) {
+            e[i] = d[i - 1];
+            for (let j = 0; j < i; j++) {
+                d[j] = V[at(i - 1, j)];
+                V[at(i, j)] = 0;
+                V[at(j, i)] = 0;
+            }
+        } else {
+            for (let k = 0; k < i; k++) { d[k] /= scale; h += d[k] * d[k]; }
+            let f = d[i - 1];
+            let g = f > 0 ? -Math.sqrt(h) : Math.sqrt(h);
+            e[i] = scale * g;
+            h -= f * g;
+            d[i - 1] = f - g;
+            for (let j = 0; j < i; j++) e[j] = 0;
+            for (let j = 0; j < i; j++) {
+                f = d[j];
+                V[at(j, i)] = f;
+                g = e[j] + V[at(j, j)] * f;
+                for (let k = j + 1; k < i; k++) {
+                    g += V[at(k, j)] * d[k];
+                    e[k] += V[at(k, j)] * f;
                 }
+                e[j] = g;
+            }
+            f = 0;
+            for (let j = 0; j < i; j++) { e[j] /= h; f += e[j] * d[j]; }
+            const hh = f / (h + h);
+            for (let j = 0; j < i; j++) e[j] -= hh * d[j];
+            for (let j = 0; j < i; j++) {
+                f = d[j];
+                g = e[j];
+                for (let k = j; k < i; k++) V[at(k, j)] -= f * e[k] + g * d[k];
+                d[j] = V[at(i - 1, j)];
+                V[at(i, j)] = 0;
             }
         }
-
-        // Symmetrize
-        for (let i = 0; i < n; i++) {
-            for (let j = i + 1; j < n; j++) {
-                const avg = (P[i][j] + P[j][i]) / (2 * n);
-                P[i][j] = avg;
-                P[j][i] = avg;
+        d[i] = h;
+    }
+    for (let i = 0; i < m - 1; i++) {
+        V[at(m - 1, i)] = V[at(i, i)];
+        V[at(i, i)] = 1;
+        const h = d[i + 1];
+        if (h !== 0) {
+            for (let k = 0; k <= i; k++) d[k] = V[at(k, i + 1)] / h;
+            for (let j = 0; j <= i; j++) {
+                let g = 0;
+                for (let k = 0; k <= i; k++) g += V[at(k, i + 1)] * V[at(k, j)];
+                for (let k = 0; k <= i; k++) V[at(k, j)] -= g * d[k];
             }
         }
+        for (let k = 0; k <= i; k++) V[at(k, i + 1)] = 0;
+    }
+    for (let j = 0; j < m; j++) { d[j] = V[at(m - 1, j)]; V[at(m - 1, j)] = 0; }
+    V[at(m - 1, m - 1)] = 1;
+    e[0] = 0;
 
-        return P;
+    for (let i = 1; i < m; i++) e[i - 1] = e[i];
+    e[m - 1] = 0;
+    let f = 0, tst1 = 0;
+    const eps = 2 ** -52;
+    for (let l = 0; l < m; l++) {
+        tst1 = Math.max(tst1, Math.abs(d[l]) + Math.abs(e[l]));
+        let mm = l;
+        while (mm < m - 1 && Math.abs(e[mm]) > eps * tst1) mm++;
+        if (mm > l) {
+            let iterations = 0;
+            do {
+                if (++iterations > 200) throw new Error('The eigenvalue calculation did not converge.');
+                let g = d[l];
+                let p = (d[l + 1] - g) / (2 * e[l]);
+                let r = Math.hypot(p, 1);
+                if (p < 0) r = -r;
+                d[l] = e[l] / (p + r);
+                d[l + 1] = e[l] * (p + r);
+                const dl1 = d[l + 1];
+                let h = g - d[l];
+                for (let i = l + 2; i < m; i++) d[i] -= h;
+                f += h;
+                p = d[mm];
+                let c = 1, c2 = 1, c3 = 1, s = 0, s2 = 0;
+                const el1 = e[l + 1];
+                for (let i = mm - 1; i >= l; i--) {
+                    c3 = c2; c2 = c; s2 = s;
+                    g = c * e[i];
+                    h = c * p;
+                    r = Math.hypot(p, e[i]);
+                    e[i + 1] = s * r;
+                    s = e[i] / r;
+                    c = p / r;
+                    p = c * d[i] - s * g;
+                    d[i + 1] = h + s * (c * g + s * d[i]);
+                    for (let k = 0; k < m; k++) {
+                        const row = k * m;
+                        h = V[row + i + 1];
+                        V[row + i + 1] = s * V[row + i] + c * h;
+                        V[row + i] = c * V[row + i] - s * h;
+                    }
+                }
+                p = -s * s2 * c3 * el1 * e[l] / dl1;
+                e[l] = s * p;
+                d[l] = c * p;
+            } while (Math.abs(e[l]) > eps * tst1);
+        }
+        d[l] += f;
+        e[l] = 0;
     }
 
-    /**
-     * Helper: Find beta for perplexity (binary search)
-     */
-    findBeta(distances, perplexity) {
-        let beta = 1.0;
-        let betaMin = 0;
-        let betaMax = Infinity;
+    const order = Array.from({ length: m }, (_, i) => i).sort((a, b) => d[b] - d[a]);
+    const values = new Float64Array(m), vectors = new Float64Array(m * m);
+    order.forEach((from, to) => {
+        values[to] = d[from];
+        for (let r = 0; r < m; r++) vectors[at(r, to)] = V[at(r, from)];
+    });
+    return { values, vectors };
+}
 
-        for (let iter = 0; iter < 50; iter++) {
+/**
+ * Exact principal component analysis.
+ * @returns {{layout: Float64Array, shares: Float64Array}} shares[i] is component i's share of the total variance
+ */
+export function pca(X, n, d, dims) {
+    const mean = new Float64Array(d);
+    for (let i = 0; i < n; i++) for (let k = 0; k < d; k++) mean[k] += X[i * d + k] / n;
+    const C = new Float64Array(n * d);
+    for (let i = 0; i < n; i++) for (let k = 0; k < d; k++) C[i * d + k] = X[i * d + k] - mean[k];
+
+    // The n × n matrix C Cᵀ and the d × d matrix Cᵀ C share their non-zero eigenvalues: use the smaller one.
+    const small = Math.min(n, d);
+    const M = new Float64Array(small * small);
+    if (n <= d) {
+        for (let i = 0; i < n; i++) for (let j = i; j < n; j++) {
             let sum = 0;
-            let sumP = 0;
+            for (let k = 0; k < d; k++) sum += C[i * d + k] * C[j * d + k];
+            M[i * n + j] = M[j * n + i] = sum;
+        }
+    } else {
+        for (let i = 0; i < n; i++) for (let a = 0; a < d; a++) {
+            const value = C[i * d + a];
+            if (value === 0) continue;
+            for (let b = a; b < d; b++) M[a * d + b] += value * C[i * d + b];
+        }
+        for (let a = 0; a < d; a++) for (let b = 0; b < a; b++) M[a * d + b] = M[b * d + a];
+    }
+    const { values, vectors } = symmetricEigen(M, small);
+    const total = values.reduce((sum, v) => sum + Math.max(v, 0), 0) || 1;
+    const shares = values.map((v) => Math.max(v, 0) / total);
 
-            for (let j = 0; j < distances.length; j++) {
-                const p = Math.exp(-distances[j] * distances[j] * beta);
+    const layout = new Float64Array(n * dims);
+    for (let c = 0; c < Math.min(dims, small); c++) {
+        const size = Math.sqrt(Math.max(values[c], 0));
+        for (let i = 0; i < n; i++) {
+            let score = 0;
+            if (n <= d) score = vectors[i * small + c] * size;
+            else for (let k = 0; k < d; k++) score += C[i * d + k] * vectors[k * small + c];
+            layout[i * dims + c] = score;
+        }
+        // The sign of a component is arbitrary. Make the largest score positive so results repeat.
+        let extreme = 0;
+        for (let i = 0; i < n; i++) if (Math.abs(layout[i * dims + c]) > Math.abs(extreme)) extreme = layout[i * dims + c];
+        if (extreme < 0) for (let i = 0; i < n; i++) layout[i * dims + c] *= -1;
+    }
+    return { layout, shares };
+}
+
+function randomLayout(n, dims, spread, random) {
+    return Float64Array.from({ length: n * dims }, () => spread * gaussian(random));
+}
+
+const breathe = async () => true;
+
+// ---------------------------------------------------------------- t-SNE
+
+/** Row-normalized Gaussian affinities whose widths give every point the same perplexity. */
+export function conditionalProbabilities(D, n, perplexity) {
+    const P = new Float64Array(n * n);
+    const target = Math.log(perplexity);
+    for (let i = 0; i < n; i++) {
+        // Distances relative to the nearest neighbor: same probabilities, no underflow.
+        let nearest = Infinity;
+        for (let j = 0; j < n; j++) if (j !== i) nearest = Math.min(nearest, D[i * n + j] ** 2);
+        let beta = 1, low = -Infinity, high = Infinity, sum = 0;
+        for (let step = 0; step < 100; step++) {
+            sum = 0;
+            let weighted = 0;
+            for (let j = 0; j < n; j++) {
+                if (j === i) continue;
+                const gap = D[i * n + j] ** 2 - nearest;
+                const p = Math.exp(-gap * beta);
+                P[i * n + j] = p;
                 sum += p;
-                sumP += p;
+                weighted += gap * p;
             }
-
-            if (sum === 0) sum = 1e-10;
-
-            const H = Math.log(sum) + beta * distances.reduce((s, d) =>
-                s + d * d * Math.exp(-d * d * beta), 0) / sum;
-
-            const Hdiff = H - Math.log(perplexity);
-
-            if (Math.abs(Hdiff) < 1e-5) break;
-
-            if (Hdiff > 0) {
-                betaMin = beta;
-                beta = betaMax === Infinity ? beta * 2 : (beta + betaMax) / 2;
-            } else {
-                betaMax = beta;
-                beta = (beta + betaMin) / 2;
-            }
+            const excess = Math.log(sum) + beta * weighted / sum - target;
+            if (Math.abs(excess) < 1e-5) break;
+            if (excess > 0) { low = beta; beta = high === Infinity ? beta * 2 : (beta + high) / 2; }
+            else { high = beta; beta = low === -Infinity ? beta / 2 : (beta + low) / 2; }
         }
-
-        return beta;
+        for (let j = 0; j < n; j++) P[i * n + j] /= sum;
     }
+    return P;
+}
 
-    /**
-     * Helper: Compute Q matrix for t-SNE
-     */
-    computeQ(Y, nComponents) {
-        const n = Y.length;
-        const Q = Array(n).fill(0).map(() => Array(n).fill(0));
-
-        let sum = 0;
-        for (let i = 0; i < n; i++) {
-            for (let j = i + 1; j < n; j++) {
-                const dist = this.euclideanDistance(Y[i], Y[j]);
-                const q = 1 / (1 + dist * dist);
-                Q[i][j] = q;
-                Q[j][i] = q;
-                sum += 2 * q;
-            }
+/**
+ * Gradient of the Kullback-Leibler divergence between the neighborhoods in the
+ * data (P, condensed: i < j only) and in the layout. The layout similarity is a
+ * Student t distribution with 1 degree of freedom in 2D and 2 in 3D, as in scikit-learn.
+ * @param {Float64Array} work scratch space, one number per pair
+ * @param {boolean} measure also return the divergence itself (slower)
+ */
+export function tsneGradient(P, Y, n, dims, gradient, work, exaggeration = 1, measure = false) {
+    // Always computed in 3D (a zero third coordinate for 2D), which keeps the inner loops short.
+    const flat = dims < 3;
+    let total = 0;
+    for (let i = 0, at = 0; i < n; i++) {
+        const x = Y[i * dims], y = dims > 1 ? Y[i * dims + 1] : 0, z = flat ? 0 : Y[i * dims + 2];
+        for (let j = i + 1; j < n; j++, at++) {
+            const dx = x - Y[j * dims], dy = dims > 1 ? y - Y[j * dims + 1] : 0, dz = flat ? 0 : z - Y[j * dims + 2];
+            const sq = dx * dx + dy * dy + dz * dz;
+            const base = flat ? 1 / (1 + sq) : 1 / (1 + sq / 2);
+            work[at] = base;
+            total += flat ? base : base * Math.sqrt(base);
         }
-
-        // Normalize
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-                Q[i][j] /= sum;
-            }
-        }
-
-        return Q;
     }
+    total *= 2;
+    const factor = flat ? 4 : 3; // 2 (freedom + 1) / freedom
+    let divergence = 0;
+    gradient.fill(0);
+    for (let i = 0, at = 0; i < n; i++) {
+        const x = Y[i * dims], y = dims > 1 ? Y[i * dims + 1] : 0, z = flat ? 0 : Y[i * dims + 2];
+        let gx = 0, gy = 0, gz = 0;
+        for (let j = i + 1; j < n; j++, at++) {
+            const base = work[at], p = P[at] * exaggeration;
+            const q = (flat ? base : base * Math.sqrt(base)) / total;
+            if (measure && p > 0) divergence += 2 * p * Math.log(p / Math.max(q, 1e-300));
+            const pull = factor * (p - q) * base, o = j * dims;
+            const fx = pull * (x - Y[o]);
+            gx += fx; gradient[o] -= fx;
+            if (dims > 1) { const fy = pull * (y - Y[o + 1]); gy += fy; gradient[o + 1] -= fy; }
+            if (!flat) { const fz = pull * (z - Y[o + 2]); gz += fz; gradient[o + 2] -= fz; }
+        }
+        gradient[i * dims] += gx;
+        if (dims > 1) gradient[i * dims + 1] += gy;
+        if (!flat) gradient[i * dims + 2] += gz;
+    }
+    return divergence;
+}
 
-    /**
-     * Helper: Compute gradient for t-SNE
-     */
-    computeGradient(P, Q, Y, n, nComponents) {
-        const gradient = Array(n).fill(0).map(() => Array(nComponents).fill(0));
+/**
+ * t-SNE (van der Maaten & Hinton 2008), exact version, with scikit-learn's defaults:
+ * early exaggeration 12 for 250 steps, 1,000 steps in all, automatic learning rate.
+ * @param {Float64Array} start PCA layout, or null for a random start
+ */
+export async function tsne(D, n, dims, { perplexity = 30, start = null, seed = 1, steps = 1000, onFrame = breathe } = {}) {
+    const conditional = conditionalProbabilities(D, n, Math.min(perplexity, n - 1.01));
+    const P = new Float64Array(n * (n - 1) / 2);
+    for (let i = 0, at = 0; i < n; i++) for (let j = i + 1; j < n; j++, at++) {
+        P[at] = (conditional[i * n + j] + conditional[j * n + i]) / (2 * n);
+    }
+    let Y;
+    if (start) {
+        let squares = 0;
+        for (let i = 0; i < n; i++) squares += start[i * dims] ** 2;
+        const spread = Math.sqrt(squares / n) || 1;
+        Y = start.map((v) => v / spread * 1e-4);
+    } else {
+        Y = randomLayout(n, dims, 1e-4, seededRandom(seed));
+    }
+    const learningRate = Math.max(n / 12 / 4, 50);
+    const gradient = new Float64Array(n * dims), velocity = new Float64Array(n * dims);
+    const gains = new Float64Array(n * dims).fill(1);
+    const work = new Float64Array(P.length);
+    let early = Math.min(250, Math.floor(steps / 4));
+    for (let step = 0; step < steps; step++) {
+        if (step === early) { velocity.fill(0); gains.fill(1); } // scikit-learn restarts its optimizer here
+        tsneGradient(P, Y, n, dims, gradient, work, step < early ? 12 : 1);
+        // When the data have no strong groups, exaggeration pulls all points into one spot, and a
+        // spot has no way out again. Like scikit-learn, end that phase once nothing moves any more.
+        if (step < early && (step + 1) % 50 === 0 && Math.hypot(...gradient) <= 1e-7) early = step + 1;
+        const momentum = step < early ? 0.5 : 0.8;
+        for (let i = 0; i < Y.length; i++) {
+            gains[i] = velocity[i] * gradient[i] < 0 ? gains[i] + 0.2 : Math.max(gains[i] * 0.8, 0.01);
+            velocity[i] = momentum * velocity[i] - learningRate * gains[i] * gradient[i];
+            Y[i] += velocity[i];
+        }
+        if (await onFrame(Y, (step + 1) / steps) === false) return null;
+    }
+    return { layout: Y, divergence: tsneGradient(P, Y, n, dims, gradient, work, 1, true) };
+}
 
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-                if (i !== j) {
-                    const dist = this.euclideanDistance(Y[i], Y[j]);
-                    const mult = (P[i][j] - Q[i][j]) / (1 + dist * dist);
+// ---------------------------------------------------------------- UMAP
 
-                    for (let k = 0; k < nComponents; k++) {
-                        gradient[i][k] += 4 * mult * (Y[i][k] - Y[j][k]);
-                    }
+/**
+ * The curve 1 / (1 + a x^(2b)) that best fits UMAP's target: 1 up to minDist,
+ * then exponential decay. Least squares by Gauss-Newton with damping.
+ */
+export function fitCurve(minDist, spread = 1) {
+    const xs = Array.from({ length: 300 }, (_, i) => i * spread * 3 / 299);
+    const ys = xs.map((x) => (x < minDist ? 1 : Math.exp(-(x - minDist) / spread)));
+    const error = (a, b) => xs.reduce((sum, x, i) => sum + (1 / (1 + a * x ** (2 * b)) - ys[i]) ** 2, 0);
+    let a = 1, b = 1, damping = 1e-3, current = error(a, b);
+    for (let step = 0; step < 500 && damping < 1e12; step++) {
+        let aa = 0, ab = 0, bb = 0, ga = 0, gb = 0;
+        xs.forEach((x, i) => {
+            if (x === 0) return;
+            const power = x ** (2 * b), f = 1 / (1 + a * power), residual = f - ys[i];
+            const da = -power * f * f, db = -a * power * 2 * Math.log(x) * f * f;
+            aa += da * da; ab += da * db; bb += db * db; ga += da * residual; gb += db * residual;
+        });
+        const p = aa * (1 + damping), q = bb * (1 + damping), det = p * q - ab * ab;
+        const nextA = a - (q * ga - ab * gb) / det, nextB = b - (p * gb - ab * ga) / det;
+        const next = nextA > 0 && nextB > 0 ? error(nextA, nextB) : Infinity;
+        if (next < current) {
+            const gain = current - next;
+            [a, b, current, damping] = [nextA, nextB, next, damping / 10];
+            if (gain < 1e-15) break;
+        } else damping *= 10;
+    }
+    return { a, b };
+}
+
+/**
+ * UMAP's weighted neighbor graph. As in umap-learn, `neighbors` counts the point itself.
+ * @returns {{from: Int32Array, to: Int32Array, weight: Float64Array}} both directions of every edge
+ */
+export function fuzzyGraph(D, n, neighbors) {
+    const k = Math.min(neighbors, n);
+    const near = nearestNeighbors(D, n, k - 1);
+    const target = Math.log2(k);
+    const directed = Array.from({ length: n }, () => new Map());
+    let meanAll = 0;
+    for (let i = 0; i < n; i++) for (let r = 0; r < k - 1; r++) meanAll += D[i * n + near[i * (k - 1) + r]];
+    meanAll /= n * k;
+    for (let i = 0; i < n; i++) {
+        const ids = near.subarray(i * (k - 1), (i + 1) * (k - 1));
+        const dist = Array.from(ids, (j) => D[i * n + j]);
+        const rho = dist.find((v) => v > 0) ?? 0; // distance to the nearest distinct neighbor
+        let low = 0, high = Infinity, sigma = 1;
+        for (let step = 0; step < 64; step++) {
+            let sum = 0;
+            for (const v of dist) sum += v - rho > 0 ? Math.exp(-(v - rho) / sigma) : 1;
+            if (Math.abs(sum - target) < 1e-5) break;
+            if (sum > target) { high = sigma; sigma = (low + high) / 2; }
+            else { low = sigma; sigma = high === Infinity ? sigma * 2 : (low + high) / 2; }
+        }
+        const mean = dist.reduce((a, b) => a + b, 0) / k;
+        sigma = Math.max(sigma, 1e-3 * (rho > 0 ? mean : meanAll));
+        ids.forEach((j, r) => directed[i].set(j, dist[r] - rho <= 0 || sigma === 0 ? 1 : Math.exp(-(dist[r] - rho) / sigma)));
+    }
+    const from = [], to = [], weight = [];
+    for (let i = 0; i < n; i++) {
+        const partners = new Set(directed[i].keys());
+        for (let j = 0; j < n; j++) if (directed[j].has(i)) partners.add(j);
+        for (const j of partners) {
+            const there = directed[i].get(j) || 0, back = directed[j].get(i) || 0;
+            const w = there + back - there * back;
+            if (w > 0) { from.push(i); to.push(j); weight.push(w); }
+        }
+    }
+    return { from: Int32Array.from(from), to: Int32Array.from(to), weight: Float64Array.from(weight) };
+}
+
+/**
+ * UMAP (McInnes, Healy & Melville 2018) with umap-learn's defaults: spread 1,
+ * 5 negative samples per edge, learning rate 1, 500 passes.
+ * @param {Float64Array} start PCA layout, or null for a random start
+ */
+export async function umap(D, n, dims, { neighbors = 15, minDist = 0.1, start = null, seed = 1, epochs = 500, onFrame = breathe } = {}) {
+    const random = seededRandom(seed);
+    const { from, to, weight } = fuzzyGraph(D, n, neighbors);
+    const { a, b } = fitCurve(minDist);
+    let Y;
+    if (start) {
+        const largest = start.reduce((m, v) => Math.max(m, Math.abs(v)), 0) || 1;
+        Y = start.map((v) => v / largest * 10 + 1e-4 * gaussian(random));
+    } else {
+        Y = Float64Array.from({ length: n * dims }, () => random() * 20 - 10);
+    }
+    // Move every axis to the range 0 to 10, as umap-learn does.
+    for (let c = 0; c < dims; c++) {
+        let low = Infinity, high = -Infinity;
+        for (let i = 0; i < n; i++) { low = Math.min(low, Y[i * dims + c]); high = Math.max(high, Y[i * dims + c]); }
+        for (let i = 0; i < n; i++) Y[i * dims + c] = 10 * (Y[i * dims + c] - low) / (high - low || 1);
+    }
+    const strongest = weight.reduce((m, w) => Math.max(m, w), 0);
+    const active = [...weight.keys()].filter((e) => weight[e] >= strongest / epochs);
+    const interval = active.map((e) => strongest / weight[e]); // strong edges are visited more often
+    const due = Float64Array.from(interval);
+    const dueNegative = Float64Array.from(interval, (v) => v / 5);
+    const clip = (v) => Math.max(-4, Math.min(4, v));
+    const diff = new Float64Array(dims);
+
+    for (let epoch = 0; epoch < epochs; epoch++) {
+        const alpha = 1 - epoch / epochs;
+        for (let s = 0; s < active.length; s++) {
+            if (due[s] > epoch) continue;
+            const i = from[active[s]] * dims, j = to[active[s]] * dims;
+            let sq = 0;
+            for (let c = 0; c < dims; c++) { diff[c] = Y[i + c] - Y[j + c]; sq += diff[c] * diff[c]; }
+            if (sq > 0) {
+                const power = sq ** b;
+                const pull = -2 * a * b * (power / sq) / (1 + a * power);
+                for (let c = 0; c < dims; c++) {
+                    const move = alpha * clip(pull * diff[c]);
+                    Y[i + c] += move;
+                    Y[j + c] -= move;
                 }
             }
-        }
-
-        return gradient;
-    }
-
-    /**
-     * Helper: Compute fuzzy simplicial set for UMAP
-     */
-    computeFuzzySimplicialSet(neighbors, distances, nNeighbors) {
-        const n = neighbors.length;
-        const graph = {};
-
-        for (let i = 0; i < n; i++) {
-            if (!graph[i]) graph[i] = {};
-
-            const neighborDists = neighbors[i].map(j => distances[i][j]);
-            const rho = Math.min(...neighborDists);
-            const sigma = this.smoothKNNDist(neighborDists, nNeighbors);
-
-            for (let k = 0; k < neighbors[i].length; k++) {
-                const j = neighbors[i][k];
-                const d = distances[i][j];
-                const weight = Math.exp(-Math.max(0, d - rho) / sigma);
-
-                if (!graph[i][j]) graph[i][j] = 0;
-                if (!graph[j]) graph[j] = {};
-                if (!graph[j][i]) graph[j][i] = 0;
-
-                graph[i][j] = Math.max(graph[i][j], weight);
+            due[s] += interval[s];
+            const step = interval[s] / 5;
+            const count = Math.floor((epoch - dueNegative[s]) / step);
+            for (let m = 0; m < count; m++) {
+                const other = Math.floor(random() * n) * dims;
+                if (other === i) continue;
+                sq = 0;
+                for (let c = 0; c < dims; c++) { diff[c] = Y[i + c] - Y[other + c]; sq += diff[c] * diff[c]; }
+                const push = 2 * b / ((0.001 + sq) * (1 + a * sq ** b));
+                for (let c = 0; c < dims; c++) Y[i + c] += alpha * clip(push * diff[c]);
             }
+            dueNegative[s] += Math.max(count, 0) * step;
         }
-
-        return graph;
+        if (await onFrame(Y, (epoch + 1) / epochs) === false) return null;
     }
-
-    /**
-     * Helper: Smooth k-NN distance
-     */
-    smoothKNNDist(distances, k) {
-        return distances.reduce((sum, d) => sum + d, 0) / k;
-    }
-
-    /**
-     * Helper: Attract force for UMAP
-     */
-    attractForce(Y, i, j, alpha, minDist) {
-        const d = this.euclideanDistance(Y[i], Y[j]);
-        const grad = d > minDist ? 2 * (d - minDist) / (d * (1 + d * d)) : 0;
-
-        for (let k = 0; k < Y[i].length; k++) {
-            const delta = Y[i][k] - Y[j][k];
-            Y[i][k] -= alpha * grad * delta;
-            Y[j][k] += alpha * grad * delta;
-        }
-    }
-
-    /**
-     * Helper: Repel force for UMAP
-     */
-    repelForce(Y, i, j, alpha, minDist) {
-        const d = this.euclideanDistance(Y[i], Y[j]);
-        const grad = 2 / ((0.001 + d) * (1 + d * d));
-
-        for (let k = 0; k < Y[i].length; k++) {
-            const delta = Y[i][k] - Y[j][k];
-            Y[i][k] += alpha * grad * delta;
-        }
-    }
+    return { layout: Y };
 }

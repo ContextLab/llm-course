@@ -10,40 +10,42 @@ Welcome!  This repository contains course materials for the Dartmouth undergradu
 
 ## 🎮 Interactive Web Demos
 
-Learn by doing with our collection of **15 interactive web demonstrations** that bring NLP concepts to life! Each demo runs entirely in your browser with no installation required.
+This repository has **15 interactive demos** that run in your browser, with nothing to install. Some of them download a neural network (mostly 20 to 140 MB; one optional model is 570 MB) when you ask for it.
 
 **🌐 Explore all demos:** [https://contextlab.github.io/llm-course/demos/](https://contextlab.github.io/llm-course/demos/)
 
 ### Featured Demos
 
-- **[ELIZA Chatbot](https://contextlab.github.io/llm-course/demos/eliza/)** - Chat with the groundbreaking 1966 pattern-matching therapist and experience the ELIZA effect firsthand
-- **[Embeddings Visualization](https://contextlab.github.io/llm-course/demos/embeddings/)** - Explore word embeddings in interactive 3D space, rotate and zoom to discover semantic relationships
-- **[Transformer Explorer](https://contextlab.github.io/llm-course/demos/transformer/)** - Step through the transformer architecture layer by layer with real-time visualizations of attention, feedforward networks, and residual connections
-- **[Tokenization Explorer](https://contextlab.github.io/llm-course/demos/tokenization/)** - Compare BPE, WordPiece, and SentencePiece algorithms side-by-side
-- **[Attention Mechanism](https://contextlab.github.io/llm-course/demos/attention/)** - Watch attention weights update in real-time as you modify input sequences
+- **[ELIZA](https://contextlab.github.io/llm-course/demos/eliza/)** - Chat with the 1966 pattern-matching therapist, see the rules behind each reply, and edit them
+- **[Tokenization explorer](https://contextlab.github.io/llm-course/demos/tokenization/)** - Compare the real tokenizers of GPT-2 (BPE), BERT (WordPiece), and T5 (SentencePiece) side by side
+- **[Text embeddings explorer](https://contextlab.github.io/llm-course/demos/embeddings/)** - Map sentence embeddings in 2D or 3D with PCA, t-SNE, and UMAP, and measure what each map gets wrong
+- **[Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/)** - Follow one sentence through GPT-2, from tokens to the next-token prediction
+- **[Attention, up close](https://contextlab.github.io/llm-course/demos/attention/)** - Work out attention by hand, then look at every attention head in MiniLM, BERT, and GPT-2
 
 ### All Demos
 
-Our complete collection covers: ELIZA, tokenization, embeddings, attention mechanisms, transformer architecture, GPT playground, RAG systems, topic modeling, sentiment analysis, POS tagging, word analogies, semantic search, BERT masked language modeling, embeddings comparison, and chatbot evolution. Browse the [demo collection](https://contextlab.github.io/llm-course/demos/) to explore them all!
+The others cover chatbot evolution, part-of-speech tagging and parsing, sentiment analysis, topic modeling (LSA, LDA, and BERTopic), word analogies, four kinds of embeddings, semantic search, sampling from GPT models, retrieval augmented generation (RAG), and masked language modeling with BERT. The gallery also links to [LLM geometry](https://context-lab.com/llm-geometry/), a demo on a separate site. To run, link to, or change a demo, see [demos/README.md](demos/README.md).
 
 ## 🧪 Running Tests
 
-For developers contributing to this repository, we have a comprehensive test suite covering all 15 demos:
+Every demo has tests that run its own code:
 
 ```bash
 # Install dependencies
 npm install
 
+# The ELIZA test compares the demo with the Assignment 1 rules
+git submodule update --init assignments/eliza-llm-course
+
 # Run all tests
 npm test
 
-# Run specific demo tests
-npm run test:demo01  # ELIZA
-npm run test:demo02  # Tokenization
-# ... etc for demos 01-15
+# Run the tests of one demo
+npm run test:eliza
+npm run test:tokenization
 ```
 
-The test suite includes 1,500+ tests covering unit tests, integration tests, and regression tests to ensure all demos function correctly. CI/CD runs automatically on all pull requests.
+Several tests download the real model files the first time they run. `package.json` lists all test commands. GitHub Actions runs the tests on pull requests to `main`.
 
 ## A note about this Open Course
 This course is taught as an *Open Course*, meaning that the course is designed from the ground up to be shareable and freely accessible to anyone.  All code for this course is written in [Python](https://www.python.org/) and most of the material is organized in [Jupyter notebooks](http://jupyter.org/).

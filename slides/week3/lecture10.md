@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -211,7 +211,7 @@ doc_embeddings = lsa.fit_transform(doc_term_matrix)
 ```
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-65 -->
 
 # Finding similar words with LSA
 
@@ -227,11 +227,18 @@ def find_similar(word, top_n=5):
     word_vec = word_embeddings[idx].reshape(1, -1)
     sims = cosine_similarity(word_vec, word_embeddings)[0]
     top_indices = sims.argsort()[-top_n-1:-1][::-1]
-    return [(vocab[i], f"{sims[i]:.3f}") for i in top_indices]
+    return [(vocab[i], f"{sims[i]:.2f}") for i in top_indices]
 
 print(find_similar("computer"))
-# [('software', 0.82), ('program', 0.79), ('system', 0.71), ...]
+# With 3,000 Wikipedia articles instead of our 3 toy documents:
+# [('systems', '0.77'), ('computing', '0.76'), ('interface', '0.74'), ...]
 ```
+
+<div class="example-box" data-title="Try it out!">
+
+In the [topic modeling demo](https://contextlab.github.io/llm-course/demos/topic-modeling/), choose **LSA**, press "Find topics", and look up "computer" under "Similar words". Then slide the dimensions from 100 down to 5. Why does nearly everything become "similar"?
+
+</div>
 
 ---
 
@@ -281,7 +288,7 @@ By writing down a "recipe" for how documents are generated, we can invert the pr
 
 ---
 
-<!-- _class: scale-70 -->
+<!-- _class: scale-65 -->
 
 # LDA in Python
 
@@ -303,6 +310,12 @@ for idx, topic in enumerate(lda.components_):
     top_words = [vocab[i] for i in topic.argsort()[-7:]]
     print(f"Topic {idx}: {', '.join(top_words)}")
 ```
+
+<div class="example-box" data-title="Try it out!">
+
+Run **LDA** on 3,000 Wikipedia articles in the [topic modeling demo](https://contextlab.github.io/llm-course/demos/topic-modeling/), then press "Replay" to watch the topics form. Next, open an article and click a word: why did it get that topic?
+
+</div>
 
 ---
 
@@ -356,6 +369,6 @@ for idx, topic in enumerate(lda.components_):
 
 <div class="tip-box" data-title="Up next...">
 
-We'll kick off **week 4** with a lecture on **neural embeddings** (Word2Vec, GloVe, FastText)! Also remember that **Assignment 2** is due on **Monday at 11:59 PM**!
+On **Friday** we'll have a lecture on **neural embeddings** (Word2Vec, GloVe, FastText)! Also remember that **Assignment 2** is due on **Monday, February 1 at 11:59 PM**!
 
 </div>

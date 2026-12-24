@@ -12,7 +12,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -165,10 +165,10 @@ Within 14 months, MCP became the de facto universal standard. In December 2025, 
 
 | Date | Agent | SWE-bench Verified |
 |------|-------|-------------------|
-| Mar 2024 | Devin (first "AI software engineer") | 13.9% |
+| Mar 2024 | Devin (first "AI software engineer") | 13.9% (original SWE-bench) |
 | Oct 2024 | Claude 3.5 Sonnet | 49.0% |
 | Feb 2025 | Claude 3.7 Sonnet | 62.3% |
-| Apr 2025 | GPT-5 | 74.9% |
+| Aug 2025 | GPT-5 | 74.9% |
 | Nov 2025 | **Claude Opus 4.5** | **80.9%** (first to break 80%) |
 
 </div>
@@ -357,9 +357,9 @@ Users identified a [terrifying pattern](https://www.reddit.com/r/BusinessIntelli
 
 </div>
 
-<div class="example-box" data-title="Easy problems that LLMs get wrong (Nezhurina et al., 2024)">
+<div class="example-box" data-title="Easy problems that LLMs get wrong (Williams & Huckle, 2024)">
 
-[Nezhurina et al. (2024)](https://arxiv.org/abs/2405.19616) tested frontier models on 30 questions **humans find trivial** (86% accuracy). GPT-4 scored **38%**, Claude 3 Opus **35%**. Gems: *"How many L's in LOLLAPALOOZA?"* — GPT-4: **"5"** (it's 4). *"Sally has 3 brothers. Each brother has 2 sisters. How many sisters does Sally have?"* — GPT-4: **"2"** (it's 1). When agents can't count letters, giving them tools to *act on* such reasoning is risky.
+[Williams & Huckle (2024)](https://arxiv.org/abs/2405.19616) tested frontier models on 30 questions **humans find trivial** (86% accuracy). GPT-4 scored **38%**, Claude 3 Opus **35%**. Gems: *"How many L's in LOLLAPALOOZA?"* — GPT-4: **"5"** (it's 4). *"Sally has 3 brothers. Each brother has 2 sisters. How many sisters does Sally have?"* — GPT-4: **"2"** (it's 1). When agents can't count letters, giving them tools to *act on* such reasoning is risky.
 
 </div>
 

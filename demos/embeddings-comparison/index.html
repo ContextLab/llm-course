@@ -3,465 +3,170 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Embeddings Comparison Lab - Benchmark Multiple Models</title>
+    <title>Four kinds of embeddings, side by side</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/embeddings-comparison.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light">
             <span id="theme-icon">&#127769;</span>
         </button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Embeddings Comparison Lab</h1>
-            <p class="hero-subtitle">Compare and benchmark multiple embedding models across various NLP tasks</p>
-        </div>
-    </div>
-    <div class="container">
 
-        <div class="main-layout">
-            <!-- Model Selection Panel -->
-            <section class="model-selection-section">
-                <h2>Select Models to Compare</h2>
-                <div class="model-grid">
-                    <div class="model-card" data-model="all-MiniLM-L6-v2">
-                        <input type="checkbox" id="model-minilm" checked>
-                        <label for="model-minilm">
-                            <h3>MiniLM-L6-v2</h3>
-                            <div class="model-specs">
-                                <span class="spec">384 dimensions</span>
-                                <span class="spec">Fast</span>
-                                <span class="spec">22M params</span>
-                            </div>
-                            <p class="model-desc">Lightweight and fast, good for most tasks</p>
-                        </label>
-                    </div>
+    <main class="page">
+        <header class="intro">
+            <h1>Four kinds of embeddings, side by side</h1>
+            <p>An <strong>embedding</strong> turns text into a list of numbers (a vector), so that texts with similar meanings get similar numbers. There are many ways to do it. Here the same sentences go through four of them. What does each one notice, what does it miss, and which should you use?</p>
+        </header>
+        <p id="problem" class="message" role="alert" hidden></p>
 
-                    <div class="model-card" data-model="all-mpnet-base-v2">
-                        <input type="checkbox" id="model-mpnet" checked>
-                        <label for="model-mpnet">
-                            <h3>MPNet-base-v2</h3>
-                            <div class="model-specs">
-                                <span class="spec">768 dimensions</span>
-                                <span class="spec">Medium</span>
-                                <span class="spec">110M params</span>
-                            </div>
-                            <p class="model-desc">Higher quality, slower inference</p>
-                        </label>
-                    </div>
-
-                    <div class="model-card" data-model="paraphrase-multilingual-MiniLM-L12-v2">
-                        <input type="checkbox" id="model-multilingual">
-                        <label for="model-multilingual">
-                            <h3>Multilingual-MiniLM</h3>
-                            <div class="model-specs">
-                                <span class="spec">384 dimensions</span>
-                                <span class="spec">Medium</span>
-                                <span class="spec">118M params</span>
-                            </div>
-                            <p class="model-desc">Supports 50+ languages</p>
-                        </label>
-                    </div>
-
-                    <div class="model-card" data-model="bge-small-en-v1.5">
-                        <input type="checkbox" id="model-bge">
-                        <label for="model-bge">
-                            <h3>BGE-small-en</h3>
-                            <div class="model-specs">
-                                <span class="spec">384 dimensions</span>
-                                <span class="spec">Fast</span>
-                                <span class="spec">33M params</span>
-                            </div>
-                            <p class="model-desc">SOTA performance on retrieval tasks</p>
-                        </label>
-                    </div>
-                </div>
-
-                <button id="load-models-btn" class="btn btn-primary">Load Selected Models</button>
-                <div id="load-status" class="status-text"></div>
-            </section>
-
-            <!-- Benchmark Tasks -->
-            <section class="tasks-section">
-                <h2>Benchmark Tasks</h2>
-
-                <div class="task-tabs">
-                    <button class="task-tab active" data-task="similarity">Similarity</button>
-                    <button class="task-tab" data-task="analogy">Analogy</button>
-                    <button class="task-tab" data-task="categorization">Categorization</button>
-                    <button class="task-tab" data-task="how-it-works">How It Works</button>
-                </div>
-
-                <div class="task-content">
-                    <!-- Similarity Task -->
-                    <div id="similarity-task" class="task-panel active">
-                        <h3>Semantic Similarity</h3>
-                        <p>Test how well models capture semantic similarity between sentence pairs.</p>
-
-                        <div class="test-inputs">
-                            <div class="input-group">
-                                <label>Try an example:</label>
-                                <select id="sim-example-select" class="example-select">
-                                    <option value="">-- Select Example --</option>
-                                    <optgroup label="High Similarity">
-                                        <option value="high-1">Paraphrase: Cat sleeping</option>
-                                        <option value="high-2">Paraphrase: Weather statement</option>
-                                        <option value="high-3">Synonym swap: Programming</option>
-                                    </optgroup>
-                                    <optgroup label="Medium Similarity">
-                                        <option value="med-1">Related: Programming languages</option>
-                                        <option value="med-2">Related: Transportation</option>
-                                        <option value="med-3">Related: Food and cooking</option>
-                                    </optgroup>
-                                    <optgroup label="Low Similarity">
-                                        <option value="low-1">Unrelated: Weather vs ML</option>
-                                        <option value="low-2">Unrelated: Sports vs Science</option>
-                                        <option value="low-3">Unrelated: Music vs Math</option>
-                                    </optgroup>
-                                </select>
-                            </div>
-                            <div class="input-group">
-                                <label>Sentence 1:</label>
-                                <textarea id="sim-sent1" rows="2" placeholder="The cat sat on the mat.">A man is eating food.</textarea>
-                            </div>
-                            <div class="input-group">
-                                <label>Sentence 2:</label>
-                                <textarea id="sim-sent2" rows="2" placeholder="A cat is sitting on a rug.">A man is eating a piece of bread.</textarea>
-                            </div>
-                            <button id="run-similarity-btn" class="btn btn-secondary">Run Similarity Test</button>
-                        </div>
-
-                        <div id="similarity-results" class="results-area"></div>
-                    </div>
-
-                    <!-- Analogy Task -->
-                    <div id="analogy-task" class="task-panel">
-                        <h3>Word Analogies</h3>
-                        <p>Test reasoning: "A is to B as C is to ?" Note: These sentence embedding models are optimized for sentences, not individual words. Classic analogies (like Word2Vec's king-man+woman=queen) may not work as reliably. Try different examples to see which relationships these models capture best.</p>
-
-                        <div class="test-inputs">
-                            <div class="input-group">
-                                <label>Try an example:</label>
-                                <select id="analogy-example-select" class="example-select">
-                                    <option value="">-- Select Example --</option>
-                                    <optgroup label="Gender Relations">
-                                        <option value="royalty">King : Queen :: Man : ?</option>
-                                        <option value="actor">Actor : Actress :: Waiter : ?</option>
-                                        <option value="hero">Hero : Heroine :: Prince : ?</option>
-                                    </optgroup>
-                                    <optgroup label="Geography">
-                                        <option value="capitals">Paris : France :: London : ?</option>
-                                        <option value="capitals2">Tokyo : Japan :: Berlin : ?</option>
-                                        <option value="capitals3">Rome : Italy :: Madrid : ?</option>
-                                    </optgroup>
-                                    <optgroup label="Grammar">
-                                        <option value="grammar">Good : Better :: Bad : ?</option>
-                                        <option value="grammar2">Big : Bigger :: Small : ?</option>
-                                        <option value="tense">Walk : Walked :: Run : ?</option>
-                                    </optgroup>
-                                    <optgroup label="Semantic Relations">
-                                        <option value="animal">Dog : Puppy :: Cat : ?</option>
-                                        <option value="material">Wood : Tree :: Paper : ?</option>
-                                        <option value="tool">Hammer : Nail :: Screwdriver : ?</option>
-                                    </optgroup>
-                                </select>
-                            </div>
-                            <div class="analogy-inputs">
-                                <input type="text" id="analogy-a" placeholder="king" value="king">
-                                <span class="analogy-label">is to</span>
-                                <input type="text" id="analogy-b" placeholder="queen" value="queen">
-                                <span class="analogy-label">as</span>
-                                <input type="text" id="analogy-c" placeholder="man" value="man">
-                                <span class="analogy-label">is to</span>
-                                <input type="text" id="analogy-d" placeholder="?" disabled>
-                            </div>
-                            <button id="run-analogy-btn" class="btn btn-secondary">Solve Analogy</button>
-                        </div>
-
-                        <div id="analogy-results" class="results-area"></div>
-                    </div>
-
-                    <!-- Categorization Task -->
-                    <div id="categorization-task" class="task-panel">
-                        <h3>Topic Categorization</h3>
-                        <p>Test how well models group similar items using k-means clustering. The algorithm uses k-means++ initialization for better results. Cluster quality is measured by silhouette score (higher = better separation).</p>
-
-                        <div class="test-inputs">
-                            <div class="input-group">
-                                <label>Add word groups:</label>
-                                <div class="category-buttons">
-                                    <button class="cat-preset-btn" data-category="fruits">+ Fruits</button>
-                                    <button class="cat-preset-btn" data-category="vegetables">+ Vegetables</button>
-                                    <button class="cat-preset-btn" data-category="animals">+ Animals</button>
-                                    <button class="cat-preset-btn" data-category="vehicles">+ Vehicles</button>
-                                    <button class="cat-preset-btn" data-category="sports">+ Sports</button>
-                                    <button class="cat-preset-btn" data-category="colors">+ Colors</button>
-                                    <button class="cat-preset-btn" data-category="countries">+ Countries</button>
-                                    <button class="cat-preset-btn" data-category="professions">+ Professions</button>
-                                </div>
-                            </div>
-                            <div class="input-group">
-                                <label>Items to categorize (one per line):</label>
-                                <textarea id="cat-items" rows="8" placeholder="Enter items to categorize...">apple
-banana
-carrot
-broccoli
-orange
-spinach
-grape
-kale</textarea>
-                                <button id="clear-cat-items" class="btn-small">Clear</button>
-                            </div>
-                            <div class="input-group">
-                                <label>Number of categories:</label>
-                                <input type="number" id="cat-num" min="2" max="10" value="2">
-                            </div>
-                            <button id="run-categorization-btn" class="btn btn-secondary">Run Categorization</button>
-                        </div>
-
-                        <div id="categorization-results" class="results-area"></div>
-                    </div>
-
-                    <!-- How It Works Tab -->
-                    <div id="how-it-works-task" class="task-panel">
-                        <h3>How Embedding Models Work</h3>
-                        <p>Understanding the transformer architecture behind modern text embeddings.</p>
-
-                        <div class="architecture-content">
-                            <div class="architecture-diagram">
-                                <h4>Sentence Embedding Pipeline</h4>
-                                <div class="arch-flow">
-                                    <div class="arch-block input-block">
-                                        <div class="block-label">Input Text</div>
-                                        <div class="block-content">"The cat sat on the mat"</div>
-                                    </div>
-                                    <div class="arch-arrow">↓</div>
-                                    <div class="arch-block">
-                                        <div class="block-label">Tokenizer</div>
-                                        <div class="block-content">["The", "cat", "sat", "on", "the", "mat"]</div>
-                                    </div>
-                                    <div class="arch-arrow">↓</div>
-                                    <div class="arch-block encoder-block">
-                                        <div class="block-label">Transformer Encoder</div>
-                                        <div class="block-content">
-                                            <div class="sub-block">Token Embeddings</div>
-                                            <div class="sub-block">Self-Attention (×N layers)</div>
-                                            <div class="sub-block">Feed-Forward Network</div>
-                                        </div>
-                                    </div>
-                                    <div class="arch-arrow">↓</div>
-                                    <div class="arch-block">
-                                        <div class="block-label">Pooling</div>
-                                        <div class="block-content">Mean of all token vectors</div>
-                                    </div>
-                                    <div class="arch-arrow">↓</div>
-                                    <div class="arch-block output-block">
-                                        <div class="block-label">Sentence Embedding</div>
-                                        <div class="block-content">[0.12, -0.45, 0.78, ...] (384 or 768 dims)</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="architecture-explanation">
-                                <h4>Key Concepts</h4>
-                                <div class="concept-grid">
-                                    <div class="concept-card">
-                                        <h5>Tokenization</h5>
-                                        <p>Text is split into subword units (WordPiece/BPE). "embedding" → ["em", "##bed", "##ding"]. This handles unknown words gracefully.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Self-Attention</h5>
-                                        <p>Each token attends to all other tokens, learning contextual relationships. "bank" gets different representations in "river bank" vs "bank account".</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Mean Pooling</h5>
-                                        <p>Token vectors are averaged to create a single sentence vector. This captures the overall semantic meaning of the text.</p>
-                                    </div>
-                                    <div class="concept-card">
-                                        <h5>Contrastive Learning</h5>
-                                        <p>Models are trained to make similar sentences close in vector space and dissimilar sentences far apart.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="model-comparison-table">
-                                <h4>Model Specifications</h4>
-                                <table class="specs-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Model</th>
-                                            <th>Dimensions</th>
-                                            <th>Parameters</th>
-                                            <th>Layers</th>
-                                            <th>Best For</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>MiniLM-L6-v2</td>
-                                            <td>384</td>
-                                            <td>22M</td>
-                                            <td>6</td>
-                                            <td>Fast inference, real-time apps</td>
-                                        </tr>
-                                        <tr>
-                                            <td>MPNet-base-v2</td>
-                                            <td>768</td>
-                                            <td>110M</td>
-                                            <td>12</td>
-                                            <td>High quality, semantic search</td>
-                                        </tr>
-                                        <tr>
-                                            <td>Multilingual-MiniLM</td>
-                                            <td>384</td>
-                                            <td>118M</td>
-                                            <td>12</td>
-                                            <td>50+ languages, cross-lingual</td>
-                                        </tr>
-                                        <tr>
-                                            <td>BGE-small-en</td>
-                                            <td>384</td>
-                                            <td>33M</td>
-                                            <td>6</td>
-                                            <td>Retrieval, RAG systems</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <div class="math-section">
-                                <h4>Similarity Computation</h4>
-                                <div class="formula-box">
-                                    <p><strong>Cosine Similarity:</strong></p>
-                                    <div class="formula">cos(A, B) = (A · B) / (||A|| × ||B||)</div>
-                                    <p class="formula-desc">Measures the angle between two vectors. Value ranges from -1 (opposite) to 1 (identical direction).</p>
-                                </div>
-                                <div class="formula-box">
-                                    <p><strong>Word Analogy (Vector Arithmetic):</strong></p>
-                                    <div class="formula">king - man + woman ≈ queen</div>
-                                    <p class="formula-desc">Semantic relationships are encoded as vector differences. Adding/subtracting captures analogies.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
-
-            <!-- Results Dashboard -->
-            <aside class="results-sidebar">
-                <!-- Leaderboard -->
-                <div class="panel leaderboard-panel">
-                    <h3>Leaderboard</h3>
-                    <p class="panel-desc">Rankings based on the most recent test. Higher scores indicate better semantic understanding for the given task.</p>
-                    <div id="leaderboard"></div>
-                </div>
-
-                <!-- Performance Radar Chart -->
-                <div class="panel radar-panel">
-                    <h3>Performance Overview</h3>
-                    <p class="panel-desc">Compares models across three dimensions: Quality (similarity/accuracy), Speed (inference time), and Consistency. Axes zoom to highlight differences.</p>
-                    <div id="radar-chart"></div>
-                </div>
-
-                <!-- Speed vs Quality -->
-                <div class="panel tradeoff-panel">
-                    <h3>Speed vs Quality</h3>
-                    <p class="panel-desc">The fundamental tradeoff: larger models (upper-right) offer better quality but slower inference. Choose based on your latency requirements.</p>
-                    <div id="tradeoff-chart"></div>
-                </div>
-
-                <!-- Model Info -->
-                <div class="panel info-panel">
-                    <h3>About Embeddings</h3>
-                    <p class="info-text">
-                        <strong>What are embeddings?</strong><br>
-                        Dense vector representations of text that capture semantic meaning.
-                    </p>
-                    <p class="info-text">
-                        <strong>Why compare models?</strong><br>
-                        Different models excel at different tasks. Choose based on your needs:
-                    </p>
-                    <ul class="info-list">
-                        <li><strong>Speed</strong>: Smaller models for real-time apps</li>
-                        <li><strong>Quality</strong>: Larger models for offline processing</li>
-                        <li><strong>Language</strong>: Multilingual for global apps</li>
-                        <li><strong>Domain</strong>: Specialized models for specific fields</li>
-                    </ul>
-                </div>
-
-                <!-- Statistics -->
-                <div class="panel stats-panel">
-                    <h3>Statistics</h3>
-                    <div id="stats-grid" class="stats-grid">
-                        <div class="stat-item">
-                            <span class="stat-label">Models Loaded:</span>
-                            <span class="stat-value" id="stat-models">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Tests Run:</span>
-                            <span class="stat-value" id="stat-tests">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Avg Speed:</span>
-                            <span class="stat-value" id="stat-speed">-</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Top Model:</span>
-                            <span class="stat-value" id="stat-top">-</span>
-                        </div>
-                    </div>
-                </div>
-            </aside>
+        <div class="tabs" role="tablist" aria-label="Sections" id="tabs">
+            <button role="tab" type="button" id="tab-closer" aria-controls="closer">1. Which is closer?</button>
+            <button role="tab" type="button" id="tab-word" aria-controls="word">2. One word, many meanings</button>
+            <button role="tab" type="button" id="tab-people" aria-controls="people">3. Compared with people</button>
+            <button role="tab" type="button" id="tab-choose" aria-controls="choose">4. Which should I use?</button>
         </div>
 
-        <!-- Loading Modal -->
-        <div id="loading" class="loading hidden">
-            <div class="spinner"></div>
-            <p id="loading-text">Loading models...</p>
-            <div id="loading-progress">
-                <div id="loading-bar"></div>
+        <section class="panel tab" id="closer" role="tabpanel" aria-labelledby="tab-closer">
+            <h2>Which sentence is closer in meaning to the first?</h2>
+            <p>Read the three sentences and decide: is A or B closer to the first one? Then see what each method picks. Every method gets the same question.</p>
+            <div class="examples" id="triples" role="group" aria-label="Examples"></div>
+            <div class="sentences">
+                <label for="start">First sentence</label>
+                <input id="start" type="text" class="form-input" maxlength="1000" autocomplete="off">
+                <label for="a"><span class="mark a" aria-hidden="true">A</span> Sentence A</label>
+                <input id="a" type="text" class="form-input" maxlength="1000" autocomplete="off">
+                <label for="b"><span class="mark b" aria-hidden="true">B</span> Sentence B</label>
+                <input id="b" type="text" class="form-input" maxlength="1000" autocomplete="off">
             </div>
-        </div>
-    </div>
+            <p class="hint">You can edit any sentence, or <button type="button" class="link" id="own">write your own</button>. New sentences need the downloads under “Your own sentences” below. The examples do not.</p>
 
-    <!-- Scripts -->
-    <script type="module" src="js/embedding-models.js"></script>
-    <script type="module" src="js/benchmark-tasks.js"></script>
-    <script type="module" src="js/visualization.js"></script>
-    <script type="module" src="js/comparison-app.js"></script>
+            <h3>What each method picks</h3>
+            <div id="picks" aria-live="polite"></div>
+            <p class="chart-key"><span><span class="mark a">A</span> <span class="mark b">B</span> similarity to the first sentence</span><span><i class="band-key"></i> where 90% of random pairs of captions (from tab 3) fall</span></p>
+            <p id="why" class="notice"></p>
 
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
+            <h3>All eight examples</h3>
+            <div class="scroll" id="scoreboard"></div>
+            <p class="hint">These examples were picked to show differences, so the totals do not say which method is best overall. Tab 3 has a fair test.</p>
 
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Start with “No words in common”.</strong> Why does TF-IDF give the right answer a 0? What did the other methods learn that counting cannot show?</li>
+                    <li><strong>Swap the roles.</strong> In “Who bit whom?”, two methods give a score of exactly 1.00 to a sentence with the opposite meaning. What must be missing from their vectors?</li>
+                    <li><strong>Compare the gray bands.</strong> In “An easy one”, BERT gives the unrelated sentence more than 0.6. Is that high? Look at where random pairs fall for BERT, then for MiniLM.</li>
+                    <li><strong>Find where counting wins.</strong> Open “An exact number”. When would you want a search box to work that way?</li>
+                    <li><strong>Fool the best one.</strong> Load MiniLM below and write a first sentence, a paraphrase of it, and a sentence with a different meaning that MiniLM still puts closer. Which trick works best?</li>
+                </ol>
+            </details>
+        </section>
 
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
+        <section class="panel tab" id="word" role="tabpanel" aria-labelledby="tab-word" hidden>
+            <h2>One word, many meanings</h2>
+            <p>GloVe is <strong>static</strong>: it stores one vector per word, whatever the sentence. BERT is <strong>contextual</strong>: each of its 12 layers mixes in information from the other words, so the same word ends up with a different vector in every sentence.</p>
+            <div class="examples" id="senses" role="group" aria-label="Word"></div>
+            <div class="layer-row">
+                <label for="layer">BERT layer: <output id="layer-name" for="layer"></output></label>
+                <input id="layer" type="range" min="0" max="12" step="1" value="0">
+                <button type="button" class="btn btn-secondary btn-small" id="play">Play all layers</button>
+            </div>
+            <p id="layer-says" class="says" aria-live="polite"></p>
+            <div class="columns">
+                <div>
+                    <h3 id="matrix-title"></h3>
+                    <div id="matrix"></div>
+                </div>
+                <div>
+                    <h3>Layer by layer</h3>
+                    <div id="curves"></div>
+                    <h3 id="static-title"></h3>
+                    <div id="static"></div>
+                </div>
+            </div>
+            <h3>Your own word</h3>
+            <p>Write two sentences that share a word.</p>
+            <form id="own-word" class="own-word">
+                <div><label for="word-text">Word</label><input id="word-text" class="form-input" type="text" maxlength="40" autocomplete="off"></div>
+                <div><label for="word-a">In this sentence</label><input id="word-a" class="form-input" type="text" maxlength="1000" autocomplete="off"></div>
+                <div><label for="word-b">And in this one</label><input id="word-b" class="form-input" type="text" maxlength="1000" autocomplete="off"></div>
+                <button class="btn btn-primary" id="word-go" disabled>Loading…</button>
+            </form>
+            <div id="word-status"></div>
+            <div id="word-result" aria-live="polite"></div>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Start at layer 0.</strong> Here BERT has looked up the word and its place in the sentence, nothing more. Do the meanings separate? Some numbers are 1.00 and others just below. Hint: count how many words come before “bank” in each sentence.</li>
+                    <li><strong>Move the slider to the right.</strong> At which layer do the squares for each meaning first stand out?</li>
+                    <li><strong>Look at the single GloVe vector.</strong> For “bank”, which meaning is it closest to? What does that say about the text GloVe learned from?</li>
+                    <li><strong>Test a subtle one.</strong> Use “light” (a lamp, not heavy), then “chicken” (the bird, the food), then a word with only one meaning. Is the similarity ever exactly 1 at layer 12?</li>
+                </ol>
+            </details>
+            <p class="notice"><strong>Notice:</strong> even two uses with the same meaning are not identical. BERT has no list of meanings. Each vector reflects its whole sentence, and similar uses end up near each other.</p>
+        </section>
 
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+        <section class="panel tab" id="people" role="tabpanel" aria-labelledby="tab-people" hidden>
+            <h2>How well does each method agree with people?</h2>
+            <p>People rated how related two sentences are, from 1 (not at all) to 5 (very). Each number is an average over ten people. If a method is good, pairs that people rate higher should also score higher.</p>
+            <h3>Agreement with people on 500 pairs</h3>
+            <div id="agreement"></div>
+            <p id="verdict" class="notice"></p>
+            <p class="hint">The number is the rank correlation (Spearman): 1 means the same order as people, 0 means no relation. It uses only the order, so it does not matter that the methods have different scales. The thin line shows the range the number would likely stay in with a different sample of pairs (95% of 1,000 redraws). Two lines can overlap and the difference still be real, because both methods face the same pairs, so the note above tests the differences directly. All of it is computed on this page.</p>
+            <h3 id="scatter-title"></h3>
+            <div class="examples" id="scatter-methods" role="group" aria-label="Method"></div>
+            <div class="columns wide-left">
+                <div id="scatter"></div>
+                <div>
+                    <div id="pair" class="pair" aria-live="polite"></div>
+                    <div class="actions">
+                        <button type="button" class="btn btn-secondary btn-small" id="too-high">Scored too high</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="too-low">Scored too low</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="beats">Beats MiniLM</button>
+                    </div>
+                    <p class="hint">These step through the pairs where the method's order differs most from people's. You can also click any dot.</p>
+                    <p class="hint" id="beats-says"></p>
+                </div>
+            </div>
+            <details class="demo-guide" open>
+                <summary>Try this</summary>
+                <ol>
+                    <li><strong>Guess the order first.</strong> Which method agrees most with people? Is BERT, with 110 million weights, clearly ahead of counting words?</li>
+                    <li><strong>Compare the clouds.</strong> Switch between BERT and MiniLM. BERT's dots are squeezed into the top half. Would “anything above 0.7 is similar” work for both?</li>
+                    <li><strong>Read the mistakes.</strong> For TF-IDF, press “Scored too low” a few times. What do the pairs have in common?</li>
+                    <li><strong>See the simple methods win.</strong> Still with TF-IDF, press “Beats MiniLM” a few times. What did counting words get right?</li>
+                    <li><strong>Look for “not” and “no”.</strong> People here rated how <em>related</em> the sentences are, not whether both can be true. How did they rate a sentence and its opposite?</li>
+                </ol>
+            </details>
+            <p class="hint" id="source"></p>
+        </section>
+
+        <section class="panel tab" id="choose" role="tabpanel" aria-labelledby="tab-choose" hidden>
+            <h2>Which should I use?</h2>
+            <p>To compare whole sentences or passages, start with a model trained for that job, such as MiniLM. The others still have their place.</p>
+            <div id="options" class="options"></div>
+            <h3>Four habits worth keeping</h3>
+            <ul class="habits">
+                <li><strong>Compare ranks, not raw scores.</strong> 0.7 is unremarkable for BERT averages and high for MiniLM.</li>
+                <li><strong>Use one model for everything you compare.</strong> Vectors from different models have different lengths and meanings, so they cannot be mixed.</li>
+                <li><strong>Test on your own texts.</strong> Tab 3 uses short photo and video captions. Legal contracts or tweets may come out differently.</li>
+                <li><strong>Do not rely on similarity to check facts.</strong> Negation, opposites and swapped roles fooled all four methods in the examples of tab 1.</li>
+            </ul>
+            <p>MiniLM (2021) is small and still a reasonable first try. Many newer models score higher on benchmarks, and some read longer texts or many languages. Most are larger. You use them in the same way. The <a href="https://huggingface.co/spaces/mteb/leaderboard" target="_blank" rel="noopener">MTEB leaderboard</a> compares them on many tasks. To put embeddings to work, see the <a href="../semantic-search/">search demo</a> and the <a href="../embeddings/">map of sentences</a>. For arithmetic with word vectors, see the <a href="../analogies/">analogy demo</a>.</p>
+        </section>
+
+        <section class="panel" id="downloads" aria-label="Your own sentences">
+            <h2>Your own sentences</h2>
+            <p>TF-IDF works on new sentences right away. The others need a download. Everything then runs in your browser, and your text is not sent anywhere. All of these were made for English.</p>
+            <div class="loaders">
+                <div><button type="button" class="btn btn-secondary" id="load-glove"></button><div id="status-glove"></div></div>
+                <div><button type="button" class="btn btn-secondary" id="load-minilm"></button><div id="status-minilm"></div></div>
+                <div><button type="button" class="btn btn-secondary" id="load-bert"></button><div id="status-bert"></div></div>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

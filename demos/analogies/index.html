@@ -3,585 +3,163 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Word Analogy Explorer - Vector Space Visualization</title>
+    <title>Word analogy explorer</title>
+    <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
-    <link rel="stylesheet" href="css/analogies.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0"></script>
+    <link rel="stylesheet" href="css/analogies.css?v=3">
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Switch between dark and light"><span id="theme-icon">&#127769;</span></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Word Analogy Explorer</h1>
-            <p class="hero-subtitle">Interactive word embeddings with vector arithmetic and similarity search</p>
-        </div>
-    </div>
 
-    <div class="container">
+    <main class="demo-container">
+        <header class="intro">
+            <h1>Word analogy explorer</h1>
+            <p>Each word here is a list of 300 numbers, called a <strong>word vector</strong>, that a computer learned by
+            looking at which words appear near each other in a huge pile of text. Words are now numbers, so you can add and
+            subtract them. Take <em>king</em>, subtract <em>man</em>, add <em>woman</em>: which word is nearest to the result?</p>
+        </header>
 
-        <div class="main-layout">
-            <!-- Left Sidebar: Controls -->
-            <aside class="sidebar">
-                <div class="control-panel">
-                    <h3>Embedding Model</h3>
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Solve the famous one.</strong> <em>man</em> is to <em>king</em> as <em>woman</em> is to…? It is already filled in below. Read the ten nearest words, not only the first.</li>
+                <li><strong>Break it.</strong> Untick “Leave out the words I typed”. What is the answer now? Why might that be?</li>
+                <li><strong>Predict, then check.</strong> Before pressing one of the “Often fails” examples, guess what will come back. What do the failures have in common?</li>
+                <li><strong>Question the picture.</strong> In the parallelogram, press “Random view” a few times. Which parts change, and which never do?</li>
+                <li><strong>Grade it.</strong> Run the 700-question test. Which kinds of analogy work, and how much of the score survives without the leave-out rule?</li>
+                <li><strong>Look for what the text taught it.</strong> In the last section, find the job words that lean furthest toward <em>woman</em> or <em>man</em>. Then switch to the other set of vectors. Which leanings hold up?</li>
+            </ol>
+        </details>
 
-                    <div class="control-section">
-                        <label for="model-select">Model:</label>
-                        <select id="model-select">
-                            <option value="glove-50" selected>GloVe 50d (real pre-trained)</option>
-                            <option value="custom">Custom Embeddings</option>
-                        </select>
-                        <button id="load-model-btn" class="btn btn-primary">Load Model</button>
-                        <div id="model-status" class="status-text"></div>
-                    </div>
+        <section class="demo-section source" aria-labelledby="source-title">
+            <h2 id="source-title">Which vectors?</h2>
+            <div class="segmented" role="group" aria-label="Set of word vectors">
+                <button type="button" data-source="glove" aria-pressed="true">GloVe <small>2014</small></button>
+                <button type="button" data-source="word2vec" aria-pressed="false">Word2Vec <small>2013, 9 MB</small></button>
+            </div>
+            <div id="model-status"></div>
+            <p id="source-facts" class="small"></p>
+        </section>
 
-                    <div class="model-info">
-                        <div class="info-item">
-                            <span class="label">Vocabulary:</span>
-                            <span class="value" id="vocab-size">0</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="label">Dimensions:</span>
-                            <span class="value" id="embed-dims">0</span>
-                        </div>
-                    </div>
+        <section class="demo-section" aria-labelledby="solve-title">
+            <h2 id="solve-title">Solve an analogy</h2>
+            <form id="analogy-form" autocomplete="off">
+                <div class="sentence">
+                    <input id="word-b" aria-label="First word" value="man" maxlength="40" autocapitalize="off" spellcheck="false">
+                    <span>is to</span>
+                    <input id="word-a" aria-label="Second word" value="king" maxlength="40" autocapitalize="off" spellcheck="false">
+                    <span>as</span>
+                    <input id="word-c" aria-label="Third word" value="woman" maxlength="40" autocapitalize="off" spellcheck="false">
+                    <span>is to</span>
+                    <output id="answer" for="word-a word-b word-c">?</output>
+                    <button class="btn btn-primary" type="submit">Solve</button>
                 </div>
-
-                <div class="control-panel">
-                    <h3>Analogy Solver</h3>
-
-                    <div class="analogy-input">
-                        <div class="analogy-formula">
-                            <input type="text" id="word-a" placeholder="king" class="analogy-word">
-                            <span class="operator">-</span>
-                            <input type="text" id="word-b" placeholder="man" class="analogy-word">
-                            <span class="operator">+</span>
-                            <input type="text" id="word-c" placeholder="woman" class="analogy-word">
-                            <span class="operator">=</span>
-                            <span class="result" id="analogy-result">?</span>
-                        </div>
-
-                        <button id="solve-analogy-btn" class="btn btn-primary">Solve Analogy</button>
-
-                        <div id="analogy-results" class="analogy-results hidden"></div>
-                    </div>
-
-                    <div class="examples-section">
-                        <h4>Example Analogies</h4>
-                        <div class="examples-list">
-                            <button class="example-btn" data-a="king" data-b="man" data-c="woman">
-                                king - man + woman
-                            </button>
-                            <button class="example-btn" data-a="paris" data-b="france" data-c="germany">
-                                paris - france + germany
-                            </button>
-                            <button class="example-btn" data-a="good" data-b="better" data-c="bad">
-                                good - better + bad
-                            </button>
-                            <button class="example-btn" data-a="walking" data-b="walked" data-c="swimming">
-                                walking - walked + swimming
-                            </button>
-                        </div>
-                    </div>
+                <p id="equation" class="equation"></p>
+            </form>
+            <div class="chips"><span>Often works</span><span id="examples-work"></span></div>
+            <div class="chips"><span>Often fails</span><span id="examples-fail"></span></div>
+            <p id="analogy-message" class="message" role="alert"></p>
+            <div id="analogy-output" class="two-columns" hidden>
+                <div>
+                    <h3>Nearest words to the result</h3>
+                    <label class="check"><input type="checkbox" id="leave-out" checked> Leave out the words I typed (the usual rule)</label>
+                    <ol id="predictions" class="bars"></ol>
+                    <p class="small">The number is <strong>cosine similarity</strong>: 1 means the two vectors point the same way, 0 means they are unrelated.</p>
                 </div>
-
-                <div class="control-panel">
-                    <h3>Similarity Search</h3>
-
-                    <div class="control-section">
-                        <input type="text" id="search-word" placeholder="Enter a word..." class="search-input">
-                        <button id="search-btn" class="btn btn-primary">Find Similar</button>
-
-                        <label for="num-similar">Number of results:</label>
-                        <input type="range" id="num-similar" min="5" max="20" value="10" step="1">
-                        <span id="num-similar-value">10</span>
-                    </div>
-
-                    <div id="similar-results" class="similar-results hidden"></div>
+                <div>
+                    <h3>What just happened</h3>
+                    <div id="explanation" class="explanation" aria-live="polite"></div>
                 </div>
-
-                <div class="control-panel">
-                    <h3>Visualization</h3>
-
-                    <div class="control-section">
-                        <label for="viz-mode">Mode:</label>
-                        <select id="viz-mode">
-                            <option value="2d" selected>2D (t-SNE)</option>
-                            <option value="3d">3D (t-SNE)</option>
-                            <option value="pca-2d">2D (PCA)</option>
-                            <option value="pca-3d">3D (PCA)</option>
-                        </select>
-
-                        <label for="num-words">Words to display:</label>
-                        <input type="range" id="num-words" min="50" max="500" value="200" step="50">
-                        <span id="num-words-value">200</span>
-
-                        <div class="checkbox-group">
-                            <label>
-                                <input type="checkbox" id="show-labels" checked>
-                                Show Labels
-                            </label>
-                            <label>
-                                <input type="checkbox" id="highlight-analogy">
-                                Highlight Current Analogy
-                            </label>
-                        </div>
-
-                        <button id="update-viz-btn" class="btn btn-secondary">Update Visualization</button>
-                    </div>
-                </div>
-
-                <div class="info-panel">
-                    <h4>How It Works</h4>
-                    <p><strong>Vector Arithmetic:</strong> Word embeddings capture semantic relationships. The classic example: king - man + woman ≈ queen</p>
-                    <p><strong>Similarity:</strong> Cosine similarity measures how close two word vectors are in the embedding space.</p>
-                </div>
-            </aside>
-
-            <!-- Main Content -->
-            <main class="main-content">
-                <!-- Loading Indicator -->
-                <div id="loading" class="loading hidden">
-                    <div class="spinner"></div>
-                    <p id="loading-text">Loading embeddings...</p>
-                </div>
-
-                <!-- Vector Arithmetic Visualization -->
-                <div class="viz-section">
-                    <h2>Vector Arithmetic Visualization</h2>
-                    <p class="subtitle">See how word vectors combine to form new meanings</p>
-                    <div id="vector-plot" class="plot-container"></div>
-                </div>
-
-                <!-- Embedding Space Visualization -->
-                <div class="viz-section">
-                    <h2>Embedding Space</h2>
-                    <p class="subtitle">Interactive visualization of word relationships in reduced dimensional space</p>
-                    <div id="embedding-plot" class="plot-container"></div>
-                </div>
-
-                <!-- Analogy Explanation -->
-                <div id="analogy-explanation" class="explanation-panel hidden">
-                    <h3>Analogy Breakdown</h3>
-                    <div id="explanation-content"></div>
-                </div>
-
-                <!-- Statistics -->
-                <div class="stats-panel">
-                    <h3>Statistics</h3>
-                    <div class="stats-grid">
-                        <div class="stat-item">
-                            <span class="stat-label">Loaded Words:</span>
-                            <span class="stat-value" id="stat-words">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Analogies Solved:</span>
-                            <span class="stat-value" id="stat-analogies">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Searches:</span>
-                            <span class="stat-value" id="stat-searches">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Avg. Similarity:</span>
-                            <span class="stat-value" id="stat-similarity">0.0</span>
-                        </div>
-                    </div>
-                </div>
-            </main>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <script type="module">
-        import { EmbeddingModel } from './js/embeddings.js?v=2';
-        import { EmbeddingVisualizer } from './js/visualization.js?v=2';
-        import { SAMPLE_EMBEDDINGS } from './data/sample-embeddings.js?v=2';
-
-        const app = {
-            model: null,
-            visualizer: null,
-            currentAnalogy: null,
-            stats: {
-                analogies: 0,
-                searches: 0,
-                similarities: []
-            }
-        };
-
-        document.addEventListener('DOMContentLoaded', () => {
-            app.visualizer = new EmbeddingVisualizer();
-            setupEventListeners();
-            loadDefaultModel();
-        });
-
-        async function loadDefaultModel() {
-            await loadModel();
-        }
-
-        async function loadModel() {
-            const modelId = document.getElementById('model-select').value;
-            showLoading(true, 'Loading embeddings...');
-
-            try {
-                let embeddings;
-
-                if (modelId === 'glove-50') {
-                    embeddings = await SAMPLE_EMBEDDINGS.glove50;
-                } else if (modelId === 'word2vec-100') {
-                    embeddings = await SAMPLE_EMBEDDINGS.word2vec100;
-                } else {
-                    alert('Custom embeddings not yet implemented');
-                    return;
-                }
-
-                app.model = new EmbeddingModel(embeddings);
-                await app.model.initialize();
-
-                updateModelInfo();
-                updateStats();
-                updateStatus('Model loaded successfully!', 'success');
-
-                // Initial visualization
-                visualizeEmbeddingSpace();
-
-            } catch (error) {
-                console.error('Error loading model:', error);
-                updateStatus('Error loading model: ' + error.message, 'error');
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function setupEventListeners() {
-            // Model loading
-            document.getElementById('load-model-btn').addEventListener('click', loadModel);
-
-            // Analogy solving
-            document.getElementById('solve-analogy-btn').addEventListener('click', solveAnalogy);
-
-            // Example analogies
-            document.querySelectorAll('.example-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.getElementById('word-a').value = e.target.dataset.a;
-                    document.getElementById('word-b').value = e.target.dataset.b;
-                    document.getElementById('word-c').value = e.target.dataset.c;
-                    solveAnalogy();
-                });
-            });
-
-            // Similarity search
-            document.getElementById('search-btn').addEventListener('click', searchSimilar);
-            document.getElementById('search-word').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') searchSimilar();
-            });
-
-            // Range sliders
-            setupRangeSlider('num-similar', 'num-similar-value');
-            setupRangeSlider('num-words', 'num-words-value');
-
-            // Visualization
-            document.getElementById('update-viz-btn').addEventListener('click', visualizeEmbeddingSpace);
-            document.getElementById('viz-mode').addEventListener('change', visualizeEmbeddingSpace);
-        }
-
-        function setupRangeSlider(sliderId, valueId) {
-            const slider = document.getElementById(sliderId);
-            const valueDisplay = document.getElementById(valueId);
-            slider.addEventListener('input', (e) => {
-                valueDisplay.textContent = e.target.value;
-            });
-        }
-
-        async function solveAnalogy() {
-            const wordA = document.getElementById('word-a').value.trim().toLowerCase();
-            const wordB = document.getElementById('word-b').value.trim().toLowerCase();
-            const wordC = document.getElementById('word-c').value.trim().toLowerCase();
-
-            if (!wordA || !wordB || !wordC) {
-                alert('Please enter all three words');
-                return;
-            }
-
-            if (!app.model) {
-                alert('Please load a model first');
-                return;
-            }
-
-            showLoading(true, 'Solving analogy...');
-
-            try {
-                const result = app.model.solveAnalogy(wordA, wordB, wordC);
-
-                if (!result) {
-                    alert('One or more words not found in vocabulary');
-                    return;
-                }
-
-                app.currentAnalogy = { wordA, wordB, wordC, result };
-                displayAnalogyResults(result);
-                visualizeVectorArithmetic(wordA, wordB, wordC, result.predictions);
-                showAnalogyExplanation(wordA, wordB, wordC, result);
-
-                app.stats.analogies++;
-                updateStats();
-
-            } catch (error) {
-                console.error('Error solving analogy:', error);
-                alert('Error: ' + error.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function displayAnalogyResults(result) {
-            const container = document.getElementById('analogy-results');
-            const topResult = result.predictions[0];
-
-            document.getElementById('analogy-result').textContent = topResult.word;
-
-            container.innerHTML = `
-                <h4>Top Predictions:</h4>
-                <div class="predictions-list">
-                    ${result.predictions.slice(0, 10).map((pred, i) => `
-                        <div class="prediction-item">
-                            <span class="rank">${i + 1}</span>
-                            <span class="word">${pred.word}</span>
-                            <div class="similarity-bar">
-                                <div class="bar-fill" style="width: ${pred.similarity * 100}%"></div>
-                            </div>
-                            <span class="similarity">${pred.similarity.toFixed(4)}</span>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-
-            container.classList.remove('hidden');
-        }
-
-        async function visualizeVectorArithmetic(wordA, wordB, wordC, predictions) {
-            const vectors = {
-                [wordA]: app.model.getVector(wordA),
-                [wordB]: app.model.getVector(wordB),
-                [wordC]: app.model.getVector(wordC)
-            };
-
-            // Add top predictions
-            predictions.slice(0, 5).forEach(pred => {
-                vectors[pred.word] = app.model.getVector(pred.word);
-            });
-
-            app.visualizer.renderVectorArithmetic(vectors, wordA, wordB, wordC, predictions[0].word);
-        }
-
-        function showAnalogyExplanation(wordA, wordB, wordC, result) {
-            const panel = document.getElementById('analogy-explanation');
-            const content = document.getElementById('explanation-content');
-
-            const vecA = app.model.getVector(wordA);
-            const vecB = app.model.getVector(wordB);
-            const vecC = app.model.getVector(wordC);
-
-            const resultVec = result.resultVector;
-
-            // Calculate magnitudes
-            const magDiff = app.model.vectorMagnitude(
-                app.model.vectorSubtract(vecA, vecB)
-            );
-            const magResult = app.model.vectorMagnitude(resultVec);
-
-            content.innerHTML = `
-                <div class="explanation-steps">
-                    <div class="step">
-                        <strong>Step 1:</strong> Calculate difference vector
-                        <div class="formula">
-                            vec(<em>${wordA}</em>) - vec(<em>${wordB}</em>) = <span class="vector">difference</span>
-                        </div>
-                        <div class="detail">Magnitude: ${magDiff.toFixed(4)}</div>
-                    </div>
-
-                    <div class="step">
-                        <strong>Step 2:</strong> Add to target word
-                        <div class="formula">
-                            <span class="vector">difference</span> + vec(<em>${wordC}</em>) = <span class="vector">result</span>
-                        </div>
-                        <div class="detail">Magnitude: ${magResult.toFixed(4)}</div>
-                    </div>
-
-                    <div class="step">
-                        <strong>Step 3:</strong> Find nearest neighbors
-                        <div class="formula">
-                            cosine_similarity(<span class="vector">result</span>, all_words)
-                        </div>
-                        <div class="detail">
-                            Best match: <strong>${result.predictions[0].word}</strong>
-                            (similarity: ${result.predictions[0].similarity.toFixed(4)})
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            panel.classList.remove('hidden');
-        }
-
-        async function searchSimilar() {
-            const word = document.getElementById('search-word').value.trim().toLowerCase();
-
-            if (!word) {
-                alert('Please enter a word');
-                return;
-            }
-
-            if (!app.model) {
-                alert('Please load a model first');
-                return;
-            }
-
-            const numResults = parseInt(document.getElementById('num-similar').value);
-
-            try {
-                const similar = app.model.findSimilar(word, numResults + 1);
-
-                if (!similar || similar.length === 0) {
-                    alert('Word not found in vocabulary');
-                    return;
-                }
-
-                // Remove the query word itself from results
-                const results = similar.filter(s => s.word !== word);
-
-                displaySimilarResults(word, results);
-
-                app.stats.searches++;
-                app.stats.similarities.push(...results.map(r => r.similarity));
-                updateStats();
-
-            } catch (error) {
-                console.error('Error searching:', error);
-                alert('Error: ' + error.message);
-            }
-        }
-
-        function displaySimilarResults(queryWord, results) {
-            const container = document.getElementById('similar-results');
-
-            container.innerHTML = `
-                <h4>Similar to "${queryWord}":</h4>
-                <div class="similar-list">
-                    ${results.map((item, i) => `
-                        <div class="similar-item">
-                            <span class="rank">${i + 1}</span>
-                            <span class="word">${item.word}</span>
-                            <div class="similarity-bar">
-                                <div class="bar-fill" style="width: ${item.similarity * 100}%"></div>
-                            </div>
-                            <span class="similarity">${item.similarity.toFixed(4)}</span>
-                        </div>
-                    `).join('')}
-                </div>
-            `;
-
-            container.classList.remove('hidden');
-        }
-
-        async function visualizeEmbeddingSpace() {
-            if (!app.model) {
-                alert('Please load a model first');
-                return;
-            }
-
-            showLoading(true, 'Generating visualization...');
-
-            try {
-                const mode = document.getElementById('viz-mode').value;
-                const numWords = parseInt(document.getElementById('num-words').value);
-                const showLabels = document.getElementById('show-labels').checked;
-
-                await app.visualizer.renderEmbeddingSpace(
-                    app.model,
-                    mode,
-                    numWords,
-                    showLabels
-                );
-
-            } catch (error) {
-                console.error('Error visualizing:', error);
-                alert('Error: ' + error.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function updateModelInfo() {
-            document.getElementById('vocab-size').textContent = app.model.vocabularySize;
-            document.getElementById('embed-dims').textContent = app.model.dimensions;
-        }
-
-        function updateStats() {
-            document.getElementById('stat-words').textContent = app.model ? app.model.vocabularySize : 0;
-            document.getElementById('stat-analogies').textContent = app.stats.analogies;
-            document.getElementById('stat-searches').textContent = app.stats.searches;
-
-            if (app.stats.similarities.length > 0) {
-                const avg = app.stats.similarities.reduce((a, b) => a + b, 0) / app.stats.similarities.length;
-                document.getElementById('stat-similarity').textContent = avg.toFixed(3);
-            }
-        }
-
-        function updateStatus(message, type = 'info') {
-            const statusEl = document.getElementById('model-status');
-            statusEl.textContent = message;
-            statusEl.className = 'status-text status-' + type;
-
-            if (type === 'success') {
-                setTimeout(() => statusEl.textContent = '', 3000);
-            }
-        }
-
-        function showLoading(show, text = 'Processing...') {
-            const loadingEl = document.getElementById('loading');
-            loadingEl.classList.toggle('hidden', !show);
-            if (text) {
-                document.getElementById('loading-text').textContent = text;
-            }
-        }
-
-        window.app = app;
-    </script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+            </div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="picture-title">
+            <h2 id="picture-title">Is it really a parallelogram?</h2>
+            <p>The usual drawing shows two parallel arrows. Words live in 300 dimensions, though, and a screen has two, so any picture leaves something out.</p>
+            <div class="controls">
+                <label>Show
+                    <select id="picture-content">
+                        <option value="analogy">the analogy above</option>
+                        <option value="capital-common-countries">countries and capitals</option>
+                        <option value="family">family and gender words</option>
+                        <option value="gram3-comparative">big, bigger</option>
+                        <option value="gram7-past-tense">walking, walked</option>
+                        <option value="gram2-opposite">likely, unlikely</option>
+                        <option value="currency">countries and currencies</option>
+                    </select>
+                </label>
+                <button type="button" class="btn btn-secondary btn-small" id="best-view">Best flat view</button>
+                <button type="button" class="btn btn-secondary btn-small" id="random-view">Random view</button>
+            </div>
+            <div id="picture" class="picture"></div>
+            <div id="picture-legend" class="legend"></div>
+            <div id="picture-notes" class="explanation" aria-live="polite"></div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="grade-title">
+            <h2 id="grade-title">How often does it work?</h2>
+            <p>One lucky example proves little. The people who made Word2Vec also released a test set of word pairs in 14 categories. This draws 50 random questions
+            from each and counts an answer as right only if the single nearest word is the expected one.</p>
+            <div class="controls">
+                <button type="button" class="btn btn-primary" id="grade">Run the test</button>
+                <span id="grade-progress" class="small" role="status"></span>
+            </div>
+            <div id="grade-output"></div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="near-title">
+            <h2 id="near-title">Which words are close together?</h2>
+            <p>Words end up close when they are used in similar contexts. Is that the same as having a similar meaning? Compare <em>hot</em> with its opposite, or look up a word with two meanings.</p>
+            <form id="near-form" class="controls" autocomplete="off">
+                <label>Word <input id="near-word" value="hot" maxlength="40" autocapitalize="off" spellcheck="false"></label>
+                <label>Show <select id="near-count"><option>5</option><option selected>10</option><option>20</option></select></label>
+                <button class="btn btn-primary btn-small" type="submit">Find nearest</button>
+            </form>
+            <div class="chips"><span>Try</span><span id="near-examples"></span></div>
+            <p id="near-message" class="message" role="alert"></p>
+            <ol id="near-results" class="bars"></ol>
+        </section>
+
+        <section class="demo-section" aria-labelledby="bias-title">
+            <h2 id="bias-title">What else did the vectors pick up?</h2>
+            <p>Vectors learn from how people write, stereotypes included. Below, each word's similarity to one gender word is subtracted from its similarity to the other.
+            <em>King</em> and <em>mother</em> should lean one way, because gender is part of what they mean. A job title has no gender, so a lean there comes from the text.</p>
+            <div class="controls">
+                <label>Compare
+                    <select id="bias-pair"><option value="woman,man">woman and man</option><option value="she,he">she and he</option></select>
+                </label>
+                <form id="bias-form" autocomplete="off">
+                    <label>Add a word <input id="bias-word" maxlength="40" placeholder="for example, pilot" autocapitalize="off" spellcheck="false"></label>
+                    <button class="btn btn-secondary btn-small" type="submit">Add</button>
+                </form>
+            </div>
+            <p id="bias-message" class="message" role="alert"></p>
+            <div id="bias-chart"></div>
+            <p id="bias-band" class="small"></p>
+            <h3>The analogies that made headlines</h3>
+            <p>A 2016 paper titled <a href="https://arxiv.org/abs/1607.06520">“Man is to computer programmer as woman is to homemaker?”</a> brought this problem wide attention. Here is what these vectors say, with and without the leave-out rule:</p>
+            <div class="table-wrap"><table id="bias-analogies"><thead><tr><th>Question</th><th>Nearest word</th><th>After leaving out the typed words</th></tr></thead><tbody></tbody></table></div>
+            <div class="explanation">
+                <p><strong>Two things are true at once.</strong> The leave-out rule stops the analogy from giving the unbiased answer: <em>doctor</em> can never come back for <em>doctor</em>, so something else must. One striking analogy is therefore weak evidence of bias.</p>
+                <p>The bars above do not use that rule, and jobs such as <em>nurse</em> and <em>homemaker</em> still lean well outside the gray band. When vectors like these are used to rank résumés or search results, such leans can affect real people. The numbers describe the text the vectors came from. They say nothing about who is able to do a job, or who should.</p>
+            </div>
+        </section>
+
+        <details class="demo-guide" id="about">
+            <summary>Where the vectors come from</summary>
+            <div class="table-wrap"><table>
+                <thead><tr><th></th><th>GloVe</th><th>Word2Vec</th></tr></thead>
+                <tbody id="about-rows"></tbody>
+            </table></div>
+            <p>The stored numbers are rounded to 8 bits, which makes the files four times smaller. On the analogy test, the rounded vectors score the same as the originals to within 0.1 percentage points. All vectors are scaled to the same length before any arithmetic. </p>
+            <p>These short lists change some answers. With all 3 million Word2Vec entries, a phrase or a rare word sometimes comes out nearer than any word here. About 50 slurs and crude words were also left out so that they cannot appear in results. The original vectors do include them, because the text they were learned from does.</p>
+            <p> Everything is computed in your browser, and nothing you type is sent anywhere.</p>
+            <p>Each word has just one vector, whatever the sentence. A word that is not in the list has none at all: these sets have never seen a word coined after 2014.</p>
+        </details>
+    </main>
+    <script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

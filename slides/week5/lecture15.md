@@ -11,7 +11,19 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
+
+---
+
+# Announcements
+
+<div class="note-box" data-title="Assignment 5 released">
+
+[**Build GPT**](https://contextlab.github.io/llm-course/assignments/assignment-5/): build and train a small GPT model from scratch, starting from the transformer architecture we cover today.
+
+Due: **Monday, February 22 at 11:59 PM EST**.
+
+</div>
 
 ---
 
@@ -71,9 +83,9 @@ The transformer operates on sequences of *numbers*. So first we need to **tokeni
 
 <div class="example-box" data-title="Our running example">
 
-"the robots will bring" → [3206, 2736, 3657, 400]
+"the robots will bring" → [1169, 14193, 481, 2222]
 
-Each word maps to a unique ID in the vocabulary. (In practice, tokenization is more complex—subword units, punctuation, etc.—but this simplified example suffices for our purposes.)
+Each word maps to a unique ID in the vocabulary. These are GPT-2's real IDs; the ones in the animations (3206, 2736, 3657, 400) are made up. (In practice, tokenization is more complex—subword units, punctuation, etc.—but this simplified example suffices for our purposes.)
 
 </div>
 
@@ -87,7 +99,7 @@ The transformer maintains **embeddings** of each token in its vocabulary. These 
 
 </div>
 
-<div class="tip-box" data-title="Recall from last week...">
+<div class="tip-box" data-title="Recall from Lectures 10 and 11...">
 
 This is the same idea as LSA, LDA, Word2Vec, GloVe, FastText, etc.- but here the embeddings are learned jointly with the rest of the model.
 
@@ -143,7 +155,7 @@ Each *row* of this matrix corresponds to a position in the input sequence, and e
 
 <div class="tip-box" data-title="Token vs. position embeddings">
 
-Notice that both token and position embeddings have the same shape: $T \times C$. This allows the model to capture both the identity of the token and its position in the sequence within compatable embedding spaces.
+Notice that both token and position embeddings have the same shape: $T \times C$. This allows the model to capture both the identity of the token and its position in the sequence within compatible embedding spaces.
 
 </div>
 
@@ -189,7 +201,7 @@ The weight matrices $W_Q$, $W_K$, $W_V$ are all part of $\theta$.
 
 The $W_Q$, $W_K$, and $W_V$ matrices each have shape $C \times C$. Multiplying the input matrix $X$ ($T \times C$) by these weight matrices results in three new $T \times C$ matrices: $Q$, $K$, and $V$.
 
-<div>
+</div>
 
 ---
 
@@ -258,8 +270,10 @@ This matrix tells us how much attention each token should pay to every other tok
 
 <div class="note-box" data-title="Dimensions">
 
-- $Q$ is $T \times C$
-- $K^T$ is $C \times T$
+For each head:
+
+- $Q$ is $T \times H$
+- $K^T$ is $H \times T$
 - $A$ is $T \times T$
 - $H$ is the head dimension (e.g., 64)
 
@@ -297,7 +311,7 @@ To get the final output, we need to apply the attention scores to the value matr
 
 <div class="tip-box" data-title="Intuition">
 
-$V$ contains the information we want to aggregate, while $A$ tells us *how much* of each token's value to include in the output for each token. We end up with a new $T \times C$ matrix where each token's representation is a weighted sum of the value vectors of all tokens.
+$V$ contains the information we want to aggregate, while $A$ tells us *how much* of each token's value to include in the output for each token. For each head, we end up with a new $T \times H$ matrix where each token's representation is a weighted sum of the value vectors of all tokens.
 
 </div>
 
@@ -309,7 +323,7 @@ $V$ contains the information we want to aggregate, while $A$ tells us *how much*
 
 </div>
 
-<div class="definition-box" data-title="Sotfmax definition">
+<div class="definition-box" data-title="Softmax definition">
 
 The softmax function converts raw scores into probabilities (note: $-\infty$ becomes 0 after softmax):
 
@@ -323,6 +337,26 @@ $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j} e^{z_j}}$$
 # Applying attention
 
 ![height:500](animations/gifs/selfattnpt2.gif)
+
+---
+
+# Try it! Attention by hand
+
+<div class="example-box" data-title="Four words, small numbers">
+
+[Attention, up close](https://contextlab.github.io/llm-course/demos/attention/#arithmetic) computes attention for "the robots will bring," using queries, keys, and values that are small enough to work out in your head.
+
+1. Which word does "bring" attend to the most? Which numbers in $Q$ and $K$ make that happen?
+2. Change *one* number so that "bring" looks mostly at "will" instead.
+3. Pick "robots" as the asking word, then untick "Hide later words" (the causal mask). Where does its attention go? Why would that be cheating?
+
+</div>
+
+<div class="tip-box" data-title="Now try it with a real model">
+
+The "Real heads" tab shows every attention head in GPT-2 at once. Can you guess what any of them are looking for?
+
+</div>
 
 ---
 
@@ -383,7 +417,7 @@ The hidden layer expands to $4C = 3072$ dimensions, then projects back to $C = 7
 
 <div class="tip-box" data-title="Why is this important?">
 
-Everything so far has used **linear operations**. The non-linearity (ReLU) in the FFN allows the model to learn complex, non-linear relationships.
+Attention uses softmax to choose its weights, but what comes out is just a **weighted average** of value vectors. The non-linearity (ReLU) in the FFN allows the model to learn complex, non-linear relationships.
 
 </div>
 
@@ -445,7 +479,7 @@ Take the last token's output vector ($1 \times C$) and multiply by a $C \times V
 
 <div class="example-box" data-title="How does it work?">
 
-In our example, "prosperity" might get a 92% probability, but "suffering" only 20%, and so on.
+In our example, "prosperity" might get a 70% probability, but "suffering" only 20%, and so on. (Across the whole vocabulary, the probabilities add up to 100%.)
 
 So if "prosperity" has the highest probability, the model predicts "the robots will bring **prosperity**"
 
@@ -461,7 +495,13 @@ We only care about predicting the *next* token after the entire input sequence, 
 
 # Making a prediction
 
-![height:500](animations/gifs/prediction.gif)
+![height:400](animations/gifs/prediction.gif)
+
+<div class="note-box" data-title="Note">
+
+The probabilities in this animation are made up (they add up to more than 100%). Real ones always add up to 100%.
+
+</div>
 
 ---
 
@@ -491,7 +531,14 @@ Remember that $A$ matrix? Its size grows quadratically with context length ($N \
 
 </div>
 
+<div class="note-box" data-title="Try it!">
+
+Generate text one token at a time in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/).
+
+</div>
+
 ---
+<!-- _class: scale-75 -->
 
 # And...that's it!
 
@@ -510,6 +557,12 @@ Remember that $A$ matrix? Its size grows quadratically with context length ($N \
 
 </div>
 
+<div class="example-box" data-title="See it run">
+
+[Inside a transformer](https://contextlab.github.io/llm-course/demos/transformer/#prediction) follows a sentence through GPT-2, step by step. How would *you* continue "Monday, Tuesday, Wednesday,"? What about "the robots will bring"? Run both. Why is GPT-2 so much less sure about the second one?
+
+</div>
+
 ---
 
 # ...Mostly!
@@ -523,6 +576,12 @@ To focus on the most important aspects, we skipped:
 - **Training** (how $\theta$ is learned)
 
 See [nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/model.py) for a complete implementation.
+
+</div>
+
+<div class="tip-box" data-title="Find the missing pieces">
+
+[LLM geometry](https://context-lab.com/llm-geometry/) traces every operation in a real language model. In the diagram for Layer 0, click on "pre-attention norm" and "residual add" to see where the first two items fit in.
 
 </div>
 

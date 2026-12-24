@@ -7,6 +7,9 @@ on:
     branches: [ main, develop ]
   workflow_dispatch:
 
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip  # the CPU files come with the package; this skips a GPU download
+
 jobs:
   test:
     name: Run Demo Tests
@@ -18,20 +21,20 @@ jobs:
         demo:
           - name: "ELIZA"
             script: "test:eliza"
-          - name: "Tokenization (BPE)"
+          - name: "Tokenization"
             script: "test:tokenization"
-          - name: "Embeddings (Clustering)"
+          - name: "Embeddings (maps and clustering)"
             script: "test:embeddings"
           - name: "Attention"
             script: "test:attention"
           - name: "Transformer"
             script: "test:transformer"
-          - name: "GPT Playground (Sampling)"
+          - name: "GPT Playground"
             script: "test:gpt"
           - name: "RAG"
             script: "test:rag"
             memory: "4096"
-          - name: "Topic Modeling (LDA)"
+          - name: "Topic Modeling (LSA, LDA, BERTopic)"
             script: "test:topic-modeling"
           - name: "Sentiment Analysis"
             script: "test:sentiment"
@@ -39,7 +42,7 @@ jobs:
             script: "test:pos-tagging"
           - name: "Word Analogies"
             script: "test:analogies"
-          - name: "Semantic Search (BM25)"
+          - name: "Semantic Search (keyword, meaning, hybrid)"
             script: "test:semantic-search"
           - name: "BERT MLM"
             script: "test:bert-mlm"
@@ -55,11 +58,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          submodules: recursive  # the ELIZA test reads Assignment 1's script
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
 
       - name: Display Node.js version
         run: node --version
@@ -68,13 +73,7 @@ jobs:
         run: npm install
 
       - name: Run ${{ matrix.demo.name }}
-        run: |
-          if [ "${{ matrix.demo.script }}" = "test:rag" ]; then
-            NODE_OPTIONS="--max-old-space-size=4096" npm run ${{ matrix.demo.script }} || echo "RAG has known memory limitations"
-          else
-            npm run ${{ matrix.demo.script }}
-          fi
-        continue-on-error: ${{ matrix.demo.script == 'test:rag' }}
+        run: npm run ${{ matrix.demo.script }}
 
   test-all:
     name: Run All Tests
@@ -84,11 +83,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          submodules: recursive  # the ELIZA test reads Assignment 1's script
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22'
 
       - name: Install dependencies
         run: npm install
@@ -112,34 +113,24 @@ jobs:
 
       - name: Generate coverage summary
         run: |
-          echo "# Test Coverage Summary" >> $GITHUB_STEP_SUMMARY
+          echo "# Demo tests" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "## Tested Demos - ALL 15 DEMOS COVERED" >> $GITHUB_STEP_SUMMARY
+          echo "What the tests cover. Results are in the jobs above." >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Demo | Description |" >> $GITHUB_STEP_SUMMARY
-          echo "|------|-------------|" >> $GITHUB_STEP_SUMMARY
-          echo "| eliza | ELIZA Pattern Matching |" >> $GITHUB_STEP_SUMMARY
-          echo "| chatbot-evolution | Chatbot Evolution (ELIZA, PARRY, ALICE) |" >> $GITHUB_STEP_SUMMARY
-          echo "| tokenization | BPE Tokenization Algorithm |" >> $GITHUB_STEP_SUMMARY
-          echo "| embeddings | Embeddings & Clustering (K-means, DBSCAN) |" >> $GITHUB_STEP_SUMMARY
-          echo "| attention | Attention Mechanisms |" >> $GITHUB_STEP_SUMMARY
-          echo "| transformer | Transformer Architecture |" >> $GITHUB_STEP_SUMMARY
-          echo "| gpt-playground | GPT Sampling Strategies |" >> $GITHUB_STEP_SUMMARY
-          echo "| rag | RAG (Retrieval Augmented Generation) |" >> $GITHUB_STEP_SUMMARY
-          echo "| topic-modeling | Topic Modeling (LDA) |" >> $GITHUB_STEP_SUMMARY
-          echo "| sentiment | Sentiment Analysis |" >> $GITHUB_STEP_SUMMARY
-          echo "| pos-tagging | POS Tagging |" >> $GITHUB_STEP_SUMMARY
-          echo "| analogies | Word Analogies & Vector Operations |" >> $GITHUB_STEP_SUMMARY
-          echo "| semantic-search | Semantic Search (BM25) |" >> $GITHUB_STEP_SUMMARY
-          echo "| bert-mlm | BERT Masked Language Modeling |" >> $GITHUB_STEP_SUMMARY
-          echo "| embeddings-comparison | Embeddings Comparison |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "## Test Categories" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- **Unit Tests**: Pattern matching, tokenization, clustering, vector operations" >> $GITHUB_STEP_SUMMARY
-          echo "- **Integration Tests**: End-to-end chatbot conversations, RAG pipeline" >> $GITHUB_STEP_SUMMARY
-          echo "- **Regression Tests**: Historical chatbot accuracy (ELIZA 1966, PARRY 1972, ALICE 1995)" >> $GITHUB_STEP_SUMMARY
-          echo "- **Algorithm Tests**: BPE, BM25, K-means, DBSCAN, LDA, softmax, attention" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "## Total Test Suites: 17" >> $GITHUB_STEP_SUMMARY
-          echo "## Demos Covered: 15 of 15 (100%)" >> $GITHUB_STEP_SUMMARY
+          echo "| Demo | Covered |" >> $GITHUB_STEP_SUMMARY
+          echo "|-|-|" >> $GITHUB_STEP_SUMMARY
+          echo "| eliza | Rules, keyword ranks, memory, reading and writing rule files |" >> $GITHUB_STEP_SUMMARY
+          echo "| chatbot-evolution | ELIZA, PARRY and A.L.I.C.E.; the two neural bots are not covered |" >> $GITHUB_STEP_SUMMARY
+          echo "| tokenization | BPE and WordPiece training; GPT-2, BERT, T5, GPT-4o and Qwen3 tokenizers |" >> $GITHUB_STEP_SUMMARY
+          echo "| pos-tagging | Rule tagger, neural tagger and parser |" >> $GITHUB_STEP_SUMMARY
+          echo "| sentiment | AFINN, VADER, Naive Bayes |" >> $GITHUB_STEP_SUMMARY
+          echo "| topic-modeling | LSA, LDA, BERTopic |" >> $GITHUB_STEP_SUMMARY
+          echo "| analogies | Vector arithmetic, nearest words, analogy scoring |" >> $GITHUB_STEP_SUMMARY
+          echo "| embeddings | PCA, t-SNE, UMAP, clustering, map quality |" >> $GITHUB_STEP_SUMMARY
+          echo "| embeddings-comparison | TF-IDF, GloVe, BERT and MiniLM sentence vectors |" >> $GITHUB_STEP_SUMMARY
+          echo "| semantic-search | BM25, semantic and hybrid search, quality measures, HNSW |" >> $GITHUB_STEP_SUMMARY
+          echo "| transformer | GPT-2 step by step |" >> $GITHUB_STEP_SUMMARY
+          echo "| attention | Attention arithmetic, stored maps, attention from the real models |" >> $GITHUB_STEP_SUMMARY
+          echo "| gpt-playground | Temperature, top-k, top-p, repetition penalty, perplexity |" >> $GITHUB_STEP_SUMMARY
+          echo "| rag | Chunking, retrieval, prompts |" >> $GITHUB_STEP_SUMMARY
+          echo "| bert-mlm | Masked word predictions |" >> $GITHUB_STEP_SUMMARY

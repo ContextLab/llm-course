@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -220,9 +220,9 @@ $$\overrightarrow{\text{King}} - \overrightarrow{\text{Man}} + \overrightarrow{\
 
 <div class="example-box" data-title="Other analogies">
 
-- $\overrightarrow{\text{Paris}} - \overrightarrow{\text{France}} + \overrightarrow{\text{Italy}} \approx \overrightarrow{\text{Rome}}$
+- $\overrightarrow{\text{Paris}} - \overrightarrow{\text{France}} + \overrightarrow{\text{Japan}} \approx \overrightarrow{\text{Tokyo}}$
 - $\overrightarrow{\text{Walking}} - \overrightarrow{\text{Walk}} + \overrightarrow{\text{Swim}} \approx \overrightarrow{\text{Swimming}}$
-- $\overrightarrow{\text{Bigger}} - \overrightarrow{\text{Big}} + \overrightarrow{\text{Small}} \approx \overrightarrow{\text{Smaller}}$
+- $\overrightarrow{\text{Colder}} - \overrightarrow{\text{Cold}} + \overrightarrow{\text{Hot}} \approx \overrightarrow{\text{Hotter}}$
 
 </div>
 
@@ -239,7 +239,7 @@ By learning embeddings that predict context, Word2Vec ends up capturing how each
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-65 -->
 
 # Word2Vec in Python
 
@@ -247,12 +247,12 @@ By learning embeddings that predict context, Word2Vec ends up capturing how each
 from gensim.models import Word2Vec
 import gensim.downloader as api
 
-# Load pre-trained model (3B words, 300 dimensions)
+# Load pre-trained model (~100B words of news, 3M vocabulary, 300 dimensions)
 model = api.load('word2vec-google-news-300')
 
 # Find similar words
 model.most_similar('computer', topn=5)
-# [('computers', 0.72), ('laptop', 0.69), ('PC', 0.68), ...]
+# [('computers', 0.80), ('laptop', 0.66), ('laptop_computer', 0.66), ...]
 
 # Word analogies: king - man + woman = ?
 model.most_similar(positive=['king', 'woman'], negative=['man'], topn=1)
@@ -378,7 +378,13 @@ Embeddings learn biases from training data!
 <div class="example-box" data-title="Gender bias examples">
 
 - $\overrightarrow{\text{Man}} : \overrightarrow{\text{Computer programmer}} :: \overrightarrow{\text{Woman}} : \overrightarrow{\text{Homemaker}}$
-- $\overrightarrow{\text{Man}} : \overrightarrow{\text{Doctor}} :: \overrightarrow{\text{Woman}} : \overrightarrow{\text{Nurse}}$
+- $\overrightarrow{\text{He}} : \overrightarrow{\text{Doctor}} :: \overrightarrow{\text{She}} : \overrightarrow{\text{Nurse}}$
+
+</div>
+
+<div class="tip-box" data-title="Bias, or the rules of the game?">
+
+Analogy solvers leave out the words you typed. In the [word analogy demo](https://contextlab.github.io/llm-course/demos/analogies/), choose Word2Vec, solve "man is to doctor as woman is to...?", then untick "Leave out the words I typed". What changes? Does the last section still show a bias?
 
 </div>
 
@@ -394,8 +400,8 @@ def gender_bias_score(word):
     return model.similarity(word, 'man') - model.similarity(word, 'woman')
 
 # Results from Google News Word2Vec:
-# programmer: +0.091 (toward man)
-# nurse: -0.109 (toward woman)
+# programmer: +0.036 (toward man)
+# nurse: -0.187 (toward woman)
 ```
 
 </div>
@@ -439,7 +445,7 @@ Word embeddings are fundamentally **static**: each word has a single vector repr
 
 </div>
 
-<div class="tip-box" data-title="Due: February 2, 11:59 PM EST">
+<div class="tip-box" data-title="Due: February 10, 11:59 PM EST">
 
 [Assignment 3: Wikipedia Embeddings](https://contextlab.github.io/llm-course/assignments/assignment-3/)
 

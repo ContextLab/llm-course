@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -31,43 +31,15 @@ Winter 2026
 
 # Announcements
 
-<div class="important-box" data-title="Assignment 4 due today!">
+<div class="important-box" data-title="Assignment 5 due today!">
 
-**Assignment 4** (Customer Service Chatbot) is due **today at 11:59 PM EST**.
-
-</div>
-
-<div class="note-box" data-title="Final project and optional assignment">
-
-- **Final Project** has been released! Due **March 9, 11:59 PM EST**
-- **Assignment 5** (Build GPT) is now available as **optional extra credit**
+**Assignment 5** (Build GPT) is due **today at 11:59 PM EST**.
 
 </div>
 
----
-<!-- _class: scale-90 -->
+<div class="note-box" data-title="Also coming up">
 
-# Final project
-
-<div class="important-box" data-title="Your LLM Research Capstone">
-
-Work in **teams of 2-3(ish)** to build an ambitious, open-ended project over **Weeks 7-10**. Explore novel applications, replicate and extend published research, build innovative systems, or evaluate LLM capabilities.
-
-</div>
-
-<div class="note-box" data-title="Timeline">
-
-- **Weeks 7–8**: Form teams and brainstorm ideas
-- **Week 9**: Core development and experiments
-- **Week 10**: Final submission + in-class presentations (**March 9, 11:59 PM EST**)
-
-</div>
-
-<div class="tip-box" data-title="Get started">
-
-- Full instructions: [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/)
-- Accept the assignment: [GitHub Classroom](https://classroom.github.com/a/IFw74DY7)
-- 20+ project ideas on the assignment page to inspire you!
+- **Final Project** is due **Monday, March 8, 11:59 PM EST**
 
 </div>
 
@@ -320,6 +292,17 @@ Unlike GPT, which can only see tokens to the **left**, the diffusion model sees 
 
 </div>
 
+
+---
+
+# Try it! Can BERT generate text?
+
+<div class="example-box" data-title="From all blanks to a sentence">
+
+BERT was never trained to generate text. Hide 100% of the words in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#steps), then fill in the blanks all at once vs one at a time. Which one reads better? In what order do the blanks get filled in?
+
+</div>
+
 ---
 <!-- _class: scale-90 -->
 
@@ -376,8 +359,8 @@ MDLM uses **absorbing** noise because it's the simplest and most effective for t
 
 [LLaDA](https://arxiv.org/abs/2502.09992) asks: can discrete diffusion compete with autoregressive models **at scale**? They trained an 8 billion parameter masked diffusion model on 2.3 trillion tokens and found:
 
-- On [**MMLU**](https://arxiv.org/abs/2009.03300), LLaDA-8B (66.6) matches LLaMA 3-8B (66.2)
-- On [**GSM8K**](https://arxiv.org/abs/2110.14168) (math reasoning), LLaDA-8B (74.0) substantially outperforms LLaMA 3-8B (52.8)
+- On [**MMLU**](https://arxiv.org/abs/2009.03300), LLaDA-8B (65.9) matches LLaMA 3-8B (65.4)
+- On [**GSM8K**](https://arxiv.org/abs/2110.14168) (math reasoning), LLaDA-8B (70.3) substantially outperforms LLaMA 3-8B (48.7)
 - LLaDA handles instruction following, reasoning, and long-form generation
 - It naturally solves the **reversal curse** — since it doesn't generate left-to-right, it can answer "Who is A's mother?" even when trained on "B is the mother of A"
 

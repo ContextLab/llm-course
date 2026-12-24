@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -24,6 +24,50 @@ Winter 2026
 3. Describe what different BERT layers and attention heads learn
 4. Run BERT code to explore masked predictions and attention patterns
 5. Connect BERT's design to cognitive and linguistic insights
+
+</div>
+
+---
+
+# Announcements
+
+<div class="important-box" data-title="Assignment 4 due today!">
+
+**Assignment 4** (Customer Service Chatbot) is due **today at 11:59 PM EST**.
+
+</div>
+
+<div class="note-box" data-title="Also coming up">
+
+- **Assignment 5** (Build GPT) is due **Monday, February 22, 11:59 PM EST**
+- **Final Project** has been released! Due **Monday, March 8, 11:59 PM EST**
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# Final project
+
+<div class="important-box" data-title="Your LLM Research Capstone">
+
+Work in **teams of 2-3(ish)** to build an ambitious, open-ended project over **Weeks 7-10**. Explore novel applications, replicate and extend published research, build innovative systems, or evaluate LLM capabilities.
+
+</div>
+
+<div class="note-box" data-title="Timeline">
+
+- **Week 7**: Form teams and brainstorm ideas
+- **Week 8**: Core development and experiments
+- **Weeks 9–10**: Final submission + in-class presentations (**March 8, 11:59 PM EST**)
+
+</div>
+
+<div class="tip-box" data-title="Get started">
+
+- Full instructions: [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/)
+- Send me your team members' names and GitHub usernames
+- 20+ project ideas on the assignment page to inspire you!
 
 </div>
 
@@ -102,6 +146,12 @@ That's it. Every token sees the full sentence, left and right, at every layer.
 
 </div>
 
+<div class="example-box" data-title="What does each side add?">
+
+What goes in the blank? "She opened the ___ and began to read." Our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#sides) fills it in using only the words before the blank, only the words after it, and then both.
+
+</div>
+
 <div class="warning-box" data-title="Trade-off">
 
 Removing the mask means BERT **cannot generate text** autoregressively — it sees the future! But it excels at *understanding* tasks where the full input is available.
@@ -123,7 +173,9 @@ Consider these [Winograd](https://en.wikipedia.org/wiki/Terry_Winograd)-style ex
 
 <div class="tip-box" data-title="The BERT advantage">
 
-A left-to-right model processes "it" before seeing "big" vs "small" — it must guess. BERT reads both directions and never has to guess.
+A left-to-right model processes "it" before seeing the last word — it must guess. BERT reads both directions, so the last word can change its answer. Ask it to fill in "The [MASK] was too wide" or "...too tired," and it says "street" for *wide* and "animal" for *tired*.
+
+But seeing both sides isn't the same as understanding! For the trophy sentence, BERT says "trophy" for both *big* and *small*. Try the pairs in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#swap).
 
 </div>
 
@@ -143,7 +195,7 @@ Pronoun resolution challenges that test real-world understanding. Originally pro
 
 <div class="note-box" data-title="Performance">
 
-BERT-large was among the first models to approach human performance on Winograd schemas.
+BERT-large, after extra training on similar puzzles, reached 74.7% on one [Winograd benchmark](https://arxiv.org/abs/1905.06290) (WNLI). People get 95.9%.
 
 </div>
 
@@ -153,7 +205,7 @@ BERT-large was among the first models to approach human performance on Winograd 
 
 <div class="definition-box" data-title="Intuition for MLM">
 
-Filling in blanks forces BERT to learn grammar ("The [MASK] barked" → dog), semantics ("She [MASK] the exam" → passed/failed), and world knowledge ("The capital of France is [MASK]" → Paris).
+Filling in blanks forces BERT to learn grammar ("The [MASK] barked" → dog), semantics ("She [MASK] the exam" → finished/took/passed/failed), and world knowledge ("The capital of France is [MASK]" → Paris).
 
 </div>
 
@@ -203,7 +255,7 @@ BERT learned gender stereotypes from its training data. This is useful for study
 
 <div class="note-box" data-title="Think about it...">
 
-On one hand, biases can perpetuate harmful stereotypes. On the other hand, ignoring real-world distributions can lead to absurd outputs. How should we handle this trade-off?
+On one hand, biases can perpetuate harmful stereotypes. On the other hand, ignoring real-world distributions can lead to absurd outputs. How should we handle this trade-off? Compare BERT's pronouns with real workforce data in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#jobs): where is it more extreme than reality?
 
 </div>
 
@@ -214,8 +266,8 @@ On one hand, biases can perpetuate harmful stereotypes. On the other hand, ignor
 <div class="definition-box" data-title="Linguistic specialization">
 
 [Clark et al. (2019)](https://aclanthology.org/W19-4828/) discovered that specific BERT attention heads specialize in linguistic relations:
-- **Head 8-10**: Direct objects (verb → object)
-- **Head 7-6**: Possessive pronouns (noun → its/his/her)
+- **Head 8-10**: Direct objects (object → its verb)
+- **Head 7-6**: Possessive pronouns (its/his/her → noun)
 - **Head 5-4**: Coreference (pronoun → antecedent)
 
 </div>
@@ -223,6 +275,12 @@ On one hand, biases can perpetuate harmful stereotypes. On the other hand, ignor
 <div class="note-box" data-title="Emergent properties">
 
 No one programmed these specializations — they emerged from masked language modeling alone!
+
+</div>
+
+<div class="example-box" data-title="Check it yourself">
+
+In [Heads with jobs](https://contextlab.github.io/llm-course/demos/attention/#jobs), choose BERT and "Object to its verb." Is head 8-10 (layer 8, head 10) on top? Now judge by one sentence at a time. Does the winner stay the same?
 
 </div>
 
@@ -252,17 +310,19 @@ This mirrors the classical NLP pipeline that used to require separate hand-craft
 
 <div class="example-box" data-title="Word sense transformation">
 
-Consider the word "cells" in: "The cells in the prison..." vs "The cells in the body..."
-- **Layer 0 (embedding)**: Identical vectors — context hasn't been applied yet (cosine similarity = 1.00).
-- **Layer 1**: Already diverging (cosine similarity ≈ 0.81).
+Consider the word "cells" in: "The cells in the prison were cold." vs "The cells in the body divide."
+- **Layer 0 (embedding)**: Identical vectors — same word, same position, and no context yet (cosine similarity = 1.00).
+- **Layer 1**: Already diverging (cosine similarity ≈ 0.82).
 - **Layer 6**: Syntactic context continues differentiating them (cosine similarity ≈ 0.68).
-- **Layer 12**: Completely different vectors — prison vs biology (cosine similarity ≈ 0.45).
+- **Layer 12**: Much further apart — prison vs biology (cosine similarity ≈ 0.50).
+
+Watch it happen, layer by layer, in our [embeddings demo](https://contextlab.github.io/llm-course/demos/embeddings-comparison/#word) (choose "cells").
 
 </div>
 
 <div class="note-box" data-title="Further reading">
 
-[**Ethayarajh (2019, *EMNLP*)**](https://aclanthology.org/D19-1006/) "How Contextual are Contextualized Word Representations?" — Shows that self-similarity drops from ~0.95 (layer 1) to ~0.45 (layer 12) on average across all words; polysemous words like "cells" diverge even faster.
+[**Ethayarajh (2019, *EMNLP*)**](https://aclanthology.org/D19-1006/) "How Contextual are Contextualized Word Representations?" — Shows that a word's vectors become more context-specific in higher layers, and that this is driven by the variety of contexts a word appears in, rather than by how many meanings it has.
 
 </div>
 

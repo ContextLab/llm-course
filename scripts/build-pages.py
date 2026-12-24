@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""
+r"""
 Build course pages from markdown sources.
 
 Converts markdown files to styled HTML pages with proper:
@@ -31,7 +31,7 @@ def strip_latex_preamble(text):
 
 
 def convert_latex_href(text):
-    """Convert LaTeX \href{url}{text} to markdown [text](url)."""
+    r"""Convert LaTeX \href{url}{text} to markdown [text](url)."""
     # Match \href{url}{text} pattern
     pattern = r"\\href\{([^}]+)\}\{([^}]+)\}"
     return re.sub(pattern, r"[\2](\1)", text)
@@ -429,6 +429,16 @@ def parse_markdown_to_html(markdown_text):
     html = convert_latex_table(html)
 
     html = convert_code_blocks(html)
+
+    # Set code blocks aside so that nothing below changes the code in them
+    code_blocks = []
+
+    def set_aside(match):
+        code_blocks.append(match.group(0))
+        return f"<pre>{len(code_blocks) - 1}</pre>"
+
+    html = re.sub(r"<pre><code.*?</code></pre>", set_aside, html, flags=re.S)
+
     html = convert_headers(html)
     html = convert_inline_formatting(html)
     html = convert_inline_code(html)
@@ -438,7 +448,7 @@ def parse_markdown_to_html(markdown_text):
     html = convert_links(html)
     html = wrap_paragraphs(html)
 
-    return html
+    return re.sub(r"<pre>(\d+)</pre>", lambda m: code_blocks[int(m.group(1))], html)
 
 
 def get_page_template(title, nav_active, content, depth=1):
@@ -689,7 +699,7 @@ def get_page_template(title, nav_active, content, depth=1):
     </main>
 
     <footer>
-        <p>&copy; 2026 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
+        <p>&copy; 2027 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
         <p>PSYC 51.17: Models of Language and Communication</p>
     </footer>
 
@@ -726,19 +736,6 @@ def get_page_template(title, nav_active, content, depth=1):
 </html>'''
 
 
-ACCEPT_ASSIGNMENT_BUTTON = """
-<div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
-    <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    <a href="#" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(99,102,241,0.4)';" onmouseout="this.style.transform='';this.style.boxShadow='';">
-        <i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment
-    </a>
-    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">
-        GitHub Classroom link coming soon
-    </p>
-</div>
-"""
-
-
 def build_syllabus():
     """Build the syllabus page from markdown."""
     source = REPO_ROOT / "admin" / "syllabus.md"
@@ -763,8 +760,7 @@ def build_assignment_hub():
     dest = REPO_ROOT / "assignments" / "index.html"
 
     if not source.exists():
-        print(f"Warning: {source} not found, creating default")
-        create_assignments_readme()
+        raise FileNotFoundError(source)
 
     markdown = source.read_text()
     content = parse_markdown_to_html(markdown)
@@ -789,15 +785,12 @@ ASSIGNMENT_DIRS = [
 ]
 
 
-def extract_github_classroom_link(markdown_text):
-    """Extract GitHub Classroom link from the submission box in README."""
-    match = re.search(
-        r"\[GitHub Classroom Link\]\((https://classroom\.github\.com/[^)]+)\)",
-        markdown_text,
-    )
-    if match:
-        return match.group(1)
-    return None
+def extract_repository_note(markdown_text):
+    """The line in the README's opening box that says how to get a repository."""
+    match = re.search(r"^> (\*\*Getting your repository:\*\*[^\n]+)", markdown_text, re.M)
+    if match is None:
+        raise ValueError("The README's opening box has no 'Getting your repository' line.")
+    return match.group(1)
 
 
 def extract_due_date(markdown_text):
@@ -808,24 +801,18 @@ def extract_due_date(markdown_text):
     return None
 
 
-def create_accept_button(classroom_link, due_date):
-    """Create the Accept Assignment button HTML with actual link."""
-    if classroom_link:
-        link_html = f'<a href="{classroom_link}" target="_blank" class="accept-btn" style="display: inline-block; background: var(--gradient-primary); color: white; padding: 0.75rem 2rem; border-radius: var(--radius-md); font-weight: 600; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform=\'translateY(-2px)\';this.style.boxShadow=\'0 4px 12px rgba(99,102,241,0.4)\';" onmouseout="this.style.transform=\'\';this.style.boxShadow=\'\';">'
-        link_html += '<i class="fa-solid fa-rocket" style="margin-right: 0.5rem;"></i>Accept Assignment</a>'
-        due_html = (
-            f'<p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: {due_date}</p>'
-            if due_date
-            else ""
-        )
-    else:
-        link_html = '<span style="color: var(--text-secondary);">GitHub Classroom link coming soon</span>'
-        due_html = ""
+def create_repository_box(note, due_date):
+    """The box at the top of an assignment page: how to get a repository, and the due date."""
+    due_html = (
+        f'<p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: {due_date}</p>'
+        if due_date
+        else ""
+    )
 
     return f"""
 <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem; margin: 2rem 0; text-align: center;">
     <h3 style="margin-bottom: 1rem; color: var(--text-primary);">Ready to Start?</h3>
-    {link_html}
+    {parse_markdown_to_html(note)}
     {due_html}
 </div>
 """
@@ -854,6 +841,18 @@ def strip_submission_box(markdown_text):
     return "\n".join(result)
 
 
+def link_submodule_files(html, submodule):
+    """Point links to files beside the README (such as instructions.txt) at the submodule folder."""
+
+    def fix(match):
+        path = match.group(1)
+        if "/" not in path and (submodule / path).is_file():
+            return f'href="../{submodule.name}/{path}"'
+        return match.group(0)
+
+    return re.sub(r'href="([^"#?:]+)"', fix, html)
+
+
 def build_individual_assignments():
     """Build individual assignment pages from submodule READMEs."""
     assignments_dir = REPO_ROOT / "assignments"
@@ -869,94 +868,19 @@ def build_individual_assignments():
 
         markdown = source.read_text()
 
-        classroom_link = extract_github_classroom_link(markdown)
-        due_date = extract_due_date(markdown)
-        accept_button = create_accept_button(classroom_link, due_date)
+        box = create_repository_box(
+            extract_repository_note(markdown), extract_due_date(markdown)
+        )
 
         clean_markdown = strip_submission_box(markdown)
-        content = accept_button + parse_markdown_to_html(clean_markdown)
+        content = box + parse_markdown_to_html(clean_markdown)
+        content = link_submodule_files(content, assignments_dir / submodule_name)
 
         html = get_page_template(title, "assignments", content, depth=2)
 
         dest_dir.mkdir(exist_ok=True)
         dest.write_text(html)
         print(f"Built: {dest}")
-
-
-def create_assignments_readme():
-    """Create the default assignments README if it doesn't exist."""
-    readme_path = REPO_ROOT / "assignments" / "README.md"
-
-    content = """# Course Assignments
-
-Welcome to the assignments for PSYC 51.17: Models of Language and Communication.
-
-## Submission Instructions
-
-All assignments are submitted via GitHub Classroom. Click the "Accept Assignment" button on each assignment page to get started. This will create a personal repository where you'll complete your work.
-
-**Submission Process:**
-
-1. Click "Accept Assignment" to create your repository
-2. Clone the repository to your local machine or open in Google Colab
-3. Complete the assignment following the instructions
-4. Commit and push your changes before the deadline
-5. Your latest commit before the deadline will be graded
-
-## Assignment Schedule
-
-| # | Title | Released | Due | Weight |
-|---|-------|----------|-----|--------|
-| 1 | [ELIZA Chatbot](./assignment-1/) | Week 1 | End of Week 2 | 15% |
-| 2 | [SPAM Classifier](./assignment-2/) | Week 2 | End of Week 3 | 15% |
-| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 3 | End of Week 4 | 15% |
-| 4 | [Customer Service Chatbot](./assignment-4/) | Week 5 | End of Week 6 | 15% |
-| 5 | [Build GPT](./assignment-5/) | Week 7 | Week 9 | 15% |
-| Final | [Research Project](./final-project/) | Week 9 | Finals Week | 25% |
-
-## Late Policy
-
-Assignments receive a 10% deduction for each week late, rounded up to the nearest whole week. The final project must be submitted on time.
-
-## Grading
-
-Each assignment is graded on:
-
-- **Correctness**: Does your code produce the expected outputs?
-- **Code Quality**: Is your code well-organized and documented?
-- **Understanding**: Do your explanations demonstrate understanding of the concepts?
-
-## Getting Help
-
-- **Office Hours**: By appointment
-- **Discord**: Join our class server for discussions
-- **GitHub Issues**: Report bugs or ask questions on the assignment repositories
-
----
-
-## Assignments
-
-### [Assignment 1: ELIZA Chatbot](./assignment-1/)
-Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program. Learn about string manipulation, regular expressions, and the foundations of conversational AI.
-
-### [Assignment 2: SPAM Classifier](./assignment-2/)
-Develop a text classification system to identify spam messages. Explore feature engineering, tokenization, and evaluation metrics.
-
-### [Assignment 3: Wikipedia Embeddings](./assignment-3/)
-Compare different text embedding methods on Wikipedia articles. Visualize semantic relationships and evaluate embedding quality.
-
-### [Assignment 4: Customer Service Chatbot](./assignment-4/)
-Create a context-aware customer service chatbot using transformer-based models. Implement retrieval and response generation.
-
-### [Assignment 5: Build GPT](./assignment-5/)
-Implement and train a small GPT model from scratch. Understand the transformer architecture, attention mechanisms, and autoregressive generation.
-
-### [Final Project: Research Project](./final-project/)
-Conduct an independent research project applying concepts from the course. Present your findings to the class.
-"""
-
-    readme_path.write_text(content)
-    print(f"Created: {readme_path}")
 
 
 def main():

@@ -160,7 +160,8 @@ fi
 # Create temporary file in the same directory as input to preserve relative paths
 # This is crucial for PDF generation where relative image paths must resolve correctly
 INPUT_DIR="$(cd "$(dirname "$INPUT_FILE")" && pwd)"
-TEMP_FILE=$(mktemp "${INPUT_DIR}/.marp_processed_XXXXXX.md")
+# The process id keeps parallel runs apart (macOS mktemp does not fill in X's before a suffix)
+TEMP_FILE="${INPUT_DIR}/.marp_processed_$$.md"
 trap "if [[ \$KEEP_TEMP != true ]]; then rm -f '$TEMP_FILE'; fi" EXIT
 
 log_info "Processing: $INPUT_FILE"
@@ -204,7 +205,7 @@ run_marp() {
     esac
 
     log_info "Generating $format: $output"
-    eval $cmd
+    eval $cmd < /dev/null  # marp waits for input otherwise
 }
 
 # Run marp for the specified format(s)

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "membership", "title": "Membership and prices", "source": "Member handbook, updated January 2026",
+    "content": "Larkspur Street Makerspace is a shared workshop run by its members. Dues are 45 dollars a month, or 25 dollars for students and people over 65. Dues cover the wood shop, the textile room, and the computers. They do not cover materials.\n\nNew members start with a free tour on the first Tuesday of the month. After the tour you can sign up at the front desk. The first month is a trial: if you leave before it ends, we return the full amount.\n\nTo stop your membership, write to the front desk at least ten days before the next month begins. You can also pause it for up to three months a year. A paused membership costs 5 dollars a month and keeps your locker."
+  },
+  {
+    "id": "hours", "title": "Opening hours and getting in", "source": "Member handbook, updated January 2026",
+    "content": "The makerspace is open from 9 in the morning until 10 at night on weekdays, and from 10 in the morning until 6 in the evening on Saturday and Sunday. The front desk closes one hour earlier.\n\nMembers open the side door with their key card. A lost card costs 8 dollars to replace. Members who have finished safety training may also apply for night access, which lets them in at any hour. Night access is decided by the volunteer board, which meets every second Thursday.\n\nThe building is closed for cleaning during the last week of August."
+  },
+  {
+    "id": "laser", "title": "Laser cutter guide", "source": "Equipment guide, March 2026",
+    "content": "The laser cutter is called Marigold. You must take the two-hour laser class before using it. Book it on the calendar at least 48 hours ahead. One booking can last up to three hours.\n\nMarigold cuts plywood up to 6 millimeters thick, acrylic up to 8 millimeters, card, felt, and leather. Never cut vinyl or PVC. Heated PVC releases chlorine gas, which is poisonous and also damages the machine.\n\nStay beside the machine for as long as it is running. If you see a flame that lasts more than two seconds, press the red button, close the lid, and tell the front desk. The fan must keep running for five minutes after the last cut. Using it costs 12 dollars an hour."
+  },
+  {
+    "id": "codes", "title": "Laser cutter error codes", "source": "Equipment guide, March 2026",
+    "content": "E-417 means that the cooling water is too warm. Stop the job, leave the machine switched on, and wait about 20 minutes.\n\nE-471 means that the lid is not fully closed. Open it, clear any scraps from the edge, and close it again.\n\nE-714 means that the exhaust fan has stopped. Switch the machine off at the wall and do not use it again until a volunteer has checked it.\n\nE-147 means that the lens is dirty. Only trained volunteers may clean the lens."
+  },
+  {
+    "id": "printers", "title": "3D printers", "source": "Equipment guide, November 2025",
+    "content": "We have four 3D printers. Three of them print in PLA plastic and one prints in resin. The PLA printers are first come, first served, and a print may run for up to eight hours. Longer prints need permission from the printer team.\n\nPLA costs 4 cents a gram, weighed when the print is finished. Resin costs 15 cents a gram. Wear gloves and eye protection near the resin printer, because liquid resin irritates skin.\n\nPrints that nobody collects are kept on the shelf for two weeks and then recycled."
+  },
+  {
+    "id": "posters", "title": "Poster printer", "source": "Equipment guide, March 2026",
+    "content": "The poster printer stands next to the computers. It was a gift from a local architecture office. It takes paper rolls up to 42 inches wide, and it prints from PDF files only. Set the page size in your file before you send it, because the machine does not scale anything by itself.\n\nA full-color sheet costs 6 dollars for every foot of length. Black-and-white drawings cost 2 dollars a foot. Pay at the front desk before you print. Allow ten minutes for the ink to dry before rolling a sheet up."
+  },
+  {
+    "id": "kiln", "title": "Clay and the kiln", "source": "Studio notes, October 2025",
+    "content": "The clay studio is in the basement. The kiln is fired twice a week, on Monday and Thursday nights. Put your work on the drying rack at least four days before the firing, because damp clay can burst when it is heated.\n\nWrite your name and the date under each piece. A bisque firing reaches 1,000 degrees Celsius and takes until the next afternoon to cool. Only the studio team may open the kiln.\n\nFiring costs 3 dollars for a piece smaller than a mug and 7 dollars for anything larger."
+  },
+  {
+    "id": "visitors", "title": "Visitors and safety", "source": "Member handbook, updated January 2026",
+    "content": "Each member may bring up to two guests at a time. Guests sign in at the front desk and stay with the member who brought them. Guests may watch, but they may not run powered machines.\n\nAnyone younger than 16 needs an adult beside them at all times. Children under 8 are not allowed in the wood shop or the clay studio, even with an adult.\n\nWear closed shoes in every workshop and tie back long hair near moving machines. First aid kits hang beside each exit. Report every injury to the front desk on the same day, including small ones."
+  },
+  {
+    "id": "borrowing", "title": "Borrowing tools", "source": "Member handbook, updated January 2026",
+    "content": "Members can take hand tools, cordless drills, and measuring equipment home. Sign them out at the tool window. The loan lasts seven days, and you can renew it once if nobody is waiting. You may have three items at a time.\n\nEvery day that a tool is late costs 1 dollar. If you break something, tell us. We do not charge for normal wear, and an honest report helps the next person.\n\nBench machines, the laser cutter, and the 3D printers never leave the building."
+  },
+  {
+    "id": "textiles", "title": "Textile room", "source": "Studio notes, October 2025",
+    "content": "The textile room has six sewing machines, two overlockers, and a knitting machine. No class is needed for the sewing machines, but ask a volunteer to show you how to thread one the first time.\n\nUse the orange scissors for fabric only. Paper makes them blunt. Needles and thread are free. Fabric in the blue bin was donated, and anyone may use it.\n\nA mending circle meets on Wednesday at 6 in the evening. Bring something torn, and somebody will help you repair it."
+  }
+]

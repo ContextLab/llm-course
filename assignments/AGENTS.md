@@ -4,7 +4,7 @@
 
 ## OVERVIEW
 
-Course assignments for PSYC 51.17. Contains web instruction pages and GitHub Classroom template repositories as submodules.
+Course assignments for PSYC 51.17. Contains web instruction pages and template repositories as submodules.
 
 ## STRUCTURE
 
@@ -31,7 +31,7 @@ assignments/
 | Type | Pattern | Contents | Purpose |
 |------|---------|----------|---------|
 | Web pages | `assignment-X/` | `index.html` | Detailed instructions rendered from markdown |
-| Submodules | `*-llm-course/` | Notebooks, data files | GitHub Classroom templates students fork |
+| Submodules | `*-llm-course/` | Notebooks, data files | Templates for students' private repositories |
 
 ## GITHUB PAGES URLs
 
@@ -65,7 +65,7 @@ Each submodule is a separate GitHub repo under `ContextLab/`:
 
 - Web pages in `assignment-X/index.html` link to data files in submodules via `../eliza-llm-course/instructions.txt`
 - Each notebook has an "Open in Colab" badge at the top cell
-- Students fork via GitHub Classroom, not direct clone
+- Each student gets a private repository made from the template, by invitation
 - Autograders are in private `ContextLabCourses/teaching-tools` repo
 
 ## COMMANDS

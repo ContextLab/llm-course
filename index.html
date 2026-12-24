@@ -308,7 +308,7 @@
 
         .lecture-day {
             background: var(--surface-hover);
-            color: var(--primary-color);
+            color: var(--text-primary);
             padding: 0.25rem 0.75rem;
             border-radius: var(--radius-sm);
             font-size: 0.85rem;
@@ -479,6 +479,33 @@
         }
 
         /* Footer */
+        /* AI policy and grading */
+        .policy {
+            max-width: 1200px;
+            margin: 0 auto 3rem;
+            padding: 0 2rem;
+        }
+
+        .policy { scroll-margin-top: 150px; }
+        .policy a { color: var(--primary-light, #1a8a5a); text-decoration: underline; }
+        .policy h2 { color: var(--text-primary); margin-bottom: 1rem; }
+
+        .policy details {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .policy summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
+        .policy p, .policy li { color: var(--text-secondary); line-height: 1.7; }
+        .policy p { margin-top: 0.75rem; }
+        .policy ul, .policy ol { margin-top: 0.75rem; padding-left: 1.5rem; }
+        .policy li { margin-bottom: 0.4rem; }
+        .policy li ul { margin-top: 0.4rem; }
+        .policy strong { color: var(--text-primary); }
+
         footer {
             background: var(--surface-color);
             border-top: 1px solid var(--border-color);
@@ -519,8 +546,13 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            .course-nav {
+                flex-wrap: wrap;
+            }
+
             .course-nav .nav-links {
-                gap: 1rem;
+                gap: 0.5rem 1rem;
+                flex-wrap: wrap;
             }
 
             .course-meta {
@@ -559,6 +591,7 @@
             <a href="./syllabus/">Syllabus</a>
             <a href="./demos/">Demos</a>
             <a href="./assignments/">Assignments</a>
+            <a href="#ai-policy">AI policy</a>
             <a href="https://github.com/ContextLab/llm-course" target="_blank">GitHub</a>
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <span id="themeIcon">&#127769;</span>
@@ -576,11 +609,11 @@
             </div>
             <div class="meta-item">
                 <span class="icon"><i class="fa-solid fa-book"></i></span>
-                <span>X-Hour: Thu 12:15-1:05</span>
+                <span>X-hour (as needed): Thu 12:15-1:05</span>
             </div>
             <div class="meta-item">
                 <span class="icon"><i class="fa-solid fa-graduation-cap"></i></span>
-                <span>Winter 2026</span>
+                <span>Winter 2027</span>
             </div>
         </div>
     </section>
@@ -598,9 +631,44 @@
         </div>
     </main>
 
+    <section class="policy" id="ai-policy">
+        <h2>AI policy and grading</h2>
+        <details open>
+            <summary>AI policy for your work</summary>
+            <ul>
+                <li>You can (and are expected to) use AI.</li>
+                <li>You <strong>must</strong> indicate what you did versus what AI did, using an AI disclaimer statement. When in doubt, disclose. You do not need to submit your chat histories.</li>
+                <li><strong>You</strong> are responsible for any content you submit, no matter who (or what) generated it.</li>
+                <li>You <strong>must</strong> look over any content you submit <strong>before</strong> turning it in.</li>
+                <li>You must understand what you submit. If you turn in content that you don't understand and can't walk through in class or in my office hours, you are in violation of this policy.</li>
+                <li>Where an assignment says not to use AI (for example, the written reflection in Assignment 1), that instruction takes precedence.</li>
+            </ul>
+            <p>At my discretion, violating this policy may result in points off or a zero on the assignment, and/or referral to the Committee on Standards.</p>
+        </details>
+        <details open>
+            <summary>AI disclaimer for the course materials</summary>
+            <ul>
+                <li>The content and ideas are all mine.</li>
+                <li>The implementation is (mostly) Claude's, with heavy guidance from me, and manual edits from me where needed. The commit messages have the details.</li>
+                <li>All source materials, and their full development history, are <a href="https://github.com/ContextLab/llm-course" target="_blank">on GitHub</a>.</li>
+            </ul>
+        </details>
+        <details>
+            <summary>How your work is graded</summary>
+            <ol>
+                <li><strong>I look first.</strong> I look over your assignment myself and take notes on my general impressions and anything I feel is important.</li>
+                <li><strong>Then AI grades it, using a rubric I constructed.</strong> This gives you rapid and comprehensive feedback, and practice understanding what AI can and can't evaluate well. The AI does not see my initial notes. The rubric is shared with you, but there are also hidden checks and tests.</li>
+                <li><strong>Then I review the report</strong>, add notes, and adjust it as I feel is appropriate. You receive a packet with your evaluation (grade), my notes, and the AI-generated feedback with my clarifications marked.</li>
+            </ol>
+            <p><strong>Regrades.</strong> You may resubmit any assignment once, with a brief summary of what you changed. The hidden checks and tests may change, for better or worse. Choose the fast option (auto-regrade: AI-generated feedback plus my notes) or the slow option (manual regrade: I do my own manual checks). Either way, the regrade is final.</p>
+            <p><strong>If something looks wrong</strong> in a grading report, tell me by email, on Discord, or in office hours, and I will look it over manually.</p>
+            <p>The <a href="./syllabus/">syllabus</a> has the full details, including the grading scale.</p>
+        </details>
+    </section>
+
     <footer>
         <div class="footer-content">
-            <p>&copy; 2026 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
+            <p>&copy; 2027 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
             <p>PSYC 51.17: Models of Language and Communication</p>
         </div>
     </footer>
@@ -612,20 +680,20 @@
         // into the courseData format for rendering
         // ============================================
 
-        // Course week start dates (Monday of each week) - Winter 2026
+        // Course week start dates (Monday of each week, local time) - Winter 2027
         const COURSE_WEEK_STARTS = {
-            1: new Date('2026-01-05'),  // Week 1: Jan 5-9
-            2: new Date('2026-01-12'),  // Week 2: Jan 12-16
-            3: new Date('2026-01-19'),  // Week 3: Jan 19-23 (MLK Day Mon)
-            4: new Date('2026-01-26'),  // Week 4: Jan 26-30
-            5: new Date('2026-02-02'),  // Week 5: Feb 2-6
-            6: new Date('2026-02-09'),  // Week 6: Feb 9-13
-            7: new Date('2026-02-16'),  // Week 7: Feb 16-20
-            8: new Date('2026-02-23'),  // Week 8: Feb 23-27 (no classes)
-            9: new Date('2026-03-02'),  // Week 9: Mar 2-6
-            10: new Date('2026-03-09'), // Week 10: Mar 9
+            1: new Date('2027-01-04T00:00:00'),  // Week 1: Jan 6-8 (classes start Wed)
+            2: new Date('2027-01-11T00:00:00'),  // Week 2: Jan 11-15
+            3: new Date('2027-01-18T00:00:00'),  // Week 3: Jan 18-22 (MLK Day Mon)
+            4: new Date('2027-01-25T00:00:00'),  // Week 4: Jan 25-29
+            5: new Date('2027-02-01T00:00:00'),  // Week 5: Feb 1-5
+            6: new Date('2027-02-08T00:00:00'),  // Week 6: Feb 8-12
+            7: new Date('2027-02-15T00:00:00'),  // Week 7: Feb 15-19
+            8: new Date('2027-02-22T00:00:00'),  // Week 8: Feb 22-26
+            9: new Date('2027-03-01T00:00:00'),  // Week 9: Mar 1-5
+            10: new Date('2027-03-08T00:00:00'), // Week 10: Mar 8
         };
-        const COURSE_END = new Date('2026-03-14'); // Day after finals
+        const COURSE_END = new Date('2027-03-17T00:00:00'); // Day after finals
 
         function getCurrentWeek() {
             const now = new Date();
@@ -764,7 +832,7 @@
                     const lectureNum = lectureNumMatch ? lectureNumMatch[1] : '';
 
                     // Determine day name
-                    let dayName = dayPart;
+                    let dayName = dayPart.replace(/\s*\(Lecture.*$/, '');
                     if (dayPart.includes('Monday') && !dayPart.includes('March')) dayName = 'Monday';
                     else if (dayPart.includes('Wednesday')) dayName = 'Wednesday';
                     else if (dayPart.includes('Thursday')) dayName = 'Thursday X-hour';
@@ -880,8 +948,11 @@
                 if ((line.includes('📓') || line.includes('\u{1F4D3}')) && line.includes('Notebook')) {
                     const link = parseLink(line);
                     if (link) {
-                        currentLecture.notebook = link.url;
-                        currentLecture.notebookLabel = link.text || 'Companion Notebook';
+                        if (!currentLecture.notebooks) currentLecture.notebooks = [];
+                        currentLecture.notebooks.push({
+                            url: link.url,
+                            label: link.text || 'Companion Notebook'
+                        });
                     }
                     continue;
                 }
@@ -891,11 +962,13 @@
                     const link = parseLink(line);
                     if (link) {
                         const dueMatch = line.match(/\(Due:?\s*([^)]+)\)/);
-                        currentLecture.assignment = {
-                            text: 'Assignment Released: ' + link.text,
+                        const optional = line.includes('Optional') ? 'Optional ' : '';
+                        if (!currentLecture.assignments) currentLecture.assignments = [];
+                        currentLecture.assignments.push({
+                            text: optional + 'Assignment Released: ' + link.text,
                             url: link.url,
                             due: dueMatch ? dueMatch[1] : ''
-                        };
+                        });
                     }
                     continue;
                 }
@@ -905,11 +978,12 @@
                     const link = parseLink(line);
                     if (link) {
                         const dueMatch = line.match(/\(Due:?\s*([^)]+)\)/);
-                        currentLecture.assignment = {
+                        if (!currentLecture.assignments) currentLecture.assignments = [];
+                        currentLecture.assignments.push({
                             text: 'Final Project Released: ' + link.text,
                             url: link.url,
                             due: dueMatch ? dueMatch[1] : ''
-                        };
+                        });
                     }
                     continue;
                 }
@@ -976,7 +1050,7 @@
             }
 
             // Resource section
-            if (lecture.slides || lecture.demos || lecture.readings || lecture.notebook) {
+            if (lecture.slides || lecture.demos || lecture.readings || lecture.notebooks) {
                 html += '<div class="resource-section">';
 
                 // Slides
@@ -992,9 +1066,11 @@
                 }
 
                 // Notebook
-                if (lecture.notebook) {
+                if (lecture.notebooks) {
                     html += '<div class="resource-group"><div class="resource-label">Materials</div><div class="resource-links">';
-                    html += '<a href="' + escapeHtml(lecture.notebook) + '" class="resource-link"><span class="icon"><i class="fa-solid fa-book-open"></i></span> ' + escapeHtml(lecture.notebookLabel || 'Companion Notebook') + '</a>';
+                    lecture.notebooks.forEach(notebook => {
+                        html += '<a href="' + escapeHtml(notebook.url) + '" class="resource-link"><span class="icon"><i class="fa-solid fa-book-open"></i></span> ' + escapeHtml(notebook.label) + '</a>';
+                    });
                     html += '</div></div>';
                 }
 
@@ -1023,13 +1099,13 @@
             }
 
             // Assignment released
-            if (lecture.assignment) {
-                const parts = lecture.assignment.text.split(':');
+            (lecture.assignments || []).forEach(assignment => {
+                const parts = assignment.text.split(':');
                 html += '<div class="assignment-badge"><span class="icon"><i class="fa-solid fa-clipboard-list"></i></span><span><strong>' + escapeHtml(parts[0]) + ':</strong> ';
-                html += '<a href="' + escapeHtml(lecture.assignment.url) + '" target="_blank">' + escapeHtml(parts.slice(1).join(':').trim()) + '</a>';
-                if (lecture.assignment.due) html += ' (Due: ' + escapeHtml(lecture.assignment.due) + ')';
+                html += '<a href="' + escapeHtml(assignment.url) + '" target="_blank">' + escapeHtml(parts.slice(1).join(':').trim()) + '</a>';
+                if (assignment.due) html += ' (Due: ' + escapeHtml(assignment.due) + ')';
                 html += '</span></div>';
-            }
+            });
 
             // Assignment due
             if (lecture.assignmentDue) {

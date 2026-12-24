@@ -3,279 +3,189 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Semantic Search Engine - Compare Search Methods</title>
+    <title>Semantic search: finding by words and by meaning</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/semantic-search.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script>
+        // Before the first paint, so that the light theme does not flash dark.
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch { /* storage is blocked */ }
+    </script>
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light theme"></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Semantic Search Engine</h1>
-            <p class="hero-subtitle">Compare semantic, keyword, and hybrid search methods on the same document corpus</p>
+
+    <main class="ss-page">
+        <header class="ss-header">
+            <h1>Search by words, search by meaning</h1>
+            <p>Three search engines look through the same 3,000 Wikipedia articles. <strong>Keyword search</strong> looks for the words you typed. <strong>Semantic search</strong> compares what the texts mean. <strong>Hybrid search</strong> combines the two. Pick an example below and see what each one finds and misses.</p>
+        </header>
+
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Search for <em>shipwreck</em>.</strong> Keyword search finds nothing at all. Look at what semantic search found: which words do those articles use instead? Then try <em>shipwrecks</em>.</li>
+                <li><strong>Now the reverse.</strong> Search for <em>imaginary country invented by a slip of the tongue</em>. Open <em>Why this score?</em> under the first keyword result. Which word did the most work?</li>
+                <li><strong>Ask for something that isn't there</strong>, such as <em>how to reset a wifi password</em>. You still get results. Open <em>Is anything relevant at all?</em> below the results and raise the threshold until the semantic ones are gone. What would you lose on other queries?</li>
+                <li><strong>Be the judge.</strong> Type your own query, tick the results that are really relevant, and compare precision and reciprocal rank.</li>
+                <li><strong>Don't trust one example.</strong> Open <em>Measure quality</em>. Which engine is better on which type of query? Does hybrid search always win?</li>
+                <li><strong>Hide a needle in the haystack.</strong> Add a few sentences of your own under <em>Collection</em>, then search for them without using any of their words. Where does hybrid search put them?</li>
+            </ol>
+        </details>
+
+        <div class="ss-tabs" role="tablist" aria-label="Parts of this demo">
+            <button type="button" role="tab" id="tab-search" aria-controls="view-search" aria-selected="true">Search</button>
+            <button type="button" role="tab" id="tab-quality" aria-controls="view-quality" aria-selected="false" tabindex="-1">Measure quality</button>
+            <button type="button" role="tab" id="tab-limits" aria-controls="view-limits" aria-selected="false" tabindex="-1">Where meaning fails</button>
+            <button type="button" role="tab" id="tab-speed" aria-controls="view-speed" aria-selected="false" tabindex="-1">Faster search</button>
         </div>
-    </div>
+        <div id="page-message" class="ss-message" role="status" aria-live="polite">Loading the articles…</div>
 
-    <div class="container">
+        <!-- Search -->
+        <section id="view-search" class="ss-view" role="tabpanel" aria-labelledby="tab-search">
+            <form id="search-form" class="ss-form" role="search">
+                <label for="query" class="ss-sr">Search for</label>
+                <input type="search" id="query" class="form-input" maxlength="1000" autocomplete="off" placeholder="Type a word, a name or a question">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+            <div id="presets" class="ss-presets"></div>
 
-        <div class="main-layout">
-            <!-- Search Interface -->
-            <section class="search-section">
-                <div class="search-box">
-                    <input type="text" id="search-query" placeholder="Enter your search query (e.g., 'machine learning applications in healthcare')" />
-                    <button id="search-btn" class="btn btn-primary">Search All Methods</button>
+            <details class="ss-more" id="collection-panel">
+                <summary>Collection: <span id="collection-name">3,000 Wikipedia articles</span></summary>
+                <p>The first 2,000 characters or so of 3,000 real articles from the English Wikipedia (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>), without their reference lists. They are a random mix, so most subjects are missing: there is an article about a 500 euro note but none about penguins. The topic modeling demo uses the same articles.</p>
+                <label for="own-text"><strong>Add your own documents</strong></label>
+                <textarea id="own-text" class="form-textarea" rows="4" placeholder="One document per line, or longer ones separated by blank lines"></textarea>
+                <div class="ss-row">
+                    <button type="button" id="own-add" class="btn btn-secondary btn-small">Use these documents</button>
+                    <button type="button" id="own-remove" class="btn btn-secondary btn-small" hidden>Remove them</button>
+                    <label id="scope-label" hidden>Search in <select id="scope" class="form-select"><option value="all">articles and my documents</option><option value="own">my documents only</option></select></label>
+                </div>
+                <p id="own-message" class="ss-message" role="status"></p>
+                <p class="ss-hint">Your text stays in this browser and is gone when you leave the page. Semantic search reads about the first 350 words of each document.</p>
+            </details>
+
+            <div id="results" hidden>
+                <div class="ss-toolbar">
+                    <h2 id="results-title"></h2>
+                    <label>Results per engine <select id="top-k" class="form-select"><option>5</option><option>10</option><option>20</option></select></label>
+                </div>
+                <p id="judge-note" class="ss-hint"></p>
+                <div class="ss-columns">
+                    <section aria-labelledby="h-keyword">
+                        <h3 id="h-keyword">Keyword search</h3>
+                        <p class="ss-hint">BM25: points for every word of your query that is in the article. Rare words earn more.</p>
+                        <p class="ss-metrics" id="metrics-keyword"></p>
+                        <p class="ss-note" id="note-keyword"></p>
+                        <ol class="ss-list" id="list-keyword"></ol>
+                        <details class="ss-more">
+                            <summary>BM25 settings</summary>
+                            <label for="k1">Repeats (k1) <output id="k1-value"></output></label>
+                            <input type="range" class="form-range" id="k1" min="0" max="3" step="0.1" value="1.5">
+                            <p class="ss-hint">At 0, a word counts once however often it occurs. Higher: repeats keep adding points.</p>
+                            <label for="b">Length (b) <output id="b-value"></output></label>
+                            <input type="range" class="form-range" id="b" min="0" max="1" step="0.05" value="0.75">
+                            <p class="ss-hint">At 0, length is ignored. At 1, long articles lose the most, because they contain more words by chance.</p>
+                        </details>
+                    </section>
+                    <section aria-labelledby="h-meaning">
+                        <h3 id="h-meaning">Semantic search</h3>
+                        <p class="ss-hint">A neural network turned every article into 384 numbers. Closest to your query's numbers wins (cosine similarity).</p>
+                        <p class="ss-metrics" id="metrics-meaning"></p>
+                        <p class="ss-note" id="note-meaning"></p>
+                        <div id="need-model" hidden>
+                            <p>The examples were prepared ahead of time. For your own text, your browser needs the network itself: MiniLM, <span id="model-size"></span>, downloaded once.</p>
+                            <button type="button" id="load-model" class="btn btn-primary btn-small">Download the model</button>
+                        </div>
+                        <div id="model-status"></div>
+                        <ol class="ss-list" id="list-meaning"></ol>
+                    </section>
+                    <section aria-labelledby="h-combined">
+                        <h3 id="h-combined">Hybrid search</h3>
+                        <p class="ss-hint">Both lists combined by reciprocal rank fusion (RRF): only the places in the lists count, not the scores.</p>
+                        <p class="ss-metrics" id="metrics-combined"></p>
+                        <p class="ss-note" id="note-combined"></p>
+                        <ol class="ss-list" id="list-combined"></ol>
+                    </section>
                 </div>
 
-                <div class="search-options">
-                    <div class="option-group">
-                        <label>
-                            <input type="checkbox" id="enable-semantic" checked>
-                            Semantic Search (Embeddings)
-                        </label>
-                        <label>
-                            <input type="checkbox" id="enable-keyword" checked>
-                            Keyword Search (BM25)
-                        </label>
-                        <label>
-                            <input type="checkbox" id="enable-hybrid" checked>
-                            Hybrid Search
-                        </label>
-                    </div>
+                <details id="threshold-panel" class="ss-panel">
+                    <summary>Is anything relevant at all? Set a threshold</summary>
+                    <p>Every article gets a cosine similarity, so there is always a “best” one, even for nonsense. A <strong>threshold</strong> hides results that score too low.</p>
+                    <label for="threshold">Hide semantic results below <output id="threshold-value"></output></label>
+                    <input type="range" class="form-range" id="threshold" min="0" max="0.8" step="0.01" value="0">
+                    <svg id="histogram" class="ss-chart" viewBox="0 0 600 150" role="img"></svg>
+                    <p id="threshold-this"></p>
+                    <p id="threshold-labeled"></p>
+                </details>
+            </div>
+        </section>
 
-                    <div class="option-group">
-                        <label for="top-k">Results per method:</label>
-                        <input type="range" id="top-k" min="1" max="20" value="10" step="1">
-                        <span id="top-k-value">10</span>
-                    </div>
+        <!-- Quality -->
+        <section id="view-quality" class="ss-view" role="tabpanel" aria-labelledby="tab-quality" hidden>
+            <h2>Which engine is better?</h2>
+            <p>One good example proves nothing. Here are 34 queries, 30 of them with known right answers. For each one we ask how good the first results are, then average.</p>
+            <ul class="ss-defs">
+                <li><strong>Reciprocal rank</strong>: 1 divided by the place of the first relevant article. First place gives 1, second 0.50, tenth 0.10, not in the first ten 0. Its average is called MRR.</li>
+                <li><strong>Precision at k</strong>: the share of the first k results that are relevant. If only one article is relevant, precision at 5 cannot be higher than 20%.</li>
+            </ul>
+            <div class="ss-toolbar">
+                <label>Precision at k = <select id="quality-k" class="form-select"><option>1</option><option>3</option><option selected>5</option><option>10</option></select></label>
+                <span id="quality-settings"></span>
+            </div>
+            <div id="quality-summary" class="ss-scroll"></div>
+            <p id="quality-reading"></p>
+            <p><strong>Shared words decide a lot.</strong> Many descriptions happen to repeat a rare word of the article (<em>slip</em>, <em>counting</em>), and then keyword search does well. When no word is shared, it cannot find the article at all. Hybrid search suffers too: articles that merely contain a query word are on both lists and push the right one down.</p>
+            <div id="quality-luck"></div>
+            <h3>Every query</h3>
+            <p class="ss-hint">The numbers are the place of the first relevant article (– means not in the first 100) and precision at k. Press a query to open its results. If you disagree with a label, change the ticks there: the averages follow.</p>
+            <div id="quality-table" class="ss-scroll"></div>
+            <details class="ss-more">
+                <summary>Who decided what is relevant?</summary>
+                <p>Claude, the AI model that helped build this page, not a person. It wrote the queries knowing some of the articles, and chose a few of them, such as <em>shipwreck</em>, after trying similar ones. It then read the first ten results of keyword and semantic search, looked for other articles with a word search (for <em>shipwreck</em>: sank, wreck, aground, foundered and so on), and marked an article relevant if it answers the query or if its subject is what the query names.</p>
+                <p>The six queries with no word in common were added later, by another run of the same AI. It drew articles at random, described them without using any of their words, and kept the queries whatever the results were. That run also labeled 18 of the other queries without looking at the first labels: 15 matched exactly, and in the other three they differed on seven articles.</p>
+                <p>Keyword search reads the titles, but the article vectors were made from the text alone. That could favor keyword search. Here it does not: without the titles, its averages with the default settings stay the same.</p>
+                <p>So some relevant articles may be missing, and other judges would draw some lines elsewhere. With 30 queries, one lucky hit moves an average by about 0.03. Real test collections use more queries and several human judges.</p>
+            </details>
+        </section>
 
-                    <div class="option-group">
-                        <label for="hybrid-weight">Hybrid weight (semantic ← → keyword):</label>
-                        <input type="range" id="hybrid-weight" min="0" max="1" value="0.5" step="0.05">
-                        <span id="hybrid-weight-value">0.50</span>
-                    </div>
+        <!-- Limits -->
+        <section id="view-limits" class="ss-view" role="tabpanel" aria-labelledby="tab-limits" hidden>
+            <h2>Two requests, one result list</h2>
+            <p>One vector has to stand for the whole query. It captures the subject well, but small words that turn the meaning around barely move it. Below, the first ten semantic results for two queries that ask for different things. Results on both lists are marked “both”.</p>
+            <div id="pair-presets" class="ss-presets"></div>
+            <form id="pair-form" class="ss-pair">
+                <label>First query <input type="text" id="pair-a" class="form-input" maxlength="500"></label>
+                <label>Second query <input type="text" id="pair-b" class="form-input" maxlength="500"></label>
+                <button type="submit" class="btn btn-primary">Compare</button>
+            </form>
+            <p id="pair-message" class="ss-message" role="status"></p>
+            <div id="pair-result"></div>
+        </section>
+
+        <!-- Speed -->
+        <section id="view-speed" class="ss-view" role="tabpanel" aria-labelledby="tab-speed" hidden>
+            <h2>Do we have to compare with every article?</h2>
+            <p>So far, each search compared the query with all 3,000 vectors. That gives the exact answer, and with 3,000 it is instant. With 10 million it would mean 10 million comparisons per query. <strong>Approximate nearest neighbor search</strong> looks at a small part and accepts that it sometimes misses one.</p>
+            <p>This is <strong>HNSW</strong>, the method used in many vector databases, running in your browser on the same 3,000 vectors. Every article is linked to a few similar ones. The search starts at one article and keeps following links to whatever is closer to the query.</p>
+            <p id="speed-status" class="ss-message" role="status"></p>
+            <div id="speed-body" hidden>
+                <div class="ss-toolbar">
+                    <label>Query <select id="speed-query" class="form-select"></select></label>
+                    <label class="ss-grow" for="speed-ef">Candidates kept in view (ef) <output id="speed-ef-value"></output>
+                        <input type="range" class="form-range" id="speed-ef" min="10" max="200" step="10" value="40"></label>
                 </div>
+                <div id="speed-result"></div>
+                <h3>Accuracy costs comparisons</h3>
+                <div id="speed-tradeoff" class="ss-scroll"></div>
+                <h3>Why it matters more as the collection grows</h3>
+                <div id="speed-growth" class="ss-scroll"></div>
+                <p id="speed-note" class="ss-hint"></p>
+            </div>
+        </section>
+    </main>
 
-                <div class="corpus-selector">
-                    <label for="corpus-select">Document Corpus:</label>
-                    <select id="corpus-select">
-                        <option value="research-papers" selected>Research Papers (AI/ML)</option>
-                        <option value="news-articles">News Articles</option>
-                        <option value="product-reviews">Product Reviews</option>
-                        <option value="wikipedia">Wikipedia Samples</option>
-                        <option value="medical">Medical Articles</option>
-                    </select>
-                    <button id="load-corpus-btn" class="btn btn-secondary">Load Corpus</button>
-                    <span id="corpus-status" class="status-text"></span>
-                </div>
-            </section>
-
-            <!-- Results Display -->
-            <section class="results-section">
-                <div id="loading" class="loading hidden">
-                    <div class="spinner"></div>
-                    <p>Processing search...</p>
-                </div>
-
-                <!-- Comparison View -->
-                <div id="comparison-container" class="comparison-container">
-                    <!-- Semantic Results -->
-                    <div class="results-column" id="semantic-results">
-                        <div class="results-header">
-                            <h3>Semantic Search</h3>
-                            <p class="method-description">Uses embeddings and cosine similarity to find semantically related documents</p>
-                            <div class="metrics">
-                                <span class="metric">Time: <strong id="semantic-time">-</strong></span>
-                                <span class="metric">Avg Score: <strong id="semantic-avg">-</strong></span>
-                            </div>
-                        </div>
-                        <div class="results-list" id="semantic-list">
-                            <p class="placeholder">Enter a query to see results</p>
-                        </div>
-                    </div>
-
-                    <!-- Keyword Results -->
-                    <div class="results-column" id="keyword-results">
-                        <div class="results-header">
-                            <h3>Keyword Search (BM25)</h3>
-                            <p class="method-description">Uses term frequency and document frequency for lexical matching</p>
-                            <div class="metrics">
-                                <span class="metric">Time: <strong id="keyword-time">-</strong></span>
-                                <span class="metric">Avg Score: <strong id="keyword-avg">-</strong></span>
-                            </div>
-                        </div>
-                        <div class="results-list" id="keyword-list">
-                            <p class="placeholder">Enter a query to see results</p>
-                        </div>
-                    </div>
-
-                    <!-- Hybrid Results -->
-                    <div class="results-column" id="hybrid-results">
-                        <div class="results-header">
-                            <h3>Hybrid Search</h3>
-                            <p class="method-description">Combines semantic and keyword scores for best of both worlds</p>
-                            <div class="metrics">
-                                <span class="metric">Time: <strong id="hybrid-time">-</strong></span>
-                                <span class="metric">Avg Score: <strong id="hybrid-avg">-</strong></span>
-                            </div>
-                        </div>
-                        <div class="results-list" id="hybrid-list">
-                            <p class="placeholder">Enter a query to see results</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Score Visualization -->
-                <div class="visualization-section">
-                    <h3>Relevance Score Comparison</h3>
-                    <div id="score-plot"></div>
-                </div>
-
-                <!-- Analysis Panel -->
-                <div class="analysis-panel">
-                    <h3>Search Analysis</h3>
-                    <div id="analysis-content">
-                        <div class="analysis-item">
-                            <h4>Overlap Analysis</h4>
-                            <div id="overlap-venn"></div>
-                            <p id="overlap-text">Results overlap will appear here after searching</p>
-                        </div>
-                        <div class="analysis-item">
-                            <h4>Performance Comparison</h4>
-                            <div id="performance-chart"></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Educational Content -->
-            <aside class="info-sidebar">
-                <div class="info-panel">
-                    <h3>About Search Methods</h3>
-
-                    <div class="method-info">
-                        <h4>Semantic Search</h4>
-                        <p><strong>How it works:</strong> Converts both query and documents into high-dimensional embedding vectors. Computes cosine similarity to find semantically related content.</p>
-                        <p><strong>Strengths:</strong></p>
-                        <ul>
-                            <li>Finds conceptually similar documents</li>
-                            <li>Handles synonyms and paraphrasing</li>
-                            <li>Language-aware understanding</li>
-                        </ul>
-                        <p><strong>Weaknesses:</strong></p>
-                        <ul>
-                            <li>Slower (requires embedding generation)</li>
-                            <li>May miss exact keyword matches</li>
-                            <li>Computationally expensive</li>
-                        </ul>
-                    </div>
-
-                    <div class="method-info">
-                        <h4>Keyword Search (BM25)</h4>
-                        <p><strong>How it works:</strong> Uses BM25 (Best Matching 25) algorithm based on term frequency-inverse document frequency (TF-IDF) with saturation.</p>
-                        <p><strong>Strengths:</strong></p>
-                        <ul>
-                            <li>Very fast</li>
-                            <li>Excellent for exact matches</li>
-                            <li>Well-understood algorithm</li>
-                        </ul>
-                        <p><strong>Weaknesses:</strong></p>
-                        <ul>
-                            <li>Purely lexical matching</li>
-                            <li>Misses semantic relationships</li>
-                            <li>Sensitive to exact wording</li>
-                        </ul>
-                    </div>
-
-                    <div class="method-info">
-                        <h4>Hybrid Search</h4>
-                        <p><strong>How it works:</strong> Combines normalized scores from both semantic and keyword search methods using a weighted average.</p>
-                        <p><strong>Formula:</strong></p>
-                        <code>score = α × semantic_score + (1-α) × keyword_score</code>
-                        <p><strong>Benefits:</strong></p>
-                        <ul>
-                            <li>Best of both approaches</li>
-                            <li>Configurable trade-offs</li>
-                            <li>Robust to query types</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="info-panel">
-                    <h3>Try These Queries</h3>
-                    <div class="example-queries">
-                        <button class="example-query" data-query="applications of neural networks in medicine">Neural networks in medicine</button>
-                        <button class="example-query" data-query="how to train a machine learning model">Training ML models</button>
-                        <button class="example-query" data-query="natural language processing techniques">NLP techniques</button>
-                        <button class="example-query" data-query="deep learning for computer vision">Computer vision with deep learning</button>
-                        <button class="example-query" data-query="reinforcement learning algorithms">RL algorithms</button>
-                    </div>
-                </div>
-
-                <div class="info-panel">
-                    <h3>Corpus Statistics</h3>
-                    <div class="stats-grid">
-                        <div class="stat-item">
-                            <span class="stat-label">Total Documents:</span>
-                            <span class="stat-value" id="stat-docs">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Avg Length:</span>
-                            <span class="stat-value" id="stat-length">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Vocabulary Size:</span>
-                            <span class="stat-value" id="stat-vocab">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Embedding Model:</span>
-                            <span class="stat-value" id="stat-model">-</span>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <script type="module" src="js/bm25.js"></script>
-    <script type="module" src="js/semantic-search.js"></script>
-    <script type="module" src="js/hybrid-search.js"></script>
-    <script type="module" src="js/corpus-loader.js"></script>
-    <script type="module" src="js/search-app.js"></script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

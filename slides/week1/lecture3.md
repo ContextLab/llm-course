@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -53,7 +53,7 @@ Each step is simple string manipulation. The illusion of "intelligence" comes fr
 
 <div class="tip-box" data-title="Under the hood">
 
-ELIZA's complete [instruction set](https://github.com/ContextLab/eliza-llm-course/blob/main/instructions.txt) comprises ~200 simple rules.
+ELIZA's complete [instruction set](https://github.com/ContextLab/eliza-llm-course/blob/main/instructions.txt) comprises just 60 patterns and 225 response templates.
 
 </div>
 
@@ -192,7 +192,7 @@ When patterns start with "$", ELIZA saves the matched input to a buffer for late
 
 <div class="example-box" data-title="Example patterns">
 
-In the original rule set, there is only one memory pattern: `$ * my *` (e.g., "I have been thinking a lot about my family"). If no other patterns match later, ELIZA can respond with "Did you come to me to talk about your family?" (or other `* my *` responses) using the saved input.
+In the original rule set, there is only one memory pattern: `$ * my *` (e.g., "My roommate never sleeps"). ELIZA replies "Your roommate never sleeps?" right away, but also saves the input. If no patterns match later (e.g., "Blah blah"), ELIZA can respond with "Your roommate never sleeps." using the saved input. (Sentences about "my *family*" are not saved: the pattern `* my * @family *` comes first.)
 
 </div>
 
@@ -260,8 +260,8 @@ ELIZA's responses "reflect back" parts of the user's input using *reassembly tem
 | Input | Captured groups | Reassembly template | Result |
 |--------|-------------|-----------------|--------------------|
 | "I can't trust people" | 1: "", 2: "can't", 3: "trust people" | "Perhaps you could (3) now." | "Perhaps you could trust people now." |
-| "I don't remember why I said that" | 1: "", 2: "remember why I said that" | "Do you wish to be able to (2)?" | "Do you wish to be able to remember why I said that?" |
-| "I suppose it wasn't that long ago" | 1: "I suppose it wasn't that long ago" | "Do you say (1) for some special reason?" | "Do you say I suppose it wasn't that long ago for some special reason?" |
+| "I don't remember why I said that" | 1: "", 2: "remember why I said that" | "Do you wish to be able to (2)?" | "Do you wish to be able to remember why you said that?" |
+| "I suppose it wasn't that long ago" | 1: "I suppose it wasn't that long ago" | "Do you say (1) for some special reason?" | "Do you say you suppose it wasn't that long ago for some special reason?" |
 
 </div>
 
@@ -291,13 +291,15 @@ To ensure the response sounds natural, ELIZA applies *post-substitutions* to adj
 
 ---
 
+<!-- _class: scale-85 -->
+
 # It's....*demo time*!
 
 ```flow
 [User input:blue] --> [Pre-subs:teal] --> [Pattern match:green] --> [Decompose:orange] --> [Reassemble:violet] --> [Post-subs:pink] --> [Response:blue]
 ```
 
-With this complete pipeline in mind, let's revisit our [ELIZA demo](https://context-lab.com/llm-course/demos/eliza/) to see how it all fits together. Use the "Rule Breakdown" tab to trace each step of the pipeline for different inputs.
+With this complete pipeline in mind, let's revisit our [ELIZA demo](https://context-lab.com/llm-course/demos/eliza/) to see how it all fits together. Use the "Rule Breakdown" tab to trace each step of the pipeline for different inputs. Start with ["I dreamed about my computer"](https://context-lab.com/llm-course/demos/eliza/?tab=breakdown&say=I+dreamed+about+my+computer): which keyword wins, and why?
 
 <div class="tip-box" data-title="Try it out...">
 
@@ -357,7 +359,7 @@ A complete ELIZA implementation that:
 
 <div class="warning-box" data-title="Due date">
 
-**Monday, January 19** (end of Week 2)
+**Monday, January 25** (start of Week 4)
 
 </div>
 

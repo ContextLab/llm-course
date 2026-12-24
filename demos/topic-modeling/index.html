@@ -3,737 +3,212 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Topic Modeling Studio - Interactive LDA Visualization</title>
+    <title>Topic Modeling Studio: LSA, LDA and BERTopic</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
     <link rel="stylesheet" href="css/topic-modeling.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-    <script src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.5/build/d3.layout.cloud.js"></script>
+    <script>
+        // Before the first paint, so that the light theme does not flash dark.
+        try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch { /* storage is blocked */ }
+    </script>
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between dark and light theme"></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Topic Modeling Studio</h1>
-            <p class="hero-subtitle">Interactive LDA (Latent Dirichlet Allocation) with 3000 real Wikipedia articles</p>
+
+    <main class="tm-page">
+        <header class="tm-header">
+            <h1>Topic modeling studio</h1>
+            <p>What are 3,000 articles about? Nobody has labeled them. Topic models find the themes on their own. Two of these three methods use a single clue: which words turn up in the same articles.</p>
+        </header>
+
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Watch topics form.</strong> Press <em>Find topics</em>, then <em>Replay</em>. At sweep 0 every topic is the same jumble. When do the first topics start to make sense?</li>
+                <li><strong>Look inside an article.</strong> Open <em>Articles</em> and pick one. Every colored word has its own topic. Click a word to see the numbers that decided it, then drag the timeline back to sweep 0.</li>
+                <li><strong>Change alpha.</strong> Run with alpha at 0.01, then at 5. Open <em>Compare runs</em>: what happens to the number of topics per article? Now try the same with beta and the number of words per topic.</li>
+                <li><strong>Ask for too few topics, then too many.</strong> Try 3 and 30. Which topics merge or split? Perplexity prefers 30. Do you?</li>
+                <li><strong>Switch to LSA</strong> and look up <em>bank</em> or <em>computer</em> under <em>Similar words</em>. Slide the dimensions from 100 down to 5. Why does nearly everything become “similar”?</li>
+                <li><strong>Switch to BERTopic</strong> and open the map. It never asks how many topics you want, and it leaves some articles out. Compare its topics with LDA's.</li>
+            </ol>
+        </details>
+
+        <div class="tm-methods" role="radiogroup" aria-label="Method">
+            <label class="tm-method"><input type="radio" name="method" value="lsa"><span><strong>LSA</strong> 1990 · linear algebra<small>Squeezes the word counts down to a few dimensions.</small></span></label>
+            <label class="tm-method"><input type="radio" name="method" value="lda" checked><span><strong>LDA</strong> 2003 · probability<small>Every article is a mix of topics. Every topic is a mix of words.</small></span></label>
+            <label class="tm-method"><input type="radio" name="method" value="bertopic"><span><strong>BERTopic</strong> 2022 · neural embeddings<small>Groups articles that a neural network finds similar in meaning.</small></span></label>
         </div>
-    </div>
-    <div class="container">
 
-        <div class="main-layout">
-            <!-- Left Sidebar: Controls -->
-            <aside class="sidebar">
-                <div class="control-panel">
-                    <h3>Configuration</h3>
+        <div class="tm-layout">
+            <section class="tm-settings" aria-label="Settings">
+                <div class="tm-field">
+                    <label for="dataset">Collection</label>
+                    <select id="dataset" class="form-select">
+                        <option value="wikipedia">Wikipedia (3,000 articles)</option>
+                        <option value="news">News-style snippets (100)</option>
+                        <option value="scientific">Science-style snippets (50)</option>
+                        <option value="reviews">Review-style snippets (70)</option>
+                        <option value="custom">Your own documents…</option>
+                    </select>
+                    <p class="tm-hint" id="dataset-note"></p>
+                </div>
+                <div class="tm-field" id="custom-field" hidden>
+                    <label for="custom-text">Your documents</label>
+                    <textarea id="custom-text" class="form-textarea" rows="6" placeholder="One document per line, or longer documents separated by blank lines. Ten or more work best."></textarea>
+                    <button type="button" id="use-custom" class="btn btn-secondary btn-small">Use these documents</button>
+                    <p class="tm-hint">Your text stays in this browser.</p>
+                </div>
 
-                    <!-- Dataset Selection -->
-                    <div class="control-section">
-                        <label for="dataset-select">Dataset:</label>
-                        <select id="dataset-select">
-                            <option value="wikipedia" selected>Wikipedia Articles (3000 real articles)</option>
-                            <option value="news">News Articles (100 docs)</option>
-                            <option value="scientific">Scientific Papers (50 docs)</option>
-                            <option value="reviews">Product Reviews (75 docs)</option>
-                            <option value="custom">Custom Text (paste below)</option>
-                        </select>
-                        <button id="load-dataset-btn" class="btn btn-primary">Load Dataset</button>
+                <div data-for="lda">
+                    <div class="tm-field">
+                        <label for="num-topics">Number of topics (K) <output id="num-topics-value"></output></label>
+                        <input type="range" class="form-range" id="num-topics" min="2" max="30" value="12">
+                        <p class="tm-hint">You choose this. The model never tells you the right number.</p>
                     </div>
-
-                    <!-- Custom Text Input -->
-                    <div id="custom-text-section" class="control-section hidden">
-                        <label for="custom-docs">Custom Documents (one per line):</label>
-                        <textarea id="custom-docs" rows="6" placeholder="Paste your documents here, one per line..."></textarea>
-                        <button id="process-custom-btn" class="btn btn-secondary">Process Documents</button>
+                    <div class="tm-field">
+                        <label for="alpha">Alpha: topics per article <output id="alpha-value"></output></label>
+                        <input type="range" class="form-range" id="alpha" min="0" max="9" value="3">
+                        <p class="tm-hint">Low: each article sticks to a few topics. High: each article blends many.</p>
                     </div>
-
-                    <!-- LDA Parameters -->
-                    <div class="control-section">
-                        <h4>LDA Parameters</h4>
-
-                        <label for="num-topics">Number of Topics (K):</label>
-                        <input type="range" id="num-topics" min="2" max="15" value="5" step="1">
-                        <span id="num-topics-value">5</span>
-
-                        <label for="alpha">Alpha (Dirichlet prior - document-topic):</label>
-                        <input type="range" id="alpha" min="0.01" max="2" value="0.5" step="0.01">
-                        <span id="alpha-value">0.5</span>
-
-                        <label for="beta">Beta (Dirichlet prior - topic-word):</label>
-                        <input type="range" id="beta" min="0.01" max="2" value="0.1" step="0.01">
-                        <span id="beta-value">0.1</span>
-
-                        <label for="iterations">Iterations:</label>
-                        <input type="range" id="iterations" min="10" max="200" value="50" step="10">
-                        <span id="iterations-value">50</span>
-
-                        <div class="checkbox-group">
-                            <label>
-                                <input type="checkbox" id="remove-stopwords" checked>
-                                Remove Stopwords
-                            </label>
-                            <label>
-                                <input type="checkbox" id="use-stemming">
-                                Apply Stemming
-                            </label>
-                        </div>
-
-                        <button id="run-lda-btn" class="btn btn-primary">Run LDA</button>
-                        <div id="lda-status" class="status-text"></div>
+                    <div class="tm-field">
+                        <label for="beta">Beta: words per topic <output id="beta-value"></output></label>
+                        <input type="range" class="form-range" id="beta" min="0" max="9" value="3">
+                        <p class="tm-hint">Low: each topic uses a small vocabulary. High: topics share most words.</p>
                     </div>
-
-                    <!-- Visualization Options -->
-                    <div class="control-section">
-                        <h4>Visualization</h4>
-
-                        <label for="view-mode">View Mode:</label>
-                        <select id="view-mode">
-                            <option value="overview" selected>Topic Overview</option>
-                            <option value="wordclouds">Word Clouds</option>
-                            <option value="distributions">Document Distributions</option>
-                            <option value="intertopic">Inter-topic Distance</option>
-                            <option value="howitworks">How It Works</option>
-                        </select>
-
-                        <label for="selected-topic">Focus Topic:</label>
-                        <select id="selected-topic">
-                            <option value="all">All Topics</option>
-                        </select>
-
-                        <label for="top-words">Top Words per Topic:</label>
-                        <input type="range" id="top-words" min="5" max="30" value="10" step="5">
-                        <span id="top-words-value">10</span>
+                    <div class="tm-field">
+                        <label for="iterations">Sweeps <output id="iterations-value"></output></label>
+                        <input type="range" class="form-range" id="iterations" min="0" max="7" value="5">
+                        <p class="tm-hint">In one sweep, every word in the collection gets its topic redrawn once.</p>
                     </div>
-
-                    <!-- Analyze New Text -->
-                    <div id="analyze-section" class="control-section hidden">
-                        <h4>Analyze New Text</h4>
-                        <div class="example-select-group">
-                            <label>Try an example:</label>
-                            <select id="analyze-example-select">
-                                <option value="">-- Select Example --</option>
-                                <option value="tech">Technology article</option>
-                                <option value="sports">Sports article</option>
-                                <option value="science">Science article</option>
-                                <option value="history">History article</option>
-                            </select>
-                        </div>
-                        <textarea id="analyze-text" rows="4" placeholder="Enter text to analyze..."></textarea>
-                        <button id="analyze-text-btn" class="btn btn-secondary">Analyze Text</button>
-                        <div id="analyze-results" class="analyze-results hidden"></div>
+                </div>
+                <div data-for="lsa" hidden>
+                    <div class="tm-field">
+                        <label for="dims">Dimensions to keep (k) <output id="dims-value"></output></label>
+                        <input type="range" class="form-range" id="dims" min="2" max="100" value="100">
+                        <p class="tm-hint">Fewer dimensions squeeze harder: more words end up on top of each other.</p>
                     </div>
-
-                    <!-- Export -->
-                    <div class="control-section">
-                        <h4>Export</h4>
-                        <button id="export-topics-btn" class="btn btn-secondary">Export Topics (JSON)</button>
-                        <button id="export-viz-btn" class="btn btn-secondary">Export Visualization (PNG)</button>
+                    <div class="tm-field tm-check">
+                        <label><input type="checkbox" id="tfidf" checked> Weight words by TF-IDF</label>
+                        <p class="tm-hint">Off: plain word counts, so long articles and common words dominate.</p>
+                    </div>
+                </div>
+                <div data-for="bertopic" hidden>
+                    <div class="tm-field">
+                        <label for="min-size">Smallest topic <output id="min-size-value"></output></label>
+                        <input type="range" class="form-range" id="min-size" min="0" max="7" value="0">
+                        <p class="tm-hint">There is no K. The method finds dense groups of at least this many documents.</p>
                     </div>
                 </div>
 
-                <!-- Info Panel -->
-                <div class="info-panel">
-                    <h4>About LDA</h4>
-                    <p>Latent Dirichlet Allocation discovers hidden topics in document collections.</p>
-                    <ul>
-                        <li><strong>K:</strong> Number of topics to discover</li>
-                        <li><strong>Alpha:</strong> Controls document-topic density</li>
-                        <li><strong>Beta:</strong> Controls topic-word density</li>
-                        <li><strong>Iterations:</strong> More = better convergence</li>
-                    </ul>
-                </div>
-            </aside>
-
-            <!-- Main Content: Visualization -->
-            <main class="main-content">
-                <!-- Loading Indicator -->
-                <div id="loading" class="loading hidden">
-                    <div class="spinner"></div>
-                    <p id="loading-text">Processing documents...</p>
-                </div>
-
-                <!-- Overview Tab -->
-                <div id="overview-view" class="view-container">
-                    <h2>Topic Overview</h2>
-                    <div id="topics-grid" class="topics-grid"></div>
-                </div>
-
-                <!-- Word Clouds Tab -->
-                <div id="wordclouds-view" class="view-container hidden">
-                    <h2>Topic Word Clouds</h2>
-                    <div id="wordclouds-container" class="wordclouds-grid"></div>
-                </div>
-
-                <!-- Document Distributions Tab -->
-                <div id="distributions-view" class="view-container hidden">
-                    <h2>Document-Topic Distributions</h2>
-                    <div class="distribution-controls">
-                        <label for="doc-select">Select Document:</label>
-                        <select id="doc-select"></select>
+                <details class="tm-more">
+                    <summary>More settings</summary>
+                    <div class="tm-check"><label><input type="checkbox" id="remove-stopwords" checked> Drop very common words</label>
+                        <p class="tm-hint">Words like “the” and “also”. Turn this off to see why it helps.</p></div>
+                    <div class="tm-check"><label><input type="checkbox" id="use-stemming"> Merge word endings</label>
+                        <p class="tm-hint">Counts “season” and “seasons” as one word. Rough: it follows spelling, not meaning.</p></div>
+                    <div class="tm-field" data-for="lda">
+                        <label for="seed">Random start</label>
+                        <div class="tm-row"><input type="number" id="seed" class="form-select" value="1" min="0" max="999999"><button type="button" id="new-seed" class="btn btn-secondary btn-small">New start</button></div>
+                        <p class="tm-hint">Same number, same result. A new start gives different topics in a different order.</p>
                     </div>
-                    <div id="doc-topic-plot" class="plot-container"></div>
-                    <div id="doc-content" class="doc-preview"></div>
-                </div>
+                    <button type="button" id="reset" class="btn btn-outline btn-small">Back to the original settings</button>
+                </details>
 
-                <!-- Inter-topic Distance Tab -->
-                <div id="intertopic-view" class="view-container hidden">
-                    <h2>Inter-topic Distance Map (pyLDAvis-style)</h2>
-                    <p class="subtitle">Topic similarity in 2D space using PCA</p>
-                    <div id="intertopic-plot" class="plot-container"></div>
-                    <div id="topic-details" class="topic-details">
-                        <div class="topic-details-header">
-                            <h3>Topic Details</h3>
-                            <button id="close-topic-details" class="close-btn" aria-label="Close topic details">&times;</button>
-                        </div>
-                        <div id="topic-words-bars"></div>
+                <button type="button" id="run" class="btn btn-primary tm-run" disabled>Find topics</button>
+                <div id="message" class="tm-message" role="status" aria-live="polite"></div>
+                <progress id="progress" max="1" hidden aria-label="Progress"></progress>
+                <div id="model-status"></div>
+            </section>
+
+            <section class="tm-results" aria-label="Results">
+                <div id="timeline" class="tm-panel" hidden>
+                    <div class="tm-timeline-head">
+                        <h2 id="timeline-title"></h2>
+                        <button type="button" id="replay" class="btn btn-secondary btn-small">Replay</button>
                     </div>
+                    <input type="range" class="form-range" id="scrub" min="0" value="0" aria-label="Sweep to show">
+                    <div id="curve"></div>
+                    <p class="tm-hint" id="timeline-note"></p>
                 </div>
 
-                <!-- How It Works Tab -->
-                <div id="howitworks-view" class="view-container hidden">
-                    <h2>How LDA Works</h2>
-                    <p class="subtitle">Understanding Latent Dirichlet Allocation</p>
-
-                    <div class="lda-explanation">
-                        <div class="graphical-model-section">
-                            <h3>Graphical Model</h3>
-                            <div class="plate-diagram">
-                                <div class="hyperparams-left">
-                                    <div class="hyperparam alpha-param">
-                                        <span class="node-symbol">&alpha;</span>
-                                        <div class="arrow-right"></div>
-                                    </div>
-                                </div>
-                                <div class="plate outer-plate">
-                                    <div class="plate-label">M documents</div>
-                                    <div class="plate-content">
-                                        <div class="node theta-node">
-                                            <span class="node-symbol">&theta;</span>
-                                            <span class="node-label">Doc-Topic</span>
-                                        </div>
-                                        <div class="arrow-down"></div>
-                                        <div class="plate inner-plate">
-                                            <div class="plate-label">N words</div>
-                                            <div class="plate-content">
-                                                <div class="node z-node">
-                                                    <span class="node-symbol">z</span>
-                                                    <span class="node-label">Topic</span>
-                                                </div>
-                                                <div class="arrow-down"></div>
-                                                <div class="node w-node observed">
-                                                    <span class="node-symbol">w</span>
-                                                    <span class="node-label">Word</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="hyperparams-right">
-                                    <div class="hyperparam beta-param">
-                                        <span class="node-symbol">&beta;</span>
-                                        <div class="arrow-right"></div>
-                                        <div class="k-topics-plate">
-                                            <div class="plate-label">K topics</div>
-                                            <div class="node phi-node">
-                                                <span class="node-symbol">&phi;</span>
-                                                <span class="node-label">Topic-Word</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="lda-concepts">
-                            <h3>Key Concepts</h3>
-                            <div class="concept-grid">
-                                <div class="concept-card">
-                                    <h4>&alpha; (Alpha)</h4>
-                                    <p>Document-topic concentration. Lower &alpha; means documents focus on fewer topics. Higher &alpha; means documents spread across many topics.</p>
-                                </div>
-                                <div class="concept-card">
-                                    <h4>&beta; (Beta)</h4>
-                                    <p>Topic-word concentration. Lower &beta; means topics have distinct vocabulary. Higher &beta; means topics share more words.</p>
-                                </div>
-                                <div class="concept-card">
-                                    <h4>&theta; (Theta)</h4>
-                                    <p>Per-document topic distribution. Each document has its own &theta; defining how much it belongs to each topic.</p>
-                                </div>
-                                <div class="concept-card">
-                                    <h4>&phi; (Phi)</h4>
-                                    <p>Per-topic word distribution. Each topic has its own &phi; defining probabilities over the vocabulary.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="lda-process">
-                            <h3>Generative Process</h3>
-                            <div class="process-steps">
-                                <div class="process-step">
-                                    <div class="step-number">1</div>
-                                    <div class="step-content">
-                                        <h4>For each topic k</h4>
-                                        <p>Draw word distribution &phi;<sub>k</sub> ~ Dirichlet(&beta;)</p>
-                                    </div>
-                                </div>
-                                <div class="process-step">
-                                    <div class="step-number">2</div>
-                                    <div class="step-content">
-                                        <h4>For each document d</h4>
-                                        <p>Draw topic distribution &theta;<sub>d</sub> ~ Dirichlet(&alpha;)</p>
-                                    </div>
-                                </div>
-                                <div class="process-step">
-                                    <div class="step-number">3</div>
-                                    <div class="step-content">
-                                        <h4>For each word n in document d</h4>
-                                        <p>Draw topic z<sub>d,n</sub> ~ Multinomial(&theta;<sub>d</sub>)</p>
-                                        <p>Draw word w<sub>d,n</sub> ~ Multinomial(&phi;<sub>z</sub>)</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="lda-inference">
-                            <h3>Inference: Gibbs Sampling</h3>
-                            <p class="inference-intro">Since we observe only words (shaded node), we need to infer the hidden topics. This demo uses Collapsed Gibbs Sampling:</p>
-                            <div class="formula-box">
-                                <p><strong>Topic Assignment Update:</strong></p>
-                                <div class="formula">P(z<sub>i</sub> = k | z<sub>-i</sub>, w) &propto; (n<sub>d,k</sub><sup>-i</sup> + &alpha;) &times; (n<sub>k,w</sub><sup>-i</sup> + &beta;) / (n<sub>k</sub><sup>-i</sup> + V&beta;)</div>
-                                <p class="formula-desc">Probability of assigning word i to topic k depends on: how much topic k appears in this document, and how often this word appears in topic k.</p>
-                            </div>
-                        </div>
-                    </div>
+                <div class="tm-tabs" role="tablist" aria-label="Views">
+                    <button type="button" role="tab" id="tab-topics" data-view="topics" aria-controls="view">Topics</button>
+                    <button type="button" role="tab" id="tab-map" data-view="map" aria-controls="view">Map</button>
+                    <button type="button" role="tab" id="tab-articles" data-view="articles" aria-controls="view">Articles</button>
+                    <button type="button" role="tab" id="tab-words" data-view="words" data-only="lsa" aria-controls="view" hidden>Similar words</button>
+                    <button type="button" role="tab" id="tab-yours" data-view="yours" aria-controls="view">Your own text</button>
+                    <button type="button" role="tab" id="tab-runs" data-view="runs" aria-controls="view">Compare runs</button>
+                    <button type="button" role="tab" id="tab-how" data-view="how" aria-controls="view">How it works</button>
                 </div>
-
-                <!-- Statistics Panel -->
-                <div class="stats-panel">
-                    <h3>Statistics</h3>
-                    <div id="stats-content">
-                        <div class="stat-item">
-                            <span class="stat-label">Documents:</span>
-                            <span class="stat-value" id="stat-docs">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Vocabulary Size:</span>
-                            <span class="stat-value" id="stat-vocab">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Topics:</span>
-                            <span class="stat-value" id="stat-topics">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Avg. Doc Length:</span>
-                            <span class="stat-value" id="stat-avg-len">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Perplexity:</span>
-                            <span class="stat-value" id="stat-perplexity">-</span>
-                        </div>
-                    </div>
-                </div>
-            </main>
+                <div id="view" role="tabpanel" class="tm-view"></div>
+            </section>
         </div>
-    </div>
+    </main>
 
-    <!-- Scripts -->
-    <script type="module" src="js/lda.js"></script>
-    <script type="module" src="js/visualization.js"></script>
-    <script type="module" src="data/sample-docs.js"></script>
-    <script type="module">
-        import { LDAModel } from './js/lda.js';
-        import { TopicVisualizer } from './js/visualization.js';
-        import { DATASETS } from './data/sample-docs.js';
+    <template id="how-lda">
+        <h2>How LDA works</h2>
+        <p>LDA imagines a recipe for writing articles, then asks which topics would make the articles we have most likely.</p>
+        <ol class="tm-steps">
+            <li>Each <strong>topic</strong> is a set of word probabilities, φ. A sports topic gives “season” and “team” high probability. Beta sets how many words a topic usually spreads over.</li>
+            <li>Each <strong>article</strong> gets a mix of topics, θ, such as 70% sports and 30% history. Alpha sets how many topics an article usually blends.</li>
+            <li>To write each <strong>word</strong>, draw a topic z from the article's mix, then draw a word w from that topic. Word order is ignored.</li>
+        </ol>
+        <svg class="tm-plate" viewBox="0 0 560 190" role="img" aria-label="Plate diagram: alpha points to theta, theta to z, z to w, and beta to phi to w. Theta, z and w repeat for every article; z and w repeat for every word; phi repeats for every topic.">
+            <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+            <rect x="95" y="15" width="285" height="165" rx="8"/><text class="small" x="105" y="172">each article</text>
+            <rect x="195" y="35" width="170" height="110" rx="8"/><text class="small" x="205" y="137">each word</text>
+            <rect x="420" y="35" width="80" height="110" rx="8"/><text class="small" x="430" y="137">each topic</text>
+            <g class="edges"><path d="M52 85H113"/><path d="M157 85H213"/><path d="M257 85H303"/><path d="M438 85H349"/><path d="M518 85H484"/></g>
+            <g class="nodes"><circle cx="135" cy="85" r="21"/><circle cx="235" cy="85" r="21"/><circle class="seen" cx="325" cy="85" r="21"/><circle cx="460" cy="85" r="21"/></g>
+            <g class="symbols"><text x="38" y="91">α</text><text x="135" y="91">θ</text><text x="235" y="91">z</text><text x="325" y="91">w</text><text x="460" y="91">φ</text><text x="533" y="91">β</text></g>
+        </svg>
+        <p class="tm-hint">Only the words w (filled circle) are seen. Everything else has to be inferred. Blei, Ng and Jordan (2003) write β for the topic-by-word table that is called φ here; in this demo beta is the strength of the prior on that table.</p>
+        <h3>Working backwards: Gibbs sampling</h3>
+        <p>Give every word a random topic. Then visit the words one at a time. Forget that word's topic and draw a new one, favoring topics that are already common in <em>this article</em> and that already use <em>this word</em> often:</p>
+        <p class="tm-formula">chance of topic k is proportional to (words in this article with topic k + α) × (uses of this word in topic k + β) ÷ (all words in topic k + Vβ)</p>
+        <p>V is the size of the vocabulary. The two habits feed each other: articles settle on a few topics, and topics settle on words that keep company. Nothing in the rule knows what any word means.</p>
+        <h3>Reading the numbers</h3>
+        <ul class="tm-steps">
+            <li><strong>Perplexity</strong>: guessing the next word is as hard as picking among this many equally likely words. Lower is better. Here it is measured on the same articles the model learned from, so more topics nearly always look better. People often disagree with it about which topics make sense (<a href="https://papers.nips.cc/paper/2009/hash/f92586a25bb3145facd64ab20fd554ff-Abstract.html">Chang et al., 2009</a>).</li>
+            <li><strong>Coherence</strong>: do a topic's ten top words turn up in the same articles? 1 means always, 0 means as often as chance, below 0 means less than chance (normalized pointwise mutual information).</li>
+        </ul>
+    </template>
+    <template id="how-lsa">
+        <h2>How LSA works</h2>
+        <ol class="tm-steps">
+            <li>Build a big table X: one row per word, one column per article, filled with counts (or TF-IDF weights, which play down words found everywhere).</li>
+            <li>Factor it with a singular value decomposition: X = U Σ Vᵀ.</li>
+            <li>Keep only the k largest singular values in Σ. The rows of U<sub>k</sub> become short word vectors, and ΣV<sup>T</sup> gives short article vectors.</li>
+        </ol>
+        <p>Words used in the same kinds of articles end up pointing the same way, even if they never appear together. That is what makes <em>similar words</em> work.</p>
+        <h3>Why dimensions are not quite topics</h3>
+        <ul class="tm-steps">
+            <li>Each dimension has a positive and a negative end, and an article can sit anywhere in between. “−0.2 music” is hard to read as a theme.</li>
+            <li>Dimension 1 mostly points at the average article. The contrasts start at dimension 2.</li>
+            <li>Each word gets one vector, so the money <em>bank</em> and the river <em>bank</em> share a single point.</li>
+        </ul>
+        <p class="tm-hint">Computed in your browser with a randomized SVD, the same approach as scikit-learn's TruncatedSVD. The first few dozen dimensions are very accurate and the last ones are approximate, so similarities can be off by a few hundredths. Similar words are ranked by cosine similarity between rows of U<sub>k</sub>.</p>
+    </template>
+    <template id="how-bertopic">
+        <h2>How BERTopic works</h2>
+        <ol class="tm-steps">
+            <li><strong>Embed.</strong> A neural network trained on sentences (all-MiniLM-L6-v2) turns each document into 384 numbers. Documents with similar meanings get similar numbers, even with different words.</li>
+            <li><strong>Squeeze.</strong> UMAP lays the documents out in 5 dimensions, keeping each one near its 15 closest neighbors. (The map uses a separate 2-dimensional version.)</li>
+            <li><strong>Group.</strong> HDBSCAN finds dense clumps. Documents in the sparse areas between clumps get no topic. Leaving out a quarter or more is common. A larger <em>Smallest topic</em> gives fewer, broader topics.</li>
+            <li><strong>Name.</strong> Only now do words come in: each group is described by words that are frequent inside it and rare elsewhere (class-based TF-IDF).</li>
+        </ol>
+        <h3>How it differs from LDA</h3>
+        <ul class="tm-steps">
+            <li>Each document gets one topic or none, not a mix.</li>
+            <li>The words describe the groups; they do not create them.</li>
+            <li>It needs a network that was already trained on a great deal of text. LDA and LSA start from nothing but your collection.</li>
+        </ul>
+        <p class="tm-hint">These are the steps of the <a href="https://maartengr.github.io/BERTopic/">BERTopic library</a> (<a href="https://arxiv.org/abs/2203.05794">Grootendorst, 2022</a>), rewritten to run in the browser. Two HDBSCAN settings differ from the library's defaults. It keeps the finest clumps that are big enough (“leaf” selection), because the default (“excess of mass”) prefers broad ones: on the Wikipedia articles it merges all the sports, and with some random starts it puts most of the collection in one topic. It also judges how crowded a spot is from 5 neighbors (<code>min_samples</code>), which leaves fewer documents out. The embeddings of the built-in collections were computed ahead of time with the same network; your own text is embedded in your browser.</p>
+        <p class="tm-hint">The Wikipedia articles are by their <a href="https://en.wikipedia.org/">contributors</a>, under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a> license, each cut at 2,000 characters.</p>
+    </template>
 
-        const app = {
-            lda: null,
-            visualizer: null,
-            currentDataset: null,
-            currentResults: null
-        };
-
-        document.addEventListener('DOMContentLoaded', () => {
-            app.visualizer = new TopicVisualizer();
-            setupEventListeners();
-            loadInitialDataset();
-        });
-
-        function setupEventListeners() {
-            // Dataset selection
-            document.getElementById('dataset-select').addEventListener('change', (e) => {
-                const showCustom = e.target.value === 'custom';
-                document.getElementById('custom-text-section').classList.toggle('hidden', !showCustom);
-            });
-
-            document.getElementById('load-dataset-btn').addEventListener('click', loadInitialDataset);
-            document.getElementById('process-custom-btn').addEventListener('click', processCustomDocs);
-
-            // Parameter sliders
-            setupRangeSlider('num-topics', 'num-topics-value');
-            setupRangeSlider('alpha', 'alpha-value');
-            setupRangeSlider('beta', 'beta-value');
-            setupRangeSlider('iterations', 'iterations-value');
-            setupRangeSlider('top-words', 'top-words-value');
-
-            // Run LDA
-            document.getElementById('run-lda-btn').addEventListener('click', runLDA);
-
-            // View mode
-            document.getElementById('view-mode').addEventListener('change', switchView);
-            document.getElementById('selected-topic').addEventListener('change', updateTopicFocus);
-
-            // Export
-            document.getElementById('export-topics-btn').addEventListener('click', exportTopics);
-            document.getElementById('export-viz-btn').addEventListener('click', exportVisualization);
-
-            document.getElementById('close-topic-details').addEventListener('click', () => {
-                const topicDetails = document.getElementById('topic-details');
-                const barsContainer = document.getElementById('topic-words-bars');
-                barsContainer.innerHTML = '';
-                topicDetails.style.display = 'none';
-            });
-
-            document.getElementById('analyze-text-btn').addEventListener('click', analyzeNewText);
-            
-            document.getElementById('analyze-example-select').addEventListener('change', (e) => {
-                const examples = {
-                    tech: 'Artificial intelligence and machine learning are transforming the technology industry. New neural network architectures enable computers to process natural language and recognize images with unprecedented accuracy. Cloud computing platforms provide the infrastructure for training these deep learning models.',
-                    sports: 'The championship basketball game went into overtime as the two teams battled for the title. Star players made crucial three-point shots in the final minutes. The coach called timeout to draw up a decisive play that would determine the winner.',
-                    science: 'Researchers discovered a new species of bacteria that can break down plastic waste in the ocean. The microorganisms produce enzymes that decompose polymer chains into harmless compounds. This breakthrough could help address the global pollution crisis affecting marine ecosystems.',
-                    history: 'The ancient Roman Empire expanded across Europe and the Mediterranean through military conquest and strategic alliances. Emperors built roads, aqueducts, and monuments that still stand today. The civilization influenced law, architecture, and language for centuries.'
-                };
-                const text = examples[e.target.value];
-                if (text) {
-                    document.getElementById('analyze-text').value = text;
-                }
-            });
-        }
-
-        function setupRangeSlider(sliderId, valueId) {
-            const slider = document.getElementById(sliderId);
-            const valueDisplay = document.getElementById(valueId);
-            slider.addEventListener('input', (e) => {
-                valueDisplay.textContent = e.target.value;
-                
-                if (sliderId === 'top-words' && app.currentResults) {
-                    const viewMode = document.getElementById('view-mode').value;
-                    if (viewMode === 'overview') {
-                        app.visualizer.renderOverview(app.currentResults);
-                    } else if (viewMode === 'intertopic') {
-                        const topicIdx = parseInt(document.getElementById('selected-topic').value) || 0;
-                        app.visualizer.showTopicWordBars(topicIdx === 'all' ? 0 : topicIdx, app.currentResults);
-                    }
-                }
-            });
-        }
-
-        async function loadInitialDataset() {
-            const datasetId = document.getElementById('dataset-select').value;
-
-            if (datasetId === 'custom') {
-                alert('Please enter custom documents and click "Process Documents"');
-                return;
-            }
-
-            showLoading(true, 'Loading dataset...');
-
-            try {
-                const dataset = DATASETS[datasetId];
-
-                // Call the load() method to get the actual dataset (for Wikipedia this loads from JSON)
-                if (dataset.load) {
-                    app.currentDataset = await dataset.load();
-                } else {
-                    app.currentDataset = dataset;
-                }
-
-                updateStats();
-
-                document.getElementById('lda-status').textContent = `Loaded ${app.currentDataset.documents.length} documents`;
-                setTimeout(() => {
-                    document.getElementById('lda-status').textContent = '';
-                }, 3000);
-
-            } catch (error) {
-                console.error('Error loading dataset:', error);
-                alert('Error loading dataset: ' + error.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function processCustomDocs() {
-            const text = document.getElementById('custom-docs').value.trim();
-            if (!text) {
-                alert('Please enter some documents');
-                return;
-            }
-
-            const docs = text.split('\n').filter(d => d.trim().length > 0);
-            app.currentDataset = {
-                name: 'Custom Dataset',
-                documents: docs
-            };
-            updateStats();
-        }
-
-        async function runLDA() {
-            if (!app.currentDataset) {
-                alert('Please load a dataset first');
-                return;
-            }
-
-            showLoading(true, 'Running LDA algorithm...');
-
-            try {
-                const params = {
-                    numTopics: parseInt(document.getElementById('num-topics').value),
-                    alpha: parseFloat(document.getElementById('alpha').value),
-                    beta: parseFloat(document.getElementById('beta').value),
-                    iterations: parseInt(document.getElementById('iterations').value),
-                    removeStopwords: document.getElementById('remove-stopwords').checked,
-                    useStemming: document.getElementById('use-stemming').checked
-                };
-
-                app.lda = new LDAModel(params);
-                app.currentResults = await app.lda.fit(app.currentDataset.documents);
-                app.visualizer.currentDataset = app.currentDataset;
-
-                updateTopicSelector();
-                updateStats();
-                switchView();
-
-                document.getElementById('analyze-section').classList.remove('hidden');
-                document.getElementById('analyze-results').classList.add('hidden');
-                document.getElementById('analyze-text').value = '';
-                document.getElementById('analyze-example-select').value = '';
-
-                document.getElementById('lda-status').textContent = 'LDA completed successfully!';
-                setTimeout(() => {
-                    document.getElementById('lda-status').textContent = '';
-                }, 3000);
-
-            } catch (error) {
-                console.error('Error running LDA:', error);
-                alert('Error running LDA: ' + error.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function updateTopicSelector() {
-            const selector = document.getElementById('selected-topic');
-            selector.innerHTML = '<option value="all">All Topics</option>';
-
-            for (let i = 0; i < app.currentResults.numTopics; i++) {
-                const option = document.createElement('option');
-                option.value = i;
-                option.textContent = `Topic ${i + 1}`;
-                selector.appendChild(option);
-            }
-        }
-
-        function switchView() {
-            const viewMode = document.getElementById('view-mode').value;
-
-            if (viewMode !== 'howitworks' && !app.currentResults) {
-                alert('Please run LDA first');
-                return;
-            }
-
-            document.querySelectorAll('.view-container').forEach(el => {
-                el.classList.add('hidden');
-            });
-
-            const viewEl = document.getElementById(`${viewMode}-view`);
-            viewEl.classList.remove('hidden');
-
-            switch (viewMode) {
-                case 'overview':
-                    app.visualizer.renderOverview(app.currentResults);
-                    break;
-                case 'wordclouds':
-                    app.visualizer.renderWordClouds(app.currentResults);
-                    break;
-                case 'distributions':
-                    app.visualizer.renderDistributions(app.currentResults, app.currentDataset);
-                    break;
-                case 'intertopic':
-                    app.visualizer.renderInterTopicDistance(app.currentResults);
-                    break;
-                case 'howitworks':
-                    break;
-            }
-        }
-
-        function updateTopicFocus() {
-            const topicId = document.getElementById('selected-topic').value;
-            if (topicId !== 'all' && app.currentResults) {
-                app.visualizer.focusTopic(parseInt(topicId));
-            }
-        }
-
-        function updateStats() {
-            if (!app.currentDataset) return;
-
-            const docs = app.currentDataset.documents;
-            document.getElementById('stat-docs').textContent = docs.length;
-
-            const avgLen = Math.round(docs.reduce((sum, doc) => sum + doc.split(/\s+/).length, 0) / docs.length);
-            document.getElementById('stat-avg-len').textContent = avgLen;
-
-            if (app.currentResults) {
-                document.getElementById('stat-vocab').textContent = app.currentResults.vocabulary.size;
-                document.getElementById('stat-topics').textContent = app.currentResults.numTopics;
-
-                if (app.currentResults.perplexity) {
-                    document.getElementById('stat-perplexity').textContent =
-                        app.currentResults.perplexity.toFixed(2);
-                }
-            }
-        }
-
-        function exportTopics() {
-            if (!app.currentResults) {
-                alert('Please run LDA first');
-                return;
-            }
-
-            const data = {
-                numTopics: app.currentResults.numTopics,
-                topics: app.currentResults.topics.map((topic, i) => ({
-                    id: i,
-                    words: topic
-                })),
-                documentTopics: app.currentResults.documentTopics,
-                parameters: {
-                    alpha: app.lda.alpha,
-                    beta: app.lda.beta,
-                    iterations: app.lda.iterations
-                }
-            };
-
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'lda-topics.json';
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function exportVisualization() {
-            const viewMode = document.getElementById('view-mode').value;
-            let plotDiv;
-
-            switch (viewMode) {
-                case 'intertopic':
-                    plotDiv = document.getElementById('intertopic-plot');
-                    break;
-                case 'distributions':
-                    plotDiv = document.getElementById('doc-topic-plot');
-                    break;
-                default:
-                    alert('Visualization export is only available for plot-based views');
-                    return;
-            }
-
-            if (plotDiv && plotDiv.querySelector('.js-plotly-plot')) {
-                Plotly.downloadImage(plotDiv, {
-                    format: 'png',
-                    width: 1200,
-                    height: 800,
-                    filename: `lda-${viewMode}`
-                });
-            } else {
-                alert('Please run LDA and generate a visualization first');
-            }
-        }
-
-        function showLoading(show, text = 'Processing...') {
-            const loadingEl = document.getElementById('loading');
-            loadingEl.classList.toggle('hidden', !show);
-            if (text) {
-                document.getElementById('loading-text').textContent = text;
-            }
-        }
-
-        function analyzeNewText() {
-            if (!app.lda || !app.currentResults) {
-                alert('Please run LDA first before analyzing new text');
-                return;
-            }
-
-            const text = document.getElementById('analyze-text').value.trim();
-            if (!text) {
-                alert('Please enter some text to analyze');
-                return;
-            }
-
-            const distribution = app.lda.predict(text);
-            const resultsDiv = document.getElementById('analyze-results');
-            
-            const sortedTopics = distribution
-                .map((score, idx) => ({ idx, score }))
-                .sort((a, b) => b.score - a.score);
-
-            const topicColors = app.visualizer.colors;
-            
-            let html = '<h5>Topic Distribution</h5><div class="doc-distribution-bars">';
-            sortedTopics.forEach(({ idx, score }) => {
-                const color = topicColors[idx % topicColors.length];
-                const topWords = app.currentResults.topics[idx].slice(0, 5).map(w => w.word).join(', ');
-                html += `
-                    <div class="dist-bar-row">
-                        <span class="dist-bar-label">Topic ${idx + 1}</span>
-                        <div class="dist-bar-track">
-                            <div class="dist-bar-fill" style="width: ${score * 100}%; background: ${color}"></div>
-                        </div>
-                        <span class="dist-bar-value">${(score * 100).toFixed(1)}%</span>
-                    </div>
-                    <div style="font-size: 0.8em; color: var(--text-secondary); margin: -5px 0 10px 80px;">${topWords}</div>
-                `;
-            });
-            html += '</div>';
-
-            resultsDiv.innerHTML = html;
-            resultsDiv.classList.remove('hidden');
-        }
-
-        window.app = app;
-    </script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>

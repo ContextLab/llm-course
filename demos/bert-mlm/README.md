@@ -1,123 +1,29 @@
-# BERT Masked Language Modeling
+# Fill in the blank with BERT
 
-An interactive demonstration of BERT's masked language modeling capabilities with attention visualization.
+Students hide words in a sentence and see what BERT guesses. Seven tabs, each reachable by link:
 
-## Features
+| Address | What it shows |
+|-|-|
+| `#hide` | Press words to hide them; top five guesses, and the chance of any word you type |
+| `#sides` | The same blank guessed from the left side, the right side, and both; which words mattered |
+| `#swap` | Two sentences that differ by a word, including Winograd pairs and negation |
+| `#several` | Separate guesses that clash ("new beach") against filling one blank at a time ("new york") |
+| `#steps` | Hiding 15% to 100% of a passage and filling it in one go or step by step (text diffusion) |
+| `#jobs` | Pronouns by job, next to the share of women in each job in the United States |
+| `#models` | BERT (2018) and ModernBERT (2024) on the same sentences |
 
-### Core Functionality
-- **BERT Model Loading**: Uses Transformers.js to load BERT models in the browser
-- **Interactive Masking**: Click any word to mask it
-- **Multiple Simultaneous Masks**: Mask multiple words at once
-- **Top-K Predictions**: See the most likely predictions for each masked token
-- **Model Selection**:
-  - BERT Base Uncased
-  - DistilBERT Base
-  - BERT Base Cased
+Used with Lectures 18, 19 and 21.
 
-### Predictions Display
-- **Ranked Predictions**: Top predictions ordered by probability
-- **Visual Probability Bars**: Gradient bars showing confidence
-- **Probability Values**: Displayed as decimals or percentages
-- **Click to Replace**: Click any prediction to replace the masked word
-- **Configurable Settings**:
-  - Number of predictions to show (1-20)
-  - Minimum probability threshold
-  - Probability display format
+## Files
 
-### Attention Visualization
+- `js/text.js`: splits a sentence into words that can be hidden
+- `js/masked-lm.js`: model choices, token handling, probabilities
+- `js/analysis.js`: the experiments, with no page code
+- `js/remote.js`, `js/worker.js`: running the model outside the page's own thread
+- `js/ui.js`, `js/views.js`, `js/app.js`: the page
 
-1. **Attention Heatmaps**
-   - Layer-by-layer attention patterns
-   - Head-by-head attention analysis
-   - Interactive heatmap with Plotly
-   - Hover for detailed attention weights
+Models load through `../shared/js/model-loader.js` when the visitor asks. They run in a worker (`js/worker.js`), which keeps the page responsive and frees the memory when the visitor switches models. Both use 4-bit weights (`q4f16`): BERT 97 MB, ModernBERT 142 MB. Over 40 sentences these stay closer to the 16-bit files than the 8-bit ones do (see `js/masked-lm.js`). ModernBERT gives every word the same score on WebGPU at this precision, so it runs on the CPU.
 
-2. **Attention Analysis**
-   - Click heatmap cells for detailed breakdown
-   - Top attended tokens for each position
-   - Attention statistics and entropy
+Workforce figures (`JOBS` in `js/views.js`) are 2025 annual averages from the U.S. Bureau of Labor Statistics, [Current Population Survey, table 11](https://www.bls.gov/cps/cpsaat11.htm).
 
-### Interactive Features
-- **Example Sentences**: Pre-loaded examples to try
-- **Auto-predict Mode**: Automatically predict when masking
-- **Random Masking**: Mask a random word
-- **Unmask All**: Clear all masks at once
-- **Real-time Statistics**: Token count, masks, predictions, confidence
-
-## Technical Implementation
-
-### Files
-- `index.html` - Main HTML structure and application logic
-- `css/bert-mlm.css` - Comprehensive styling
-- `js/bert-model.js` - BERT model wrapper using Transformers.js
-- `js/visualization.js` - Attention visualization components
-
-### Key Components
-
-**BERT Model Wrapper**:
-- Tokenization using BERT tokenizer
-- Model inference with attention extraction
-- Softmax probability calculation
-- Top-K prediction filtering
-- Attention tensor processing
-
-**Attention Processing**:
-- Extract attention weights from model outputs
-- Process multi-layer, multi-head attention
-- Convert tensors to JavaScript arrays
-- Support for attention aggregation
-
-**Visualization**:
-- Plotly heatmaps for attention weights
-- Interactive color scales
-- Layer and head selection
-- Detailed attention breakdowns
-
-## Usage
-
-1. **Load Model**: BERT model loads automatically (or select different model)
-2. **Enter Text**: Type or paste text, or select an example
-3. **Process Text**: Click "Process Text" to tokenize
-4. **Mask Words**: Click words to mask them (shows as [MASK])
-5. **View Predictions**: See top predictions with probabilities
-6. **Replace Words**: Click predictions to replace masked tokens
-7. **Explore Attention**: Select layer and head to visualize attention patterns
-
-## Educational Value
-
-This demo teaches:
-- How BERT performs masked language modeling
-- Bidirectional context understanding
-- Attention mechanisms in transformers
-- Multi-head attention patterns
-- Layer-wise representation learning
-- Probability distributions over vocabulary
-- Subword tokenization (WordPiece)
-
-## How BERT MLM Works
-
-1. **Tokenization**: Text is split into subword tokens
-2. **Masking**: Selected tokens are replaced with [MASK]
-3. **Encoding**: Bidirectional transformer processes sequence
-4. **Prediction**: Model predicts original token at masked position
-5. **Attention**: Each layer learns different attention patterns
-
-## Use Cases
-
-- **Exploring BERT's Knowledge**: See what BERT "knows" about the world
-- **Understanding Context**: How surrounding words influence predictions
-- **Attention Patterns**: Visualize what BERT pays attention to
-- **Model Comparison**: Try different BERT variants
-- **Educational**: Learn about transformer architectures
-
-## Dependencies
-
-- Transformers.js 2.17.1 - BERT model inference
-- Plotly.js 2.27.0 - Attention heatmap visualization
-
-## Performance Notes
-
-- First model load takes 30-60 seconds (downloading weights)
-- Subsequent loads use browser cache
-- Inference is CPU-based (runs in browser)
-- Smaller models (DistilBERT) are faster
+Tests: `npm run test:bert-mlm`

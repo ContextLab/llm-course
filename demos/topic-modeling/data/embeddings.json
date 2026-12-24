@@ -1,0 +1,10 @@
+{
+  "model": "Xenova/all-MiniLM-L6-v2",
+  "dims": 384,
+  "collections": {
+    "wikipedia": 3000,
+    "news": 100,
+    "scientific": 50,
+    "reviews": 70
+  }
+}

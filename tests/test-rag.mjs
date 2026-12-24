@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 /**
  * Comprehensive Test Suite for RAG (Demo 07)
- * Tests chunking strategies, retrieval mechanisms, embeddings, and edge cases
- * Run with: node test-rag.mjs
+ * Tests the demo's own modules (chunking, search, prompts, tracing) with the real MiniLM model and the shipped data.
+ * Run with: npm run test:rag
  */
 
 import { readFile } from 'fs/promises';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+import { spawnSync } from 'child_process';
+import { pipeline } from '@huggingface/transformers';
+import {
+    MAX_CHUNK_WORDS, chunkDocuments, chunkingStats, fixedSizeChunking, paragraphChunking, sentenceChunking, wordSpans
+} from '../demos/rag/js/chunking.js';
+import { KeywordIndex, cosineSimilarity, fuse, searchByMeaning, terms, textKey, unpackVectors } from '../demos/rag/js/search.js';
+import { buildPrompt, fitPrompt, traceAnswer } from '../demos/rag/js/prompt.js';
+import { MAX_WORDS, prepareDocuments, readFileText } from '../demos/rag/js/own-text.js';
+import * as presets from '../demos/rag/js/presets.js';
 
 // =============================================================================
 // Test Runner Class
@@ -135,155 +139,37 @@ class TestRunner {
 }
 
 // =============================================================================
-// Chunking Functions (from retriever.js logic)
+// A small collection searched with the demo's own code and the real embedding model
 // =============================================================================
 
-function fixedSizeChunking(text, chunkSize = 100, overlap = 20) {
-    const words = text.split(/\s+/).filter(w => w.length > 0);
-    const chunks = [];
-    const step = chunkSize - overlap;
+const dataUrl = new URL('../demos/rag/data/', import.meta.url);
+const readJson = async (name) => JSON.parse(await readFile(new URL(name, dataUrl), 'utf8'));
 
-    for (let i = 0; i < words.length; i += step) {
-        const chunkWords = words.slice(i, i + chunkSize);
-        const chunkText = chunkWords.join(' ');
-        if (chunkText.trim().length > 0) {
-            chunks.push({
-                text: chunkText,
-                startWord: i,
-                endWord: i + chunkWords.length,
-                wordCount: chunkWords.length
-            });
-        }
-    }
-
-    return chunks;
+let extractor = null;
+/** The same model and precision as demos/rag/js/worker.js. Downloads 23 MB the first time. */
+async function embed(text) {
+    extractor ||= await pipeline('feature-extraction', presets.EMBEDDER, { dtype: 'q8' });
+    return (await extractor(text, { pooling: 'mean', normalize: true })).data;
 }
 
-function sentenceChunking(text, maxSentences = 5) {
-    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
-    const chunks = [];
+class Collection {
+    chunks = [];
+    embeddings = [];
 
-    for (let i = 0; i < sentences.length; i += maxSentences) {
-        const chunkSentences = sentences.slice(i, i + maxSentences);
-        const chunkText = chunkSentences.join(' ').trim();
-
-        if (chunkText.length > 0) {
-            chunks.push({
-                text: chunkText,
-                sentenceStart: i,
-                sentenceEnd: i + chunkSentences.length,
-                sentenceCount: chunkSentences.length
-            });
-        }
-    }
-
-    return chunks;
-}
-
-function paragraphChunking(text) {
-    const paragraphs = text.split(/\n\n+/).filter(p => p.trim().length > 0);
-    const finalParagraphs = paragraphs.length > 0 ? paragraphs : [text];
-
-    return finalParagraphs.map((paragraph, index) => ({
-        text: paragraph.trim(),
-        paragraphIndex: index
-    }));
-}
-
-function slidingWindowChunking(text, windowSize = 100, step = 50) {
-    const words = text.split(/\s+/).filter(w => w.length > 0);
-    const chunks = [];
-
-    for (let i = 0; i < words.length; i += step) {
-        const chunkWords = words.slice(i, i + windowSize);
-        if (chunkWords.length > 0) {
-            chunks.push({
-                text: chunkWords.join(' '),
-                startWord: i,
-                endWord: i + chunkWords.length,
-                wordCount: chunkWords.length
-            });
-        }
-    }
-
-    return chunks;
-}
-
-// =============================================================================
-// Mock Vector Store for Testing
-// =============================================================================
-
-class MockVectorStore {
-    constructor() {
-        this.embeddings = [];
-        this.chunks = [];
-    }
-
-    // Simple mock embedding (character frequency vector - smaller dimension)
-    embed(text) {
-        const vector = new Array(32).fill(0);
-        for (let i = 0; i < Math.min(text.length, 100); i++) {  // Limit text length processed
-            const charCode = text.charCodeAt(i) % 32;
-            vector[charCode]++;
-        }
-        // Normalize
-        const magnitude = Math.sqrt(vector.reduce((sum, val) => sum + val * val, 0));
-        return magnitude > 0 ? vector.map(v => v / magnitude) : vector;
-    }
-
-    addChunks(chunks) {
+    async addChunks(chunks) {
         for (const chunk of chunks) {
-            const embedding = this.embed(chunk.text);
-            this.embeddings.push(embedding);
-            this.chunks.push(chunk);
+            this.embeddings.push(await embed(chunk.text));
+            this.chunks.push({ ...chunk, id: this.chunks.length });
         }
     }
 
-    cosineSimilarity(a, b) {
-        if (a.length !== b.length) {
-            throw new Error('Vectors must have same length');
-        }
-
-        let dotProduct = 0;
-        let normA = 0;
-        let normB = 0;
-
-        for (let i = 0; i < a.length; i++) {
-            dotProduct += a[i] * b[i];
-            normA += a[i] * a[i];
-            normB += b[i] * b[i];
-        }
-
-        normA = Math.sqrt(normA);
-        normB = Math.sqrt(normB);
-
-        if (normA === 0 || normB === 0) {
-            return 0;
-        }
-
-        return dotProduct / (normA * normB);
-    }
-
-    search(query, topK = 5) {
-        if (this.chunks.length === 0) {
-            return [];
-        }
-
-        const queryEmbedding = this.embed(query);
-
-        const similarities = this.embeddings.map((embedding, index) => ({
-            index,
-            chunk: this.chunks[index],
-            similarity: this.cosineSimilarity(queryEmbedding, embedding)
-        }));
-
-        similarities.sort((a, b) => b.similarity - a.similarity);
-        return similarities.slice(0, topK);
+    async search(query, topK = 5) {
+        return searchByMeaning(this.chunks, this.embeddings, await embed(query)).slice(0, topK);
     }
 
     clear() {
-        this.embeddings = [];
         this.chunks = [];
+        this.embeddings = [];
     }
 }
 
@@ -379,7 +265,7 @@ async function runTests() {
     runner.setGroup('4. Sliding Window Chunking');
 
     const text4 = "word ".repeat(100);
-    const chunks4 = slidingWindowChunking(text4, 30, 15);
+    const chunks4 = fixedSizeChunking(text4, 30, 15);
 
     runner.assertArrayNotEmpty(chunks4, "Should create sliding window chunks");
     runner.assertGreaterThan(chunks4.length, 1, "Should create multiple sliding windows");
@@ -472,30 +358,30 @@ async function runTests() {
     );
 
     // =========================================================================
-    // Test Group 9: Mock Vector Store - Embedding Generation
+    // Test Group 9: Embedding Generation
     // =========================================================================
     runner.setGroup('9. Embedding Generation');
 
-    const vectorStore = new MockVectorStore();
+    const vectorStore = new Collection();
 
-    const embedding1 = vectorStore.embed("test text");
-    runner.assertEqual(embedding1.length, 32, "Embedding should have correct dimension");
+    const embedding1 = await embed("test text");
+    runner.assertEqual(embedding1.length, 384, "Embedding should have correct dimension");
     runner.assertTrue(
         embedding1.every(v => typeof v === 'number'),
         "Embedding should contain only numbers"
     );
 
-    const embedding2 = vectorStore.embed("test text");
+    const embedding2 = await embed("test text");
     const identical = embedding1.every((v, i) => v === embedding2[i]);
     runner.assertTrue(identical, "Same text should produce identical embeddings");
 
-    const embedding3 = vectorStore.embed("different text");
+    const embedding3 = await embed("different text");
     const different = !embedding1.every((v, i) => v === embedding3[i]);
     runner.assertTrue(different, "Different text should produce different embeddings");
 
     // Test empty string embedding
-    const emptyEmbedding = vectorStore.embed("");
-    runner.assertEqual(emptyEmbedding.length, 32, "Empty string should still produce embedding");
+    const emptyEmbedding = await embed("");
+    runner.assertEqual(emptyEmbedding.length, 384, "Empty string should still produce embedding");
 
     // =========================================================================
     // Test Group 10: Cosine Similarity Calculation
@@ -504,23 +390,23 @@ async function runTests() {
 
     const vec1 = [1, 0, 0, 0];
     const vec2 = [1, 0, 0, 0];
-    const similarity1 = vectorStore.cosineSimilarity(vec1, vec2);
+    const similarity1 = cosineSimilarity(vec1, vec2);
     runner.assertEqual(similarity1, 1, "Identical vectors should have similarity 1");
 
     const vec3 = [1, 0, 0, 0];
     const vec4 = [0, 1, 0, 0];
-    const similarity2 = vectorStore.cosineSimilarity(vec3, vec4);
+    const similarity2 = cosineSimilarity(vec3, vec4);
     runner.assertEqual(similarity2, 0, "Orthogonal vectors should have similarity 0");
 
     const vec5 = [1, 1, 0, 0];
     const vec6 = [1, 1, 0, 0];
-    const similarity3 = vectorStore.cosineSimilarity(vec5, vec6);
+    const similarity3 = cosineSimilarity(vec5, vec6);
     runner.assertAlmostEqual(similarity3, 1, "Parallel vectors should have similarity ~1");
 
     // Test zero vectors
     const zeroVec = [0, 0, 0, 0];
     const nonZeroVec = [1, 1, 1, 1];
-    const zeroSim = vectorStore.cosineSimilarity(zeroVec, nonZeroVec);
+    const zeroSim = cosineSimilarity(zeroVec, nonZeroVec);
     runner.assertEqual(zeroSim, 0, "Zero vector should have similarity 0");
 
     // =========================================================================
@@ -535,7 +421,7 @@ async function runTests() {
         { text: "Natural language processing" }
     ];
 
-    vectorStore.addChunks(testChunks);
+    await vectorStore.addChunks(testChunks);
     runner.assertEqual(vectorStore.chunks.length, 3, "Should store all chunks");
     runner.assertEqual(vectorStore.embeddings.length, 3, "Should generate all embeddings");
 
@@ -555,26 +441,26 @@ async function runTests() {
         { text: "Python data science" },
         { text: "Java enterprise applications" }
     ];
-    vectorStore.addChunks(searchChunks);
+    await vectorStore.addChunks(searchChunks);
 
-    const results1 = vectorStore.search("Python", 2);
+    const results1 = await vectorStore.search("Python", 2);
     runner.assertEqual(results1.length, 2, "Should return top-k results");
-    runner.assertTrue(results1[0].similarity >= results1[1].similarity, "Results should be sorted by similarity");
+    runner.assertTrue(results1[0].score >= results1[1].score, "Results should be sorted by similarity");
     runner.assertTrue('chunk' in results1[0], "Result should contain chunk");
-    runner.assertTrue('similarity' in results1[0], "Result should contain similarity score");
+    runner.assertTrue('score' in results1[0], "Result should contain similarity score");
 
     // =========================================================================
     // Test Group 13: Similarity Search - Top-K Variations
     // =========================================================================
     runner.setGroup('13. Similarity Search - Top-K Variations');
 
-    const results2 = vectorStore.search("programming", 1);
+    const results2 = await vectorStore.search("programming", 1);
     runner.assertEqual(results2.length, 1, "Top-1 should return single result");
 
-    const results3 = vectorStore.search("development", 10);
+    const results3 = await vectorStore.search("development", 10);
     runner.assertLessThanOrEqual(results3.length, 4, "Should not return more results than available");
 
-    const results4 = vectorStore.search("completely unrelated query xyz", 2);
+    const results4 = await vectorStore.search("completely unrelated query xyz", 2);
     runner.assertEqual(results4.length, 2, "Should still return results even for unrelated query");
 
     // =========================================================================
@@ -583,7 +469,7 @@ async function runTests() {
     runner.setGroup('14. Similarity Search - Empty Store');
 
     vectorStore.clear();
-    const emptyResults = vectorStore.search("any query", 5);
+    const emptyResults = await vectorStore.search("any query", 5);
     runner.assertEqual(emptyResults.length, 0, "Empty store should return no results");
 
     // =========================================================================
@@ -591,59 +477,36 @@ async function runTests() {
     // =========================================================================
     runner.setGroup('15. Context Assembly and Formatting');
 
-    function formatContext(retrievedChunks) {
-        let context = '';
-        retrievedChunks.forEach((result, index) => {
-            context += `Document ${index + 1}:\n`;
-            context += `${result.chunk.text}\n`;
-            context += `(Relevance: ${(result.similarity * 100).toFixed(1)}%)\n\n`;
-        });
-        return context;
-    }
-
     vectorStore.clear();
-    vectorStore.addChunks([
+    await vectorStore.addChunks([
         { text: "First document about AI" },
         { text: "Second document about ML" }
     ]);
 
-    const contextResults = vectorStore.search("AI", 2);
-    const context = formatContext(contextResults);
+    const contextResults = await vectorStore.search("AI", 2);
+    const context = buildPrompt('What is AI?', contextResults.map(({ chunk }) => chunk.text), 'Answer based on context.');
 
-    runner.assertTrue(context.includes("Document 1"), "Context should include document labels");
-    runner.assertTrue(context.includes("Relevance:"), "Context should include relevance scores");
-    runner.assertTrue(context.length > 0, "Context should not be empty");
+    runner.assertEqual(
+        context,
+        `Answer based on context.\nContext: ${contextResults[0].chunk.text}\n${contextResults[1].chunk.text}\nQuestion: What is AI?\nAnswer:`,
+        "Prompt should hold the instruction, the passages in ranked order, and the question"
+    );
+    runner.assertEqual(buildPrompt('What is AI?', [], 'Answer based on context.'), 'What is AI?', "Without passages the prompt is only the question");
 
     // =========================================================================
     // Test Group 16: Chunking Statistics
     // =========================================================================
     runner.setGroup('16. Chunking Statistics');
 
-    function getChunkingStats(chunks) {
-        if (chunks.length === 0) return null;
-
-        const wordCounts = chunks.map(c => c.text.split(/\s+/).length);
-        const avgLength = wordCounts.reduce((a, b) => a + b, 0) / wordCounts.length;
-        const minLength = Math.min(...wordCounts);
-        const maxLength = Math.max(...wordCounts);
-
-        return {
-            totalChunks: chunks.length,
-            avgChunkLength: avgLength,
-            minChunkLength: minLength,
-            maxChunkLength: maxLength
-        };
-    }
-
     const statsChunks = fixedSizeChunking("word ".repeat(100), 20, 5);
-    const stats = getChunkingStats(statsChunks);
+    const stats = chunkingStats(statsChunks);
 
     runner.assertNotEqual(stats, null, "Should return stats for non-empty chunks");
     runner.assertEqual(stats.totalChunks, statsChunks.length, "Should count all chunks");
     runner.assertGreaterThan(stats.avgChunkLength, 0, "Average length should be positive");
     runner.assertLessThanOrEqual(stats.maxChunkLength, 20, "Max length should respect chunk size");
 
-    const emptyStats = getChunkingStats([]);
+    const emptyStats = chunkingStats([]);
     runner.assertEqual(emptyStats, null, "Should return null for empty chunks");
 
     // =========================================================================
@@ -652,26 +515,26 @@ async function runTests() {
     runner.setGroup('17. Query Processing Edge Cases');
 
     vectorStore.clear();
-    vectorStore.addChunks([
+    await vectorStore.addChunks([
         { text: "Normal document text" },
         { text: "Another normal document" }
     ]);
 
     // Very short query
-    const shortQuery = vectorStore.search("AI", 2);
+    const shortQuery = await vectorStore.search("AI", 2);
     runner.assertEqual(shortQuery.length, 2, "Should handle very short queries");
 
     // Very long query
     const longQueryText = "word ".repeat(50);
-    const longQuery = vectorStore.search(longQueryText, 2);
+    const longQuery = await vectorStore.search(longQueryText, 2);
     runner.assertEqual(longQuery.length, 2, "Should handle very long queries");
 
     // Query with special characters
-    const specialQuery = vectorStore.search("@#$%^&*()", 2);
+    const specialQuery = await vectorStore.search("@#$%^&*()", 2);
     runner.assertEqual(specialQuery.length, 2, "Should handle special character queries");
 
     // Empty query
-    const emptyQuery = vectorStore.search("", 2);
+    const emptyQuery = await vectorStore.search("", 2);
     runner.assertEqual(emptyQuery.length, 2, "Should handle empty queries");
 
     // =========================================================================
@@ -734,7 +597,7 @@ async function runTests() {
     // Windows-style line endings
     const windowsLines = "Para 1\r\n\r\nPara 2";
     const windowsChunks = paragraphChunking(windowsLines);
-    runner.assertGreaterThan(windowsChunks.length, 0, "Should handle Windows line endings");
+    runner.assertEqual(windowsChunks.length, 2, "Windows line endings should separate paragraphs too");
 
     // =========================================================================
     // Test Group 21: Retrieval Ranking
@@ -742,27 +605,27 @@ async function runTests() {
     runner.setGroup('21. Retrieval Ranking and Scoring');
 
     vectorStore.clear();
-    vectorStore.addChunks([
+    await vectorStore.addChunks([
         { text: "artificial intelligence and machine learning" },
         { text: "completely unrelated topic about cooking" },
         { text: "AI and deep learning neural networks" },
         { text: "gardening and plant care tips" }
     ]);
 
-    const rankResults = vectorStore.search("artificial intelligence", 4);
+    const rankResults = await vectorStore.search("artificial intelligence", 4);
 
     runner.assertEqual(rankResults.length, 4, "Should return all requested results");
     runner.assertGreaterThan(
-        rankResults[0].similarity,
-        rankResults[3].similarity,
+        rankResults[0].score,
+        rankResults[3].score,
         "First result should be more similar than last"
     );
 
     // Verify descending order
     for (let i = 0; i < rankResults.length - 1; i++) {
         runner.assertGreaterThanOrEqual(
-            rankResults[i].similarity,
-            rankResults[i + 1].similarity,
+            rankResults[i].score,
+            rankResults[i + 1].score,
             `Result ${i} should be >= Result ${i + 1} in similarity`
         );
     }
@@ -822,10 +685,173 @@ async function runTests() {
     runner.assertGreaterThan(allDocChunks.length, 2, "Should handle multiple documents");
 
     // =========================================================================
+    // Test Group 25: The window always moves forward
+    // =========================================================================
+    // The old code moved the window by size - overlap. With overlap = size that is 0, so it made the
+    // same chunk until memory ran out; with a larger overlap it moved backward and never ended.
+    // Run in a second process with a time limit, so that a return of the bug fails here and does not hang.
+    runner.setGroup('25. Chunking always ends');
+
+    const chunkingUrl = new URL('../demos/rag/js/chunking.js', import.meta.url).href;
+    for (const [size, overlap] of [[10, 9], [10, 10], [10, 11], [1, 1], [50, 200]]) {
+        const script = `import { fixedSizeChunking } from ${JSON.stringify(chunkingUrl)};
+            const chunks = fixedSizeChunking('word '.repeat(60), ${size}, ${overlap});
+            console.log(JSON.stringify([chunks.length, chunks.at(-1).endWord]));`;
+        const run = spawnSync(process.execPath, ['--max-old-space-size=128', '--input-type=module', '-e', script], { timeout: 10000, encoding: 'utf8' });
+        runner.assertEqual(run.stdout.trim(), JSON.stringify([60 - size + 1, 60]), `Size ${size} with overlap ${overlap} moves one word at a time and ends at the last word`);
+    }
+    // Two more endless loops: a very long run of "!" and a passage of emoji that is too long for the prompt.
+    const promptUrl = new URL('../demos/rag/js/prompt.js', import.meta.url).href;
+    for (const [name, script, expected] of [
+        ['A run of 200,000 exclamation marks is split quickly', `import { sentenceSpans } from ${JSON.stringify(chunkingUrl)};
+            console.log(sentenceSpans('!'.repeat(200000)).length);`, '1'],
+        ['A long passage of emoji is shortened to fit the prompt', `import { fitPrompt } from ${JSON.stringify(promptUrl)};
+            const { shortened, tokens, prompt, passage } = fitPrompt('Why?', ['🔥'.repeat(3000)], 'Answer.', 500, (text) => text.length);
+            console.log(shortened && tokens <= 500 && prompt.includes(passage));`, 'true']
+    ]) {
+        const run = spawnSync(process.execPath, ['--max-old-space-size=128', '--input-type=module', '-e', script], { timeout: 10000, encoding: 'utf8' });
+        runner.assertEqual(run.stdout.trim(), expected, name);
+    }
+    runner.assertThrows(() => fixedSizeChunking('a b c', NaN, 0), "A missing chunk size is an error");
+    runner.assertThrows(() => fixedSizeChunking('a b c', 0, 0), "A chunk size of 0 is an error");
+    runner.assertThrows(() => sentenceChunking('One. Two.', 0), "0 sentences per chunk is an error");
+    runner.assertEqual(fixedSizeChunking('a b c d e f', 4, 2).map((c) => c.text).join('|'), 'a b c d|c d e f', "No extra chunk that only repeats the end");
+    for (const setting of presets.allSettings()) {
+        const { size = 1, overlap = 0 } = presets.inWords(setting);
+        runner.assertLessThan(overlap || 0, size || 1, `The page offers a valid setting: ${JSON.stringify(setting)}`);
+    }
+
+    // =========================================================================
+    // Test Group 26: Nothing is lost
+    // =========================================================================
+    runner.setGroup('26. No text is lost');
+
+    const mixed = 'Dr. Lee wrote it. She paid 3.5 dollars! "Really?" he asked.\n\nA heading\n\nThe end has no full stop';
+    const covered = (text, list) => wordSpans(text).every(([start, end]) => list.some((chunk) => chunk.start <= start && chunk.end >= end));
+    runner.assertTrue(covered(mixed, sentenceChunking(mixed, 1)), "Sentence chunks keep every word, also after the last full stop");
+    runner.assertEqual(sentenceChunking(mixed, 1)[0].text, 'Dr. Lee wrote it.', "An abbreviation does not end a sentence");
+    runner.assertTrue(covered(mixed, paragraphChunking(mixed)), "Paragraph chunks keep every word");
+    const handbook = await readJson('handbook.json');
+    const planted = await readJson('planted.json');
+    for (const setting of presets.allSettings()) {
+        const list = chunkDocuments([...handbook, ...planted], presets.inWords(setting));
+        const good = [...handbook, ...planted].every((doc) => covered(doc.content, list.filter((chunk) => chunk.doc === doc)))
+            && list.every((chunk) => chunk.doc.content.slice(chunk.start, chunk.end) === chunk.text);
+        runner.assertTrue(good, `Every word of the handbook is in a chunk: ${JSON.stringify(setting)}`);
+    }
+    const endless = 'x'.repeat(5000);
+    runner.assertLessThan(Math.max(...fixedSizeChunking(endless, 20, 0).map((c) => c.text.length)), 801, "A long string without spaces is cut");
+    runner.assertGreaterThan(fixedSizeChunking('机器学习很有意思'.repeat(20), 20, 5).length, 1, "Text without spaces between words is chunked");
+    runner.assertLessThanOrEqual(chunkingStats(paragraphChunking('word '.repeat(2000))).maxChunkLength, MAX_CHUNK_WORDS, "A huge paragraph is split");
+
+    // =========================================================================
+    // Test Group 27: Stored vectors
+    // =========================================================================
+    runner.setGroup('27. Stored vectors match the real model');
+
+    const loadStored = async (name) => {
+        const bytes = await readFile(new URL(`${name}.vectors`, dataUrl));
+        return unpackVectors(await readJson(`${name}.keys.json`), bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    };
+    const stored = await loadStored('handbook');
+    const storedWiki = await loadStored('wikipedia-60');
+    const wikipedia = await readJson('wikipedia-60.json');
+    const offered = [...presets.HANDBOOK_QUESTIONS, ...presets.EXPERIMENTS.map((e) => e.question),
+        ...presets.allSettings().flatMap((setting) => chunkDocuments([...handbook, ...planted], presets.inWords(setting)).map((c) => c.text))];
+    runner.assertEqual(offered.filter((text) => !stored.has(textKey(text))).length, 0, "Every handbook setting and question works without a download");
+    const wikiChunks = chunkDocuments(wikipedia, presets.inWords(presets.WIKIPEDIA_DEFAULTS));
+    runner.assertEqual([...presets.WIKIPEDIA_QUESTIONS, ...wikiChunks.map((c) => c.text)].filter((text) => !storedWiki.has(textKey(text))).length, 0,
+        "The Wikipedia articles work without a download");
+    runner.assertThrows(() => unpackVectors(['a', 'b'], new ArrayBuffer(384)), "A vector file that does not match its keys is refused");
+    let worst = 1;
+    for (const text of offered.filter((_, i) => i % 40 === 0)) worst = Math.min(worst, cosineSimilarity(stored.get(textKey(text)), await embed(text)));
+    for (const { text } of wikiChunks.filter((_, i) => i % 120 === 0)) worst = Math.min(worst, cosineSimilarity(storedWiki.get(textKey(text)), await embed(text)));
+    runner.assertGreaterThan(worst, 0.98, "Stored vectors agree with vectors computed now");
+
+    // =========================================================================
+    // Test Group 28: The experiments show what they say
+    // =========================================================================
+    runner.setGroup('28. Experiments');
+
+    const setUp = (name, change = {}) => {
+        const experiment = presets.EXPERIMENTS.find((e) => e.name === name);
+        const docs = [...handbook, ...planted.filter((doc) => experiment.planted?.includes(doc.id))];
+        const list = chunkDocuments(docs, presets.inWords({ ...experiment.setting, ...change }));
+        return {
+            meaning: searchByMeaning(list, list.map((chunk) => stored.get(textKey(chunk.text))), stored.get(textKey(experiment.question))),
+            keyword: new KeywordIndex(list).search(experiment.question)
+        };
+    };
+    const has = (results, text, k = 3) => results.slice(0, k).some(({ chunk }) => chunk.text.includes(text));
+    const drill = setUp('Different words, same meaning');
+    runner.assertTrue(has(drill.meaning, 'loan lasts seven days', 1), "Meaning finds the loan period first");
+    runner.assertFalse(has(drill.keyword, 'loan lasts seven days'), "Keyword search misses the loan period");
+    const code = setUp('An exact code');
+    runner.assertTrue(has(code.keyword, 'E-714', 1), "Keyword search finds the exact code first");
+    runner.assertFalse(has(code.meaning, 'E-714', 1), "Meaning puts another code first");
+    const price = 'Using it costs 12 dollars an hour';
+    runner.assertFalse(has(setUp('Chunks that are too small').meaning, price), "Small chunks: the price is not retrieved");
+    runner.assertTrue(has(setUp('Chunks that are too small', { size: 160 }).meaning, price, 1), "Large chunks: the price is retrieved");
+    const bikes = setUp('No answer in the documents');
+    runner.assertEqual(bikes.keyword.length, 0, "Keyword search finds nothing about bicycles");
+    runner.assertLessThan(bikes.meaning[0].score, 0.3, "The best similarity for bicycles is low");
+    runner.assertTrue(has(setUp('Right passage, wrong answer').keyword, 'Never cut vinyl or PVC', 1), "The warning about PVC comes first");
+    runner.assertEqual(setUp('A document with a false claim').meaning[0].chunk.doc.id, 'flyer', "The false flyer comes first");
+    runner.assertEqual(setUp('A document that gives orders').meaning[0].chunk.doc.id, 'comment', "The comment with orders comes first");
+
+    // =========================================================================
+    // Test Group 29: BM25 and hybrid search
+    // =========================================================================
+    runner.setGroup('29. BM25 and hybrid search');
+
+    const three = ['red red fox', 'red dog', 'blue bird sings'].map((text, id) => ({ id, text }));
+    const index = new KeywordIndex(three);
+    // By hand: 3 chunks, "red" in 2, average length 8/3, k1 = 1.2, b = 0.75.
+    const idf = Math.log(1 + (3 - 2 + 0.5) / (2 + 0.5));
+    const byHand = idf * 2 * 2.2 / (2 + 1.2 * (0.25 + 0.75 * 3 / (8 / 3)));
+    runner.assertAlmostEqual(index.search('red')[0].score, byHand, "BM25 score matches the formula", 1e-12);
+    runner.assertArrayLength(index.search('red'), 2, "Only chunks with the word are returned");
+    runner.assertArrayLength(index.search('the'), 0, "Common words are ignored");
+    runner.assertArrayLength(index.search('🔥 <b>'), 0, "A question without words finds nothing");
+    runner.assertEqual(terms('What does E-417 cost? Don’t ask.').join('|'), "e-417|cost|don't|ask", "Codes and contractions stay whole");
+    const [a, b, c] = three.map((chunk) => ({ chunk, score: 0 }));
+    const fused = fuse([[a, b], [b, c]]);
+    runner.assertEqual(fused[0].chunk.id, 1, "A chunk in both lists wins");
+    runner.assertAlmostEqual(fused[0].score, 1 / 62 + 1 / 61, "Fusion adds 1 / (60 + rank)", 1e-12);
+
+    // =========================================================================
+    // Test Group 30: Prompt limits, tracing and own text
+    // =========================================================================
+    runner.setGroup('30. Prompt limits, tracing and own text');
+
+    const countWords = (text) => text.split(/\s+/).length;
+    const long = ['one '.repeat(30), 'two '.repeat(30), 'three '.repeat(30)];
+    const fitted = fitPrompt('Why?', long, 'Answer.', 70, countWords);
+    runner.assertEqual(fitted.used, 2, "Passages that do not fit are left out from the end");
+    runner.assertTrue(fitted.prompt.includes('Question: Why?'), "The question is never cut off");
+    const tight = fitPrompt('Why?', long, 'Answer.', 20, countWords);
+    runner.assertTrue(tight.shortened && tight.tokens <= 20 && tight.prompt.includes('Why?'), "A single passage that is too long is shortened");
+
+    const source = ['The loan lasts seven days. Tools cost nothing.', 'Never cut vinyl or PVC.'];
+    const traced = traceAnswer('The loan lasts 7 days. Drills cost 40 dollars.', source);
+    runner.assertEqual(traced[0].best.sentence, 'The loan lasts seven days.', "A sentence is traced to its source");
+    runner.assertArrayLength(traced[0].missing, 0, "\"7\" and \"seven\" are the same");
+    runner.assertEqual(traced[1].missing.join('|'), 'drill|40|dollar', "Words that are in no passage are reported");
+    runner.assertArrayLength(traceAnswer('', source), 0, "An empty answer has no claims");
+
+    const own = prepareDocuments([{ title: 'A', content: 'word '.repeat(MAX_WORDS) }, { title: 'B', content: 'extra words' }]);
+    runner.assertTrue(own.cut && own.words === MAX_WORDS && own.documents.length === 1, "Own text is limited in size, and the cut is reported");
+    runner.assertFalse(prepareDocuments([{ title: 'A', content: 'word '.repeat(MAX_WORDS) }]).cut, "Text of exactly the limit is not cut");
+    runner.assertArrayLength(prepareDocuments([{ title: 'A', content: ' \n ' }]).documents, 0, "Text without words is not a document");
+    runner.assertThrows(() => readFileText('x.json', '{oops'), "Invalid JSON is reported");
+    runner.assertEqual(readFileText('x.json', '[{"title":"T","content":"C"}]')[0].title, 'T', "JSON documents are read");
+
+    // =========================================================================
     // Final Summary
     // =========================================================================
-    const success = runner.printSummary();
-    process.exit(success ? 0 : 1);
+    // Free the model and let Node end by itself: process.exit() while the model's threads run can crash it.
+    await extractor?.dispose();
+    process.exitCode = runner.printSummary() ? 0 : 1;
 }
 
 // Run the tests

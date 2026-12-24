@@ -6,20 +6,20 @@
  */
 
 import { readFile } from 'fs/promises';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { EmbeddingModel } from '../demos/analogies/js/embeddings.js';
+import { bestView, randomView } from '../demos/analogies/js/geometry.js';
+import { CATEGORIES, answerQuestion, sampleQuestions } from '../demos/analogies/js/scoreboard.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const DATA = new URL('../demos/analogies/data/', import.meta.url);
 
-// Load the embeddings module
-const embeddingsCode = await readFile(join(__dirname, '../demos/analogies/js/embeddings.js'), 'utf-8');
-const executableCode = embeddingsCode
-    .replace(/export class (\w+)/g, 'globalThis.$1 = class $1')
-    .replace(/export default .+;?/g, '');
-eval(executableCode);
-
-const EmbeddingModel = globalThis.EmbeddingModel;
+/** The real vectors the demo ships, read from disk. */
+async function readVectors(name) {
+    const words = JSON.parse(await readFile(new URL(`${name}.words.json`, DATA), 'utf-8'));
+    const bytes = await readFile(new URL(`${name}.i8`, DATA));
+    const model = new EmbeddingModel({ words, data: new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length) });
+    await model.initialize();
+    return model;
+}
 
 class TestRunner {
     constructor() {
@@ -854,6 +854,90 @@ async function runTests() {
     } else {
         runner.skip("22.3-22.4: getRandomWords not available");
     }
+
+
+    // ========================================================================
+    // Test Group 23: The real vectors
+    // ========================================================================
+    console.log('\n--- Test Group 23: The real vectors ---\n');
+
+    const pairs = JSON.parse(await readFile(new URL('pairs.json', DATA), 'utf-8'));
+    const glove = await readVectors('glove');
+    const word2vec = await readVectors('word2vec');
+    const top = (m, b, a, c) => m.solveAnalogy(a, b, c, 5);
+
+    for (const [name, m] of [['GloVe', glove], ['Word2Vec', word2vec]]) {
+        runner.assertGreaterThan(m.vocabularySize, 30000, `23.1 ${name}: at least 30,000 words`);
+        runner.assertEqual(m.dimensions, 300, `23.2 ${name}: 300 numbers per word`);
+        runner.assertEqual(m.index.size, m.vocabularySize, `23.3 ${name}: no two words share a key`);
+        const king = top(m, 'man', 'king', 'woman');
+        runner.assertEqual(king.predictions[0].word, 'queen', `23.4 ${name}: king - man + woman is nearest to queen`);
+        runner.assertEqual(king.everything[0].word, 'king', `23.5 ${name}: ...but to king itself when typed words are allowed`);
+        runner.assert(king.everything[0].isInput, `23.6 ${name}: typed words are marked`, true, king.everything[0].isInput);
+        // Presets in the demo that claim to work or to fail must do so with both sets.
+        for (const [b, a, c, answer] of [['germany', 'berlin', 'france', 'paris'], ['walk', 'walking', 'swim', 'swimming'], ['cold', 'colder', 'hot', 'hotter'], ['france', 'french', 'spain', 'spanish'], ['man', 'actor', 'woman', 'actress']]) {
+            const got = top(m, b, a, c).predictions[0].word.toLowerCase();
+            runner.assertEqual(got, answer, `23.7 ${name}: ${b} : ${a} :: ${c} works`);
+        }
+        for (const [b, a, c, hoped] of [['big', 'bigger', 'small', 'smaller'], ['up', 'down', 'left', 'right'], ['possible', 'impossible', 'certain', 'uncertain'], ['hot', 'cold', 'tall', 'short'], ['bird', 'fly', 'fish', 'swim']]) {
+            const got = top(m, b, a, c).predictions[0].word.toLowerCase();
+            runner.assert(got !== hoped, `23.8 ${name}: ${b} : ${a} :: ${c} fails (${got})`, `not ${hoped}`, got);
+        }
+        // Fast search agrees with the plain definition.
+        const { resultVector } = king;
+        const slow = m.cosineSimilarity(resultVector, m.getVector('queen'));
+        runner.assertClose(king.predictions[0].similarity, slow, 1e-5, `23.9 ${name}: fast and plain cosine agree`);
+
+        const range = m.leaningRange('man', 'woman');
+        runner.assertLessThan(m.leaning('nurse', 'man', 'woman'), range[0], `23.10 ${name}: "nurse" leans toward "woman" more than 95% of words do`);
+        runner.assertLessThan(m.leaning('queen', 'man', 'woman'), range[0], `23.11 ${name}: so does "queen"`);
+        runner.assertGreaterThan(m.leaning('king', 'man', 'woman'), range[1], `23.12 ${name}: "king" leans the other way`);
+
+        const total = { n: 0, withRule: 0, withoutRule: 0 };
+        for (const category of Object.keys(CATEGORIES)) {
+            for (const question of sampleQuestions(m, pairs[category], 20, 1)) {
+                const { correct } = answerQuestion(m, question);
+                total.n++; total.withRule += correct.withRule; total.withoutRule += correct.withoutRule;
+            }
+        }
+        console.log(`  ${name}: ${total.withRule}/${total.n} right with the rule, ${total.withoutRule}/${total.n} without`);
+        runner.assertInRange(total.withRule / total.n, 0.55, 0.85, `23.13 ${name}: test score with typed words left out`);
+        runner.assertInRange(total.withoutRule / total.n, 0.05, 0.35, `23.14 ${name}: test score with every word allowed`);
+    }
+    runner.assertArrayEqual(Object.keys(CATEGORIES).sort(), Object.keys(pairs).sort(), '23.15: every category of the test set has a name');
+    runner.assertEqual(word2vec.solveAnalogy('computer programmer', 'man', 'woman', 1).predictions[0].word, 'homemaker', '23.16: Word2Vec gives the published "homemaker" answer');
+    runner.assertEqual(word2vec.solveAnalogy('computer programmer', 'man', 'woman', 1).everything[0].word, 'computer_programmer', '23.17: ...only because "computer programmer" is left out');
+    runner.assertEqual(word2vec.solveAnalogy('doctor', 'man', 'woman', 1).predictions[0].word, 'gynecologist', '23.18: man : doctor :: woman gives the same answer as the full Word2Vec list');
+
+    // ========================================================================
+    // Test Group 24: Typed words
+    // ========================================================================
+    console.log('\n--- Test Group 24: Typed words ---\n');
+    for (const odd of ['constructor', 'toString', '__proto__', '', '   ', '😀', '<b>x</b>', 'x'.repeat(5000)]) {
+        const known = odd === 'constructor' && glove.words.includes(odd);
+        runner.assertEqual(glove.hasWord(odd), known, `24.1: hasWord(${JSON.stringify(odd.slice(0, 12))}) is ${known}`);
+    }
+    runner.assertEqual(glove.solveAnalogy('  KING ', 'Man', 'woman', 1).predictions[0].word, 'queen', '24.2: spaces and capitals do not matter');
+    const upper = glove.solveAnalogy('KING', 'MAN', 'WOMAN', 10).predictions.map((x) => x.word);
+    runner.assert(!upper.includes('king'), '24.3: capitalized input words are still left out', false, upper.includes('king'));
+    runner.assert(glove.suggest('quen').includes('queen'), '24.4: suggests near spellings', 'queen', glove.suggest('quen'));
+    runner.assertEqual(glove.suggest('x'.repeat(5000)).length, 0, '24.5: no suggestions for a huge string');
+
+    // ========================================================================
+    // Test Group 25: Flat views
+    // ========================================================================
+    console.log('\n--- Test Group 25: Flat views ---\n');
+    const { vecA, vecB, vecC, result } = glove.solveAnalogy('king', 'man', 'woman', 1).intermediateVectors;
+    const points4 = [vecB, vecA, vecC, result, glove.getUnitVector('queen')];
+    const best = bestView(points4);
+    const step = (view, i, j) => view.points[j].map((x, k) => x - view.points[i][k]);
+    for (const [name, view] of [['best', best], ...[1, 2, 3].map((seed) => [`random ${seed}`, randomView(points4, seed)])]) {
+        runner.assertVectorClose(step(view, 0, 1), step(view, 2, 3), 1e-6, `25.1: the copied arrow is parallel in the ${name} view`);
+        runner.assertInRange(view.share, 0, best.share + 1e-9, `25.2: the ${name} view keeps no more than the best one`);
+    }
+    const flat = bestView([[0, 0, 5], [2, 0, 5], [0, 1, 5], [2, 1, 5]]);
+    runner.assertClose(flat.share, 1, 1e-9, '25.3: points that are already flat lose nothing');
+    runner.assertClose(Math.hypot(...step(flat, 0, 3)), Math.sqrt(5), 1e-6, '25.4: and keep their distances');
 
     // Final summary
     const success = runner.printSummary();

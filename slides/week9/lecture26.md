@@ -12,7 +12,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -291,7 +291,7 @@ The risk moved from individual deepfakes to **AI-powered disinformation infrastr
 
 | Concern | Evidence |
 |-|-|
-| **Safety stripping** | Safety fine-tuning can be removed from open-weight models with [modest compute](https://arxiv.org/abs/2504.18536); once released, weights cannot be recalled ([Casper et al., 2025](https://arxiv.org/abs/2504.18536)) |
+| **Safety stripping** | Safety fine-tuning can be removed from open-weight models with [one GPU and less than $200](https://arxiv.org/abs/2310.20624) ([Lermen et al., 2023](https://arxiv.org/abs/2310.20624)); once released, weights cannot be recalled |
 | **Weapons knowledge** | Current LLMs don't yet increase bioweapons risk ([RAND, 2024](https://www.rand.org/pubs/research_reports/RRA2977-2.html)), but future models may cross that threshold |
 | **Frontier gap closing** | Open-weight models now lag proprietary ones by only [6–12 months](https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems) ([UK AISI, 2025](https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems)) |
 
@@ -326,7 +326,7 @@ Warning: *"Without sufficient caution, we may irreversibly lose control of auton
 
 <div class="tip-box" data-title="No expert consensus">
 
-A survey of AI researchers ([Grace et al., 2025](https://arxiv.org/abs/2502.14870)) found **bimodal** estimates of existential catastrophe probability — experts either largely dismiss the risk or take it very seriously. There is no convergence. Three Turing Award winners cannot agree. Neither can the field.
+A survey of 111 AI experts ([Field, 2025](https://arxiv.org/abs/2502.14870)) found **two camps**: one sees AI as a controllable tool, the other as an uncontrollable agent. There is no convergence. Three Turing Award winners cannot agree. Neither can the field.
 
 </div>
 
@@ -338,12 +338,12 @@ A survey of AI researchers ([Grace et al., 2025](https://arxiv.org/abs/2502.1487
 
 | Week | What we studied | Key insight |
 |------|----------------|-------------|
-| 1 | ELIZA, pattern matching | Simple rules can create the *illusion* of understanding |
-| 2–3 | Tokenization, embeddings (LSA, LDA) | Language has mathematical structure |
-| 4 | Word2Vec, contextual embeddings | Meaning depends on context |
-| 5 | Transformers, attention, RAG | Attention is all you need (sometimes) |
-| 6 | BERT, language and thought | Do models that predict language *understand* it? |
-| 7 | Diffusion models | Generation isn't just autoregressive |
+| 1–2 | ELIZA, pattern matching | Simple rules can create the *illusion* of understanding |
+| 2–4 | Tokenization, embeddings (LSA, LDA) | Language has mathematical structure |
+| 4–5 | Word2Vec, contextual embeddings | Meaning depends on context |
+| 6 | Transformers, attention, RAG | Attention is all you need (sometimes) |
+| 7 | BERT, language and thought | Do models that predict language *understand* it? |
+| 8 | Diffusion models | Generation isn't just autoregressive |
 | 9 | Reasoning, agents, ethics | **The technology works. Now what?** |
 
 </div>
@@ -364,8 +364,8 @@ A survey of AI researchers ([Grace et al., 2025](https://arxiv.org/abs/2502.1487
 <div class="tip-box" data-title="The mainstream response: make models smaller and smarter">
 
 - **LoRA** ([Hu et al., 2021](https://arxiv.org/abs/2106.09685)): Fine-tune with 10,000× fewer parameters by injecting low-rank adapters
-- **Mixture of Experts** (MoE): Activate only a fraction of parameters per token (see [Lecture 25](../week9/lecture25.html))
-- **Distillation**: Train small models to mimic large ones (see [Lecture 19](../week7/lecture19.html))
+- **Mixture of Experts** (MoE): Activate only a fraction of parameters per token (see [Lecture 24](../week9/lecture24.html))
+- **Distillation**: Train small models to mimic large ones (see [Lecture 19](../week6/lecture19.html))
 
 </div>
 
@@ -432,7 +432,7 @@ Users increasingly expect models to handle **text + images + audio + video** nat
 |-|-|-|
 | [**Gemini 2.5 Pro**](https://developers.googleblog.com/en/gemini-2-5-video-understanding/) | 2M-token context; up to **6 hours** of video; 84.8% on VideoMME ([Google, 2025](https://developers.googleblog.com/en/gemini-2-5-video-understanding/)) | Closed-source; API-only |
 | [**Apollo**](https://arxiv.org/abs/2412.10360) | Open family (3B–7B); Apollo-3B outperforms most 7B models on video tasks ([Zohar et al., CVPR 2025](https://arxiv.org/abs/2412.10360)) | Limited to shorter clips |
-| [**Tarsier2**](https://arxiv.org/abs/2501.01909) | Outperforms GPT-4o on video description benchmarks | Narrow task focus |
+| [**Tarsier2**](https://arxiv.org/abs/2501.07888) | Outperforms GPT-4o on video description benchmarks | Narrow task focus |
 
 </div>
 

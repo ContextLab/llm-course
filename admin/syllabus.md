@@ -15,6 +15,7 @@ output: pdf
 
 | Item | Details |
 |------|---------|
+| Term | Winter 2027 |
 | Meeting times | MWF 10:10--11:15 |
 | X-hour | Th 12:15--1:05 |
 | Classroom | Moore 302 |
@@ -70,7 +71,7 @@ Classes will include:
 
 Grades will be based on the following components:
 
-- **Problem Sets** (75%): A total of 4 required problem sets designed to reinforce key concepts (each is worth 18.75% of the final course grade). An optional 5th problem set (Assignment 5) is available for extra credit.
+- **Problem Sets** (75%): A total of 5 problem sets designed to reinforce key concepts (each is worth 15% of the final course grade).
 - **Final Project** (25%): You will carry out a larger scale (relative to the problem sets) "research" project on a topic of your choosing. This will include:
   - Python code, organized as a Colaboratory notebook
   - A "presentation" to the class (also submitted as a YouTube video), along with an in-class discussion of your project
@@ -80,9 +81,31 @@ Students may work together on all of the assignments, unless otherwise noted in 
 
 Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–82), C+ (77–79), C (73–76), C- (70–72), D (60–69), E (0–59). All grades will be rounded to the nearest integer (e.g., a 92.5 average will result in a final grade of "A", whereas a 92.4999 average will result in a final grade of "A-"). Out of fairness to all students in the course, there will be no "negotiations" about grading-- e.g., your grade will be determined solely by the numerical average of your assignment scores.
 
+### How Your Work Is Graded
+
+1. **I look first.** My first step is always to look over your assignment myself and take notes on my general impressions and anything I feel is important to jot down.
+2. **Then AI grades it, using a rubric I constructed.** This produces a comprehensive auto-graded report. The AI does **not** see my initial notes. The rubric for each assignment will be shared with you, but I also include additional hidden checks and tests, so that it isn't possible to fit your work solely to the rubric without understanding the material. I use AI here because it lets me give you rapid feedback, and much more comprehensive feedback than I could feasibly give on my own. It also gives you practice understanding what AI can and can't evaluate well. For final projects, the AI only looks at your notebook and your writeup. I score your presentation and your teamwork myself.
+3. **Then I review the report.** I take additional notes on the auto-graded report and adjust it as I feel is appropriate. You receive a compiled packet with:
+   - your evaluation (grade) for the assignment
+   - my notes
+   - the AI-generated feedback, with additional clarifications and notes from me. These are usually handwritten on the PDF, but they will always be marked.
+
+### Regrades
+
+You may resubmit any problem set **once** for a regrade. (Final projects can't be resubmitted, since they're due on the last day of class.) Include a brief summary or bulleted list explaining what you changed. The hidden checks and tests may change between rounds, for better *or* worse. Choose one of two tracks:
+
+- **Fast option (auto-regrade):** a repeat of the initial process, with AI-generated feedback plus my notes.
+- **Slow option (manual regrade):** I do my own manual checks.
+
+In either case, the regrade is final.
+
+### If something looks wrong
+
+If you feel that any aspect of a grading report (manual or automatic) is inaccurate, bring it to my attention by email, on Discord, or in office hours, and I will look it over manually.
+
 ### Late Policy
 
-Problem sets will receive a 10% deduction for each week late, rounded **up** to the nearest whole week (e.g., from a grading standpoint submitting an assignment 1 minute late is the same as submitting it 1 day late, is the same as submitting it 6 days late).
+Problem sets will lose 10 points (out of 100) for each week late, rounded **up** to the nearest whole week (e.g., from a grading standpoint submitting an assignment 1 minute late is the same as submitting it 1 day late, is the same as submitting it 6 days late).
 
 Your final project **must be submitted on time** in order to receive credit for it.
 
@@ -92,12 +115,27 @@ I strongly encourage you to submit your assignments _before_ the last possible m
 
 Students are expected to adhere to Dartmouth's Academic Honor Principle. You are encouraged to collaborate and discuss ideas with classmates, but all submitted work must be your own (aside from the final projects, which will be completed in small groups). If you're unsure about what constitutes a violation, please ask for clarification.
 
-## Use of Generative AI
+## AI Policy
 
-Given that this is a course about the technologies used to _make_ modern generative AIs like ChatGPT, Claude, Llama, Gemini, etc., you will be using these models extensively in class and in your assignments. There are just two "rules" about using GenAI:
+This is a course about the technologies behind modern AI, so you can (and are expected to) use AI in your work. These rules apply to everything you turn in:
 
-- Most importantly, **you** are responsible for the content of your assignments, whether written by you "from scratch" or with the help of a GenAI agent.
-- Second, you are bound by the Academic Honor Principle to acknowledge any use of GenAI in your work. This can be done by either using a brief comment in your code, by explicitly citing the tools you use, or by adding a note to the relevant section(s) of your assignment. Each situation is unique, but you need to make it clear exactly what work is your own vs. produced by GenAI. You must also include a chat history (including any prompts you used) as an addendum to your assignment(s).
+- **Disclose what AI did.** You **must** indicate what you did versus what AI did, by including an *AI disclaimer statement* with each submission. When in doubt, disclose.
+- **You are responsible for what you submit**, no matter who (or what) generated it.
+- **You must look over everything you submit *before* you turn it in.**
+- **You must understand what you submit.** If you turn in content that you don't understand and can't walk through in class or in my office hours, you are in violation of this policy.
+- **Some parts are yours alone.** Where an assignment says not to use AI (for example, the written reflection in Assignment 1), that instruction takes precedence.
+
+At my discretion, violating this policy may result in points off or a zero on the assignment, and/or referral to the Committee on Standards.
+
+You do not need to submit your chat histories.
+
+An AI disclaimer statement can be short. For example: *"I designed the experiments, chose the datasets, and wrote the discussion. Claude wrote the plotting code and a first draft of the data loader, which I tested and edited. I have reviewed everything in this submission."*
+
+### AI disclaimer for the course materials
+
+- The content and ideas in this course are all mine.
+- The implementation is (mostly) Claude's, with heavy guidance from me, and manual edits from me where needed. The commit messages have the details.
+- All source materials, and their full development history, are [on GitHub](https://github.com/ContextLab/llm-course).
 
 ## Scheduling Conflicts
 
@@ -109,103 +147,114 @@ We strive to create an inclusive learning environment where all students feel su
 
 ## Course Schedule
 
-**Note:** Classes meet MWF 10:10--11:15. X-hours (Th 12:15--1:05) in the first four weeks will be used to make up for instructor absence February 23--27 (no classes that week).
+**Note:** Classes meet MWF 10:10--11:15. X-hours (Th 12:15--1:05) are not regularly used. The one exception is Thursday, January 21, when we will meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). Other X-hours may be used if we need to catch up.
+
+All assignments are due at 11:59 PM EST.
 
 | Week | Dates | Topics | Assignments |
 |------|-------|--------|-------------|
-| 1 | Jan 5--9 | Introduction, Pattern Matching, ELIZA | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) released (Jan 9) |
-| 2 | Jan 12--16 | Data Cleaning, Tokenization, Text Classification | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) released (Jan 16) |
-| 3 | Jan 19--23 | POS Tagging, Vibe Coding, Classical Embeddings | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) due (Jan 19), [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) released (Jan 23) |
-| 4 | Jan 26--30 | Word Embeddings, Contextual Embeddings, Dimensionality Reduction | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) due (Jan 26) |
-| 5 | Feb 2--6 | Transformer Architecture, Training, RAG | [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) due (Feb 6), [Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) released (Feb 6) |
-| 6 | Feb 9--13 | BERT, Encoder Variants, Language & Thought | |
-| 7 | Feb 16--20 | Text Diffusion, Image Diffusion, Video/Audio & Ethics | [Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) due (Feb 16), [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) released (Feb 16), [Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) available (optional/extra credit) |
-| 8 | Feb 23--27 | **No classes** (instructor away) | Work on [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) |
-| 9 | Mar 2--6 | The Thinking Revolution, Agents & the Agentic Era, The Reckoning | |
-| 10 | Mar 9 | Final Project Presentations | [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) due (Mar 9, 11:59 PM EST) |
-| Finals | Mar 13 | | |
+| 1 | Jan 6--8 | Introduction, Pattern Matching, ELIZA | |
+| 2 | Jan 11--15 | ELIZA Implementation, Rules-Based Chatbots, Data Cleaning | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) released (Jan 13) |
+| 3 | Jan 18--22 | Tokenization, Text Classification, POS Tagging & Sentiment Analysis | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) released (Jan 21) |
+| 4 | Jan 25--29 | Vibe Coding, Classical Embeddings, Word Embeddings | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) due (Jan 25), [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) released (Jan 27) |
+| 5 | Feb 1--5 | Contextual Embeddings, Dimensionality Reduction, Cognitive Models | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) due (Feb 1), [Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) released (Feb 5) |
+| 6 | Feb 8--12 | Transformer Architecture, Training, RAG | [Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) released (Feb 8), [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) due (Feb 10) |
+| 7 | Feb 15--19 | BERT, Encoder Variants, Language & Thought | [Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) due (Feb 15), [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) released (Feb 15) |
+| 8 | Feb 22--26 | Text Diffusion, Image Diffusion, Video/Audio & Ethics | [Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) due (Feb 22) |
+| 9 | Mar 1--5 | The Thinking Revolution, Agents & the Agentic Era, The Reckoning | |
+| 10 | Mar 8 | Final Project Presentations | [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) due (Mar 8) |
+| Finals | Mar 12--16 | | |
 
+\needspace{4in}
 ## Detailed Schedule
 
-\needspace{3in}
-### Week 1: Introduction & String Manipulation (January 5--9)
+### Week 1: Introduction & Pattern Matching (January 6--8)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Jan 5 | Lecture 1 | Course Introduction, Is ChatGPT Conscious? | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture1.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture1.pdf) | [Searle (1980)](https://doi.org/10.1017/S0140525X00005756), [Fedorenko et al. (2024)](https://www.nature.com/articles/s41586-024-07522-w), [Lupyan et al. (2020)](https://doi.org/10.1016/j.tics.2020.08.005) |
-| Wed Jan 7 | Lecture 2 | Pattern Matching & ELIZA | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture2.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture2.pdf) | [Weizenbaum (1966)](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf) |
-| Thu Jan 8 | Lecture 3 | ELIZA Implementation | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | |
-| Fri Jan 9 | Lecture 4 | Rules-Based Chatbots | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture4.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture4.pdf) | [Colby et al. (1971)](https://courses.cs.umbc.edu/graduate/671/fall20/resources/colby_71.pdf), [Chomsky (1956)](https://ieeexplore.ieee.org/abstract/document/1056813), **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Released** |
+| Wed Jan 6 | Lecture 1 | Course Introduction, Is ChatGPT Conscious? | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture1.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture1.pdf) | [Searle (1980)](https://doi.org/10.1017/S0140525X00005756), [Fedorenko et al. (2024)](https://www.nature.com/articles/s41586-024-07522-w), [Lupyan et al. (2020)](https://doi.org/10.1016/j.tics.2020.08.005) |
+| Fri Jan 8 | Lecture 2 | Pattern Matching & ELIZA | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture2.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture2.pdf) | [Weizenbaum (1966)](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf) |
+
 \needspace{3in}
-### Week 2: Computational Linguistics (January 12--16)
+### Week 2: Rules-Based Chatbots & Data Cleaning (January 11--15)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Jan 12 | Lecture 5 | Data Cleaning & Preprocessing | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | [Porter (1980)](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) |
-| Wed Jan 14 | Lecture 6 | Tokenization | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | [Sennrich et al. (2016)](https://aclanthology.org/P16-1162/), [Kudo & Richardson (2018)](https://aclanthology.org/D18-2012/) |
-| Thu Jan 15 | Lecture 7 | Text Classification Workshop | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | |
-| Fri Jan 16 | Lecture 7 (continued) | Text Classification Workshop | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | **[Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) Released** |
+| Mon Jan 11 | Lecture 3 | ELIZA Implementation | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | |
+| Wed Jan 13 | Lecture 4 | Rules-Based Chatbots | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture4.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture4.pdf) | [Colby et al. (1971)](https://courses.cs.umbc.edu/graduate/671/fall20/resources/colby_71.pdf), [Chomsky (1956)](https://ieeexplore.ieee.org/abstract/document/1056813), **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Released** |
+| Fri Jan 15 | Lecture 5 | Data Cleaning & Preprocessing | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | [Porter (1980)](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) |
+
 \needspace{3in}
-### Week 3: Vibe Coding & Classical Embeddings (January 19--23)
+### Week 3: Computational Linguistics (January 18--22)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Jan 19 | -- | Martin Luther King Jr. Day (No Class) | -- | **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Due (Jan 19, 11:59 PM EST)** |
-| Wed Jan 21 | Lecture 8 | POS Tagging & Sentiment Analysis | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture8.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture8.pdf) | [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) |
-| Thu Jan 22 | Lecture 9 | Vibe Coding Tips & Tricks | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | [OpenCode](https://opencode.ai), [oh-my-opencode](https://github.com/code-yeongyu/oh-my-opencode), [spec-kit](https://github.com/github/spec-kit), [GitHub Copilot for Students](https://github.com/education/students), [Google Gemini for Students](https://gemini.google/students/) |
-| Fri Jan 23 | Lecture 10 | Classical Embeddings (LSA, LDA) | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture10.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture10.pdf) | [Miller (1995)](https://dl.acm.org/doi/abs/10.1145/219717.219748), [Deerwester et al. (1990)](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9), [Blei et al. (2003)](https://www.jmlr.org/papers/volume3/blei03a/blei03a.pdf), **[Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) Released** |
+| Mon Jan 18 | -- | Martin Luther King Jr. Day (No Class) | -- | |
+| Wed Jan 20 | Lecture 6 | Tokenization | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | [Sennrich et al. (2016)](https://aclanthology.org/P16-1162/), [Kudo & Richardson (2018)](https://aclanthology.org/D18-2012/) |
+| Thu Jan 21 (X-hour) | Lecture 7 | Text Classification Workshop | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | **[Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) Released** |
+| Fri Jan 22 | Lecture 8 | POS Tagging & Sentiment Analysis | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture8.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture8.pdf) | [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) |
+
 \needspace{3in}
-### Week 4: Word Embeddings & Modern Methods (January 26--30)
+### Week 4: Vibe Coding & Word Embeddings (January 25--29)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Jan 26 | Lecture 11 | Word Embeddings (Word2Vec, GloVe, FastText) | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture11.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture11.pdf) | [Mikolov et al. (2013)](https://arxiv.org/abs/1301.3781), [Pennington et al. (2014)](https://aclanthology.org/D14-1162/), [Bojanowski et al. (2017)](https://aclanthology.org/Q17-1010/), **[Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) Due (Jan 26, 11:59 PM EST)** |
-| Wed Jan 28 | Lecture 12 | Contextual Embeddings | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture12.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture12.pdf) | [Vaswani et al. (2017)](https://arxiv.org/abs/1706.03762), [Cer et al. (2018)](https://arxiv.org/abs/1803.11175), [Peters et al. (2018)](https://aclanthology.org/N18-1202/), [Devlin et al. (2019)](https://aclanthology.org/N19-1423/) |
-| Thu Jan 29 | Lecture 13 | Dimensionality Reduction | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture13.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture13.pdf) | [van der Maaten & Hinton (2008)](https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf), [McInnes & Healy (2018)](https://arxiv.org/abs/1802.03426) |
-| Fri Jan 30 | Lecture 14 | Cognitive Models of Semantic Representation | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture14.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture14.pdf) | [Mitchell et al. (2008)](https://www.science.org/doi/10.1126/science.1152876), [Huth et al. (2016)](https://doi.org/10.1038/nature17637), [Bender et al. (2021)](https://dl.acm.org/doi/10.1145/3442188.3445922) |
+| Mon Jan 25 | Lecture 9 | Vibe Coding Tips & Tricks | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | [OpenCode](https://opencode.ai), [oh-my-opencode](https://github.com/code-yeongyu/oh-my-opencode), [spec-kit](https://github.com/github/spec-kit), [GitHub Copilot for Students](https://github.com/education/students), [Google Gemini for Students](https://gemini.google/students/), **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Due (Jan 25, 11:59 PM EST)** |
+| Wed Jan 27 | Lecture 10 | Classical Embeddings (LSA, LDA) | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture10.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture10.pdf) | [Miller (1995)](https://dl.acm.org/doi/abs/10.1145/219717.219748), [Deerwester et al. (1990)](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9), [Blei et al. (2003)](https://www.jmlr.org/papers/volume3/blei03a/blei03a.pdf), **[Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) Released** |
+| Fri Jan 29 | Lecture 11 | Word Embeddings (Word2Vec, GloVe, FastText) | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture11.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture11.pdf) | [Mikolov et al. (2013)](https://arxiv.org/abs/1301.3781), [Pennington et al. (2014)](https://aclanthology.org/D14-1162/), [Bojanowski et al. (2017)](https://aclanthology.org/Q17-1010/) |
+
 \needspace{3in}
-### Week 5: Transformer Architecture (February 2--6)
+### Week 5: Contextual Embeddings & Semantic Representation (February 1--5)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Feb 2 | Lecture 15 | Transformer Architecture | [HTML](https://contextlab.github.io/llm-course/slides/week5/lecture15.html), [PDF](https://contextlab.github.io/llm-course/slides/week5/lecture15.pdf) | [The Animated Transformer](https://prvnsmpth.github.io/animated-transformer/) |
-| Wed Feb 4 | Lecture 16 | Training Transformers | [HTML](https://contextlab.github.io/llm-course/slides/week5/lecture16.html), [PDF](https://contextlab.github.io/llm-course/slides/week5/lecture16.pdf) | [Loshchilov & Hutter (2019)](https://arxiv.org/abs/1711.05101), [Kaplan et al. (2020)](https://arxiv.org/abs/2001.08361), [Hoffmann et al. (2022)](https://arxiv.org/abs/2203.15556), [Ouyang et al. (2022)](https://arxiv.org/abs/2203.02155), [Bai et al. (2022)](https://arxiv.org/abs/2204.05862) |
-| Fri Feb 6 | Lecture 17 | Retrieval Augmented Generation (RAG) | [HTML](https://contextlab.github.io/llm-course/slides/week5/lecture17.html), [PDF](https://contextlab.github.io/llm-course/slides/week5/lecture17.pdf) | [Lewis et al. (2020)](https://arxiv.org/abs/2005.11401), [Borgeaud et al. (2022)](https://arxiv.org/abs/2112.04426), **[Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) Due**, **[Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) Released** |
+| Mon Feb 1 | Lecture 12 | Contextual Embeddings | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture12.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture12.pdf) | [Vaswani et al. (2017)](https://arxiv.org/abs/1706.03762), [Cer et al. (2018)](https://arxiv.org/abs/1803.11175), [Peters et al. (2018)](https://aclanthology.org/N18-1202/), [Devlin et al. (2019)](https://aclanthology.org/N19-1423/), **[Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) Due (Feb 1, 11:59 PM EST)** |
+| Wed Feb 3 | Lecture 13 | Dimensionality Reduction | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture13.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture13.pdf) | [van der Maaten & Hinton (2008)](https://www.jmlr.org/papers/volume9/vandermaaten08a/vandermaaten08a.pdf), [McInnes & Healy (2018)](https://arxiv.org/abs/1802.03426) |
+| Fri Feb 5 | Lecture 14 | Cognitive Models of Semantic Representation | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture14.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture14.pdf) | [Mitchell et al. (2008)](https://www.science.org/doi/10.1126/science.1152876), [Huth et al. (2016)](https://doi.org/10.1038/nature17637), [Bender et al. (2021)](https://dl.acm.org/doi/10.1145/3442188.3445922), **[Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) Released** |
+
 \needspace{3in}
-### Week 6: Encoder Models (February 9--13)
+### Week 6: Transformer Architecture (February 8--12)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Feb 9 | Lecture 18 | BERT Deep Dive | [HTML](https://contextlab.github.io/llm-course/slides/week6/lecture18.html), [PDF](https://contextlab.github.io/llm-course/slides/week6/lecture18.pdf) | [Clark et al. (2019)](https://aclanthology.org/W19-4828/), [Tenney et al. (2019)](https://aclanthology.org/P19-1452/), [Schrimpf et al. (2021)](https://doi.org/10.1073/pnas.2105646118) |
-| Wed Feb 11 | Lecture 19 | BERT Variants | [HTML](https://contextlab.github.io/llm-course/slides/week6/lecture19.html), [PDF](https://contextlab.github.io/llm-course/slides/week6/lecture19.pdf) | [Liu et al. (2019)](https://arxiv.org/abs/1907.11692), [Lan et al. (2019)](https://arxiv.org/abs/1909.11942), [Sanh et al. (2019)](https://arxiv.org/abs/1910.01108), [Clark et al. (2020)](https://arxiv.org/abs/2003.10555), [Warner et al. (2024)](https://arxiv.org/abs/2412.13663), [Google (2025)](https://arxiv.org/abs/2503.02656) |
-| Fri Feb 13 | Lecture 20 | Language, Thought, and Other Brains | [HTML](https://contextlab.github.io/llm-course/slides/week6/lecture20.html), [PDF](https://contextlab.github.io/llm-course/slides/week6/lecture20.pdf) | [Stephens et al. (2010)](https://doi.org/10.1073/pnas.1008662107), [Delétang et al. (2024)](https://arxiv.org/abs/2309.10668), [Shanahan (2024)](https://doi.org/10.1145/3624724), [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) |
+| Mon Feb 8 | Lecture 15 | Transformer Architecture | [HTML](https://contextlab.github.io/llm-course/slides/week5/lecture15.html), [PDF](https://contextlab.github.io/llm-course/slides/week5/lecture15.pdf) | [The Animated Transformer](https://prvnsmpth.github.io/animated-transformer/), **[Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) Released** |
+| Wed Feb 10 | Lecture 16 | Training Transformers | [HTML](https://contextlab.github.io/llm-course/slides/week5/lecture16.html), [PDF](https://contextlab.github.io/llm-course/slides/week5/lecture16.pdf) | [Loshchilov & Hutter (2019)](https://arxiv.org/abs/1711.05101), [Kaplan et al. (2020)](https://arxiv.org/abs/2001.08361), [Hoffmann et al. (2022)](https://arxiv.org/abs/2203.15556), [Ouyang et al. (2022)](https://arxiv.org/abs/2203.02155), [Bai et al. (2022)](https://arxiv.org/abs/2204.05862), **[Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) Due (Feb 10, 11:59 PM EST)** |
+| Fri Feb 12 | Lecture 17 | Retrieval Augmented Generation (RAG) | [HTML](https://contextlab.github.io/llm-course/slides/week5/lecture17.html), [PDF](https://contextlab.github.io/llm-course/slides/week5/lecture17.pdf) | [Lewis et al. (2020)](https://arxiv.org/abs/2005.11401), [Borgeaud et al. (2022)](https://arxiv.org/abs/2112.04426) |
+
 \needspace{3in}
-### Week 7: Diffusion Models (February 16--20)
+### Week 7: Encoder Models (February 15--19)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Feb 16 | Lecture 21 | Diffusion Models for Text | [HTML](https://contextlab.github.io/llm-course/slides/week7/lecture21.html), [PDF](https://contextlab.github.io/llm-course/slides/week7/lecture21.pdf) | [Sohl-Dickstein et al. (2015)](https://arxiv.org/abs/1503.03585), [Ho et al. (2020)](https://arxiv.org/abs/2006.11239), [Austin et al. (2021)](https://arxiv.org/abs/2107.03006), [Sahoo et al. (2024)](https://arxiv.org/abs/2406.07524), [Nie et al. (2025)](https://arxiv.org/abs/2502.09992), **[Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) Due (Feb 16, 11:59 PM EST)**, **[Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) Released**, **[Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) Available (Optional/Extra Credit)** |
-| Wed Feb 18 | Lecture 22 | Image Diffusion and Multimodal Generation | [HTML](https://contextlab.github.io/llm-course/slides/week7/lecture22.html), [PDF](https://contextlab.github.io/llm-course/slides/week7/lecture22.pdf) | [Ronneberger et al. (2015)](https://arxiv.org/abs/1505.04597), [Radford et al. (2021)](https://arxiv.org/abs/2103.00020), [Ho & Salimans (2022)](https://arxiv.org/abs/2207.12598), [Rombach et al. (2022)](https://arxiv.org/abs/2112.10752), [Peebles & Xie (2023)](https://arxiv.org/abs/2212.09748) |
-| Fri Feb 20 | Lecture 23 | Diffusion for Video, Audio, and Ethics | [HTML](https://contextlab.github.io/llm-course/slides/week7/lecture23.html), [PDF](https://contextlab.github.io/llm-course/slides/week7/lecture23.pdf) | [Liu et al. (2023)](https://arxiv.org/abs/2308.05734), [Hong et al. (2024)](https://arxiv.org/abs/2408.06072), [OpenAI (2024)](https://openai.com/research/video-generation-models-as-world-simulators) |
-### Week 8: No Classes (February 23--27)
-
-Instructor away February 23--27. No classes this week. Use this time to work on your [final project](https://contextlab.github.io/llm-course/assignments/final-project/).
+| Mon Feb 15 | Lecture 18 | BERT Deep Dive | [HTML](https://contextlab.github.io/llm-course/slides/week6/lecture18.html), [PDF](https://contextlab.github.io/llm-course/slides/week6/lecture18.pdf) | [Clark et al. (2019)](https://aclanthology.org/W19-4828/), [Tenney et al. (2019)](https://aclanthology.org/P19-1452/), [Schrimpf et al. (2021)](https://doi.org/10.1073/pnas.2105646118), **[Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) Released**, **[Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) Due (Feb 15, 11:59 PM EST)** |
+| Wed Feb 17 | Lecture 19 | BERT Variants | [HTML](https://contextlab.github.io/llm-course/slides/week6/lecture19.html), [PDF](https://contextlab.github.io/llm-course/slides/week6/lecture19.pdf) | [Liu et al. (2019)](https://arxiv.org/abs/1907.11692), [Lan et al. (2019)](https://arxiv.org/abs/1909.11942), [Sanh et al. (2019)](https://arxiv.org/abs/1910.01108), [Clark et al. (2020)](https://arxiv.org/abs/2003.10555), [Warner et al. (2024)](https://arxiv.org/abs/2412.13663), [Google (2025)](https://arxiv.org/abs/2503.02656) |
+| Fri Feb 19 | Lecture 20 | Language, Thought, and Other Brains | [HTML](https://contextlab.github.io/llm-course/slides/week6/lecture20.html), [PDF](https://contextlab.github.io/llm-course/slides/week6/lecture20.pdf) | [Stephens et al. (2010)](https://doi.org/10.1073/pnas.1008662107), [Delétang et al. (2024)](https://arxiv.org/abs/2309.10668), [Shanahan (2024)](https://doi.org/10.1145/3624724), [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) |
 
 \needspace{3in}
-### Week 9: The Frontier (March 2--6)
+### Week 8: Diffusion Models (February 22--26)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Mar 2 | Lecture 24 | The Thinking Revolution | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture24.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture24.pdf) | [Wei et al. (2022)](https://arxiv.org/abs/2201.11903), [Merrill & Sabharwal (2024)](https://arxiv.org/abs/2310.07923), [Snell et al. (2024)](https://arxiv.org/abs/2408.03314), [DeepSeek-AI (2025)](https://arxiv.org/abs/2501.12948), [Muennighoff et al. (2025)](https://arxiv.org/abs/2501.19393), [Shazeer et al. (2017)](https://arxiv.org/abs/1701.06538) |
-| Wed Mar 4 | Lecture 25 | Agents, Tools, and the Agentic Era | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture25.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture25.pdf) | [Yao et al. (2023)](https://arxiv.org/abs/2210.03629), [Jimenez et al. (2024)](https://arxiv.org/abs/2310.06770), [Anthropic (2025)](https://www.anthropic.com/research/measuring-agent-autonomy), [IAISR (2026)](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026), [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/agents_demo.ipynb) |
-| Fri Mar 6 | Lecture 26 | The Reckoning | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture26.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture26.pdf) | [Greenblatt et al. (2024)](https://arxiv.org/abs/2412.14093), [Lindsey et al. (2025)](https://transformer-circuits.pub/2025/attribution-graphs/methods.html), [Denison et al. (2024)](https://www.anthropic.com/research/reward-tampering), [Bengio, Hinton et al. (2024)](https://www.science.org/doi/10.1126/science.adn0117), [Grace et al. (2025)](https://arxiv.org/abs/2502.14870) |
+| Mon Feb 22 | Lecture 21 | Diffusion Models for Text | [HTML](https://contextlab.github.io/llm-course/slides/week7/lecture21.html), [PDF](https://contextlab.github.io/llm-course/slides/week7/lecture21.pdf) | [Sohl-Dickstein et al. (2015)](https://arxiv.org/abs/1503.03585), [Ho et al. (2020)](https://arxiv.org/abs/2006.11239), [Austin et al. (2021)](https://arxiv.org/abs/2107.03006), [Sahoo et al. (2024)](https://arxiv.org/abs/2406.07524), [Nie et al. (2025)](https://arxiv.org/abs/2502.09992), **[Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) Due (Feb 22, 11:59 PM EST)** |
+| Wed Feb 24 | Lecture 22 | Image Diffusion and Multimodal Generation | [HTML](https://contextlab.github.io/llm-course/slides/week7/lecture22.html), [PDF](https://contextlab.github.io/llm-course/slides/week7/lecture22.pdf) | [Ronneberger et al. (2015)](https://arxiv.org/abs/1505.04597), [Radford et al. (2021)](https://arxiv.org/abs/2103.00020), [Ho & Salimans (2022)](https://arxiv.org/abs/2207.12598), [Rombach et al. (2022)](https://arxiv.org/abs/2112.10752), [Peebles & Xie (2023)](https://arxiv.org/abs/2212.09748) |
+| Fri Feb 26 | Lecture 23 | Diffusion for Video, Audio, and Ethics | [HTML](https://contextlab.github.io/llm-course/slides/week7/lecture23.html), [PDF](https://contextlab.github.io/llm-course/slides/week7/lecture23.pdf) | [Liu et al. (2023)](https://arxiv.org/abs/2308.05734), [Hong et al. (2024)](https://arxiv.org/abs/2408.06072), [OpenAI (2024)](https://openai.com/research/video-generation-models-as-world-simulators) |
+
+\needspace{3in}
+### Week 9: The Frontier (March 1--5)
+
+| Day | Lecture | Topics | Slides | Materials |
+|-----|---------|--------|--------|-----------|
+| Mon Mar 1 | Lecture 24 | The Thinking Revolution | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture24.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture24.pdf) | [Wei et al. (2022)](https://arxiv.org/abs/2201.11903), [Merrill & Sabharwal (2024)](https://arxiv.org/abs/2310.07923), [Snell et al. (2024)](https://arxiv.org/abs/2408.03314), [DeepSeek-AI (2025)](https://arxiv.org/abs/2501.12948), [Muennighoff et al. (2025)](https://arxiv.org/abs/2501.19393), [Shazeer et al. (2017)](https://arxiv.org/abs/1701.06538) |
+| Wed Mar 3 | Lecture 25 | Agents, Tools, and the Agentic Era | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture25.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture25.pdf) | [Yao et al. (2023)](https://arxiv.org/abs/2210.03629), [Jimenez et al. (2024)](https://arxiv.org/abs/2310.06770), [Anthropic (2025)](https://www.anthropic.com/research/measuring-agent-autonomy), [IAISR (2026)](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026), [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/agents_demo.ipynb) |
+| Fri Mar 5 | Lecture 26 | The Reckoning | [HTML](https://contextlab.github.io/llm-course/slides/week9/lecture26.html), [PDF](https://contextlab.github.io/llm-course/slides/week9/lecture26.pdf) | [Greenblatt et al. (2024)](https://arxiv.org/abs/2412.14093), [Lindsey et al. (2025)](https://transformer-circuits.pub/2025/attribution-graphs/methods.html), [Denison et al. (2024)](https://www.anthropic.com/research/reward-tampering), [Bengio, Hinton et al. (2024)](https://www.science.org/doi/10.1126/science.adn0117), [Grace et al. (2025)](https://arxiv.org/abs/2502.14870) |
+
 \needspace{2in}
-### Week 10: Final Project Presentations (March 9)
+### Week 10: Final Project Presentations (March 8)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Mar 9 | Lecture 27 | Final Project Presentations & Wrap-up | -- | Last day of classes, **[Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) Due (Mar 9, 11:59 PM EST)** |
-### Final Exam Period (March 13--17)
+| Mon Mar 8 | Lecture 27 | Final Project Presentations & Wrap-up | -- | Last day of classes, **[Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) Due (Mar 8, 11:59 PM EST)** |
 
-No additional submissions required. Final project materials were due March 9.
-  
+### Final Exam Period (March 12--16)
+
+No additional submissions required. Final project materials were due March 8.

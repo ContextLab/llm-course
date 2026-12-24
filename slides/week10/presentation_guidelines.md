@@ -2,13 +2,13 @@
 
 **Course:** Models of Language and Conversation (PSYC 51.17)
 **Instructor:** Dr. Jeremy R. Manning
-**Presentation Dates:** Week 10 (Wednesday & Friday)
+**Presentation Dates:** Monday, March 8 (Week 10)
 
 ---
 
 ## Overview
 
-Your final project presentation is a critical component of your project deliverables. You will create a **pre-recorded video presentation** (10-12 minutes) that you'll share with the class, followed by a **live Q&A discussion** (5-10 minutes). This format allows you to polish your presentation while still engaging in dynamic discussion with your peers and instructor.
+Your final project presentation is a critical component of your project deliverables. You will create a **pre-recorded video presentation** (8-10 minutes) that you'll share with the class, followed by a **live Q&A discussion** (2-3 minutes). This format allows you to polish your presentation while still engaging in dynamic discussion with your peers and instructor.
 
 The presentation should showcase your work in a clear, engaging, and intellectually rigorous manner—similar to what you might present at a research conference or industry talk.
 
@@ -20,14 +20,14 @@ The presentation should showcase your work in a clear, engaging, and intellectua
 
 Your presentation consists of two components:
 
-#### 1. Pre-Recorded Video (10-12 minutes)
+#### 1. Pre-Recorded Video (8-10 minutes)
 - **Format:** Video file uploaded to YouTube (public or unlisted)
-- **Length:** 10-12 minutes (strictly enforced—practice to stay within bounds!)
+- **Length:** 8-10 minutes (strictly enforced—practice to stay within bounds!)
 - **Content:** Complete presentation of your project
 - **Tools:** Use any video recording software (Zoom, OBS, PowerPoint recording, etc.)
 - **Visuals:** Slides, demos, code walkthroughs, visualizations—whatever best conveys your work
 
-#### 2. Live Q&A Discussion (5-10 minutes)
+#### 2. Live Q&A Discussion (2-3 minutes)
 - **Format:** In-class discussion following your video
 - **All team members participate:** Be ready to answer questions
 - **Types of questions:** Technical details, design choices, limitations, future work
@@ -37,19 +37,16 @@ Your presentation consists of two components:
 
 ## Schedule
 
-### Wednesday, Week 10: Presentations Part 1
-- Approximately half the teams will present
-- Exact schedule will be posted on Canvas by Monday evening
-- Each team gets ~15-20 minutes total (video + discussion)
-
-### Friday, Week 10: Presentations Part 2
-- Remaining teams present
-- Same format as Wednesday
+### Monday, March 8 (Week 10): Presentations
+- All teams will present
+- Exact schedule will be posted on Canvas before class
+- Each team gets ~10-13 minutes total (8-10 minute presentation + brief Q&A)
 - Course wrap-up and reflections afterward
 
 ### Important Deadlines
-- **Video submission:** Upload to YouTube and include link in your writeup by **Friday 11:59 PM Eastern** (even if presenting Wednesday)
-- **Be present:** Attend both presentation days—you're expected to engage with other teams' work
+- **In class (Monday, March 8, 10:10 AM Eastern):** Be ready to present, with your video available to play
+- **Final versions of everything:** Notebook, writeup, and YouTube link are due by **Monday, March 8 at 11:59 PM Eastern**, so you can still polish after class
+- **Be present:** Attend the full class—you're expected to engage with other teams' work
 
 ---
 
@@ -69,7 +66,7 @@ Your presentation must cover the following sections:
 
 ---
 
-### 2. Motivation & Background (2 minutes)
+### 2. Motivation & Background (1 minute)
 **What to include:**
 - **The problem:** What gap or challenge are you addressing?
 - **Why it matters:** Real-world significance, research importance
@@ -84,7 +81,7 @@ Your presentation must cover the following sections:
 
 ---
 
-### 3. Approach & Methods (3-4 minutes)
+### 3. Approach & Methods (2-3 minutes)
 **What to include:**
 - **Overall approach:** High-level architecture or methodology
 - **Models used:** Which LLMs, architectures, or techniques?
@@ -140,7 +137,7 @@ Approach: Fine-Tuning with LoRA
 
 ---
 
-### 5. Discussion & Conclusions (1-2 minutes)
+### 5. Discussion & Conclusions (1 minute)
 **What to include:**
 - **Summary:** Briefly recap main findings
 - **Limitations:** Be honest about what didn't work or limitations of approach
@@ -286,7 +283,7 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 - **Ignoring limitations:** Claiming everything worked perfectly with no weaknesses
 
 ### Presentation Issues
-- **Going over time:** Practicing is essential—12 minutes means 12 minutes!
+- **Going over time:** Practicing is essential—10 minutes means 10 minutes!
 - **Too fast:** Racing through slides so audience can't absorb content
 - **Reading slides verbatim:** Slides should support your talk, not replace it
 - **Unreadable slides:** Tiny fonts, cluttered layout, too much text
@@ -306,7 +303,7 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 ### Before Recording
 
 1. **Draft slides early:** Don't wait until the last minute
-2. **Practice multiple times:** Time yourself—adjust content to fit 10-12 minutes
+2. **Practice multiple times:** Time yourself—adjust content to fit 8-10 minutes
 3. **Get feedback:** Show draft to teammates, friends, or other teams
 4. **Prepare for questions:** Anticipate what you might be asked
 5. **Test your demo:** If showing live results, have backup screenshots in case demo fails
@@ -325,14 +322,14 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 
 1. **Watch your recording:** Would you find it engaging? Clear?
 2. **Edit if needed:** Cut out long pauses, technical issues
-3. **Check timing:** Is it within 10-12 minutes?
+3. **Check timing:** Is it within 8-10 minutes?
 4. **Add captions:** Consider adding subtitles for accessibility
 5. **Upload to YouTube:** Make sure link works and privacy settings are correct
 6. **Submit link:** Include in your writeup, double-check it's accessible
 
 ### For Live Q&A
 
-1. **Attend both days:** Engage with other teams' work
+1. **Attend the full class:** Engage with other teams' work
 2. **Take notes on other presentations:** Prepare thoughtful questions
 3. **Stay calm:** Take a breath before answering
 4. **Collaborate with team:** Different members can answer different questions
@@ -422,8 +419,8 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 
 ## Frequently Asked Questions
 
-**Q: Can we go slightly over 12 minutes?**
-A: Keep it to 12 minutes maximum. Practice and edit ruthlessly. If you have more to say, include it in your written report.
+**Q: Can we go slightly over 10 minutes?**
+A: Keep it to 10 minutes maximum. Practice and edit ruthlessly. If you have more to say, include it in your written report.
 
 **Q: What if our results are negative or experiments failed?**
 A: That's completely fine! Present what you did, analyze why it didn't work, and discuss what you learned. Negative results with good analysis are valuable.
@@ -493,7 +490,7 @@ A: In moderation, yes! A well-placed joke or meme can make presentations more en
 Before your presentation day:
 
 - [ ] Video recorded and edited
-- [ ] Video is 10-12 minutes long
+- [ ] Video is 8-10 minutes long
 - [ ] All team members participate in video
 - [ ] Video uploaded to YouTube
 - [ ] Link is accessible (test in incognito/private browser)

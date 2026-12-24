@@ -1,0 +1,27 @@
+Sources and licenses of the data in this folder
+
+The MIT license of this repository does not cover the SICK data in sentences.json and sentences.i8 (item 1).
+
+1. Sentence pairs and human ratings: sentences.json, and the vectors of those sentences in sentences.i8
+   SICK (Sentences Involving Compositional Knowledge), by Marco Marelli, Stefano Menini, Marco Baroni,
+   Luisa Bentivogli, Raffaella Bernardi and Roberto Zamparelli.
+   License: Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0)
+   https://creativecommons.org/licenses/by-nc-sa/3.0/
+   License stated by the authors at https://zenodo.org/records/2787612
+   Taken from https://huggingface.co/datasets/mteb/sickr-sts (9,927 pairs, relatedness ratings only).
+   Changed: this is a random sample of 500 of the 9,927 pairs, drawn by scripts/build.mjs with a fixed seed. The
+   sentences and ratings are as in the source. They were converted to another JSON layout, and vectors
+   computed from the sentences were added.
+   The sample and its vectors are shared under the same license, CC BY-NC-SA 3.0. It asks for attribution, does
+   not allow commercial use, and requires adaptations to carry the same license.
+   Marelli, M. et al. (2014). A SICK cure for the evaluation of compositional distributional semantic models. LREC.
+   https://aclanthology.org/L14-1314/
+
+   The example sentences of tab 1, also stored in these two files, were written for this demo.
+
+2. Models that computed the vectors in sentences.i8 and words.i8
+   BERT (google-bert/bert-base-uncased) and MiniLM (sentence-transformers/all-MiniLM-L6-v2): Apache License 2.0.
+   GloVe 6B: Open Data Commons Public Domain Dedication and License. See ../../analogies/README.md.
+
+3. word-counts.json
+   How many of the 3,000 Wikipedia articles in ../../topic-modeling/data/ contain each word. Counts only, no text.

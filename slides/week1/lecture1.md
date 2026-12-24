@@ -11,7 +11,7 @@ author: Contextual Dynamics Lab
 
 Jeremy R. Manning
 Dartmouth College
-Winter 2026
+Winter 2027
 
 ---
 
@@ -24,7 +24,7 @@ Winter 2026
 <div class="instructor-header-left">
 <h3 style="color: #001c12 !important; margin: 0;">Jeremy R. Manning, Ph.D.</h3>
 <p>
-Associate Professor | Psychological &amp; Brain Sciences | <img src="../../figures/dartmouth_logo.png" style="height: 1.2em; vertical-align: middle; margin: 0 0.1em;"> | <a href="context-lab.youcanbook.me">Moore 349</a>
+Associate Professor | Psychological &amp; Brain Sciences | <img src="../../figures/dartmouth_logo.png" style="height: 1.2em; vertical-align: middle; margin: 0 0.1em;"> | <a href="https://context-lab.youcanbook.me">Moore 349</a>
 </p>
 </div>
 <div class="instructor-header-right">
@@ -127,7 +127,7 @@ We will explore how machines can understand and generate human language:
 <div style="display: flex; gap: 1.5em">
 <div class="note-box" data-title="Grading" style="flex: 1;">
 
-- Weekly (roughly) short projects (5): 75%
+- Problem sets (5): 75%
 - Final project: 25%
   - Can work individually or in groups
 - See [syllabus](https://context-lab.com/llm-course/syllabus/) for additional details
@@ -362,7 +362,7 @@ Current evidence points toward the middle: language and thought interact in comp
 
 [**Fedorenko et al. (2024, *Nature*):**](https://www.nature.com/articles/s41586-024-07522-w) The language network as a natural kind
 
-[**Stanford Encyclopdia of Philosophy:**](https://plato.stanford.edu/entries/linguistics/whorfianism.html) Whorfianism
+[**Stanford Encyclopedia of Philosophy:**](https://plato.stanford.edu/entries/linguistics/whorfianism.html) Whorfianism
 
 </div>
 
@@ -384,7 +384,7 @@ Current evidence points toward the middle: language and thought interact in comp
     <span class="label">Reasoning</span>
   </div>
   <div class="emoji-col">
-    <span class="emoji emoji-xl emoji-bg emoji-bg-orange">🤝</span>
+    <span class="emoji emoji-xl emoji-bg emoji-bg-orange"><img src="../../figures/handshake_emoji.png" alt="Handshake" style="width: 1em; height: auto; margin: 0; vertical-align: middle;"></span>
     <span class="label">Social</span>
   </div>
   <div class="emoji-col">
@@ -543,7 +543,7 @@ This is pure pattern matching, not experience-based.
 
 <div class="note-box" data-title="What do you think?">
 
-Can statistical patterns **ever** capture what it *feels like* to drink coffee? Does human learning *not* amount to statistics? Is it about the style of learning per se, our about the kinds of data we are learning from?
+Can statistical patterns **ever** capture what it *feels like* to drink coffee? Does human learning *not* amount to statistics? Is it about the style of learning per se, or about the kinds of data we are learning from?
 
 </div>
 
@@ -596,7 +596,7 @@ We will build language models *from scratch* to understand **what they can and c
 
 # Up next...
 
-<div class="note-box" data-title="Lecture 2 (Wednesday)">
+<div class="note-box" data-title="Lecture 2 (Friday)">
 
 **Pattern matching and ELIZA**
 - Introduction to ELIZA
@@ -604,7 +604,7 @@ We will build language models *from scratch* to understand **what they can and c
 - String manipulation and regular expressions
 
 </div>
-<div class="note-box" data-title="Lecture 3 (Thursday/X-hour)">
+<div class="note-box" data-title="Lecture 3 (Monday)">
 
 **ELIZA implementation**
 - Complete architecture

@@ -3,729 +3,213 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Text Embeddings Explorer - Interactive 3D Visualization</title>
+    <title>Text embeddings explorer</title>
+    <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark';</script>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
-    <link rel="stylesheet" href="css/embeddings.css">
-    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <link rel="stylesheet" href="css/embeddings.css?v=4">
 </head>
 <body>
     <nav class="demo-nav">
         <a href="../" class="back-link">← Home</a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-            <span id="theme-icon">&#127769;</span>
-        </button>
+        <button id="theme-toggle" class="theme-toggle" aria-label="Switch between dark and light"><span id="theme-icon">&#127769;</span></button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">Text Embeddings Explorer</h1>
-            <p class="hero-subtitle">Interactive 3D visualization of text embeddings with multiple models, datasets, and dimension reduction techniques</p>
-        </div>
-    </div>
 
-    <div class="container">
+    <main class="demo-container">
+        <header class="intro">
+            <h1>Text embeddings explorer</h1>
+            <p>A small neural network read each text below and turned it into 384 numbers, called an
+            <strong>embedding</strong>. Texts with similar meanings get similar numbers. A screen cannot show 384
+            dimensions, so a second step squeezes them into two or three. This page lets you watch that step, and
+            check what it gets wrong.</p>
+        </header>
 
+        <details class="demo-guide" open>
+            <summary>Try this</summary>
+            <ol>
+                <li><strong>Pick a point.</strong> Click any point in the map. Lines run to the ten texts that are closest in all 384 numbers. Are they also the closest ones in the picture?</li>
+                <li><strong>Change the method.</strong> Press t-SNE and watch the points move out from the PCA picture. Then press UMAP. Compare the rows under “What did the picture keep?”</li>
+                <li><strong>Turn one knob.</strong> Press 2D and t-SNE. Move perplexity to 2, then to 100. The texts have not changed. Which groups would you still believe in?</li>
+                <li><strong>Map pure noise.</strong> Choose “Random numbers” and UMAP with 2 or 3 neighbors, or t-SNE with perplexity 2. Do you see groups? Then choose “Three balls” and check what happens to sizes and distances.</li>
+                <li><strong>Place your own text.</strong> Add <em>The jaguar hunts at night</em> and <em>He drives a new Jaguar</em> to the Wikipedia map. Guess first where they will land. Then add the single word <em>Jaguar</em>.</li>
+                <li><strong>Choose the number of clusters.</strong> Let k-means find 3 clusters, then 14, then 20. It always finds as many as you ask for. How would you decide? Then cluster the picture instead of the 384 numbers and compare the two silhouette scores.</li>
+            </ol>
+        </details>
 
-        <div class="main-layout">
-            <!-- Left Sidebar: Controls -->
-            <aside class="sidebar">
-                <div class="control-panel">
-                    <h3>Configuration</h3>
-
-                    <!-- Model Selection -->
-                    <div class="control-section">
-                        <label for="model-select">Embedding Model:</label>
-                        <select id="model-select">
-                            <optgroup label="Sentence Transformer Models (via Transformers.js)">
-                                <option value="all-MiniLM-L6-v2" selected>all-MiniLM-L6-v2 (384d)</option>
-                                <option value="all-mpnet-base-v2">all-mpnet-base-v2 (768d)</option>
-                                <option value="paraphrase-multilingual">paraphrase-multilingual (384d)</option>
-                            </optgroup>
-                        </select>
-                        <div id="model-status" class="status-text"></div>
-                        <div class="info-note">
-                            Note: These are real pre-trained transformer models that generate true semantic embeddings.
-                        </div>
-                    </div>
-
-                    <!-- Dataset Selection -->
-                    <div class="control-section">
-                        <label for="dataset-select">Dataset:</label>
-                        <select id="dataset-select">
-                            <optgroup label="Pre-loaded Datasets">
-                                <option value="news" selected>News Articles (20 categories)</option>
-                                <option value="movies">Movie Reviews (sentiment)</option>
-                                <option value="wikipedia">Wikipedia Articles (2000 real articles)</option>
-                            </optgroup>
-                            <optgroup label="Custom">
-                                <option value="custom-text">Custom Text Input</option>
-                                <option value="custom-file">Upload File</option>
-                            </optgroup>
-                        </select>
-                        <button id="load-dataset-btn" class="btn btn-primary">Load Dataset</button>
-                        <div class="info-note">
-                            Note: Wikipedia dataset contains 2000 real articles from Wikipedia with actual content.
-                        </div>
-                    </div>
-
-                    <!-- Dimension Reduction -->
-                    <div class="control-section">
-                        <label for="reduction-method">Dimension Reduction:</label>
-                        <select id="reduction-method">
-                            <option value="umap" selected>UMAP</option>
-                            <option value="tsne">t-SNE</option>
-                            <option value="pca">PCA</option>
-                        </select>
-
-                        <div class="param-group">
-                            <label for="n-components">Dimensions (2D/3D):</label>
-                            <select id="n-components">
-                                <option value="2">2D</option>
-                                <option value="3" selected>3D</option>
-                            </select>
-                        </div>
-
-                        <div class="param-group" id="umap-params">
-                            <label for="n-neighbors">n_neighbors:</label>
-                            <input type="range" id="n-neighbors" min="2" max="50" value="15" step="1">
-                            <span id="n-neighbors-value">15</span>
-
-                            <label for="min-dist">min_dist:</label>
-                            <input type="range" id="min-dist" min="0" max="1" value="0.1" step="0.05">
-                            <span id="min-dist-value">0.1</span>
-                        </div>
-
-                        <div class="param-group hidden" id="tsne-params">
-                            <label for="perplexity">Perplexity:</label>
-                            <input type="range" id="perplexity" min="5" max="50" value="30" step="5">
-                            <span id="perplexity-value">30</span>
-                        </div>
-
-                        <button id="reduce-btn" class="btn btn-primary">Apply Reduction</button>
-                    </div>
-
-                    <!-- Clustering -->
-                    <div class="control-section">
-                        <label for="cluster-method">Clustering:</label>
-                        <select id="cluster-method">
-                            <option value="none">None</option>
-                            <option value="kmeans" selected>K-Means</option>
-                            <option value="dbscan">DBSCAN</option>
-                        </select>
-
-                        <div class="param-group" id="kmeans-params">
-                            <label for="n-clusters">Number of Clusters (k):</label>
-                            <input type="range" id="n-clusters" min="2" max="20" value="5" step="1">
-                            <span id="n-clusters-value">5</span>
-                        </div>
-
-                        <div class="param-group hidden" id="dbscan-params">
-                            <label for="eps">Epsilon (ε):</label>
-                            <input type="range" id="eps" min="0.1" max="2" value="0.5" step="0.1">
-                            <span id="eps-value">0.5</span>
-
-                            <label for="min-samples">Min Samples:</label>
-                            <input type="range" id="min-samples" min="2" max="10" value="5" step="1">
-                            <span id="min-samples-value">5</span>
-                        </div>
-
-                        <button id="cluster-btn" class="btn btn-primary">Apply Clustering</button>
-                    </div>
-
-                    <!-- Visualization Options -->
-                    <div class="control-section">
-                        <label for="color-by">Color By:</label>
-                        <select id="color-by">
-                            <option value="category" selected>Category</option>
-                            <option value="cluster">Cluster</option>
-                            <option value="sentiment">Sentiment</option>
-                        </select>
-
-                        <div class="checkbox-group">
-                            <label>
-                                <input type="checkbox" id="show-labels" checked>
-                                Show Labels on Hover
-                            </label>
-                            <label>
-                                <input type="checkbox" id="show-connections">
-                                Show k-NN Connections
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Comparison Mode -->
-                    <div class="control-section">
-                        <label>
-                            <input type="checkbox" id="comparison-mode">
-                            Enable Comparison Mode
-                        </label>
-                        <div id="comparison-options" class="hidden">
-                            <label for="comparison-model">Compare with Model:</label>
-                            <select id="comparison-model">
-                                <option value="all-MiniLM-L6-v2">all-MiniLM-L6-v2</option>
-                                <option value="all-mpnet-base-v2">all-mpnet-base-v2</option>
-                                <option value="paraphrase-multilingual">paraphrase-multilingual</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Custom Embedding Section -->
-                <div class="control-panel">
-                    <h3>Custom Text Embedding</h3>
-                    <div class="control-section">
-                        <textarea id="custom-text" placeholder="Enter your text here to see where it appears in the embedding space..." rows="4"></textarea>
-                        <button id="embed-custom-btn" class="btn btn-secondary">Embed & Visualize</button>
-                        <div id="custom-status" class="status-text"></div>
-
-                        <div id="nearest-neighbors" class="hidden">
-                            <h4>Nearest Neighbors:</h4>
-                            <ul id="neighbors-list"></ul>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Search -->
-                <div class="control-panel">
-                    <h3>Search</h3>
-                    <div class="control-section">
-                        <input type="text" id="search-input" placeholder="Search in dataset...">
-                        <button id="search-btn" class="btn btn-secondary">Search</button>
-                        <div id="search-results"></div>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Main Content: Visualization -->
-            <main class="main-content">
-                <div class="visualization-container">
-                    <div id="plot-container" class="plot-area"></div>
-                    <div id="comparison-plot-container" class="plot-area hidden"></div>
-                    <div id="loading" class="loading hidden">
-                        <div class="spinner"></div>
-                        <p id="loading-message">Processing embeddings...</p>
-                        <p id="loading-progress" style="font-size: 0.9em; margin-top: 8px;"></p>
-                    </div>
-                </div>
-
-                <!-- Statistics Panel -->
-                <div class="stats-panel">
-                    <h3>Statistics</h3>
-                    <div id="stats-content">
-                        <div class="stat-item">
-                            <span class="stat-label">Total Points:</span>
-                            <span class="stat-value" id="stat-total">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Embedding Dimension:</span>
-                            <span class="stat-value" id="stat-dim">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Reduced Dimension:</span>
-                            <span class="stat-value" id="stat-reduced">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Categories:</span>
-                            <span class="stat-value" id="stat-categories">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Clusters:</span>
-                            <span class="stat-value" id="stat-clusters">0</span>
-                        </div>
-                    </div>
-
-                    <div id="cluster-stats" class="cluster-stats hidden">
-                        <h4>Cluster Distribution:</h4>
-                        <div id="cluster-distribution"></div>
-                    </div>
-                </div>
-
-                <!-- Info Panel -->
-                <div class="info-panel">
-                    <h4>How to Use:</h4>
-                    <ul>
-                        <li><strong>Rotate:</strong> Click and drag on the plot</li>
-                        <li><strong>Zoom:</strong> Use mouse wheel or pinch gesture</li>
-                        <li><strong>Hover:</strong> See text content and metadata</li>
-                        <li><strong>Click:</strong> Highlight point and show neighbors</li>
-                        <li><strong>Search:</strong> Find specific texts in the dataset</li>
-                        <li><strong>Custom Embed:</strong> Add your own text to the visualization</li>
-                    </ul>
-                </div>
-            </main>
-        </div>
-    </div>
-
-    <!-- Custom Text Input Modal -->
-    <div id="custom-input-modal" class="modal hidden">
-        <div class="modal-content">
-            <h3>Add Custom Texts</h3>
-            <p>Enter multiple texts, one per line:</p>
-            <textarea id="bulk-custom-text" rows="10" placeholder="Text 1&#10;Text 2&#10;Text 3&#10;..."></textarea>
-            <div class="modal-actions">
-                <button id="submit-custom-texts" class="btn btn-primary">Add to Dataset</button>
-                <button id="cancel-custom-texts" class="btn btn-secondary">Cancel</button>
+        <section class="demo-section" aria-labelledby="map-title">
+            <h2 id="map-title">The map</h2>
+            <div class="controls">
+                <label>Collection
+                    <select id="collection"></select>
+                </label>
             </div>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <script type="module" src="js/embedding-loader.js?v=2"></script>
-    <script type="module" src="js/dimension-reducer.js?v=2"></script>
-    <script type="module" src="js/clustering.js?v=2"></script>
-    <script type="module" src="js/interactive-plot.js?v=2"></script>
-    <script type="module">
-        import { EmbeddingLoader } from './js/embedding-loader.js?v=2';
-        import { DimensionReducer } from './js/dimension-reducer.js?v=2';
-        import { ClusteringEngine } from './js/clustering.js?v=2';
-        import { InteractivePlot } from './js/interactive-plot.js?v=2';
-
-        // Initialize application
-        const app = {
-            loader: null,
-            reducer: null,
-            clustering: null,
-            plot: null,
-            currentData: null,
-            reducedData: null,
-            customPoints: []
-        };
-
-        // Initialize on DOM load
-        document.addEventListener('DOMContentLoaded', async () => {
-            app.loader = new EmbeddingLoader();
-            app.reducer = new DimensionReducer();
-            app.clustering = new ClusteringEngine();
-            app.plot = new InteractivePlot('plot-container');
-
-            setupEventListeners();
-            await loadInitialData();
-        });
-
-        async function loadInitialData() {
-            showLoading(true, 'Loading model...');
-            try {
-                const modelId = document.getElementById('model-select').value;
-                const datasetId = document.getElementById('dataset-select').value;
-
-                await app.loader.loadModel(modelId);
-
-                showLoading(true, 'Loading dataset...', 'This may take a moment for larger datasets');
-                app.currentData = await app.loader.loadDataset(datasetId);
-
-                showLoading(true, 'Applying dimension reduction...');
-                updateStats();
-                await applyReduction();
-            } catch (error) {
-                console.error('Error loading initial data:', error);
-                alert('Error loading data. Please refresh the page.');
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        function setupEventListeners() {
-            // Model selection
-            document.getElementById('load-dataset-btn').addEventListener('click', async () => {
-                showLoading(true, 'Loading model...');
-                try {
-                    const modelId = document.getElementById('model-select').value;
-                    const datasetId = document.getElementById('dataset-select').value;
-
-                    await app.loader.loadModel(modelId);
-
-                    showLoading(true, 'Loading dataset...', 'This may take a moment for larger datasets');
-                    app.currentData = await app.loader.loadDataset(datasetId);
-
-                    showLoading(true, 'Applying dimension reduction...');
-                    updateStats();
-                    await applyReduction();
-                } catch (error) {
-                    console.error('Error loading data:', error);
-                    alert('Error loading data: ' + error.message);
-                } finally {
-                    showLoading(false);
-                }
-            });
-
-            // Dimension reduction
-            document.getElementById('reduction-method').addEventListener('change', (e) => {
-                const method = e.target.value;
-                document.getElementById('umap-params').classList.toggle('hidden', method !== 'umap');
-                document.getElementById('tsne-params').classList.toggle('hidden', method !== 'tsne');
-            });
-
-            document.getElementById('reduce-btn').addEventListener('click', applyReduction);
-
-            // Range sliders
-            setupRangeSlider('n-neighbors', 'n-neighbors-value');
-            setupRangeSlider('min-dist', 'min-dist-value');
-            setupRangeSlider('perplexity', 'perplexity-value');
-            setupRangeSlider('n-clusters', 'n-clusters-value');
-            setupRangeSlider('eps', 'eps-value');
-            setupRangeSlider('min-samples', 'min-samples-value');
-
-            // Clustering
-            document.getElementById('cluster-method').addEventListener('change', (e) => {
-                const method = e.target.value;
-                document.getElementById('kmeans-params').classList.toggle('hidden', method !== 'kmeans');
-                document.getElementById('dbscan-params').classList.toggle('hidden', method !== 'dbscan');
-            });
-
-            document.getElementById('cluster-btn').addEventListener('click', applyClustering);
-
-            // Visualization options
-            document.getElementById('color-by').addEventListener('change', updateVisualization);
-            document.getElementById('show-labels').addEventListener('change', updateVisualization);
-            document.getElementById('show-connections').addEventListener('change', updateVisualization);
-
-            // Comparison mode
-            document.getElementById('comparison-mode').addEventListener('change', (e) => {
-                document.getElementById('comparison-options').classList.toggle('hidden', !e.target.checked);
-                document.getElementById('comparison-plot-container').classList.toggle('hidden', !e.target.checked);
-                if (e.target.checked) {
-                    enableComparisonMode();
-                } else {
-                    disableComparisonMode();
-                }
-            });
-
-            // Custom embedding
-            document.getElementById('embed-custom-btn').addEventListener('click', embedCustomText);
-
-            // Search
-            document.getElementById('search-btn').addEventListener('click', searchDataset);
-            document.getElementById('search-input').addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') searchDataset();
-            });
-        }
-
-        function setupRangeSlider(sliderId, valueId) {
-            const slider = document.getElementById(sliderId);
-            const valueDisplay = document.getElementById(valueId);
-            slider.addEventListener('input', (e) => {
-                valueDisplay.textContent = e.target.value;
-            });
-        }
-
-        async function applyReduction() {
-            if (!app.currentData || !app.currentData.embeddings) {
-                alert('Please load a dataset first');
-                return;
-            }
-
-            const method = document.getElementById('reduction-method').value;
-            const methodName = method === 'umap' ? 'UMAP' : method === 'tsne' ? 't-SNE' : 'PCA';
-            showLoading(true, `Applying ${methodName} dimension reduction...`, 'This may take a moment for larger datasets');
-
-            try {
-                const nComponents = parseInt(document.getElementById('n-components').value);
-
-                let params = { nComponents };
-
-                if (method === 'umap') {
-                    params.nNeighbors = parseInt(document.getElementById('n-neighbors').value);
-                    params.minDist = parseFloat(document.getElementById('min-dist').value);
-                } else if (method === 'tsne') {
-                    params.perplexity = parseInt(document.getElementById('perplexity').value);
-                }
-
-                app.reducedData = await app.reducer.reduce(app.currentData.embeddings, method, params);
-
-                updateStats();
-                updateVisualization();
-            } catch (error) {
-                console.error('Error applying reduction:', error);
-                alert('Error reducing dimensions: ' + error.message);
-            } finally {
-                showLoading(false);
-            }
-        }
-
-        async function applyClustering() {
-            if (!app.reducedData) {
-                alert('Please apply dimension reduction first');
-                return;
-            }
-
-            const method = document.getElementById('cluster-method').value;
-
-            if (method === 'none') {
-                app.currentData.clusters = null;
-                updateVisualization();
-                return;
-            }
-
-            let params = {};
-            if (method === 'kmeans') {
-                params.k = parseInt(document.getElementById('n-clusters').value);
-            } else if (method === 'dbscan') {
-                params.eps = parseFloat(document.getElementById('eps').value);
-                params.minSamples = parseInt(document.getElementById('min-samples').value);
-            }
-
-            try {
-                app.currentData.clusters = await app.clustering.cluster(app.reducedData, method, params);
-                updateClusterStats();
-                updateVisualization();
-            } catch (error) {
-                console.error('Error clustering:', error);
-                alert('Error clustering data: ' + error.message);
-            }
-        }
-
-        async function embedCustomText() {
-            const text = document.getElementById('custom-text').value.trim();
-            if (!text) {
-                alert('Please enter some text');
-                return;
-            }
-
-            const statusEl = document.getElementById('custom-status');
-            statusEl.textContent = 'Embedding text...';
-
-            try {
-                const embedding = await app.loader.embedText(text);
-                
-                // Add to current data
-                if (!app.currentData) {
-                    alert('Please load a dataset first');
-                    return;
-                }
-
-                app.currentData.texts.push(text);
-                app.currentData.embeddings.push(embedding);
-                app.currentData.labels.push('Custom');
-                if (app.currentData.titles) {
-                    app.currentData.titles.push('Custom Input'); 
-                }
-
-                statusEl.textContent = 'Re-calculating visualization...';
-                
-                // Re-run reduction globally to ensure correct placement
-                await applyReduction();
-
-                // Find nearest neighbors (still valid)
-                const neighbors = findNearestNeighbors(embedding, 5);
-                displayNearestNeighbors(neighbors);
-
-                statusEl.textContent = 'Text embedded and visualized successfully!';
-                setTimeout(() => statusEl.textContent = '', 3000);
-            } catch (error) {
-                console.error('Error embedding text:', error);
-                statusEl.textContent = 'Error: ' + error.message;
-            }
-        }
-
-        function findNearestNeighbors(embedding, k) {
-            const distances = app.currentData.embeddings.map((emb, idx) => ({
-                index: idx,
-                distance: cosineSimilarity(embedding, emb),
-                text: app.currentData.texts[idx],
-                category: app.currentData.labels[idx]
-            }));
-
-            distances.sort((a, b) => b.distance - a.distance);
-            return distances.slice(0, k);
-        }
-
-        function cosineSimilarity(a, b) {
-            let dotProduct = 0, normA = 0, normB = 0;
-            for (let i = 0; i < a.length; i++) {
-                dotProduct += a[i] * b[i];
-                normA += a[i] * a[i];
-                normB += b[i] * b[i];
-            }
-            return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
-        }
-
-        function displayNearestNeighbors(neighbors) {
-            const container = document.getElementById('nearest-neighbors');
-            const list = document.getElementById('neighbors-list');
-
-            container.classList.remove('hidden');
-            list.innerHTML = '';
-
-            neighbors.forEach((neighbor, i) => {
-                const li = document.createElement('li');
-                li.innerHTML = `
-                    <strong>#${i + 1}</strong> (similarity: ${neighbor.distance.toFixed(3)})<br>
-                    <em>${neighbor.category}</em>: ${neighbor.text.substring(0, 100)}...
-                `;
-                list.appendChild(li);
-            });
-        }
-
-        function searchDataset() {
-            const query = document.getElementById('search-input').value.toLowerCase().trim();
-            if (!query || !app.currentData) return;
-
-            const results = app.currentData.texts
-                .map((text, idx) => ({ text, idx }))
-                .filter(item => item.text.toLowerCase().includes(query))
-                .slice(0, 10);
-
-            const resultsDiv = document.getElementById('search-results');
-            if (results.length === 0) {
-                resultsDiv.innerHTML = '<p>No results found</p>';
-                return;
-            }
-
-            resultsDiv.innerHTML = `<p>Found ${results.length} results:</p>`;
-            const list = document.createElement('ul');
-            results.forEach(result => {
-                const li = document.createElement('li');
-                li.textContent = result.text.substring(0, 80) + '...';
-                li.style.cursor = 'pointer';
-                li.addEventListener('click', () => {
-                    app.plot.highlightPoint(result.idx);
-                });
-                list.appendChild(li);
-            });
-            resultsDiv.appendChild(list);
-        }
-
-        function updateStats() {
-            if (!app.currentData) return;
-
-            document.getElementById('stat-total').textContent = app.currentData.texts.length;
-            document.getElementById('stat-dim').textContent = app.currentData.embeddings && app.currentData.embeddings.length > 0 ?
-                app.currentData.embeddings[0].length : '-';
-            document.getElementById('stat-reduced').textContent = app.reducedData && app.reducedData.length > 0 ?
-                app.reducedData[0].length : '-';
-
-            const uniqueCategories = new Set(app.currentData.labels).size;
-            document.getElementById('stat-categories').textContent = uniqueCategories;
-
-            const uniqueClusters = app.currentData.clusters ?
-                new Set(app.currentData.clusters).size : 0;
-            document.getElementById('stat-clusters').textContent = uniqueClusters;
-        }
-
-        function updateClusterStats() {
-            if (!app.currentData.clusters) {
-                document.getElementById('cluster-stats').classList.add('hidden');
-                return;
-            }
-
-            const distribution = {};
-            app.currentData.clusters.forEach(cluster => {
-                distribution[cluster] = (distribution[cluster] || 0) + 1;
-            });
-
-            const container = document.getElementById('cluster-distribution');
-            container.innerHTML = '';
-
-            Object.entries(distribution).sort((a, b) => a[0] - b[0]).forEach(([cluster, count]) => {
-                const div = document.createElement('div');
-                div.className = 'cluster-stat-item';
-                div.innerHTML = `
-                    <span>Cluster ${cluster}:</span>
-                    <span class="stat-value">${count} points</span>
-                `;
-                container.appendChild(div);
-            });
-
-            document.getElementById('cluster-stats').classList.remove('hidden');
-        }
-
-        function updateVisualization() {
-            if (!app.reducedData || !app.currentData) return;
-
-            const colorBy = document.getElementById('color-by').value;
-            const showLabels = document.getElementById('show-labels').checked;
-            const showConnections = document.getElementById('show-connections').checked;
-
-            const plotData = {
-                points: app.reducedData,
-                texts: app.currentData.texts,
-                labels: app.currentData.labels,
-                clusters: app.currentData.clusters,
-                colorBy,
-                showLabels,
-                showConnections,
-                is3D: app.reducedData[0].length === 3
-            };
-
-            app.plot.render(plotData);
-        }
-
-        async function enableComparisonMode() {
-            // Implementation for side-by-side comparison
-            const comparisonPlot = new InteractivePlot('comparison-plot-container');
-            app.comparisonPlot = comparisonPlot;
-
-            // Load comparison model and visualize
-            const comparisonModelId = document.getElementById('comparison-model').value;
-            // ... implementation
-        }
-
-        function disableComparisonMode() {
-            app.comparisonPlot = null;
-        }
-
-        function showLoading(show, message = 'Processing embeddings...', progress = '') {
-            const loadingEl = document.getElementById('loading');
-            const messageEl = document.getElementById('loading-message');
-            const progressEl = document.getElementById('loading-progress');
-
-            loadingEl.classList.toggle('hidden', !show);
-            if (show && messageEl) {
-                messageEl.textContent = message;
-            }
-            if (show && progressEl) {
-                progressEl.textContent = progress;
-            }
-        }
-
-        // Export for debugging
-        window.app = app;
-    </script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as main index.html (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-                
-                // Re-render Plotly chart with new theme colors
-                if (window.app && window.app.plot && window.app.reducedData) {
-                    const colorBy = document.getElementById('color-by').value;
-                    const showLabels = document.getElementById('show-labels').checked;
-                    const showConnections = document.getElementById('show-connections').checked;
-                    const plotData = {
-                        points: window.app.reducedData,
-                        texts: window.app.currentData.texts,
-                        labels: window.app.currentData.labels,
-                        clusters: window.app.currentData.clusters,
-                        colorBy,
-                        showLabels,
-                        showConnections,
-                        is3D: window.app.reducedData[0].length === 3
-                    };
-                    window.app.plot.render(plotData);
-                }
-            });
-        }
-    </script>
+            <p id="about-collection" class="small"></p>
+
+            <div class="controls top">
+                <div class="segmented" role="group" aria-label="Method for squeezing the numbers">
+                    <button type="button" data-method="pca" aria-pressed="true">PCA</button>
+                    <button type="button" data-method="tsne" aria-pressed="false">t-SNE</button>
+                    <button type="button" data-method="umap" aria-pressed="false">UMAP</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Dimensions of the picture">
+                    <button type="button" data-dims="2" aria-pressed="false">2D</button>
+                    <button type="button" data-dims="3" aria-pressed="true">3D</button>
+                </div>
+            </div>
+            <p id="about-method" class="small"></p>
+            <div class="knobs">
+                <label class="knob" data-for="tsne">
+                    <span>Perplexity <output id="perplexity-value">30</output></span>
+                    <input type="range" id="perplexity" min="2" max="100" value="30">
+                    <small>Roughly how many neighbors each point tries to stay near.</small>
+                </label>
+                <label class="knob" data-for="umap">
+                    <span>Neighbors <output id="neighbors-value">15</output></span>
+                    <input type="range" id="neighbors" min="2" max="100" value="15">
+                    <small>How many neighbors each point is tied to. Small values show detail, large ones the overall shape.</small>
+                </label>
+                <label class="knob" data-for="umap">
+                    <span>Minimum distance <output id="min-dist-value">0.10</output></span>
+                    <input type="range" id="min-dist" min="0" max="0.99" step="0.01" value="0.1">
+                    <small>How tightly points may be packed. It changes the look, not the data.</small>
+                </label>
+                <div class="knob" data-for="tsne umap">
+                    <span>Starting position</span>
+                    <div class="row">
+                        <button type="button" class="btn btn-secondary btn-small" id="start-pca" aria-pressed="true">From PCA</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="start-random" aria-pressed="false">New random start</button>
+                    </div>
+                    <small>The method moves points step by step from here. Another start can end in another picture.</small>
+                </div>
+            </div>
+
+            <div class="map-row">
+                <div>
+                    <div class="map" id="map-box">
+                        <canvas id="map" tabindex="0" role="img" aria-label="Map of the texts. Arrow keys turn it, plus and minus zoom, 0 resets the view. Use “Find a text” to pick a point without a mouse."></canvas>
+                        <div id="tip" class="tip" hidden></div>
+                        <div id="progress" class="progress" hidden><progress max="1" value="0" aria-label="Progress"></progress><span></span></div>
+                        <div class="view-buttons">
+                            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+                            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+                            <button type="button" id="reset-view" aria-label="Reset the view">⟲</button>
+                        </div>
+                    </div>
+                    <div class="controls under">
+                        <span role="group" aria-label="Color the points by" class="color-by">Color by
+                            <button type="button" class="chip" data-color="kind" aria-pressed="true">kind</button>
+                            <button type="button" class="chip" data-color="cluster" aria-pressed="false">cluster</button>
+                        </span>
+                        <label class="check"><input type="checkbox" id="show-names" checked> Names on the map</label>
+                        <label class="check" id="spin-label"><input type="checkbox" id="spin"> Turn slowly</label>
+                    </div>
+                    <div id="legend" class="legend" role="group" aria-label="Show only one group"></div>
+                    <p id="map-message" class="message" role="status"></p>
+                </div>
+                <div class="side">
+                    <form id="find-form" autocomplete="off">
+                        <label for="find">Find a text</label>
+                        <input id="find" type="search" placeholder="for example, river" maxlength="100">
+                    </form>
+                    <ul id="found" class="found"></ul>
+                    <div id="picked" class="explanation"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="kept-title">
+            <h2 id="kept-title">What did the picture keep?</h2>
+            <p>Squeezing 384 numbers into two or three throws information away. These scores compare the picture with
+            the original embeddings.</p>
+            <div id="scores" class="scores" aria-live="polite"></div>
+            <div id="balls" hidden></div>
+            <h3>Your pictures so far</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Collection</th><th>Picture</th><th>Neighbors kept</th><th>Distance order kept</th></tr></thead>
+                    <tbody id="history"></tbody>
+                </table>
+            </div>
+            <h3>How many dimensions would be enough?</h3>
+            <p id="variance-text"></p>
+            <div id="variance" class="chart"></div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="own-title">
+            <h2 id="own-title">Add your own text</h2>
+            <p>The same network runs in your browser and places your text among the others. It has to be downloaded
+            once: 46 MB for a graphics card, or 23 MB without one. Your text never leaves this computer.</p>
+            <div class="chips"><span>Try</span><span id="ideas"></span></div>
+            <label for="own-text">Your texts, one per line</label>
+            <textarea id="own-text" rows="4" placeholder="A goalkeeper who played for Brazil"></textarea>
+            <div class="controls">
+                <button type="button" class="btn btn-primary" id="add-own">Add to this map</button>
+                <button type="button" class="btn btn-secondary" id="only-own">Map only my texts</button>
+                <button type="button" class="btn btn-secondary" id="clear-own" hidden>Remove my texts</button>
+                <label class="file">or fill the box from a text file <input type="file" id="own-file" accept=".txt,.csv,.md,text/plain"></label>
+            </div>
+            <div id="model-status"></div>
+            <p id="own-message" class="message" role="status"></p>
+            <div id="own-results"></div>
+        </section>
+
+        <section class="demo-section" aria-labelledby="cluster-title">
+            <h2 id="cluster-title">Find clusters</h2>
+            <p>A clustering method sorts points into groups without knowing the kinds. You decide how it looks for
+            groups and, usually, how many there are.</p>
+            <div class="controls">
+                <label>Method
+                    <select id="cluster-method">
+                        <option value="kmeans">k-means</option>
+                        <option value="hierarchical">hierarchical (merge the closest)</option>
+                        <option value="dbscan">DBSCAN (dense regions)</option>
+                    </select>
+                </label>
+                <label>Use
+                    <select id="cluster-space">
+                        <option value="full">all 384 numbers</option>
+                        <option value="picture">only the picture above</option>
+                    </select>
+                </label>
+            </div>
+            <p id="about-cluster" class="small"></p>
+            <div class="knobs">
+                <label class="knob" data-cluster="kmeans hierarchical">
+                    <span>Number of clusters, k <output id="k-value">8</output></span>
+                    <input type="range" id="k" min="2" max="20" value="8">
+                </label>
+                <label class="knob" data-cluster="dbscan">
+                    <span>Reach <output id="eps-value">automatic</output></span>
+                    <input type="range" id="eps" min="0" max="100" value="50">
+                    <small>Points closer than this count as neighbors.</small>
+                </label>
+                <label class="knob" data-cluster="dbscan">
+                    <span>Points needed for a dense spot <output id="min-samples-value">5</output></span>
+                    <input type="range" id="min-samples" min="2" max="20" value="5">
+                </label>
+            </div>
+            <div class="controls">
+                <button type="button" class="btn btn-primary" id="run-clusters">Find clusters</button>
+                <button type="button" class="btn btn-secondary" id="score-k">Score every k from 2 to 20 with k-means</button>
+            </div>
+            <p id="cluster-message" class="message" role="status"></p>
+            <div id="cluster-results"></div>
+            <div id="k-chart" class="chart"></div>
+            <p id="k-text" class="small"></p>
+        </section>
+
+        <details class="demo-guide">
+            <summary>Where this comes from, and what it leaves out</summary>
+            <ul class="notes">
+                <li><strong>The model</strong> is all-MiniLM-L6-v2, a small sentence embedding network from 2021 (22.7 million weights). It learned mostly from English, so other languages are placed poorly. Newer models are larger and better. To compare models, use the <a href="../embeddings-comparison/">embedding comparison demo</a>.</li>
+                <li><strong>The embeddings are real.</strong> They were computed ahead of time with the same model the page runs, then rounded to one byte per number so that the page loads quickly.</li>
+                <li><strong>The methods</strong> run in your browser. PCA is exact. t-SNE is the exact algorithm with scikit-learn’s default settings. UMAP uses umap-learn’s default settings, except that it always starts from PCA.</li>
+                <li><strong>t-SNE cannot add a point to a finished picture</strong>, so the whole map is drawn again when you add a text. UMAP can place new points on an existing map; this page redraws there too, so that all three methods are treated alike.</li>
+                <li><strong>Texts:</strong> the articles are by the contributors to <a href="https://en.wikipedia.org/">Wikipedia</a>, under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA license</a>; only the shortened beginnings are used. The 630 with kinds come from the <a href="https://huggingface.co/datasets/fancyzhx/dbpedia_14">DBpedia classification dataset</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>). The headlines and film opinions are invented.</li>
+                <li><strong>Read more:</strong> <a href="https://distill.pub/2016/misread-tsne/">How to use t-SNE effectively</a> (Wattenberg, Viégas &amp; Johnson, 2016) and <a href="https://pair-code.github.io/understanding-umap/">Understanding UMAP</a> (Coenen &amp; Pearce).</li>
+            </ul>
+        </details>
+    </main>
+
+    <script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

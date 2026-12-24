@@ -6,20 +6,13 @@
  */
 
 import { readFile } from 'fs/promises';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { ClusteringEngine } from '../demos/embeddings/js/clustering.js';
+import * as reducer from '../demos/embeddings/js/dimension-reducer.js';
+import * as measures from '../demos/embeddings/js/measures.js';
+import { COLLECTIONS, DIMS, normalizeRows, randomDirections, threeBalls } from '../demos/embeddings/js/datasets.js';
+import { typicalWords } from '../demos/embeddings/js/words.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-// Load the clustering module
-const clusteringCode = await readFile(join(__dirname, '../demos/embeddings/js/clustering.js'), 'utf-8');
-const executableCode = clusteringCode
-    .replace(/export class (\w+)/g, 'globalThis.$1 = class $1')
-    .replace(/export default .+;?/g, '');
-eval(executableCode);
-
-const ClusteringEngine = globalThis.ClusteringEngine;
+const dataFolder = new URL('../demos/embeddings/data/', import.meta.url);
 
 class TestRunner {
     constructor() {
@@ -549,13 +542,20 @@ async function runTests() {
         "10.4 minSamples=1 should find clusters"
     );
 
-    // Test with single point
+    // minSamples counts the point itself, as in Ester et al. (1996) and scikit-learn:
+    // a lone point is a cluster when 1 is enough, and noise when 2 are needed.
     const singlePoint = [[0, 0]];
     const resultSingle = await engine.dbscan(singlePoint, 1.0, 1);
     runner.assertEqual(
         resultSingle[0],
+        1,
+        "10.5 Single point should be a cluster of its own when minSamples = 1"
+    );
+    const resultSingleNoise = await engine.dbscan(singlePoint, 1.0, 2);
+    runner.assertEqual(
+        resultSingleNoise[0],
         0,
-        "10.5 Single point should be noise"
+        "10.6 Single point should be noise when minSamples = 2"
     );
 
     // ========================================================================
@@ -723,14 +723,14 @@ async function runTests() {
         singleScore
     );
 
-    // Two points, two clusters - each point perfectly assigned (s = (b-0)/b = 1)
+    // A point that is alone in its cluster scores 0 (Rousseeuw 1987; scikit-learn does the same)
     const twoData = [[0, 0], [10, 10]];
     const twoClusters = [0, 1];
     const twoScore = engine.computeSilhouetteScore(twoData, twoClusters);
     runner.assertEqual(
         twoScore,
-        1,
-        "14.2 Two points in different clusters should have score 1"
+        0,
+        "14.2 Points that are alone in their clusters should score 0"
     );
 
     // Perfect score scenario (maximum separation)
@@ -1035,9 +1035,144 @@ async function runTests() {
         "20.3 Should handle 20D data"
     );
 
+    await testShippedData(runner);
+    await testAgainstReference(runner);
+    await testBehavior(runner);
+
     // Final summary
     const success = runner.printSummary();
     process.exit(success ? 0 : 1);
+}
+
+async function loadShipped(name) {
+    const { texts } = JSON.parse(await readFile(new URL(`${name}.json`, dataFolder), 'utf-8'));
+    const bytes = await readFile(new URL(`${name}.i8`, dataFolder));
+    const X = Float32Array.from(new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length));
+    return { texts, X };
+}
+
+async function testShippedData(runner) {
+    console.log('\n--- Test Group 21: The shipped collections ---\n');
+    for (const [id, info] of Object.entries(COLLECTIONS)) {
+        if (info.synthetic) continue;
+        const { texts, X } = await loadShipped(info.file);
+        runner.assertEqual(texts.length, info.size, `21 ${id}: the announced number of texts`);
+        runner.assertEqual(X.length, texts.length * DIMS, `21 ${id}: ${DIMS} numbers per text`);
+        runner.assert(texts.every((t) => t.text.trim().length > 0), `21 ${id}: no empty text`, true, false);
+        if (info.kinds) {
+            const counts = info.kinds.map((_, k) => texts.filter((t) => t.kind === k).length);
+            runner.assert(counts.every((c) => c === info.size / info.kinds.length), `21 ${id}: every kind has the same number of texts`, info.size / info.kinds.length, counts);
+        }
+    }
+    const noise = randomDirections(500);
+    runner.assertClose(Math.hypot(...noise.subarray(0, DIMS)), 1, 1e-5, '21 noise: directions have length 1');
+    const balls = threeBalls(100);
+    const center = (b, k) => { let sum = 0; for (let i = 0; i < 100; i++) sum += balls[(b * 100 + i) * DIMS + k]; return sum / 100; };
+    runner.assertClose(center(1, 0) - center(0, 0), 100, 2, '21 balls: the wide ball is 100 away');
+    runner.assertClose(center(2, 1) - center(0, 1), 500, 2, '21 balls: the far ball is 500 away');
+}
+
+/** Same input, compared with scikit-learn and umap-learn (see embeddings-reference.py). */
+async function testAgainstReference(runner) {
+    console.log('\n--- Test Group 22: Same results as scikit-learn and umap-learn ---\n');
+    const ref = JSON.parse(await readFile(new URL('embeddings-reference.json', import.meta.url), 'utf-8'));
+    const { texts, X } = await loadShipped('things');
+    const n = texts.length, kinds = texts.map((t) => t.kind);
+    normalizeRows(X, n, DIMS);
+    const D = reducer.distanceMatrix(X, n, DIMS), between = (i, j) => D[i * n + j];
+    const rows = texts.map((_, i) => X.subarray(i * DIMS, (i + 1) * DIMS));
+    const check = (layout, dims, expected, tolerance, name) => {
+        const E = reducer.distanceMatrix(layout, n, dims);
+        runner.assertClose(measures.neighborsKept(D, E, n, 10), expected.kept, tolerance, `22 ${name}: neighbors kept`);
+        runner.assertClose(measures.distanceAgreement(D, E, n), expected.agreement, tolerance * 2, `22 ${name}: distance order kept`);
+    };
+
+    const pca = reducer.pca(X, n, DIMS, 3);
+    ref.pca.shares.forEach((share, i) => runner.assertClose(pca.shares[i], share, 1e-6, `22 PCA: variance share ${i + 1}`));
+    const worst = Math.max(...ref.pca.abs_scores.flat().map((v, i) => Math.abs(Math.abs(pca.layout[i]) - v)));
+    runner.assertLessThan(worst, 1e-5, '22 PCA: scores (up to sign)');
+    check(pca.layout, 3, ref.pca, 0.002, 'PCA 3D');
+
+    for (const dims of [2, 3]) {
+        const start = reducer.pca(X, n, DIMS, dims).layout;
+        const tsne = await reducer.tsne(D, n, dims, { perplexity: 30, start });
+        if (dims === 2) runner.assertClose(tsne.divergence, ref.tsne2.divergence, 0.02, '22 t-SNE 2D: divergence');
+        // scikit-learn's exact 3D gradient has a wrong exponent for 2 degrees of freedom, so ours may end lower
+        else runner.assertLessThan(tsne.divergence, ref.tsne3.divergence + 0.01, '22 t-SNE 3D: divergence no worse');
+        check(tsne.layout, dims, ref[`tsne${dims}`], 0.03, `t-SNE ${dims}D`);
+        const umap = await reducer.umap(D, n, dims, { start });
+        check(umap.layout, dims, ref[`umap${dims}`], 0.04, `UMAP ${dims}D`);
+    }
+    for (const [minDist, [a, b]] of Object.entries(ref.curve)) {
+        const fit = reducer.fitCurve(Number(minDist));
+        runner.assert(Math.abs(fit.a - a) < 1e-3 && Math.abs(fit.b - b) < 1e-3, `22 UMAP: curve for minimum distance ${minDist}`, [a, b], [fit.a, fit.b]);
+    }
+    const graph = reducer.fuzzyGraph(D, n, 15);
+    runner.assertClose(graph.weight.reduce((x, y) => x + y, 0), ref.graph.sum, 1, '22 UMAP: total weight of the neighbor graph');
+
+    const engine = new ClusteringEngine(reducer.seededRandom(1));
+    const same = (labels, other) => measures.adjustedRandIndex(labels, other);
+    for (const linkage of ['average', 'single', 'complete']) {
+        const labels = await engine.hierarchicalClustering(rows, 14, linkage, between);
+        runner.assertClose(same(labels, ref[linkage]), 1, 1e-9, `22 Hierarchical (${linkage}): the same clusters`);
+    }
+    const dense = await engine.dbscan(rows, ref.dbscan.eps, ref.dbscan.min_samples, between);
+    runner.assertEqual(dense.filter((l) => l === 0).length, ref.dbscan.labels.filter((l) => l < 0).length, '22 DBSCAN: the same number of noise points');
+    runner.assertEqual(Math.max(...dense), Math.max(...ref.dbscan.labels) + 1, '22 DBSCAN: the same number of clusters');
+    runner.assertGreaterThan(same(dense, ref.dbscan.labels), 0.99, '22 DBSCAN: the same clusters');
+    const means = await engine.kmeans(rows, 14);
+    runner.assertLessThan(engine.inertia, ref.kmeans14.inertia * 1.01, '22 k-means: inertia within 1% or better');
+    runner.assertEqual(new Set(means).size, 14, '22 k-means: 14 clusters');
+    runner.assertClose(engine.computeSilhouetteScore(rows, ref.kmeans14.labels, between), ref.kmeans14.silhouette, 1e-6, '22 Silhouette score of the same clusters');
+    runner.assertClose(measures.adjustedRandIndex(kinds, ref.kmeans14.labels), ref.kmeans14.match, 1e-9, '22 Adjusted Rand index of the same clusters');
+    const words = typicalWords(texts.map((t) => t.text), kinds.map((k) => k + 1));
+    runner.assert(words.get(12).includes('album'), '22 Typical words: "album" for albums', 'album', words.get(12));
+}
+
+async function testBehavior(runner) {
+    console.log('\n--- Test Group 23: Gradients, seeds, stopping, hard cases ---\n');
+    // The t-SNE gradient must be the slope of the divergence that it minimizes.
+    const random = reducer.seededRandom(3), n = 12;
+    for (const dims of [2, 3]) {
+        const P = Float64Array.from({ length: n * (n - 1) / 2 }, random);
+        const total = 2 * P.reduce((a, b) => a + b, 0);
+        P.forEach((v, i) => { P[i] = v / total; });
+        const Y = Float64Array.from({ length: n * dims }, () => reducer.gaussian(random));
+        const slope = new Float64Array(n * dims), other = new Float64Array(n * dims), work = new Float64Array(P.length);
+        reducer.tsneGradient(P, Y, n, dims, slope, work);
+        let worst = 0;
+        for (let i = 0; i < Y.length; i++) {
+            const at = (step) => { const moved = Float64Array.from(Y); moved[i] += step; return reducer.tsneGradient(P, moved, n, dims, other, work, 1, true); };
+            worst = Math.max(worst, Math.abs((at(1e-5) - at(-1e-5)) / 2e-5 - slope[i]));
+        }
+        runner.assertLessThan(worst, 1e-7, `23 t-SNE ${dims}D gradient matches the numerical slope`);
+    }
+
+    const { X } = await loadShipped('headlines');
+    normalizeRows(X, 50, DIMS);
+    const D = reducer.distanceMatrix(X, 50, DIMS);
+    for (const method of ['tsne', 'umap']) {
+        const run = (seed) => reducer[method](D, 50, 2, { seed, start: null });
+        const [a, b, c] = [await run(1), await run(1), await run(2)];
+        runner.assert(a.layout.every((v, i) => v === b.layout[i]), `23 ${method}: the same seed gives the same picture`, true, false);
+        runner.assert(a.layout.some((v, i) => v !== c.layout[i]), `23 ${method}: another seed gives another picture`, true, false);
+        runner.assertEqual(await reducer[method](D, 50, 2, { onFrame: async () => false }), null, `23 ${method}: stops when told to`);
+        for (const [name, extreme] of [['smallest', { perplexity: 2, neighbors: 2, minDist: 0 }], ['largest', { perplexity: 100, neighbors: 100, minDist: 0.99 }]]) {
+            const { layout } = await reducer[method](D, 50, 3, extreme);
+            runner.assert(layout.every(Number.isFinite), `23 ${method}: finite numbers with the ${name} settings`, true, false);
+        }
+        const twins = await reducer[method](reducer.distanceMatrix(new Float32Array(8 * 4), 8, 4), 8, 2, {});
+        runner.assert(twins.layout.every(Number.isFinite), `23 ${method}: survives identical points`, true, false);
+    }
+    const flat = reducer.pca(new Float32Array(8 * 4), 8, 4, 3);
+    runner.assert(flat.layout.every(Number.isFinite), '23 PCA: survives identical points', true, false);
+
+    // Without strong groups, early exaggeration used to pull all 2,000 points into one spot for good.
+    const { texts, X: articles } = await loadShipped('encyclopedia');
+    normalizeRows(articles, texts.length, DIMS);
+    const some = 1500, near = reducer.distanceMatrix(articles, some, DIMS);
+    const { layout } = await reducer.tsne(near, some, 2, { start: reducer.pca(articles.subarray(0, some * DIMS), some, DIMS, 2).layout, steps: 400 });
+    runner.assertGreaterThan(measures.neighborsKept(near, reducer.distanceMatrix(layout, some, 2), some, 10), 0.2, '23 t-SNE spreads out a collection without clear groups');
 }
 
 // Run the tests

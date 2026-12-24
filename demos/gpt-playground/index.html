@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPT Text Generation Playground</title>
+    <title>GPT playground</title>
     <link rel="stylesheet" href="../shared/css/demo-styles.css">
-    <link rel="stylesheet" href="css/gpt.css">
+    <link rel="stylesheet" href="css/playground.css">
 </head>
 <body>
     <nav class="demo-nav">
@@ -14,266 +14,143 @@
             <span id="theme-icon">&#127769;</span>
         </button>
     </nav>
-    <div class="hero-header">
-        <div class="container">
-            <h1 class="hero-title">GPT Text Generation Playground</h1>
-            <p class="hero-subtitle">Explore different sampling strategies and visualize the generation process</p>
-        </div>
-    </div>
 
-    <div class="container">
+    <main class="page">
+        <header class="intro">
+            <h1>GPT playground</h1>
+            <p>A language model does one thing: it reads some text and gives every possible next token (a word or a piece of one) a probability. To write, you pick a token, add it to the text, and ask again. This page is about that choice. Start with the sliders in activity 1. They work without downloading anything.</p>
+        </header>
 
-        <div class="model-status">
-            <div id="loadingIndicator" class="loading">
-                <div class="spinner"></div>
-                <span id="loadingText">Initializing...</span>
+        <p class="caution"><strong>The output is unfiltered.</strong> These are small models that learned from web pages. They make things up, and they can write offensive or upsetting text, especially at high temperatures. Nothing they say is a fact or anyone’s opinion. GPT-2 does this more often than SmolLM2, and SmolLM2 with the “Careful” settings does it least. You can press Stop at any time.</p>
+
+        <div class="tabs" id="tabs" role="tablist" aria-label="Activities"></div>
+
+        <fieldset class="model-choice" id="model-choice"><legend>Model</legend></fieldset>
+        <div class="status-line"><div id="model-status"></div><button type="button" class="btn btn-secondary" id="stop-loading" hidden>Stop</button></div>
+        <p id="message" class="message" role="alert" hidden></p>
+
+        <section class="panel" id="prompt-panel" aria-label="Text to continue">
+            <label for="prompt" class="heading-label">Text for the model to continue</label>
+            <textarea id="prompt" class="form-input" rows="2" spellcheck="false"></textarea>
+            <div id="prompt-pills"></div>
+        </section>
+
+        <div class="layout" id="layout">
+            <aside class="panel" id="side" aria-label="Settings">
+                <div id="settings"></div>
+            </aside>
+            <div class="activities">
+                <section class="panel" id="choose" role="tabpanel" aria-labelledby="tab-choose">
+                    <h2>1. Pick a token from the probabilities</h2>
+                    <p>The gray bars are what the model said. The green bars are what is left after your settings, and they are the odds used for picking. This is called <strong>sampling</strong>.</p>
+                    <div id="choose-body"></div>
+                    <details class="demo-guide" open>
+                        <summary>Try this</summary>
+                        <ol>
+                            <li>Drag the temperature from 0 to 2 for “Monday, Tuesday, Wednesday,”. Does the order of the tokens ever change? What does? Compare “the robots will bring”.</li>
+                            <li>Set the temperature to 1.8 and pick 100 times. How many picks fall among the “others”? Now set top-p to 0.90 and pick 100 times again.</li>
+                            <li>Choose “I love snow. I love snow. I love” and raise the repetition penalty slowly. When does “snow” lose first place? Which other tokens pay too?</li>
+                        </ol>
+                    </details>
+                    <p class="notice"><strong>Notice:</strong> top-k keeps the same number of tokens whether the model is sure or not. Top-p keeps few when it is sure and many when it is not.</p>
+                </section>
+                <section class="panel" id="write" role="tabpanel" aria-labelledby="tab-write" hidden>
+                    <h2>2. Write one token at a time</h2>
+                    <p>Each new token joins the text and becomes part of the question for the next one. This is <strong>autoregressive generation</strong>. The model cannot go back and revise, but you can: click any token to swap it.</p>
+                    <div id="write-body"></div>
+                    <details class="demo-guide" open>
+                        <summary>Try this</summary>
+                        <ol>
+                            <li>Write 20 tokens. Click an early token, choose a different one, and see where the text goes. Does it recover, or become another story?</li>
+                            <li>Set the temperature to 0 and write 20 tokens. Then force one unlikely token near the start. Is the rest of the text still the same?</li>
+                        </ol>
+                    </details>
+                    <p class="notice"><strong>Notice:</strong> the model has no plan it is keeping from you. Force an odd word on it, and it carries on as if the word had been its own idea.</p>
+                </section>
+                <section class="panel" id="tries" role="tabpanel" aria-labelledby="tab-tries" hidden>
+                    <h2>3. Same start, four versions</h2>
+                    <p>One model, one prompt. The first version always takes the top token (<strong>greedy decoding</strong>). The other three draw random numbers from different seeds, using your settings.</p>
+                    <div id="tries-body"></div>
+                    <details class="demo-guide" open>
+                        <summary>Try this</summary>
+                        <ol>
+                            <li>Write four versions of “the robots will bring”. What happens to the greedy one?</li>
+                            <li>Raise the repetition penalty to 1.30 and run it again. What improves, and what gets worse?</li>
+                            <li>Press “Wild”, then “Careful”. Which would you use for a poem, and which for a summary?</li>
+                        </ol>
+                    </details>
+                    <p class="notice"><strong>Notice:</strong> greedy text often falls into a loop: once a phrase has appeared twice, a third time looks very likely. The most likely next token at every step does not add up to good writing.</p>
+                </section>
+                <section class="panel" id="examples" role="tabpanel" aria-labelledby="tab-examples" hidden>
+                    <h2>4. Teach with examples</h2>
+                    <p>The model was only trained to continue text. Show it a few examples of a pattern, and continuing the text means doing the task. This is <strong>few-shot prompting</strong>, or in-context learning. It always takes the top token here.</p>
+                    <div id="examples-body"></div>
+                    <details class="demo-guide" open>
+                        <summary>Try this</summary>
+                        <ol>
+                            <li>Complete “cat” with no examples, then with three plurals, then with three capital letters. No weights changed, so what did?</li>
+                            <li>Test on ten words. How many examples does the model need? Then switch to GPT-2 and test again. The two are about the same size, so what else could explain the gap?</li>
+                            <li>Choose “Kinds of things” and compare three examples with six. Why might three not be enough?</li>
+                        </ol>
+                    </details>
+                    <p class="notice"><strong>Notice:</strong> the prompt never says what the task is. The model has to work it out from the examples, and more examples leave fewer ways to misread the pattern.</p>
+                </section>
+                <section class="panel" id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+                    <h2>5. Base model or instruct model?</h2>
+                    <p>A <strong>base</strong> (foundation) model continues text. A chatbot starts as one and is then trained further on instructions and good replies: <strong>instruction tuning</strong>. Here is the same small network before and after.</p>
+                    <div id="compare-body"></div>
+                    <details class="demo-guide" open>
+                        <summary>Try this</summary>
+                        <ol>
+                            <li>Ask both for the capital of France. What kind of document does the base model seem to think it is writing?</li>
+                            <li>Choose the example where the question is part of a pattern. Can you word another question so that continuing it <em>is</em> answering it?</li>
+                            <li>Ask about something you know well. Which model is easier to believe when it is wrong?</li>
+                        </ol>
+                    </details>
+                    <p class="notice"><strong>Notice:</strong> the instruct model is still picking one token at a time. It answers because its prompt is wrapped in a chat format, and it learned what usually comes after “assistant”. Sounding like an assistant does not make it right.</p>
+                </section>
+                <section class="panel" id="surprise" role="tabpanel" aria-labelledby="tab-surprise" hidden>
+                    <h2>6. How surprised is the model by your writing?</h2>
+                    <p>Now you write and the model only reads. At each token, how much probability had it given to the one that really came next? The less it gave, the higher the <strong>loss</strong>, the number that training makes smaller. <strong>Perplexity</strong> sums up a whole text.</p>
+                    <div id="surprise-body"></div>
+                    <details class="demo-guide" open>
+                        <summary>Try this</summary>
+                        <ol>
+                            <li>Measure the everyday sentence, then the shuffled one. The words are the same, so what is the model reacting to?</li>
+                            <li>In “She spread the warm bread with butter and socks.”, what did the model expect in place of “socks”?</li>
+                            <li>Paste something you wrote. Where are you most surprising? Edit one word and see what happens to the words <em>after</em> it.</li>
+                        </ol>
+                    </details>
+                    <p class="notice"><strong>Notice:</strong> low perplexity means predictable, not good or true. A famous quotation scores low because the model has seen it many times. Compare texts within one model only: GPT-2 and SmolLM2 cut text into different tokens.</p>
+                </section>
+                <div class="seed-line" id="seed-line"><label for="seed">Random seed</label><input id="seed" class="form-input" type="number" min="0" max="999999" step="1"><button type="button" class="btn btn-secondary" id="new-seed">New seed</button><small>The same seed, text and settings give the same picks on the same computer.</small></div>
             </div>
         </div>
 
-        <div class="main-grid">
-            <!-- Left Panel: Controls -->
-            <div class="controls-panel">
-                <section class="control-section">
-                    <h2>Model Settings</h2>
-                    <div class="control-group">
-                        <label for="modelSelect">Model</label>
-                        <select id="modelSelect">
-                            <option value="Xenova/gpt2">GPT-2 (124M)</option>
-                            <option value="Xenova/distilgpt2" selected>DistilGPT-2 (82M)</option>
-                        </select>
-                    </div>
-                </section>
+        <details class="demo-guide">
+            <summary>How the settings are applied, exactly</summary>
+            <ol>
+                <li><strong>Repetition penalty:</strong> for each token that is already in the text (the prompt included), a positive score is divided by the penalty and a negative one is multiplied by it. The effect depends on the size of the model's scores, so 1.2 changes GPT-2 far more than SmolLM2.</li>
+                <li><strong>Temperature:</strong> all scores are divided by the temperature. Then softmax turns them into probabilities. At 0, the top token gets 100%.</li>
+                <li><strong>Top-k:</strong> all but the k most likely tokens are removed.</li>
+                <li><strong>Top-p:</strong> of what is left, the smallest group of top tokens that reaches p is kept.</li>
+                <li>The kept probabilities are scaled up to add to 100%.</li>
+            </ol>
+            <p>This is the order used by the Hugging Face Transformers library. The page does this arithmetic itself on the model's scores, so the numbers you see are the ones used to pick.</p>
+        </details>
 
-                <section class="control-section">
-                    <h2>Prompt</h2>
-                    <div class="control-group">
-                        <label for="samplePrompts">Sample Prompts</label>
-                        <select id="samplePrompts">
-                            <option value="">-- Select a sample prompt --</option>
-                            <optgroup label="Classic Literature">
-                                <option value="pride_prejudice">Pride and Prejudice - Jane Austen</option>
-                                <option value="moby_dick">Moby-Dick - Herman Melville</option>
-                                <option value="two_cities">A Tale of Two Cities - Charles Dickens</option>
-                                <option value="gatsby">The Great Gatsby - F. Scott Fitzgerald</option>
-                            </optgroup>
-                            <optgroup label="Historical Speeches">
-                                <option value="mlk_dream">MLK - "I Have a Dream"</option>
-                                <option value="gettysburg">Lincoln - Gettysburg Address</option>
-                                <option value="jfk_inaugural">JFK - Inaugural Address</option>
-                            </optgroup>
-                            <optgroup label="Scientific Writing">
-                                <option value="watson_crick">Watson & Crick - DNA Structure</option>
-                                <option value="einstein">Einstein - Special Relativity</option>
-                            </optgroup>
-                            <optgroup label="News Articles">
-                                <option value="news_breaking">Breaking News Style</option>
-                                <option value="news_feature">Feature Article Style</option>
-                            </optgroup>
-                        </select>
-                    </div>
-                    <textarea id="promptInput" rows="4" placeholder="Enter your prompt here...">Once upon a time</textarea>
-                    <div class="button-group">
-                        <button id="generateBtn" class="btn-primary">Generate</button>
-                        <button id="stopBtn" class="btn-secondary" disabled>Stop</button>
-                        <button id="clearBtn" class="btn-secondary">Clear</button>
-                    </div>
-                </section>
+        <details class="demo-guide">
+            <summary>About the models</summary>
+            <p><strong>SmolLM2</strong> (Hugging Face, 2024) has 135 million parameters. <strong>GPT-2 small</strong> (OpenAI, 2019) has 124 million. They are close in size, but SmolLM2 saw far more, and more carefully chosen, text. Large chatbots have thousands of times more parameters, and choose their words the same way.</p>
+            <p>To keep downloads small, the weights are rounded to 8 bits. That shifts the probabilities by about 1 percentage point on average from those of the full models, and now and then by 5 or more. A hidden start marker (<code>&lt;|endoftext|&gt;</code>) goes before your text, as it did in training. Models are downloaded once and then kept by your browser. Your text never leaves your computer.</p>
+        </details>
 
-                <section class="control-section">
-                    <h2>Sampling Strategy</h2>
-                    <div class="control-group">
-                        <label for="samplingStrategy">Strategy</label>
-                        <select id="samplingStrategy">
-                            <option value="greedy">Greedy Decoding</option>
-                            <option value="temperature" selected>Temperature Sampling</option>
-                            <option value="topk">Top-k Sampling</option>
-                            <option value="topp">Top-p (Nucleus) Sampling</option>
-                            <option value="combined">Combined (Top-k + Top-p + Temp)</option>
-                        </select>
-                    </div>
-                </section>
+        <section class="panel next">
+            <h2>Where to go next</h2>
+            <p><a href="../transformer/">Inside a transformer</a> shows how the probabilities are computed. <a href="../tokenization/">The tokenization demo</a> shows how text is cut into tokens. <a href="../bert-mlm/">The BERT demo</a> has a model that fills gaps using the words on both sides.</p>
+        </section>
+    </main>
 
-                <section class="control-section">
-                    <h2>Generation Parameters</h2>
-
-                    <div class="control-group">
-                        <label for="temperature">
-                            Temperature: <span id="tempValue">1.0</span>
-                        </label>
-                        <input type="range" id="temperature" min="0" max="2" step="0.05" value="1.0">
-                        <small>Lower = more deterministic, Higher = more random</small>
-                    </div>
-
-                    <div class="control-group">
-                        <label for="topK">
-                            Top-k: <span id="topKValue">50</span>
-                        </label>
-                        <input type="range" id="topK" min="1" max="100" step="1" value="50">
-                        <small>Sample from top k tokens</small>
-                    </div>
-
-                    <div class="control-group">
-                        <label for="topP">
-                            Top-p: <span id="topPValue">0.9</span>
-                        </label>
-                        <input type="range" id="topP" min="0" max="1" step="0.05" value="0.9">
-                        <small>Nucleus sampling threshold</small>
-                    </div>
-
-                    <div class="control-group">
-                        <label for="maxLength">
-                            Max Length: <span id="maxLengthValue">100</span>
-                        </label>
-                        <input type="range" id="maxLength" min="10" max="500" step="10" value="100">
-                    </div>
-
-                    <div class="control-group">
-                        <label for="repetitionPenalty">
-                            Repetition Penalty: <span id="repPenaltyValue">1.0</span>
-                        </label>
-                        <input type="range" id="repetitionPenalty" min="1" max="2" step="0.05" value="1.0">
-                        <small>Penalize repeated tokens</small>
-                    </div>
-                </section>
-
-                <section class="control-section">
-                    <h2>Visualization Options</h2>
-                    <div class="control-group">
-                        <label>
-                            <input type="checkbox" id="showProbabilities" checked>
-                            Show Token Probabilities
-                        </label>
-                    </div>
-                    <div class="control-group">
-                        <label>
-                            <input type="checkbox" id="showAlternatives" checked>
-                            Show Alternative Tokens
-                        </label>
-                    </div>
-                    <div class="control-group">
-                        <label>
-                            <input type="checkbox" id="showEntropy" checked>
-                            Show Entropy
-                        </label>
-                    </div>
-                    <div class="control-group">
-                        <label>
-                            <input type="checkbox" id="showSurprise">
-                            Show Token Surprise
-                        </label>
-                    </div>
-                </section>
-
-                <section class="control-section">
-                    <h2>Comparison Mode</h2>
-                    <div class="control-group">
-                        <label>
-                            <input type="checkbox" id="comparisonMode">
-                            Enable Side-by-Side Comparison
-                        </label>
-                        <small>Compare different sampling strategies</small>
-                    </div>
-                </section>
-            </div>
-
-            <!-- Right Panel: Output and Visualization -->
-            <div class="output-panel">
-                <div id="singleOutput" class="output-container">
-                    <section class="output-section">
-                        <h2>Generated Text</h2>
-                        <div id="generatedText" class="generated-text"></div>
-                    </section>
-
-                    <section class="output-section">
-                        <h2>Generation Statistics</h2>
-                        <div id="stats" class="stats-grid">
-                            <div class="stat-item">
-                                <span class="stat-label">Tokens Generated:</span>
-                                <span id="tokenCount">0</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Avg. Probability:</span>
-                                <span id="avgProb">0.00</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Avg. Entropy:</span>
-                                <span id="avgEntropy">0.00</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-label">Time Elapsed:</span>
-                                <span id="timeElapsed">0s</span>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="output-section" id="probabilitySection">
-                        <h2>Token Probabilities</h2>
-                        <div id="probabilityViz" class="probability-viz"></div>
-                    </section>
-
-                    <section class="output-section" id="alternativesSection">
-                        <h2>Alternative Tokens (Top 10)</h2>
-                        <div id="alternativesViz" class="alternatives-viz"></div>
-                    </section>
-
-                    <section class="output-section" id="entropySection">
-                        <h2>Entropy Over Time</h2>
-                        <div id="entropyChart" class="chart-container">
-                            <canvas id="entropyCanvas"></canvas>
-                        </div>
-                    </section>
-
-                    <section class="output-section" id="surpriseSection" style="display: none;">
-                        <h2>Token Surprise</h2>
-                        <div id="surpriseViz" class="surprise-viz"></div>
-                    </section>
-                </div>
-
-                <div id="comparisonOutput" class="comparison-container" style="display: none;">
-                    <div class="comparison-column">
-                        <h3>Strategy A: <span id="strategyAName">Greedy</span></h3>
-                        <div id="outputA" class="generated-text"></div>
-                        <div id="statsA" class="stats-mini"></div>
-                    </div>
-                    <div class="comparison-column">
-                        <h3>Strategy B: <span id="strategyBName">Temperature</span></h3>
-                        <div id="outputB" class="generated-text"></div>
-                        <div id="statsB" class="stats-mini"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <script type="module" src="js/text-generator.js"></script>
-
-    <script>
-        // Theme toggle functionality (synced with main index via localStorage)
-        const themeToggle = document.getElementById('theme-toggle');
-        const themeIcon = document.getElementById('theme-icon');
-        const html = document.documentElement;
-
-        // Load saved theme from localStorage
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.setAttribute('data-theme', savedTheme);
-        updateThemeIcon(savedTheme);
-
-        function updateThemeIcon(theme) {
-            // Using the same icons as ELIZA demo (moon/sun HTML entities)
-            if (themeIcon) {
-                themeIcon.textContent = theme === 'dark' ? '\u{1F319}' : '\u2600\uFE0F';
-            }
-        }
-
-        if (themeToggle) {
-            themeToggle.addEventListener('click', () => {
-                const currentTheme = html.getAttribute('data-theme');
-                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                updateThemeIcon(newTheme);
-            });
-        }
-    </script>
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
