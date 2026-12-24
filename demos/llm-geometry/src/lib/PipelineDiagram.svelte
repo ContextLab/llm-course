@@ -341,6 +341,17 @@
     if (y < vb.y + margin || y > vb.y + vb.h - margin) vb = { ...vb, y: clampY(y - vb.h / 2, vb.h) };
   }
 
+  /** On a phone the panel of a step covers the lower part of the drawing (ArchInspector),
+   *  so a step from there moves up into the part that stays in view. */
+  function choose(id: string, y: number): void {
+    onSelect?.(id);
+    if (!svgEl || innerWidth > 760) return;
+    const rect = svgEl.getBoundingClientRect();
+    const seen = rect.height * Math.max(vb.w / rect.width, vb.h / rect.height);
+    const top = vb.y - (seen - vb.h) / 2;
+    if (y > top + seen * 0.4) vb = { ...vb, y: vb.y + y - (top + seen * 0.3) };
+  }
+
   function onKey(e: KeyboardEvent, act: () => void): void {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault(); // Space would also scroll the page
@@ -473,10 +484,10 @@
         aria-label={p.node.label}
         aria-pressed={selected === p.node.id}
         data-testid={`diagram-node-${p.node.id}`}
-        onclick={() => onSelect?.(p.node.id)}
-        onkeydown={(e) => onKey(e, () => onSelect?.(p.node.id))}
+        onclick={() => choose(p.node.id, p.y)}
+        onkeydown={(e) => onKey(e, () => choose(p.node.id, p.y))}
         onfocus={(e) => revealOnTab(e, p.y)}
-        onmousemove={(e) => showTip(e, nodeTip(p.node))}
+        onpointermove={(e) => e.pointerType === "mouse" && showTip(e, nodeTip(p.node))}
         onmouseleave={hideTip}
       >
         <rect

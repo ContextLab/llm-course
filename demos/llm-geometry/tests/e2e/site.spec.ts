@@ -136,6 +136,25 @@ test("architecture: the steps the lecture slide names, recorded prompts, exact w
   await expect(page.getByTestId("arch-topk-label")).toBeVisible();
 });
 
+test("architecture: on a phone, a step and its panel are both in view", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.goto(BASE);
+  const inspector = page.getByTestId("arch-inspector");
+  // The second one starts in the lower part, which the panel covers.
+  for (const id of ["input_layernorm", "residual_add_1"]) {
+    const step = page.getByTestId(`diagram-node-model.layers.0.${id}`);
+    await step.tap();
+    await expect(inspector).toBeVisible();
+    await expect
+      .poll(async () => (await inspector.boundingBox())!.y - (await step.boundingBox())!.y - (await step.boundingBox())!.height)
+      .toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Close", exact: true }).tap(); // nothing lies over it
+    await expect(inspector).toHaveCount(0);
+  }
+  await context.close();
+});
+
 test("architecture: quick changes of model end on the last one", async ({ page }) => {
   await page.goto(BASE);
   const select = page.getByTestId("arch-model-select");

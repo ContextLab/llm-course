@@ -10,8 +10,8 @@ for (const name of ['--link', '--green', '--blue', '--orange', '--violet', '--re
     assert.equal([...shared.matchAll(new RegExp(`^\\s*${name}:`, 'gm'))].length, 2, `${name} needs a dark and a light value`);
 }
 
-const files = execFileSync('git', ['ls-files', '*.css', '*.html'], { encoding: 'utf8' }).split('\n')
-    .filter((file) => /^(index\.html|(demos|syllabus|assignments)\/)/.test(file) && !/shared\/|vendor|llm-geometry/.test(file));
+const files = execFileSync('git', ['ls-files', '*.css', '*.html', '*.svelte'], { encoding: 'utf8' }).split('\n')
+    .filter((file) => /^(index\.html|(demos|syllabus|assignments)\/)/.test(file) && !/shared\/|vendor/.test(file));
 assert.ok(files.length > 20);
 let problems = 0;
 for (const file of files) {

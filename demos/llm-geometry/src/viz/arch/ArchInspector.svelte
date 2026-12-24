@@ -287,6 +287,10 @@
     background: var(--bg-elev); border: 1px solid var(--divider-color); border-radius: var(--radius);
     box-shadow: var(--shadow-lg);
   }
+  /* On a phone the panel takes the lower part, so the step and its lines stay in view. */
+  @media (max-width: 760px) {
+    .inspector { top: auto; left: 0; width: auto; max-height: 55%; }
+  }
   header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; }
   h3 { font-size: 1.15rem; }
   .where { font-weight: 400; color: var(--text-dim); }
