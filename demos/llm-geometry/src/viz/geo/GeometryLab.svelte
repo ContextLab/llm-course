@@ -776,7 +776,7 @@
     padding: 0.2rem 0.6rem;
     font-size: 0.88rem;
   }
-  .ctl.inert { opacity: 0.55; }
+  .ctl.inert input { opacity: 0.55; }
   .why { color: var(--warn-text); }
   .caption-row {
     display: flex;
@@ -823,5 +823,5 @@
   }
   /* A key that names a colour is printed in it (the scene's exact values). */
   .explainers :global(.eq b.k-force) { color: var(--warn-text); }
-  .explainers :global(.eq b.k-thin) { color: var(--accent-2); }
+  .explainers :global(.eq b.k-thin) { color: var(--accent-2-text); }
 </style>

@@ -215,7 +215,7 @@ test("geometry: prompts, layers, edits and the way back", async ({ page }) => {
   await expect(page.getByTestId("geo-active-model")).not.toContainText(/edited/);
 });
 
-test("geometry: fine-tuning runs, holds a tab switch, and a saved file loads again", async ({ page }) => {
+test("geometry: fine-tuning runs, and a saved file loads again", async ({ page }) => {
   test.setTimeout(300_000);
   await page.goto(BASE);
   await tab(page, "geometry");
@@ -287,7 +287,7 @@ test("lexicon: train, write, step, edit, save, and keep the model on another tab
   await tab(page, "lexicon");
   await expect(page.getByTestId("lex-spectrum-untrained")).toBeVisible();
   await seg(page, "lex-budget-size", "pre_primer");
-  await slide(page, "lex-train-steps", "100");
+  await slide(page, "lex-steps", "100");
   await page.getByTestId("lex-train-run").click();
   // Leaving would stop the run, so the page asks first.
   await tab(page, "info");

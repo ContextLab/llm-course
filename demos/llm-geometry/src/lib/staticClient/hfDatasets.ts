@@ -172,7 +172,7 @@ export async function fetchDatasetText(
     const length = Math.min(PAGE, maxSamples - offset);
     opts.onProgress?.(
       Math.min(0.95, offset / maxSamples),
-      `reading ${id} · ${split} · rows ${offset}–${offset + length}`,
+      `Downloading rows ${offset + 1} to ${offset + length} of ${id}`,
     );
     const url =
       `${BASE}/rows?dataset=${encodeURIComponent(id)}&config=${encodeURIComponent(config)}` +
@@ -197,7 +197,7 @@ export async function fetchDatasetText(
       `${id} (${split}) returned no non-empty text in column ${JSON.stringify(column || "?")}.`,
     );
   }
-  opts.onProgress?.(1, `read ${texts.length} records from ${id}`);
+  opts.onProgress?.(1, `Downloaded ${texts.length} texts from ${id}`);
   return {
     text: texts.join("\n\n"),
     dataset: id,

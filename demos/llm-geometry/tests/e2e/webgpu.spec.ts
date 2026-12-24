@@ -145,5 +145,4 @@ test("in-browser generation on a REAL WebGPU adapter is not degenerate", async (
       "failure this test exists to catch",
   ).toBeGreaterThan(topk.length / 2);
 
-  await page.screenshot({ path: "tests/e2e/__screenshots__/webgpu-generation.png", fullPage: true });
 });

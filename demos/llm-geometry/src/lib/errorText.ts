@@ -19,6 +19,11 @@ const PLAIN: [RegExp, string][] = [
   [/prompt is empty after tokenization/, "Type at least one word."],
   [/too short after tokenization/, "That text is too short. Add a few more sentences."],
   [/weights are not finite|non-finite logits|cannot train from these weights|logits are -inf/, "Some weights have become too large to compute with. Go back to the values before your last edit, then try again."],
+  [/HuggingFace dataset service: HTTP 429/, "Hugging Face is getting too many requests from your network right now. Wait a few minutes, then try again, or paste a text instead."],
+  [/Could not reach the HuggingFace dataset service|HuggingFace dataset service: HTTP 5/, "The dataset could not be downloaded from Hugging Face. Check your internet connection, then try again."],
+  [/Enter a HuggingFace dataset id/, "Type the name of a dataset, such as roneneldan/TinyStories."],
+  [/HuggingFace dataset service|exposes no splits/, "Hugging Face cannot open that dataset. Check the spelling: the name has two parts, such as roneneldan/TinyStories. Some datasets need an account."],
+  [/no string column|returned no non-empty text|no usable rows/, "There is no text in that dataset. Try another one, such as roneneldan/TinyStories."],
   [/training worker failed|worker failed to start/, "Training could not start. Reload the page and try again."],
   [/diverged|non-finite loss/, "Training became unstable and was stopped. Nothing was saved. Try fewer steps."],
   [/worker failed/, "Training stopped unexpectedly. Try again, or reload the page."],
@@ -30,6 +35,10 @@ export function errorText(e: unknown): string {
     return "The page could not download what it needs. Check your internet connection, then try again.";
   }
   for (const [pattern, plain] of PLAIN) if (pattern.test(message)) return plain;
+  // What is left and speaks to a programmer: say what a reader can do about it.
+  if (/architecture\.md|full stack|static (build|demo)|backend|export_static/.test(message)) {
+    return "The page cannot do this with these settings. Change them, then try again.";
+  }
   return message;
 }
 

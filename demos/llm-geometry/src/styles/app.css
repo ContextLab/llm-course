@@ -10,6 +10,7 @@
   --text-dim: var(--text-secondary);
   --accent: var(--link);
   --accent-2: var(--violet);
+  --accent-2-text: color-mix(in srgb, var(--violet) 72%, var(--text)); /* violet words, readable on cards */
   --accent-grad: var(--gradient-primary);
   --on-accent: #ffffff;
   --good: var(--green);
@@ -111,4 +112,8 @@ button.linklike {
   color: var(--accent);
   text-align: inherit;
   text-decoration: underline;
+}
+
+.panel code {
+  color: var(--text);
 }

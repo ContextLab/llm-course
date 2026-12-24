@@ -417,7 +417,7 @@
   /* A key that names a colour must be printed in it — `.eq b`'s violet is the colour of
      the OTHER field's bright arrows, which made the amber label actively misleading. */
   .eq b.k-force { color: var(--warn-text); }
-  .eq b.k-thin { color: var(--accent-2); }
+  .eq b.k-thin { color: var(--accent-2-text); }
   .tblwrap {
     /* The scroll container, NOT the table: `display: block` on a <table> strips its
        implicit table role, so headers stop associating with cells for assistive tech.

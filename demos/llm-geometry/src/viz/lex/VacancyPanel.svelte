@@ -1163,7 +1163,8 @@
   .line .open,
   .swatch.open {
     color: var(--text-dim);
-    opacity: 0.72;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
   }
   .line .minted,
   .swatch.minted {
@@ -1240,7 +1241,8 @@
   }
   .ribbon .cell.open {
     color: var(--text-dim);
-    opacity: 0.72;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
   }
   .ribbon .cell.minted {
     color: var(--accent);

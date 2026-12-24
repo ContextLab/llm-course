@@ -28,6 +28,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   use: {
+    actionTimeout: 20_000,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     // Allow software WebGL in headless Chromium so the Three.js manifold renders.

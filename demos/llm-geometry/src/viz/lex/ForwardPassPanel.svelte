@@ -425,7 +425,7 @@
     cursor: default;
   }
   .chip.special {
-    color: var(--accent-2);
+    color: var(--accent-2-text);
     border-color: color-mix(in srgb, var(--accent-2) 35%, transparent);
     background: color-mix(in srgb, var(--accent-2) 12%, transparent);
   }
@@ -445,7 +445,7 @@
   }
   .tid {
     font-size: 0.82rem;
-    color: var(--text-dim);
+    color: inherit;
   }
   .oov-note {
     margin: 0;
