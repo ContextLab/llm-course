@@ -575,7 +575,7 @@ Lack of grounding in actual experience means that these models cannot distinguis
   </div>
   <div class="emoji-col">
     <span class="emoji emoji-xl emoji-bg emoji-bg-green">&#x1F481;</span>
-    <span class="label">Come to <a href="https://context-lab.youcanbook.me">office hours</a></span>
+    <span class="label">Come to <a href="https://context-lab.com/scheduler/">office hours</a></span>
   </div>
 </div>
 

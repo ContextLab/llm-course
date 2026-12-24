@@ -24,7 +24,7 @@ Winter 2027
 <div class="instructor-header-left">
 <h3 style="color: #001c12 !important; margin: 0;">Jeremy R. Manning, Ph.D.</h3>
 <p>
-Associate Professor | Psychological &amp; Brain Sciences | <img src="../../figures/dartmouth_logo.png" style="height: 1.2em; vertical-align: middle; margin: 0 0.1em;"> | <a href="https://context-lab.youcanbook.me">Moore 349</a>
+Associate Professor | Psychological &amp; Brain Sciences | <img src="../../figures/dartmouth_logo.png" style="height: 1.2em; vertical-align: middle; margin: 0 0.1em;"> | <a href="https://context-lab.com/scheduler/">Moore 349</a>
 </p>
 </div>
 <div class="instructor-header-right">
@@ -653,7 +653,7 @@ Start with Weizenbaum&mdash; it will help you understand the fundamentals and gi
   </div>
   <div class="emoji-col">
     <span class="emoji emoji-xl emoji-bg emoji-bg-green">💁</span>
-    <span class="label">Come to <a href="https://context-lab.youcanbook.me">office hours</a></span>
+    <span class="label">Come to <a href="https://context-lab.com/scheduler/">office hours</a></span>
   </div>
 </div>
 

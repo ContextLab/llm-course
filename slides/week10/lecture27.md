@@ -195,7 +195,7 @@ Teaching this course has been a highlight of my year. Your curiosity, engagement
   </div>
   <div class="emoji-col">
     <span class="emoji emoji-xl emoji-bg emoji-bg-green">&#x1F481;</span>
-    <span class="label"><a href="https://context-lab.youcanbook.me">Office hours</a></span>
+    <span class="label"><a href="https://context-lab.com/scheduler/">Office hours</a></span>
   </div>
 </div>
 

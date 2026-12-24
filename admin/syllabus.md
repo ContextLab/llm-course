@@ -22,7 +22,7 @@ output: pdf
 | Instructor | Dr. Jeremy R. Manning |
 | Email | [jeremy@dartmouth.edu](mailto:jeremy@dartmouth.edu) |
 | Office location | 349 Moore Hall |
-| Office hours | [By appointment](https://context-lab.youcanbook.me) |
+| Office hours | [By appointment](https://context-lab.com/scheduler/) |
 
 ## Course Description
 
