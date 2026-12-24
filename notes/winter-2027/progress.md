@@ -84,3 +84,10 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - The six assignment repositories' `winter-2027` branches and PR 61 are on `main` (merge 5b99cd2); the live site is Winter 2027. PR 62 (marimo) closed, branch kept. Jeremy reviews the AI policy, disclaimer and grading note before the first class (Jan 6).
 - A merge that touches assignments starts two deploys; GitHub cancels the older one. Harmless.
 - New course work starts from `main`.
+
+## Link audit, 2026-12-23 night (branch `fix-links`, here and in four assignment repositories)
+- `scripts/check-links.py` collects every link (submodules, notebooks, PDFs) and checks it; `--local` runs in CI. It replaces verify-slide-links.py. Every paper link's title and authors were compared with what the text says.
+- nlp.stanford.edu was down, from outside this network too; GloVe and SST links now go to GitHub, the ACL Anthology and Hugging Face.
+- Sites that refuse programs (journals, BLS, FCC, ...) are listed separately by the script; papers were confirmed through Crossref or arXiv, other pages in a browser.
+- Jeremy's office-hours booking page (context-lab.youcanbook.me) is offline; only Jeremy can turn it on.
+- A cancelled deploy marks `main` as failed, so deploys now wait for each other.

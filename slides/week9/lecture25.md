@@ -286,7 +286,7 @@ All three can hallucinate citations, miss paywalled sources, and struggle with h
 
 <div class="tip-box" data-title="Frameworks">
 
-Leading frameworks: [**LangGraph**](https://www.langchain.com/langgraph) (finite state machines), [**CrewAI**](https://github.com/crewAIInc/crewAI) (role-based teams), [**AutoGen**](https://github.com/microsoft/autogen) (Microsoft, research-focused), [**MetaGPT**](https://github.com/geekan/MetaGPT) (ICLR 2024 oral — "AI Software Company").
+Leading frameworks: [**LangGraph**](https://www.langchain.com/langgraph) (finite state machines), [**CrewAI**](https://www.crewai.com/) (role-based teams), [**AutoGen**](https://github.com/microsoft/autogen) (Microsoft, research-focused), [**MetaGPT**](https://github.com/geekan/MetaGPT) (ICLR 2024 oral — "AI Software Company").
 
 </div>
 

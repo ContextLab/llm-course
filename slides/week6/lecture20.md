@@ -204,7 +204,7 @@ The brain's language network is **anatomically and functionally distinct** from 
 
 <div class="note-box" data-title="References">
 
-[**Queloz & Beckmann (2025, *PhilArchive*)**](https://philarchive.org/rec/QUEWWC-2): "What was ChatGPT's training really about?" — Predictive compression constitutes genuine understanding. 
+[**Queloz & Beckmann (2025, *PhilArchive*)**](https://philarchive.org/rec/QUEWWC-2): "Why We Care About Understanding: Competence through Predictive Compression" — Predictive compression constitutes genuine understanding. 
 
 [**Fedorenko et al. (2024, *Nature*)**](https://doi.org/10.1038/s41586-024-07522-w): "Language is primarily a tool for communication rather than thought" — Language and thought are neurally separable.
 

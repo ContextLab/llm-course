@@ -74,6 +74,13 @@ def in_text(name: str, text: str):
     """(target, text of the link, line number)"""
     line = lambda at: text.count("\n", 0, at) + 1  # noqa: E731
     taken = set()
+    if name.endswith(".md"):  # links to our own files in a code block are examples
+        text = re.sub(
+            r"^```.*?^```|`[^`\n]+`",
+            lambda m: re.sub(r"\]\((?!http)[^)\n]*\)", "]", m[0]),
+            text,
+            flags=re.M | re.S,
+        )
     if name.endswith((".md", ".py", ".txt", ".js", ".html")):
         for m in MD.finditer(text):
             if name.endswith((".md", ".txt")) or m[2].startswith("http"):

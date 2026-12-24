@@ -319,7 +319,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Shanahan et al. (2023)](https://doi.org/10.1038/s41586-023-06647-8) - Role play with large language models
 - Reading: [Anthropic (2024)](https://transformer-circuits.pub/2024/scaling-monosemanticity/) - Scaling Monosemanticity
 - Reading: [LeCun (2022)](https://openreview.net/forum?id=BZ5a1r-kVsf) - A Path Towards Autonomous Machine Intelligence
-- Reading: [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) - What was ChatGPT's training really about?
+- Reading: [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) - Why We Care About Understanding: Competence through Predictive Compression
 - Reading: [Farrell, Graziano et al. (2025)](https://arxiv.org/abs/2411.00983) - Testing components of the attention schema theory in artificial neural networks
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture20.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture20.html)
 
