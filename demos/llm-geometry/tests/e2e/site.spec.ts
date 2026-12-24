@@ -112,6 +112,7 @@ test("architecture: the steps the lecture slide names, recorded prompts, exact w
   await page.waitForTimeout(1500); // a smooth scroll of the browser would have ended by now
   await expect(page.getByTestId("diagram-collapsed-layer_1")).toBeFocused();
   await expect(page.getByTestId("diagram-collapsed-layer_1")).toBeInViewport({ ratio: 1 });
+  await diagram.getByRole("button", { name: "Reset" }).click(); // back to the top of the diagram
 
   // The zoom reads the exact weights from Hugging Face.
   let hub = false;
