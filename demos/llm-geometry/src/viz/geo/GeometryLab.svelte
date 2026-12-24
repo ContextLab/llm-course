@@ -387,8 +387,8 @@
       <p>This differs from the transformer in the lecture in three ways:</p>
       <ul>
         <li>
-          <b>The attention scores are not divided by √d.</b> With d = 3 the scores are small, so
-          the division matters less.
+          <b>The attention scores are not divided by √d.</b> With d = 3 it would only make
+          them 1.7 times smaller, and W_Q can learn to do that by itself.
         </li>
         <li>
           <b>There is no layer norm.</b> It would remove most of the information in a vector that
@@ -452,9 +452,10 @@
         </li>
       </ul>
       <p>
-        <b>Swirl only</b> replaces <code>W_V</code> by <code>(W_V − W_Vᵀ)/2</code> in the thin
-        arrows. What is left is a pure rotation, so those arrows run exactly along the surface. The
-        orange arrows do not change.
+        <b>Swirl only</b> is switched on at the start. It replaces <code>W_V</code> by
+        <code>(W_V − W_Vᵀ)/2</code> in the thin arrows. What is left circles around one axis, so
+        those arrows run exactly along the surface. Switch it off to see the value vectors
+        themselves. The orange arrows do not change.
       </p>
     </Explain>
 
@@ -464,7 +465,7 @@
       testid="geo-explain-controls"
     >
       <ul>
-        <li><b>W_V</b> and the <b>embedding</b> change the attention force most: the thin arrows are W_V times the embeddings.</li>
+        <li><b>W_V</b> and the <b>embedding</b> change the attention force most: the thin arrows are W_V times the embeddings. Switch off "Swirl only" first: a matrix without swirl, such as the identity, would leave no thin arrows.</li>
         <li><b>W_Q</b> and <b>W_K</b> change who attends to whom. Look at the attention map and the orange arrows. The next-word arrows may barely move at temperature 0, because they change only when a different token becomes the most probable.</li>
         <li><b>W_O</b> sets how the result of attention is added to the running total. Look at the predictions.</li>
       </ul>

@@ -23,6 +23,8 @@ const PLAIN: [RegExp, string][] = [
   [/Could not reach the HuggingFace dataset service|HuggingFace dataset service: HTTP 5/, "The dataset could not be downloaded from Hugging Face. Check your internet connection, then try again."],
   [/Enter a HuggingFace dataset id/, "Type the name of a dataset, such as roneneldan/TinyStories."],
   [/HuggingFace dataset service|exposes no splits/, "Hugging Face cannot open that dataset. Check the spelling: the name has two parts, such as roneneldan/TinyStories. Some datasets need an account."],
+  [/tokens \(.*the limit is \d+%\)/, "Almost none of these words are on the model's list, so it could only learn to predict <unk>. Use a text with more common words, or train a new model from scratch."],
+  [/model file version .* is not supported/, "This file was saved by an older version of the page and cannot be loaded. Make the model again."],
   [/no string column|returned no non-empty text|no usable rows/, "There is no text in that dataset. Try another one, such as roneneldan/TinyStories."],
   [/training worker failed|worker failed to start/, "Training could not start. Reload the page and try again."],
   [/diverged|non-finite loss/, "Training became unstable and was stopped. Nothing was saved. Try fewer steps."],

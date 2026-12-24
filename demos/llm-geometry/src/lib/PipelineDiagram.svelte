@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, untrack } from "svelte";
+  import { onDestroy, tick, untrack } from "svelte";
   import type { ArchNode, ArchEdge } from "./dataClient";
   import { showTip, hideTip } from "./tooltip";
 
@@ -93,6 +93,8 @@
     x2: number;
     y2: number;
     path: string;
+    /** Leads into the selected step. */
+    into: boolean;
   }
 
   function paramCount(n: ArchNode): number {
@@ -177,7 +179,9 @@
       const y2 = b.top;
       const dy = y2 - y1;
       let path: string;
-      if (dy > 0 && dy <= NODE_GAP + HEADER_H + GROUP_GAP + 2) {
+      // Straight only when no box is in between: a line behind a box looks like one into it.
+      const free = ![...placed, ...collapsedBoxes].some((p) => p.y > y1 && p.y < y2);
+      if (dy > 0 && free) {
         path = `M ${a.x} ${y1} L ${b.x} ${y2}`; // adjacent: straight
       } else {
         // A line that skips steps (a residual connection, above all). It runs down the
@@ -188,7 +192,7 @@
           `M ${a.x} ${y1} C ${a.x} ${y1 + 8 * s}, ${lane} ${y1}, ${lane} ${y1 + 26 * s} ` +
           `L ${lane} ${y2 - 26 * s} C ${lane} ${y2}, ${b.x} ${y2 - 8 * s}, ${b.x} ${y2}`;
       }
-      placedEdges.push({ x1: a.x, y1, x2: b.x, y2, path });
+      placedEdges.push({ x1: a.x, y1, x2: b.x, y2, path, into: e.to === selected });
     }
 
     return { placed, headers, collapsedBoxes, edges: placedEdges, pos, totalH: y + 8 };
@@ -320,7 +324,15 @@
   /** Only for the keyboard. A mouse press gives focus as well, and moving the diagram
    *  between press and release would make the click miss the step. */
   function revealOnTab(e: FocusEvent, y: number): void {
-    if ((e.currentTarget as Element).matches(":focus-visible")) reveal(y);
+    const el = e.currentTarget as Element;
+    if (!el.matches(":focus-visible")) return;
+    const before = vb.y;
+    reveal(y);
+    // The browser scrolls the page smoothly to where the box was before the diagram moved.
+    // A scroll of our own, once the box is in its new place, takes over from that one.
+    if (vb.y !== before) {
+      void tick().then(() => requestAnimationFrame(() => el.scrollIntoView({ block: "center", behavior: "instant" })));
+    }
   }
 
   /** Tabbing to a box that is out of sight brings it into view. */
@@ -408,7 +420,7 @@
   >
     <!-- edges under nodes -->
     {#each layout.edges as e (e.path)}
-      <path class="edge" d={e.path} />
+      <path class="edge" class:into={e.into} d={e.path} />
     {/each}
 
     <!-- group headers -->
@@ -526,8 +538,12 @@
   }
   .edge {
     fill: none;
-    stroke: var(--divider-color);
-    stroke-width: 1.6;
+    stroke: var(--text-muted);
+    stroke-width: 1.4;
+  }
+  .edge.into {
+    stroke: var(--accent);
+    stroke-width: 3;
   }
   .group-label {
     fill: var(--text-dim);

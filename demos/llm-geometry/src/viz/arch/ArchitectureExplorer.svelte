@@ -22,7 +22,7 @@
   import ArchInspector from "./ArchInspector.svelte";
   import ArchTracePanel from "./ArchTracePanel.svelte";
   import VacancyScorePanel from "./VacancyScorePanel.svelte";
-  import { MODEL_FACTS, evictArchGraph, fetchArchGraph, formatCount, plainError } from "./archShared";
+  import { MODEL_FACTS, evictArchGraph, fetchArchGraph, formatCount, inputsOf, plainError } from "./archShared";
   import { isStaticMiss, staticExtras } from "../../lib/staticUx";
   import type { TraceIndexEntry } from "../../lib/staticClient/arch";
 
@@ -335,10 +335,11 @@
           Loading {MODEL_FACTS[$archModelId]?.name ?? $archModelId}
         </div>
       {/if}
-      {#if selectedNode && graphForModel}
+      {#if selectedNode && graph && graphForModel}
         <ArchInspector
           node={selectedNode}
           modelId={graphForModel}
+          inputs={inputsOf(graph, selectedNode)}
           onClose={() => archSelectedNode.set(null)}
         />
       {/if}
@@ -357,21 +358,23 @@
     <Explain title="How to read the diagram" testid="arch-explain-diagram">
       <p>
         <b>Lines</b> show where the result of a step goes. A line that runs down the side skips
-        some steps: it is the original vector on its way to a <b>residual add</b>, which adds the
-        output of the block to it.
+        some steps. The longest one in each half of a layer is the original vector on its way to a
+        <b>residual add</b>, which adds the output of the block to it. Click a step to highlight
+        the lines that lead into it.
       </p>
       <p>
         <b>Where it comes from.</b> The steps and lines were recorded while the model ran on a
         short sentence. The recording lost a few lines where a step takes several inputs (from the
-        query, key, value and activation steps). They were added from the published code of the
-        models.
+        query, key, value and activation steps) and drew two in the wrong place (at the position
+        steps). They were corrected from the published code of the models.
       </p>
       <p>
         <b>What is not drawn.</b> The softmax box stands for four things: comparing each query with
         each key, dividing by the square root of the vector length, hiding the later tokens, and
         the softmax. The model also multiplies the attention weights with the values before the
-        output projection. In the MLP of the newer models, the gate and the up projection are
-        multiplied before the down projection.
+        output projection. In the MLP (the feed-forward network) of the newer models, the gate and
+        the up projection are multiplied before the down projection. GPT-2 adds the position
+        embedding to the token embedding before the first dropout.
       </p>
       <p>
         <b>The last step has no weights of its own.</b> All four models use the token embedding

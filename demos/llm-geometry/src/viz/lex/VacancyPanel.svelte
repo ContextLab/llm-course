@@ -1003,7 +1003,6 @@
   }
   .num:focus {
     border-color: var(--accent);
-    outline: none;
   }
   .num.bad {
     border-color: var(--bad);

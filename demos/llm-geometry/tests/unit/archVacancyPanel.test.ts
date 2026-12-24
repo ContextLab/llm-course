@@ -254,7 +254,7 @@ describe("F5 — the reply tooltip names the temperature the reply was drawn at"
   };
 
   it("labels a greedy draw greedy, whatever a slider elsewhere says", () => {
-    expect(tokenTip(token, 0)).toContain("greedy pick (chosen with certainty)");
+    expect(tokenTip(token, 0)).toContain("the highest score (temperature 0, no chance involved)");
     expect(tokenTip(token, 0)).not.toContain("T=");
   });
 
@@ -269,6 +269,6 @@ describe("F5 — the reply tooltip names the temperature the reply was drawn at"
     // juxtaposition is correct at T = 0 and nonsense when the two come from different runs.
     const tip = tokenTip(token, 0);
     expect(tip).toContain('" the" 8.5%');
-    expect(tip).toContain("greedy pick");
+    expect(tip).toContain("the highest score");
   });
 });

@@ -1,8 +1,8 @@
 /**
  * REAL-network tests for the safetensors Range reader (project policy: no
  * mocks — these hit the actual HuggingFace CDN at the revisions pinned in
- * public/static-data/arch/<slug>/meta.json). If the network is unreachable the
- * suite skips LOUDLY rather than passing vacuously.
+ * public/static-data/arch/<slug>/meta.json). They need the network, and fail without
+ * it. A busy answer (429 or 5xx) is tried again after a wait: see `patiently`.
  *
  * Cross-checks:
  *  - a 3×3 exact window of gpt2's wte equals values fetched via a SECOND,
@@ -24,6 +24,7 @@ import {
   type SafeDtype,
 } from "../../src/lib/staticClient/safetensors";
 import { fsStaticFetch, readStaticJson } from "./staticTestUtils";
+import { itOnline } from "./online";
 
 interface Meta {
   model_id: string;
@@ -35,26 +36,11 @@ interface TilesJson {
   tiles: { param: string; stats: { min: number; max: number } }[];
 }
 
-let online = false;
 let gpt2Meta: Meta;
 
 beforeAll(async () => {
   gpt2Meta = await readStaticJson<Meta>("arch/gpt2/meta.json");
-  try {
-    const res = await fetch(gpt2Meta.safetensors_url, { headers: { Range: "bytes=0-7" } });
-    online = res.status === 206 || res.status === 200;
-  } catch {
-    online = false;
-  }
-  if (!online) {
-    // eslint-disable-next-line no-console
-    console.warn(
-      "\n*** OFFLINE: skipping REAL safetensors range-read tests against " +
-        `${gpt2Meta?.safetensors_url}. These tests verify the exact-window reader ` +
-        "against live HuggingFace CDN bytes and MUST be re-run with network access. ***\n",
-    );
-  }
-}, 30_000);
+});
 
 /** Independent range read of ONE scalar, with byte math done here in the test. */
 async function fetchScalar(
@@ -153,18 +139,16 @@ describe("coalesceRanges / decode (pure, no network)", () => {
 });
 
 describe("safetensors range reads (REAL HuggingFace CDN)", () => {
-  it("reads the gpt2 header and finds wte at its recorded shape", async (ctx) => {
-    if (!online) return ctx.skip();
+  itOnline("reads the gpt2 header and finds wte at its recorded shape", async () => {
     const file = new SafetensorsFile(gpt2Meta.safetensors_url);
     const header = await file.header();
     const wte = header.tensors["wte.weight"]; // gpt2's file drops "transformer."
     expect(wte).toBeDefined();
     expect(wte.dtype).toBe("F32");
     expect(wte.shape).toEqual([50257, 768]);
-  }, 60_000);
+  });
 
-  it("3×3 exact window of gpt2 wte matches independent per-scalar reads AND stats bounds", async (ctx) => {
-    if (!online) return ctx.skip();
+  itOnline("3×3 exact window of gpt2 wte matches independent per-scalar reads AND stats bounds", async () => {
     const file = new SafetensorsFile(gpt2Meta.safetensors_url);
     const header = await file.header();
     const wte = header.tensors["wte.weight"];
@@ -201,19 +185,17 @@ describe("safetensors range reads (REAL HuggingFace CDN)", () => {
       expect(v).toBeGreaterThanOrEqual(stats.min);
       expect(v).toBeLessThanOrEqual(stats.max);
     }
-  }, 120_000);
+  });
 
-  it("narrow multi-row windows (span fetch) equal per-row reads", async (ctx) => {
-    if (!online) return ctx.skip();
+  itOnline("narrow multi-row windows (span fetch) equal per-row reads", async () => {
     const file = new SafetensorsFile(gpt2Meta.safetensors_url);
     // 4 rows × 2 cols — exercises the non-full-width span path
     const win = await file.readWindow("wte.weight", 10, 14, 5, 7);
     const single = await file.readWindow("wte.weight", 12, 13, 5, 7);
     expect(Array.from(win.values.subarray(4, 6))).toEqual(Array.from(single.values));
-  }, 120_000);
+  });
 
-  it("decodes a REAL BF16 window (SmolLM2) matching independent per-scalar reads", async (ctx) => {
-    if (!online) return ctx.skip();
+  itOnline("decodes a REAL BF16 window (SmolLM2) matching independent per-scalar reads", async () => {
     // Data-driven on meta.json only (quick exports carry it without SmolLM2 tiles):
     // per-scalar independent Range reads are a STRONGER check than tile bounds —
     // separate byte math + separate requests must agree with the window decode.
@@ -246,10 +228,9 @@ describe("safetensors range reads (REAL HuggingFace CDN)", () => {
       expect(Number.isFinite(v)).toBe(true);
       expect(Math.abs(v)).toBeLessThan(10); // sane embedding magnitude, not garbage bits
     }
-  }, 120_000);
+  });
 
-  it("getArchWeights serves EXACT windows end-to-end (static assets + live ranges)", async (ctx) => {
-    if (!online) return ctx.skip();
+  itOnline("getArchWeights serves EXACT windows end-to-end (static assets + live ranges)", async () => {
     const c = createStaticClient({ fetchImpl: fsStaticFetch(true) });
     const w = await c.getArchWeights({
       model_id: "gpt2",
@@ -279,7 +260,7 @@ describe("safetensors range reads (REAL HuggingFace CDN)", () => {
     expect(w.values[1][1]).toBe(independent);
     expect(w.stats.min).toBeLessThanOrEqual(w.stats.mean);
     expect(w.stats.max).toBeGreaterThanOrEqual(w.stats.mean);
-  }, 120_000);
+  });
 });
 
 /**
@@ -323,7 +304,7 @@ function rangeServer(bytes: Uint8Array) {
 describe("a remote header cannot reach through the tensor map's prototype", () => {
   const payload = Float32Array.from([1, 2, 3, 4]);
 
-  it("keeps a tensor literally named __proto__ as an own key, and inherits nothing", async () => {
+  itOnline("keeps a tensor literally named __proto__ as an own key, and inherits nothing", async () => {
     const bytes = realSafetensorsFile(
       '{"__metadata__":{"format":"pt"},' +
         '"__proto__":{"dtype":"F32","shape":[2,2],"data_offsets":[0,16]}}',
@@ -344,7 +325,7 @@ describe("a remote header cannot reach through the tensor map's prototype", () =
     expect(Array.from(win.values)).toEqual([1, 2, 3, 4]);
   });
 
-  it("resolves nothing for an Object.prototype member the file did not declare", async () => {
+  itOnline("resolves nothing for an Object.prototype member the file did not declare", async () => {
     const bytes = realSafetensorsFile(
       '{"wte.weight":{"dtype":"F32","shape":[2,2],"data_offsets":[0,16]}}',
       payload,

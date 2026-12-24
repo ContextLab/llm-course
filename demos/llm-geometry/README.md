@@ -20,7 +20,8 @@ This is the course's own copy of the frontend of [ContextLab/llm-geometry](https
 - It uses the colors, the light and dark theme, and the page layout of the other course demos (`../shared/css`).
 - The text is rewritten for students of the course, with a list of things to try.
 - The code paths that need the original's Python server are gone. The tests that need that server are not copied.
-- The diagram has the arrows from the query, key and value projections and from the activation, which the recorded data lack.
+- The diagram has the lines from the query, key and value projections and from the activation, which the recorded data lack, and corrects two lines at the position steps. GPT-2's steps have the same names as those of the other models.
+- The chat applies top-p, which transformers.js 4.2 accepts but ignores (`src/lib/staticClient/nucleus.ts`).
 - A model trained on the Lexicon tab stays in use when you visit another tab.
 - The page says how large a download is before it starts, and explains errors in plain words.
 - The build leaves out two WebAssembly files that the page never loads (50 MB).
@@ -37,6 +38,8 @@ npm run check        # types
 npm test             # unit tests
 npm run build:site   # writes dist/, with the addresses of the course site
 ```
+
+`npm test` needs the network: some tests read real files and datasets from Hugging Face. When it is busy they wait and try again, and they fail if that does not help.
 
 `npm run test:e2e` builds the site and drives it in Chromium (`npx playwright install chromium` once). It downloads two models from Hugging Face, and takes several minutes. The part that needs a graphics card skips itself where there is none.
 

@@ -51,8 +51,15 @@
         <tr><th scope="row">vocabulary</th><td>The list of tokens a model knows. Its size is written V.</td></tr>
         <tr><th scope="row">embedding</th><td>The vector (list of d numbers) that stands for a token. The matrix of all of them is E, with V rows.</td></tr>
         <tr><th scope="row">residual stream</th><td>The running total for one token. It starts as the embedding, and each step adds its result to it. Written z.</td></tr>
+        <tr><th scope="row">layer</th><td>One round of attention and feed-forward network. A model repeats it, with other weights each time.</td></tr>
+        <tr><th scope="row">query, key, value</th><td>Three vectors that attention computes from each token's vector: what the token looks for, what it offers to be matched with, and what it hands on. The matrices that compute them are W_Q, W_K and W_V.</td></tr>
+        <tr><th scope="row">head</th><td>One set of queries, keys and values with its own attention weights. Most models run several in each layer, side by side.</td></tr>
+        <tr><th scope="row">projection</th><td>Multiplying a vector by a matrix of learned weights.</td></tr>
+        <tr><th scope="row">feed-forward network (MLP)</th><td>The part of a layer after attention. It works on each token separately: a matrix, a curved function (the activation), and another matrix.</td></tr>
         <tr><th scope="row">attention weights</th><td>The matrix A. Row i says how token i shares its attention among itself and the tokens before it. Each row adds up to 1.</td></tr>
         <tr><th scope="row">softmax</th><td>Turns any list of scores into positive numbers that add up to 1: softmax(x)_i = exp(x_i) / Σ_j exp(x_j).</td></tr>
+        <tr><th scope="row">score (logit)</th><td>The number a model gives to each token of its vocabulary at the last step. A softmax turns the scores into probabilities.</td></tr>
+        <tr><th scope="row">temperature</th><td>The scores are divided by it before the softmax. Low values favor the most probable tokens, and high values even out the chances.</td></tr>
         <tr><th scope="row">loss</th><td>How surprised the model is by the real next token: minus the natural logarithm of the probability it gave to that token, averaged over tokens. Also called cross-entropy.</td></tr>
         <tr><th scope="row">nat</th><td>The unit of the loss, because it uses the natural logarithm. One nat less means the model gave the right token e ≈ 2.72 times the probability.</td></tr>
         <tr><th scope="row">logit lens</th><td>Applying a model's last step to the residual stream of an earlier layer, to see what it would predict there.</td></tr>
@@ -184,7 +191,7 @@
   <ul class="para">
     <li><b>Editing a weight</b> makes a new model. The original is kept.</li>
     <li><b>Fine-tuning</b> uses plain gradient descent with learning rate 0.01, for 100 steps unless you change it.</li>
-    <li><b>Training from scratch</b> repeats the training above on your text, and builds a new vocabulary from it. So token number 17 is a different word in each model, and a saved file has to contain the vocabulary as well as the weights.</li>
+    <li><b>Training from scratch</b> uses the same method on your text, with 12 passes unless you change it, and builds a new vocabulary from it. So token number 17 is a different word in each model, and a saved file has to contain the vocabulary as well as the weights.</li>
   </ul>
 
   <h3 id="lex" tabindex="-1">The nursery-rhyme model</h3>

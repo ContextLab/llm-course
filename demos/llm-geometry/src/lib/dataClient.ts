@@ -393,7 +393,7 @@ export interface ArchGeneratedToken {
   prob: number;
   topk: { ids: number[]; texts: string[]; probs: number[] };
   // Optional honesty annotation (static build): set when the quantized decode's
-  // greedy pick disagrees with the full-precision re-scoring pass's argmax.
+  // chosen token is not the argmax of the scores before the repetition penalty.
   note?: string;
 }
 

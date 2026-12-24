@@ -19,7 +19,7 @@ export const RUNTIME_MB = 24;
 export const MODEL_FACTS: Record<string, { name: string; about: string; mb: number }> = {
   "Qwen/Qwen2.5-0.5B-Instruct": {
     name: "Qwen2.5 0.5B Instruct",
-    about: "By Alibaba, 2024. Trained further to follow instructions. The best answers of the four.",
+    about: "By Alibaba, 2024. Trained further to follow instructions. The largest of the four.",
     mb: 519,
   },
   "HuggingFaceTB/SmolLM2-360M-Instruct": {
@@ -57,7 +57,7 @@ export function fetchArchGraph(modelId: string): Promise<ArchGraph> {
   if (!p) {
     p = client
       .getArchGraph(modelId)
-      .then(withMissingEdges)
+      .then(correctGraph)
       .catch((e) => {
         graphCache.delete(modelId); // don't memoize failures
         throw e;
@@ -71,8 +71,19 @@ export function evictArchGraph(modelId: string): void {
   graphCache.delete(modelId);
 }
 
+/** Names from the models' code, in the words the newer models' steps use. */
+const PLAIN_LABELS: [RegExp, string][] = [
+  [/\.attn\.c_attn$/, "query, key and value projection"],
+  [/\.attn\.c_proj$/, "attention output projection"],
+  [/\.mlp\.c_proj$/, "MLP down projection"],
+  [/^transformer\.drop$/, "dropout after the embeddings"],
+  [/\.attn\.resid_dropout$/, "dropout after attention"],
+  [/\.mlp\.dropout$/, "dropout after the MLP"],
+];
+
 /**
- * Add the few connections that the recording missed.
+ * Correct the few connections that the recording missed or got wrong, and give GPT-2's
+ * steps the same names as those of the other models.
  *
  * The recorded graph follows tensors from step to step, and it loses them where a step
  * takes several inputs at once. In the Llama-style models (Qwen2.5, SmolLM2) that left
@@ -81,8 +92,24 @@ export function evictArchGraph(modelId: string): void {
  * (transformers, modeling_qwen2.py and modeling_llama.py): the queries and keys go
  * through the rotary embedding; the attention weights are applied to the values, and the
  * result goes to the output projection; and down_proj(act(gate_proj(x)) * up_proj(x)).
+ *
+ * Two recorded lines are wrong. The rotary table is handed the embeddings, but only reads
+ * their number type: its angles depend on the position alone. And GPT-2 does not pass the
+ * token embedding through the position embedding: it adds the two, just before the dropout.
  */
-export function withMissingEdges(graph: ArchGraph): ArchGraph {
+export function correctGraph(recorded: ArchGraph): ArchGraph {
+  const graph: ArchGraph = {
+    ...recorded,
+    nodes: recorded.nodes.map((n) => {
+      const plain = PLAIN_LABELS.find(([id]) => id.test(n.id));
+      return plain ? { ...n, label: plain[1] } : n;
+    }),
+    edges: recorded.edges
+      .filter((e) => !(e.from === "model.embed_tokens" && e.to === "model.rotary_emb"))
+      .map((e) =>
+        e.from === "transformer.wte" && e.to === "transformer.wpe" ? { ...e, to: "transformer.drop" } : e,
+      ),
+  };
   const ids = new Set(graph.nodes.map((n) => n.id));
   const leaving = new Set(graph.edges.map((e) => e.from));
   const added: ArchEdge[] = [];
@@ -97,7 +124,15 @@ export function withMissingEdges(graph: ArchGraph): ArchGraph {
     const a = /^(.*)\.mlp\.act_fn$/.exec(n.id);
     if (a) link(n.id, `${a[1]}.mlp.down_proj`);
   }
-  return added.length === 0 ? graph : { ...graph, edges: [...graph.edges, ...added] };
+  return { ...graph, edges: [...graph.edges, ...added] };
+}
+
+/** The steps whose results a step takes in, in the order of the diagram. */
+export function inputsOf(graph: ArchGraph, node: ArchNode): string[] {
+  const from = new Set(graph.edges.filter((e) => e.to === node.id).map((e) => e.from));
+  return graph.nodes
+    .filter((n) => from.has(n.id))
+    .map((n) => (n.layer !== null && n.layer !== node.layer ? `${n.label} (layer ${n.layer})` : n.label));
 }
 
 // ---------------------------------------------------------------------------
@@ -148,11 +183,11 @@ export function tokenTip(t: ArchGeneratedToken, temperature: number): string {
     .map((s, i) => `${JSON.stringify(s)} ${(t.topk.probs[i] * 100).toFixed(1)}%`)
     .join(", ");
   const note = t.note
-    ? "\nThe two top choices were almost tied, and the check that produced these numbers ranked them the other way round."
+    ? "\nThe first of them was not chosen, because tokens that are already in the text are made less likely before the choice, or because the two were almost tied."
     : "";
   const chosen =
     temperature === 0
-      ? "greedy pick (chosen with certainty)"
+      ? "the highest score (temperature 0, no chance involved)"
       : `chance of being drawn at T=${temperature.toFixed(2)}: ${(t.prob * 100).toFixed(1)}%`;
   return `${chosen}\nthe model's top 5 before temperature: ${alts}${note}`;
 }
@@ -170,7 +205,7 @@ export const KIND_EXPLAINER: Record<ArchNodeKind, string> = {
   rope:
     "Rotary position embedding. It takes the numbers of each query and key in pairs and turns each pair by an angle that grows with the token's position. The match between a query and a key then depends on how far apart the two tokens are. Nothing here is learned.",
   attention_softmax:
-    "Turns the scores between queries and keys into weights. For each token, the weights on itself and on the earlier tokens are positive and add up to 1. Later tokens get weight 0 (the causal mask). Nothing here is learned.",
+    "Compares each query with each key, and turns the scores into weights. For each token, the weights on itself and on the earlier tokens are positive and add up to 1. Later tokens get weight 0 (the causal mask). Nothing here is learned.",
   residual_add:
     "Adds the output of the block to what went into it: x + block(x). The original vector is kept and the block only adds a change, so information and training signals can pass through many layers. The vector that runs through all the layers this way is called the residual stream. Nothing here is learned.",
   activation:
@@ -196,7 +231,7 @@ const LABEL_EXPLAINER: [RegExp, string][] = [
     "A table with one learned vector for each position in the text. GPT-2 adds it to the token embedding, so that the model knows the word order. The newer models rotate the queries and keys instead.",
   ],
   [
-    /^QKV/,
+    /^query, key and value/,
     "Computes the query, key and value of each token in one go: one learned matrix whose result is cut into three.",
   ],
   [/^query/, "Computes the query of each token, with a learned matrix: what this token is looking for in the others."],

@@ -35,6 +35,7 @@ import type { ArchGenerateBody, ArchGenerateResult, ArchGeneratedToken, Tokenize
 import { nCharsOf } from "./byteSpans";
 import { computeError, invalidParamError } from "./errors";
 import { assertNonDegenerateLogits } from "./logitsSanity";
+import { keepNucleus } from "./nucleus";
 import {
   IDLE_GENERATION_INFO,
   RUNTIME_LADDER,
@@ -293,7 +294,19 @@ async function generateImpl(
     max_new_tokens: maxNew,
     do_sample: temperature > 0,
     repetition_penalty: REPETITION_PENALTY,
-    ...(temperature > 0 ? { temperature, top_k: TOP_K, top_p: TOP_P } : {}),
+    ...(temperature > 0
+      ? {
+          temperature,
+          top_k: TOP_K,
+          // Not `top_p`: transformers.js takes that option and does nothing with it.
+          logits_processor: [
+            (_ids: bigint[][], scores: Tensor): Tensor => {
+              keepNucleus(scores.data as Float32Array, TOP_K, TOP_P);
+              return scores;
+            },
+          ],
+        }
+      : {}),
   })) as Tensor;
   const fullIds = tensorIds(generated);
   const newIds = fullIds.slice(promptIds.length);
@@ -327,7 +340,8 @@ async function generateImpl(
     // distributions come from this full teacher-forced re-scoring pass. Near-ties
     // can rank differently between the two — annotate instead of contradicting
     // (red-team static finding #1): greedy sampling prob is 1.0 BY DEFINITION of
-    // the decode that chose it, and a mismatch gets an explicit note.
+    // the decode that chose it, and a mismatch gets an explicit note. The usual cause is
+    // the repetition penalty, which the decode applies and these logits do not show.
     const rescoreMismatch = temperature === 0 && id !== topIds[0];
     tokens.push({
       id,
@@ -344,8 +358,7 @@ async function generateImpl(
       ...(rescoreMismatch
         ? {
             note:
-              "greedy pick under the quantized in-browser decode; the full-precision " +
-              "re-scoring pass ranks a near-tied alternative first",
+              "chosen after the repetition penalty; before it, another token scored highest",
           }
         : {}),
     });

@@ -12,9 +12,11 @@
   interface Props {
     node: ArchNode;
     modelId: string;
+    /** Names of the steps whose results this one takes in. */
+    inputs?: string[];
     onClose?: () => void;
   }
-  let { node, modelId, onClose }: Props = $props();
+  let { node, modelId, inputs = [], onClose }: Props = $props();
 
   interface Zoom {
     r0: number;
@@ -193,6 +195,9 @@
   </header>
 
   <p>{explainNode(node)}</p>
+  {#if inputs.length > 0}
+    <p data-testid="arch-inputs"><b>Takes in the results of:</b> {inputs.join("; ")}.</p>
+  {/if}
 
   {#if node.params.length === 0}
     <p class="small">

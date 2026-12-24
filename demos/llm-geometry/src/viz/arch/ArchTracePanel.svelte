@@ -259,7 +259,7 @@
       <p class="playhead">
         {#if current}
           Step {idx + 1} of {order.length}: <b>{currentNode?.label ?? current.node_id}</b>{#if currentNode && currentNode.layer !== null}, layer {currentNode.layer}{/if}.
-          The result has the shape {current.out_shape.join(" × ")}.
+          The result has the shape {current.out_shape.join(" × ")}{current.out_shape.some((d) => String(d) === "T") ? ", where T is the number of tokens" : ""}.
         {:else}
           {order.length} steps. The diagram above follows along. Drag the slider to go to any step.
         {/if}

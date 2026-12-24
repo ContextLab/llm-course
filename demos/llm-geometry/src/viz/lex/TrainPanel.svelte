@@ -520,7 +520,7 @@
   {/if}
   {#if done}
     <div class="ok" data-testid="lex-train-done" role="status">
-      Done in {fmtSecs(done.elapsedMs)}. The loss went from {done.initialTrainLoss.toFixed(2)} to
+      Done in {fmtSecs(done.elapsedMs)}. Over the whole training text, the loss went from {done.initialTrainLoss.toFixed(2)} to
       {done.finalTrainLoss.toFixed(2)}. On the {(VAL_FRACTION * 100).toFixed(0)}% of the text that was
       kept out of training, it is {done.valLoss.toFixed(2)}. Everything below now uses this model.
     </div>

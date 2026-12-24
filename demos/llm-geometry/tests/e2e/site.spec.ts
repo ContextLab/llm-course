@@ -96,11 +96,22 @@ test("architecture: the steps the lecture slide names, recorded prompts, exact w
   await expect(inspector).toContainText("pre-attention norm");
   await page.getByTestId("diagram-node-model.layers.0.residual_add_1").click();
   await expect(inspector).toContainText("residual add");
+  // "What does it add together?" can be read off the panel, and the diagram marks both lines.
+  await expect(page.getByTestId("arch-inputs")).toContainText("token embedding; attention output projection.");
+  await expect(diagram.locator(".edge.into")).toHaveCount(2);
 
   // The keyboard opens a step too.
   await page.getByTestId("diagram-node-model.layers.0.self_attn.q_proj").focus();
   await page.keyboard.press("Enter");
   await expect(inspector).toContainText("query projection");
+
+  // Tabbing on to a box far away in the diagram ends with that box on the screen.
+  await page.keyboard.press("Escape");
+  await page.getByTestId("diagram-group-layer_23").focus();
+  await page.keyboard.press("Tab");
+  await page.waitForTimeout(1500); // a smooth scroll of the browser would have ended by now
+  await expect(page.getByTestId("diagram-collapsed-layer_1")).toBeFocused();
+  await expect(page.getByTestId("diagram-collapsed-layer_1")).toBeInViewport({ ratio: 1 });
 
   // The zoom reads the exact weights from Hugging Face.
   let hub = false;
