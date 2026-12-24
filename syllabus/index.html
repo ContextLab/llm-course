@@ -111,6 +111,7 @@
             padding-left: 1.5rem;
             margin-bottom: 1rem;
         }
+        .content :not(pre) > code { overflow-wrap: anywhere; }
         .content li {
             margin-bottom: 0.5rem;
             line-height: 1.6;
@@ -199,7 +200,11 @@
             text-decoration: underline;
         }
         @media (max-width: 768px) {
-            .page-nav .nav-links { gap: 1rem; font-size: 0.9rem; }
+            body:has(.page-nav) { padding-top: 0; }
+            .page-nav { position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }
+            .page-nav .nav-links { gap: 0.5rem 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+            .content { padding: 1.5rem 1rem; }
+            .content table { display: block; overflow-x: auto; }
         }
     </style>
 </head>
@@ -211,6 +216,7 @@
             <a href="../syllabus/" class="active">Syllabus</a>
             <a href="../demos/">Demos</a>
             <a href="../assignments/">Assignments</a>
+            <a href="../#ai-policy">AI policy</a>
             <a href="https://github.com/ContextLab/llm-course" target="_blank">GitHub</a>
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <span id="themeIcon">&#127769;</span>
@@ -236,11 +242,11 @@
 </tr>
 <tr>
 <td>Meeting times</td>
-<td>MWF 10:10--11:15</td>
+<td>MWF 10:10–11:15</td>
 </tr>
 <tr>
 <td>X-hour</td>
-<td>Th 12:15--1:05</td>
+<td>Th 12:15–1:05</td>
 </tr>
 <tr>
 <td>Classroom</td>
@@ -305,12 +311,12 @@
 <ul>
 <li>Python code, organized as a Colaboratory notebook</li>
 <li>A "presentation" to the class (also submitted as a YouTube video), along with an in-class discussion of your project</li>
-<li>A brief (2--5 page) writeup of the main approach and key findings or takeaways</li>
+<li>A brief (2–5 page) writeup of the main approach and key findings or takeaways</li>
 </ul>
 </li>
 </ul>
-Students may work together on all of the assignments, unless otherwise noted in class or in the assignment instructions. However, <strong>each student must submit their own problem set and indicate who they worked with</strong>. Final projects will (typically) be completed in groups of 2--3 students, with the entire group turning in the same project (and receiving the same grade for it).
-<p>Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–82), C+ (77–79), C (73–76), C- (70–72), D (60–69), E (0–59). All grades will be rounded to the nearest integer (e.g., a 92.5 average will result in a final grade of "A", whereas a 92.4999 average will result in a final grade of "A-"). Out of fairness to all students in the course, there will be no "negotiations" about grading-- e.g., your grade will be determined solely by the numerical average of your assignment scores.</p>
+Students may work together on all of the assignments, unless otherwise noted in class or in the assignment instructions. However, <strong>each student must submit their own problem set and indicate who they worked with</strong>. Final projects will (typically) be completed in groups of 2–3 students, with the entire group turning in the same project (and receiving the same grade for it).
+<p>Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–82), C+ (77–79), C (73–76), C- (70–72), D (60–69), E (0–59). All grades will be rounded to the nearest integer (e.g., a 92.5 average will result in a final grade of "A", whereas a 92.4999 average will result in a final grade of "A-"). Out of fairness to all students in the course, there will be no "negotiations" about grading– e.g., your grade will be determined solely by the numerical average of your assignment scores.</p>
 <h3 id="how-your-work-is-graded">How Your Work Is Graded</h3>
 <ol>
 <li><strong>I look first.</strong> My first step is always to look over your assignment myself and take notes on my general impressions and anything I feel is important to jot down.</li>
@@ -361,7 +367,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 <h2 id="student-needs">Student Needs</h2>
 <p>We strive to create an inclusive learning environment where all students feel supported and engaged. If you require any accommodations, please contact the Student Accessibility Services office, or discuss your needs with the instructor privately.</p>
 <h2 id="course-schedule">Course Schedule</h2>
-<p><strong>Note:</strong> Classes meet MWF 10:10--11:15. X-hours (Th 12:15--1:05) are not regularly used. The one exception is Thursday, January 21, when we will meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). Other X-hours may be used if we need to catch up.</p>
+<p><strong>Note:</strong> Classes meet MWF 10:10–11:15. X-hours (Th 12:15–1:05) are not regularly used. The one exception is Thursday, January 21, when we will meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). Other X-hours may be used if we need to catch up.</p>
 <p>All assignments are due at 11:59 PM EST.</p>
 <table>
 <thead><tr>
@@ -373,55 +379,55 @@ At my discretion, violating this policy may result in points off or a zero on th
 <tbody>
 <tr>
 <td>1</td>
-<td>Jan 6--8</td>
+<td>Jan 6–8</td>
 <td>Introduction, Pattern Matching, ELIZA</td>
 <td></td>
 </tr>
 <tr>
 <td>2</td>
-<td>Jan 11--15</td>
+<td>Jan 11–15</td>
 <td>ELIZA Implementation, Rules-Based Chatbots, Data Cleaning</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-1/" target="_blank">Assignment 1</a> released (Jan 13)</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Jan 18--22</td>
+<td>Jan 18–22</td>
 <td>Tokenization, Text Classification, POS Tagging & Sentiment Analysis</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-2/" target="_blank">Assignment 2</a> released (Jan 21)</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Jan 25--29</td>
+<td>Jan 25–29</td>
 <td>Vibe Coding, Classical Embeddings, Word Embeddings</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-1/" target="_blank">Assignment 1</a> due (Jan 25), <a href="https://contextlab.github.io/llm-course/assignments/assignment-3/" target="_blank">Assignment 3</a> released (Jan 27)</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Feb 1--5</td>
+<td>Feb 1–5</td>
 <td>Contextual Embeddings, Dimensionality Reduction, Cognitive Models</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-2/" target="_blank">Assignment 2</a> due (Feb 1), <a href="https://contextlab.github.io/llm-course/assignments/assignment-4/" target="_blank">Assignment 4</a> released (Feb 5)</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Feb 8--12</td>
+<td>Feb 8–12</td>
 <td>Transformer Architecture, Training, RAG</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-5/" target="_blank">Assignment 5</a> released (Feb 8), <a href="https://contextlab.github.io/llm-course/assignments/assignment-3/" target="_blank">Assignment 3</a> due (Feb 10)</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Feb 15--19</td>
+<td>Feb 15–19</td>
 <td>BERT, Encoder Variants, Language & Thought</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-4/" target="_blank">Assignment 4</a> due (Feb 15), <a href="https://contextlab.github.io/llm-course/assignments/final-project/" target="_blank">Final Project</a> released (Feb 15)</td>
 </tr>
 <tr>
 <td>8</td>
-<td>Feb 22--26</td>
+<td>Feb 22–26</td>
 <td>Text Diffusion, Image Diffusion, Video/Audio & Ethics</td>
 <td><a href="https://contextlab.github.io/llm-course/assignments/assignment-5/" target="_blank">Assignment 5</a> due (Feb 22)</td>
 </tr>
 <tr>
 <td>9</td>
-<td>Mar 1--5</td>
+<td>Mar 1–5</td>
 <td>The Thinking Revolution, Agents & the Agentic Era, The Reckoning</td>
 <td></td>
 </tr>
@@ -433,14 +439,14 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 <tr>
 <td>Finals</td>
-<td>Mar 12--16</td>
+<td>Mar 12–16</td>
 <td></td>
 <td></td>
 </tr>
 </tbody>
 </table>
 <h2 id="detailed-schedule">Detailed Schedule</h2>
-<h3 id="week-1-introduction-pattern-matching-january-6--8">Week 1: Introduction & Pattern Matching (January 6--8)</h3>
+<h3 id="week-1-introduction-pattern-matching-january-68">Week 1: Introduction & Pattern Matching (January 6–8)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -466,7 +472,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-2-rules-based-chatbots-data-cleaning-january-11--15">Week 2: Rules-Based Chatbots & Data Cleaning (January 11--15)</h3>
+<h3 id="week-2-rules-based-chatbots-data-cleaning-january-1115">Week 2: Rules-Based Chatbots & Data Cleaning (January 11–15)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -499,7 +505,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-3-computational-linguistics-january-18--22">Week 3: Computational Linguistics (January 18--22)</h3>
+<h3 id="week-3-computational-linguistics-january-1822">Week 3: Computational Linguistics (January 18–22)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -539,7 +545,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-4-vibe-coding-word-embeddings-january-25--29">Week 4: Vibe Coding & Word Embeddings (January 25--29)</h3>
+<h3 id="week-4-vibe-coding-word-embeddings-january-2529">Week 4: Vibe Coding & Word Embeddings (January 25–29)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -572,7 +578,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-5-contextual-embeddings-semantic-representation-february-1--5">Week 5: Contextual Embeddings & Semantic Representation (February 1--5)</h3>
+<h3 id="week-5-contextual-embeddings-semantic-representation-february-15">Week 5: Contextual Embeddings & Semantic Representation (February 1–5)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -605,7 +611,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-6-transformer-architecture-february-8--12">Week 6: Transformer Architecture (February 8--12)</h3>
+<h3 id="week-6-transformer-architecture-february-812">Week 6: Transformer Architecture (February 8–12)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -638,7 +644,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-7-encoder-models-february-15--19">Week 7: Encoder Models (February 15--19)</h3>
+<h3 id="week-7-encoder-models-february-1519">Week 7: Encoder Models (February 15–19)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -671,7 +677,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-8-diffusion-models-february-22--26">Week 8: Diffusion Models (February 22--26)</h3>
+<h3 id="week-8-diffusion-models-february-2226">Week 8: Diffusion Models (February 22–26)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -704,7 +710,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="week-9-the-frontier-march-1--5">Week 9: The Frontier (March 1--5)</h3>
+<h3 id="week-9-the-frontier-march-15">Week 9: The Frontier (March 1–5)</h3>
 <table>
 <thead><tr>
 <th>Day</th>
@@ -756,7 +762,7 @@ At my discretion, violating this policy may result in points off or a zero on th
 </tr>
 </tbody>
 </table>
-<h3 id="final-exam-period-march-12--16">Final Exam Period (March 12--16)</h3>
+<h3 id="final-exam-period-march-1216">Final Exam Period (March 12–16)</h3>
 <p>No additional submissions required. Final project materials were due March 8.</p>
     </main>
 

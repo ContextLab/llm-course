@@ -1,5 +1,6 @@
 /** The page: search, quality, limits and speed. The computing is in the other modules. */
 import { detectDevice, loadPipeline, ModelStatus } from '../../shared/js/model-loader.js';
+import { articleLink } from '../../topic-modeling/data/sample-docs.js';
 import { ALL_QUERIES, LABELED, PAIRS, PRESETS, TYPES } from '../data/queries.js';
 import { ARTICLES_URL, Collection, MAX_OWN, MAX_OWN_LENGTH, parseDocuments, splitDocuments, prepareArticles, prepareQueryVectors, QUERY_VECTORS_URL, VECTORS_URL } from './collection.js';
 import { average, ENGINES, fusionEffect, judge, mrrDifference, thresholdEffect } from './quality.js';
@@ -245,9 +246,10 @@ function renderResults() {
         const shown = (ranking || []).slice(0, topK);
         const top = engine === 'meaning' ? 1 : ranking?.[0]?.score;
         $(`list-${engine}`).replaceChildren(...shown.map(({ index, score, ranks: places }, i) => {
-            const doc = docs[index];
+            const doc = docs[index], link = doc.own ? null : articleLink(doc.key);
             const title = doc.own ? el('span', {}, doc.title, ' ', el('span', { className: 'ss-tag' }, 'yours'))
-                : el('a', { href: `https://en.wikipedia.org/?curid=${doc.key}`, target: '_blank', rel: 'noopener' }, doc.title);
+                : link ? el('a', { href: link, target: '_blank', rel: 'noopener' }, doc.title)
+            : el('span', { title: 'Wikipedia has since deleted this article.' }, doc.title);
             const place = (other) => (ranks[other].has(index) ? `place ${count(ranks[other].get(index))}` : other === 'keyword' ? 'no match' : doc.vector ? 'hidden' : 'not read yet');
             const elsewhere = engine === 'combined' ? `Keyword: ${place('keyword')} · Meaning: ${place('meaning')}`
                 : engine === 'meaning' ? `Keyword: ${place('keyword')}` : result.meaning ? `Meaning: ${place('meaning')}` : '';

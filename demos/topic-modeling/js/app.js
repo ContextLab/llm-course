@@ -719,7 +719,9 @@ function coloredText(text, spans, { only, onword, pressed, note }) {
     return h('div', { class: 'tm-text' }, nodes);
 }
 
-const docLink = (d) => state.dataset.links && h('p', { class: 'tm-hint' }, h('a', { href: state.dataset.links[d], target: '_blank', rel: 'noopener' }, 'Read the full article on Wikipedia'));
+const docLink = (d) => state.dataset.links && h('p', { class: 'tm-hint' }, state.dataset.links[d]
+    ? h('a', { href: state.dataset.links[d], target: '_blank', rel: 'noopener' }, 'Read the full article on Wikipedia')
+    : 'Wikipedia has since deleted this article.');
 
 function articleDetail(d) {
     const { documents } = state.dataset;

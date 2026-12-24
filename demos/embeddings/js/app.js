@@ -245,7 +245,7 @@ function showPicked() {
         el('p', '', `${kept} of its ${nearest.length} true neighbors are also among the ${nearest.length} nearest points in this picture.`));
     list.nextSibling.style.marginTop = '0.75rem';
     if (item.title) {
-        const link = el('a', '', 'Look it up on Wikipedia');
+        const link = el('a', '', 'Search for it on Wikipedia');
         link.href = `https://en.wikipedia.org/wiki/Special:Search?${new URLSearchParams({ search: item.title, go: 'Go' })}`;
         link.target = '_blank';
         link.rel = 'noopener';

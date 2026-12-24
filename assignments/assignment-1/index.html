@@ -111,6 +111,7 @@
             padding-left: 1.5rem;
             margin-bottom: 1rem;
         }
+        .content :not(pre) > code { overflow-wrap: anywhere; }
         .content li {
             margin-bottom: 0.5rem;
             line-height: 1.6;
@@ -199,7 +200,11 @@
             text-decoration: underline;
         }
         @media (max-width: 768px) {
-            .page-nav .nav-links { gap: 1rem; font-size: 0.9rem; }
+            body:has(.page-nav) { padding-top: 0; }
+            .page-nav { position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }
+            .page-nav .nav-links { gap: 0.5rem 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+            .content { padding: 1.5rem 1rem; }
+            .content table { display: block; overflow-x: auto; }
         }
     </style>
 </head>
@@ -211,6 +216,7 @@
             <a href="../../syllabus/">Syllabus</a>
             <a href="../../demos/">Demos</a>
             <a href="../../assignments/" class="active">Assignments</a>
+            <a href="../../#ai-policy">AI policy</a>
             <a href="https://github.com/ContextLab/llm-course" target="_blank">GitHub</a>
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <span id="themeIcon">&#127769;</span>
@@ -237,10 +243,10 @@
 <h3 id="vibe-coding-is-encouraged">Vibe coding is encouraged!</h3>
 <p>For this assignment, it is <em>possible</em> to code everything from scratch in the allotted assignment time (1 week). However, I strongly recommend that you use a coding agent to help you implement the core components. Some suggestions are provided <a href="#resources-and-references">below</a>. If you're already familiar with vibe coding, then feel free to use whatever approach you're comfortable with. If you're new to vibe coding, or if you'd like to try something different, what works well for me is:</p>
 <ol>
-<li>Start with a highly detailed description of <em>exactly</em> what you want your coding agent to make. I would suggest including the assignment as a reference file to provide additional instructions and context. But to increase the chances of <em>working</em> code, hallucinations, and other quality issues, you should explain as clearly as possible precisely what the core algorithms are, how the work should be approached, and so on. In order to create this document, it is critical that <em>you</em> have a detailed and comprehensive understanding of what the solution should look like. You don't necessarily need to know how to <em>code</em> it yourself (LLMs are fantastic at writing code), but you <em>do</em> need to know exactly what each function will do (i.e., what are the inputs, what are the outputs, and how can you convince yourself that it's working-- including tricky edge cases). It helps to include examples to illustrate how each component should work.</li>
+<li>Start with a highly detailed description of <em>exactly</em> what you want your coding agent to make. I would suggest including the assignment as a reference file to provide additional instructions and context. But to increase the chances of <em>working</em> code, hallucinations, and other quality issues, you should explain as clearly as possible precisely what the core algorithms are, how the work should be approached, and so on. In order to create this document, it is critical that <em>you</em> have a detailed and comprehensive understanding of what the solution should look like. You don't necessarily need to know how to <em>code</em> it yourself (LLMs are fantastic at writing code), but you <em>do</em> need to know exactly what each function will do (i.e., what are the inputs, what are the outputs, and how can you convince yourself that it's working– including tricky edge cases). It helps to include examples to illustrate how each component should work.</li>
 <li>Next, pass your description to your coding agent, and ask it to come up with a detailed <strong>technical design document</strong>. You should review this in detail, edit carefully, and iterate (with help from the coding agent, other LLMs, web searches, and your own intuitions) until you are 100% happy with the design. Ideally the design should contain skeleton code and/or code snippets showing exactly how each component of your project will be implemented.</li>
 <li>Once you have your technical design document, the next step is to construct a detailed <strong>implementation plan</strong>. Given your <em>target</em> (i.e., your technical design document) ask your coding agent to draft a plan for how to implement it. You can use both the assignment instructions and your technical design document as context.  Since implementation plans can get lengthy, you may be pushing up against the context limits of your coding agent of choice. A nice "trick" is to break your task into smaller sub-tasks, and then use agents to do each sub-task. Then no single instance of the coding agent needs to store the full code base and plan in its context.  As with the technical design document, you should iterate until you are 100% happy with the plan.  Importantly, you should include in your plan a way of verifying that everything is working correctly.</li>
-<li>Then let your model "loose" on the problem and have it <strong>draft a solution</strong>.  Provide the assignment, technical design document, and implementation plan as context.  It's highly likely that the first solution your coding agent comes up with will be wrong in important ways-- it might not run, it might not do what you asked, you might have had a conceptual bug in your understanding that propagated to the model's solution, and so on.  That's where you should turn to the verification checks from your implementation plan.  In addition to making sure those checks "pass," you should also (when you're creating chatbots or other interactive applications, like in this assignment) <em>use it yourself</em>. Pretend you're <em>using</em> your chatbot (e.g., pretend you're me, and you're trying to stress test the implementation). Does the code behave like you expect? Does the code break down in unexpected ways? Does it break down in <em>expected</em> ways? Are there any pieces that you don't understand fully?</li>
+<li>Then let your model "loose" on the problem and have it <strong>draft a solution</strong>.  Provide the assignment, technical design document, and implementation plan as context.  It's highly likely that the first solution your coding agent comes up with will be wrong in important ways– it might not run, it might not do what you asked, you might have had a conceptual bug in your understanding that propagated to the model's solution, and so on.  That's where you should turn to the verification checks from your implementation plan.  In addition to making sure those checks "pass," you should also (when you're creating chatbots or other interactive applications, like in this assignment) <em>use it yourself</em>. Pretend you're <em>using</em> your chatbot (e.g., pretend you're me, and you're trying to stress test the implementation). Does the code behave like you expect? Does the code break down in unexpected ways? Does it break down in <em>expected</em> ways? Are there any pieces that you don't understand fully?</li>
 </ol>
 <h2 id="learning-objectives">Learning Objectives</h2>
 <p>By completing this assignment, you will:</p>

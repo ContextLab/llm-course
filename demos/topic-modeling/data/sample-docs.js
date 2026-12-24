@@ -330,6 +330,13 @@ export const DATASETS = {
     }
 };
 
+/** Articles that Wikipedia had deleted by December 2026: there is no page to link to. */
+const DELETED = new Set(`47094033 8701101 31527888 43071573 36548545 31551595 26950283 40391089 31481612 13236049 6326967
+    47748212 56301346 61088024 30897193 7628925 51189692 11623631 12249100 14305100 42941804 43062051
+    30920065 63326665 66889437 244608 47408951 52432898 13045059 1283629 47100356`.split(/\s+/));
+/** The address of a Wikipedia article in the collection, or null if the article was deleted. */
+export const articleLink = (id) => (DELETED.has(String(id)) ? null : `https://en.wikipedia.org/?curid=${id}`);
+
 const loading = new Map(); // id -> promise
 
 /**
@@ -346,7 +353,7 @@ export function loadDataset(id) {
             id, ...dataset,
             documents: articles.map((article) => trimArticle(article.text)),
             titles: articles.map((article) => article.title),
-            links: articles.map((article) => `https://en.wikipedia.org/?curid=${article.id}`)
+            links: articles.map((article) => articleLink(article.id))
         }));
         loading.set(id, promise);
         promise.catch(() => loading.delete(id)); // so that trying again really tries again
