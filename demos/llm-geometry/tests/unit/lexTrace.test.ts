@@ -308,7 +308,7 @@ describe("ForwardPassPanel", () => {
 
   it("labels an untrained model's trace as an untrained model's", () => {
     const r = render({ model: freshModel(), vocab, provenance: "untrained" });
-    expect(r.q('[data-testid="lex-forward-untrained"]')?.textContent).toMatch(/random-init/);
+    expect(r.q('[data-testid="lex-forward-untrained"]')?.textContent).toMatch(/Nothing has been trained yet.*random weights/s);
     r.done();
   });
 
@@ -317,8 +317,8 @@ describe("ForwardPassPanel", () => {
     const r = render({ model, vocab, provenance: "trained" });
 
     const head = () => r.q('[data-testid="lex-forward-playhead"]')!.textContent ?? "";
-    expect(head()).toMatch(/stage 1\/6/);
-    expect(head()).toMatch(/embed \+ position/);
+    expect(head()).toMatch(/Step 1 of 6/);
+    expect(head()).toMatch(/Embedding/);
     expect(r.q('[data-testid="lex-forward-lens-label"]')?.textContent).toMatch(/approximate/);
 
     const next = r.q<HTMLButtonElement>('[data-testid="lex-forward-next"]')!;
@@ -326,7 +326,7 @@ describe("ForwardPassPanel", () => {
       next.click();
       flushSync();
     }
-    expect(head()).toMatch(/stage 6\/6/);
+    expect(head()).toMatch(/Step 6 of 6/);
     // The last stage is the model's real readout, and must not be hedged.
     const label = r.q('[data-testid="lex-forward-lens-label"]')?.textContent ?? "";
     expect(label).toMatch(/exact/);
@@ -335,7 +335,7 @@ describe("ForwardPassPanel", () => {
 
     r.q<HTMLButtonElement>('[data-testid="lex-forward-prev"]')!.click();
     flushSync();
-    expect(head()).toMatch(/stage 5\/6/);
+    expect(head()).toMatch(/Step 5 of 6/);
     r.done();
   });
 
@@ -431,12 +431,12 @@ describe("ForwardPassPanel", () => {
     r.done();
   });
 
-  it("does not call an edited trained model 'random-init', and does not stay silent", () => {
+  it("does not call an edited trained model untrained, and does not stay silent", () => {
     const r = render({ model: freshModel(), vocab, provenance: "edited-trained" });
     expect(r.q('[data-testid="lex-forward-untrained"]')).toBeNull();
     const note = r.q('[data-testid="lex-forward-edited"]')?.textContent ?? "";
     expect(note).toMatch(/hand-edited/);
-    expect(note).not.toMatch(/random-init/);
+    expect(note).not.toMatch(/random weights|untrained/);
     r.done();
   });
 
@@ -450,13 +450,13 @@ describe("ForwardPassPanel", () => {
   it("plays and pauses without leaving the button ambiguous", () => {
     const r = render({ model: freshModel(), vocab, provenance: "trained" });
     const play = r.q<HTMLButtonElement>('[data-testid="lex-forward-play"]')!;
-    expect(play.getAttribute("aria-label")).toMatch(/play/);
+    expect(play.textContent).toMatch(/^Play$/);
     play.click();
     flushSync();
-    expect(play.getAttribute("aria-label")).toMatch(/pause/);
+    expect(play.textContent).toMatch(/^Pause$/);
     play.click();
     flushSync();
-    expect(play.getAttribute("aria-label")).toMatch(/play/);
+    expect(play.textContent).toMatch(/^Play$/);
     r.done();
   });
 });
@@ -517,7 +517,7 @@ describe("provenance", () => {
       "edited-trained": baseLabelOf("edited-trained"),
       "edited-unrecorded": baseLabelOf("edited-unrecorded"),
     };
-    expect(labels.untrained).toBe("random init");
+    expect(labels.untrained).toBe("untrained");
     expect(labels.trained).toBe("trained");
     expect(labels.unrecorded).toBe("the loaded file");
     // A base that arrived already edited is the FILE's weights, not a model this tab

@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from "vitest/config";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 /**
@@ -22,15 +22,9 @@ function selfHostOnnxRuntime(): Plugin {
     path.resolve(process.cwd(), "node_modules/@huggingface/transformers/node_modules/onnxruntime-web/dist"),
   ];
   const distDir = candidates.find((d) => existsSync(d)) ?? "";
-  // Only the builds the runtime actually loads: `asyncify` is what the wasm/q8 rung
-  // uses and `jsep` what WebGPU uses. Copying every variant (jspi, plain, the whole
-  // ort.*.mjs family and their source maps) added 94 MB of files nobody fetches.
-  const NEEDED = new Set([
-    "ort-wasm-simd-threaded.asyncify.wasm",
-    "ort-wasm-simd-threaded.asyncify.mjs",
-    "ort-wasm-simd-threaded.jsep.wasm",
-    "ort-wasm-simd-threaded.jsep.mjs",
-  ]);
+  // The one build the page loads, with WebGPU and without (checked by watching the
+  // requests of both). The package has five; the others are about 25 MB each.
+  const NEEDED = new Set(["ort-wasm-simd-threaded.asyncify.wasm", "ort-wasm-simd-threaded.asyncify.mjs"]);
   const wanted = (f: string) => NEEDED.has(f);
   return {
     name: "self-host-onnxruntime",
@@ -58,17 +52,19 @@ function selfHostOnnxRuntime(): Plugin {
       for (const f of readdirSync(distDir)) {
         if (wanted(f)) cpSync(path.join(distDir, f), path.join(out, f));
       }
+      // Vite also emits a copy of the .wasm next to the bundle. Nothing asks for it,
+      // because transformersRuntime.ts points wasmPaths at ort/.
+      const assets = path.join(options.dir ?? "dist", "assets");
+      for (const f of existsSync(assets) ? readdirSync(assets) : []) {
+        if (/^ort-wasm.*\.wasm$/.test(f)) rmSync(path.join(assets, f));
+      }
     },
   };
 }
 
-// The frontend talks to the FastAPI backend at :8000. In dev, Vite proxies
-// /api/* to it so the browser only ever sees one origin (FR-016 data layer).
 export default defineConfig(({ mode }) => ({
-  // GitHub Pages serves the app under /llm-geometry/ (org custom domain); the
-  // deploy workflow sets PAGES_BASE. Local dev/build default to "/". (globalThis
-  // avoids needing @types/node in this browser-typed project — the config itself
-  // always runs under Node.)
+  // The course site serves the demo at /llm-course/demos/llm-geometry/, which the
+  // workflow passes in as PAGES_BASE. (globalThis avoids needing @types/node here.)
   base: (globalThis as { process?: { env?: Record<string, string> } }).process?.env?.PAGES_BASE || "/",
   plugins: [svelte(), selfHostOnnxRuntime()],
   // Under vitest (mode "test"), resolve Svelte's browser build (client-side
@@ -77,12 +73,8 @@ export default defineConfig(({ mode }) => ({
   resolve: mode === "test" ? { conditions: ["browser"] } : undefined,
   server: {
     port: 5173,
-    proxy: {
-      "/api": {
-        target: "http://localhost:8000",
-        changeOrigin: true,
-      },
-    },
+    // The colors and page styles come from demos/shared, one folder up.
+    fs: { allow: [".."] },
   },
   test: {
     environment: "jsdom",

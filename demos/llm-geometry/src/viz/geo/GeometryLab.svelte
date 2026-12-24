@@ -824,14 +824,4 @@
   /* A key that names a colour is printed in it (the scene's exact values). */
   .explainers :global(.eq b.k-force) { color: var(--warn-text); }
   .explainers :global(.eq b.k-thin) { color: var(--accent-2); }
-  /* Reads as a link, stays a button: switching tabs is an action, not navigation. */
-  .linklike {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
-  }
 </style>

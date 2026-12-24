@@ -22,11 +22,11 @@ import path from "node:path";
  * this test SKIPS in CI and the WebGPU path is verified only on a developer machine
  * with a real GPU. That is a named, deliberate gap, not coverage. What CI does always
  * verify: tests/unit/logitsSanity.test.ts (the invariant and the dtype ladder) and
- * tests/e2e/static.spec.ts (a real session built and passed through the same
+ * tests/e2e/site.spec.ts (a real session built and passed through the same
  * load-time gate, on the WASM rung).
  */
 
-const BASE = "/llm-geometry/";
+const BASE = "/llm-course/demos/llm-geometry/";
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../public/static-data");
 
 interface StaticIndex {
@@ -106,7 +106,7 @@ test("in-browser generation on a REAL WebGPU adapter is not degenerate", async (
   });
   if (model.model_id !== (await page.getByTestId("arch-model-select").inputValue())) {
     await page.getByTestId("arch-model-select").selectOption(model.model_id);
-    await expect(page.getByTestId("arch-model-status")).toHaveText("ok", { timeout: 60_000 });
+    await expect(page.getByTestId("arch-stale-note")).toHaveCount(0, { timeout: 60_000 });
   }
   await page.getByTestId("arch-prompt").fill("The capital of France is Paris. The capital of Germany is");
   await page.getByTestId("arch-generate").click();
@@ -116,11 +116,10 @@ test("in-browser generation on a REAL WebGPU adapter is not degenerate", async (
 
   // (1) The WebGPU path really was the one exercised — otherwise everything below
   //     would be a WASM result wearing a WebGPU test's name.
-  const badge = page.getByTestId("static-runtime-badge");
-  await expect(badge).toContainText("webgpu");
-  // (2) …on a dtype the runtime verified at load time. q4f16 is gone; if it ever
-  //     comes back, this pins the failure to the dtype rather than to the symptom.
-  await expect(badge).toContainText("webgpu · q8");
+  const badge = page.getByTestId("static-runtime-badge").first();
+  await expect(badge).toContainText("graphics card (WebGPU)");
+  // (2) The dtype is no longer shown on the page. tests/unit/logitsSanity.test.ts pins
+  //     the ladder to q8; check (3) catches a degenerate dtype whatever its name.
 
   // (3) THE DEFECT ITSELF, as a user sees it. Under webgpu/q4f16 every row of the
   //     [1,T,V] logits was bit-identical, so the tab reported the SAME top-5 at every
@@ -136,8 +135,8 @@ test("in-browser generation on a REAL WebGPU adapter is not degenerate", async (
   );
   expect(labels.length, "generation produced too few tokens to compare positions").toBeGreaterThan(8);
   const topk = labels
-    .map((l) => l.slice(l.indexOf("top-5:")))
-    .filter((s) => s.startsWith("top-5:"));
+    .map((l) => l.slice(l.indexOf("the model's top 5")))
+    .filter((s) => s.startsWith("the model's top 5"));
   expect(topk.length).toBe(labels.length);
   expect(
     new Set(topk).size,

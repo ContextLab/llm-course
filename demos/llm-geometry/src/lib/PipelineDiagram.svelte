@@ -317,6 +317,12 @@
     vb = { x: -10, y: -10, w: DIAG_W + 20, h: Math.min(Math.max(layout.totalH + 20, 240), INITIAL_MAX_H) };
   }
 
+  /** Only for the keyboard. A mouse press gives focus as well, and moving the diagram
+   *  between press and release would make the click miss the step. */
+  function revealOnTab(e: FocusEvent, y: number): void {
+    if ((e.currentTarget as Element).matches(":focus-visible")) reveal(y);
+  }
+
   /** Tabbing to a box that is out of sight brings it into view. */
   function reveal(y: number): void {
     const margin = vb.h * 0.12;
@@ -414,7 +420,7 @@
           tabindex="0"
           aria-label={`${h.collapsed ? "Open" : "Close"} ${h.label}`}
           aria-expanded={!h.collapsed}
-          onfocus={() => reveal(h.y)}
+          onfocus={(e) => revealOnTab(e, h.y)}
           data-testid={`diagram-group-${h.group}`}
           onclick={() => toggleGroup(h.group)}
           onkeydown={(e) => onKey(e, () => toggleGroup(h.group))}
@@ -435,7 +441,7 @@
         role="button"
         tabindex="0"
         aria-label={`Open ${b.group.replace("_", " ")}, ${b.count} steps`}
-        onfocus={() => reveal(b.y)}
+        onfocus={(e) => revealOnTab(e, b.y)}
         data-testid={`diagram-collapsed-${b.group}`}
         onclick={() => toggleGroup(b.group)}
         onkeydown={(e) => onKey(e, () => toggleGroup(b.group))}
@@ -457,7 +463,7 @@
         data-testid={`diagram-node-${p.node.id}`}
         onclick={() => onSelect?.(p.node.id)}
         onkeydown={(e) => onKey(e, () => onSelect?.(p.node.id))}
-        onfocus={() => reveal(p.y)}
+        onfocus={(e) => revealOnTab(e, p.y)}
         onmousemove={(e) => showTip(e, nodeTip(p.node))}
         onmouseleave={hideTip}
       >

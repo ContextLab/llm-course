@@ -98,3 +98,17 @@ button:disabled { cursor: not-allowed; }
 .panel h4 { font-size: 1.02rem; margin: 0; }
 .panel .sub,
 .panel .panel-note { margin: 0.3rem 0 0; max-width: 800px; font-size: 0.97rem; line-height: 1.6; }
+
+/* Reads as a link, stays a button: switching tabs is an action, not a page change. */
+button.linklike {
+  display: inline;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: var(--accent);
+  text-align: inherit;
+  text-decoration: underline;
+}

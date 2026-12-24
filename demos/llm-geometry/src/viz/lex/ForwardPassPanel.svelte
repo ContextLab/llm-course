@@ -319,7 +319,7 @@
                 {offScale === 1 ? "The striped bar is" : `The ${offScale} striped bars are`} higher than the chart.
               </p>
             {/if}
-            <h4 data-testid="lex-forward-lens-label">{stage.lens.exact ? "The model's prediction" : "What it would predict if it stopped here (approximate)"}</h4>
+            <h4 data-testid="lex-forward-lens-label">{stage.lens.exact ? "The model's prediction (exact)" : "What it would predict if it stopped here (approximate)"}</h4>
             <div class="logits" data-testid="lex-forward-lens">
               {#each stage.lens.ids as id, i (id)}
                 <div class="lrow">
@@ -496,8 +496,7 @@
     font-weight: 600;
   }
   .ph-detail {
-    font-family: var(--mono);
-    font-size: 0.82rem;
+    font-size: 0.95rem;
     color: var(--text-dim);
     overflow-wrap: anywhere;
   }
@@ -552,8 +551,10 @@
   .headtile {
     position: relative;
     display: flex;
-    justify-content: center;
-    padding: 2px;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
     background: var(--bg-elev-2);
     border: 1px solid var(--border);
     border-radius: 6px;
@@ -568,16 +569,9 @@
     box-shadow: 0 0 0 1px var(--accent);
   }
   .headnum {
-    position: absolute;
-    bottom: 2px;
-    right: 3px;
-    font-family: var(--mono);
     font-size: 0.82rem;
-    line-height: 1;
+    line-height: 1.4;
     color: var(--text);
-    background: color-mix(in srgb, var(--bg) 80%, transparent);
-    border-radius: 3px;
-    padding: 0 2px;
   }
   /* 390px: a long prompt's heatmap scrolls inside itself, never sideways off the page. */
   .hmwrap {

@@ -17,7 +17,7 @@
  * BFloat16Array), F16 (manual sign/exponent/mantissa decode incl. subnormals).
  */
 
-import { ApiError } from "../dataClient";
+import { ApiError } from "../apiError";
 
 export type SafeDtype = "F32" | "F16" | "BF16";
 

@@ -200,7 +200,7 @@ describe("loading a model file", () => {
       expect(tab.text()).not.toContain("from the model you trained");
       // The success line claims only what was actually checked here, in this browser.
       expect(tab.testid("lex-file-ok")?.textContent ?? "").toContain(
-        "weights + vocabulary verified",
+        "The weights and the word list are verified",
       );
     } finally {
       tab.dispose();

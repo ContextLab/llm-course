@@ -187,7 +187,7 @@
       {/if}
     </p>
   {/if}
-  <Explain title="How far to trust this map" hint="most of the space is not in it" testid="lex-explain-cloud">
+  <Explain title="How far to trust this map" hint="part of the space is not in it" testid="lex-explain-cloud">
     <p>
       The embeddings have more than three directions, and a map can only show a few. This one leaves
       out {pctOf(1 - explainedTotal)} of the spread. Two dots that are close on the map can be far
@@ -290,14 +290,5 @@
   }
   .untrained {
     color: var(--warn-text);
-  }
-  .linklike {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
   }
 </style>

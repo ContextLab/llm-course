@@ -5,7 +5,7 @@
  * the schemas). This module only fetches + caches; it never synthesizes data.
  */
 
-import { ApiError } from "../dataClient";
+import { ApiError } from "../apiError";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 

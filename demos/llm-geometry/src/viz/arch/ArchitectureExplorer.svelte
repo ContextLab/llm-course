@@ -431,10 +431,6 @@
   .sw.linear { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); }
   .sw.norm { background: color-mix(in srgb, var(--warn) 16%, transparent); border-color: var(--warn); }
   .sw.fn { background: var(--bg-elev-2); border-color: var(--divider-color); border-radius: 999px; }
-  .linklike {
-    background: none; border: none; padding: 0; font: inherit; color: var(--link);
-    text-decoration: underline;
-  }
   @media (max-width: 760px) {
     .setup { grid-template-columns: 1fr; }
     .box { padding: var(--spacing-md); }

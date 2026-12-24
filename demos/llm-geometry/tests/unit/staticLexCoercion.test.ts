@@ -296,6 +296,6 @@ describe("a data-supplied key never resolves through a lookup table's prototype"
 
   it("still gives the curated models their curated labels", async () => {
     const ref = await client().resolveModel("gpt2");
-    expect(ref.display_name).toBe("GPT-2 124M (base — completes text)");
+    expect(ref.display_name).toBe("GPT-2 (small)");
   }, 30_000);
 });

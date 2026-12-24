@@ -1,18 +1,18 @@
 {
-  "name": "llm-geometry-frontend",
+  "name": "llm-geometry-course-demo",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Shared web shell + controls + data-access layer for llm-geometry visualizations.",
+  "description": "LLM geometry, the copy of the demo that belongs to PSYC 51.17.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview --port 5173",
-    "preview:static": "VITE_DATA_MODE=static PAGES_BASE=/llm-geometry/ vite build && PAGES_BASE=/llm-geometry/ vite preview --port 4173 --strictPort",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:site": "VITE_DATA_MODE=static PAGES_BASE=/llm-course/demos/llm-geometry/ vite build",
+    "preview:site": "npm run build:site && PAGES_BASE=/llm-course/demos/llm-geometry/ vite preview --port 4173 --strictPort"
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",

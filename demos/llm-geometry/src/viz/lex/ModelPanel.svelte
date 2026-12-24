@@ -313,7 +313,7 @@
     transition: width 0.25s ease;
   }
   .term .fill.dim {
-    background: var(--border);
+    background: var(--text-dim);
   }
   .term .td {
     grid-column: 1 / -1;

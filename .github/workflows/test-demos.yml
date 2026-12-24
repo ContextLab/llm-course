@@ -88,6 +88,24 @@ jobs:
       - name: Run ${{ matrix.demo.name }}
         run: npm run ${{ matrix.demo.script }}
 
+  llm-geometry:
+    name: LLM geometry (types, unit tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demos/llm-geometry
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: demos/llm-geometry/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:site
+
   test-all:
     name: Run All Tests
     runs-on: ubuntu-latest
@@ -143,6 +161,7 @@ jobs:
           echo "| embeddings-comparison | TF-IDF, GloVe, BERT and MiniLM sentence vectors |" >> $GITHUB_STEP_SUMMARY
           echo "| semantic-search | BM25, semantic and hybrid search, quality measures, HNSW |" >> $GITHUB_STEP_SUMMARY
           echo "| transformer | GPT-2 step by step |" >> $GITHUB_STEP_SUMMARY
+          echo "| llm-geometry | The small models' arithmetic and training, recorded data, word replacement, panels |" >> $GITHUB_STEP_SUMMARY
           echo "| attention | Attention arithmetic, stored maps, attention from the real models |" >> $GITHUB_STEP_SUMMARY
           echo "| gpt-playground | Temperature, top-k, top-p, repetition penalty, perplexity |" >> $GITHUB_STEP_SUMMARY
           echo "| rag | Chunking, retrieval, prompts |" >> $GITHUB_STEP_SUMMARY

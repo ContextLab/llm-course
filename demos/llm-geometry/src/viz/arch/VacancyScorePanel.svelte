@@ -315,7 +315,6 @@
   .previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-md); }
   figcaption { font-weight: 600; margin-bottom: 0.3rem; }
   pre { margin: 0; background: var(--bg); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; max-height: 16rem; overflow-y: auto; }
-  .linklike { background: none; border: none; padding: 0; font: inherit; color: var(--link); text-decoration: underline; }
   @media (max-width: 760px) {
     .vac { padding: var(--spacing-md); }
     .previews { grid-template-columns: 1fr; }

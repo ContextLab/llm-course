@@ -163,6 +163,19 @@ jobs:
 
           echo "Build artifact created successfully!"
 
+      # LLM geometry is the one demo that has to be built. The copy above also took its source; only the
+      # built files are published. It is built in the repository, because it uses demos/shared/css.
+      - name: Build LLM geometry
+        working-directory: demos/llm-geometry
+        env:
+          VITE_DATA_MODE: static
+          PAGES_BASE: /llm-course/demos/llm-geometry/
+        run: |
+          npm ci
+          npx vite build
+          rm -rf ../../_site/demos/llm-geometry
+          cp -r dist ../../_site/demos/llm-geometry
+
       - name: List build contents
         run: |
           echo "Build directory structure:"
@@ -214,6 +227,7 @@ jobs:
           echo "- Four kinds of embeddings, side by side: ${{ steps.deployment.outputs.page_url }}demos/embeddings-comparison/"
           echo "- Semantic search: ${{ steps.deployment.outputs.page_url }}demos/semantic-search/"
           echo "- Inside a transformer: ${{ steps.deployment.outputs.page_url }}demos/transformer/"
+          echo "- LLM geometry: ${{ steps.deployment.outputs.page_url }}demos/llm-geometry/"
           echo "- Attention, up close: ${{ steps.deployment.outputs.page_url }}demos/attention/"
           echo "- GPT playground: ${{ steps.deployment.outputs.page_url }}demos/gpt-playground/"
           echo "- Retrieval augmented generation (RAG): ${{ steps.deployment.outputs.page_url }}demos/rag/"

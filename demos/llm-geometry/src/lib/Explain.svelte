@@ -89,7 +89,8 @@
       flex-wrap: wrap;
     }
     .title {
-      flex: 0 0 auto;
+      flex: 0 1 auto;
+      max-width: calc(100% - 1rem);
     }
     .hint {
       flex: 1 1 100%;

@@ -1,3 +1,5 @@
+
+import { ApiError } from "./apiError";
 // Cached-data access layer (FR-016). Typed calls to contracts/api.md, plus a
 // precompute → progress → ready flow. `fetchImpl`/`EventSourceImpl` are injectable so
 // the client logic is unit-testable without a live server; the real client↔backend
@@ -494,14 +496,7 @@ export interface ArchVacancyScoreResult {
   confound: string;
 }
 
-export class ApiError extends Error {
-  type: string;
-  constructor(type: string, message: string) {
-    super(message);
-    this.type = type;
-    this.name = "ApiError";
-  }
-}
+export { ApiError };
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 type ProgressFn = (progress: number, message: string) => void;

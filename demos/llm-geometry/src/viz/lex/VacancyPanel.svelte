@@ -1471,14 +1471,4 @@
     font-size: 0.92rem;
     line-height: 1.45;
   }
-  /* Reads as a link, stays a button: switching tabs is an action, not navigation. */
-  .linklike {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: var(--accent);
-    text-decoration: underline;
-    cursor: pointer;
-  }
 </style>

@@ -368,7 +368,7 @@ describe("a panel's registration survives being driven for real", () => {
       stores.view.set("architecture");
       expect(get(stores.view)).toBe("lexicon");
       expect(get(stores.pendingNavigation)?.work.map((w) => w.label)).toEqual([
-        "the two training runs in the Lexicon Lab's transform demo",
+        "the two comparison runs on the Lexicon tab",
       ]);
       stores.cancelNavigation();
 
@@ -504,9 +504,9 @@ describe("every panel that owns destructible work is DRIVEN, and registers it", 
   }
 
   const DRIVEN = [
-    ["geo-train", "a from-scratch training run in the Geometry Lab", "geometry"],
-    ["geo-finetune", "a fine-tuning run in the Geometry Lab", "geometry"],
-    ["lex-train", "a training run in the Lexicon Lab", "lexicon"],
+    ["geo-train", "a training run on the Geometry tab", "geometry"],
+    ["geo-finetune", "a fine-tuning run on the Geometry tab", "geometry"],
+    ["lex-train", "a training run on the Lexicon tab", "lexicon"],
   ] as const;
 
   for (const [id, label, tab] of DRIVEN) {

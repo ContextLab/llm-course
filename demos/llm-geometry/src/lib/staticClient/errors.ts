@@ -14,7 +14,7 @@
  * only ever be touched *inside functions* — never at module top level.
  */
 
-import { ApiError } from "../dataClient";
+import { ApiError } from "../apiError";
 
 export const STATIC_MODE_ERROR = "StaticModeError";
 

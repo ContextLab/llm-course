@@ -473,4 +473,6 @@
   .sw.force { background: var(--warn); }
   .sw.path { background: var(--path); }
   .sw.last { background: var(--text); }
+  .info h4 { margin: 1.4rem 0 0.2rem; }
+  ol.para { padding-left: 1.4rem; }
 </style>

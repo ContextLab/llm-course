@@ -1,4 +1,4 @@
-import { ApiError } from "./dataClient";
+import { ApiError } from "./apiError";
 
 /**
  * The sentence a reader sees when something fails. The engines' own messages name

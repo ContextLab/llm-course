@@ -131,6 +131,9 @@
     void post([edit]);
   }
 
+  /** Few enough digits to fit the box. Editing one cell keeps the others at full precision. */
+  const short = (v: number): number => Number(v.toPrecision(Math.abs(v) < 0.1 ? 2 : 3));
+
   function onCellEdit(row: number, col: number, value: number) {
     if (!data || isEmbedding) return;
     if (!Number.isFinite(value)) {
@@ -225,11 +228,11 @@
               aria-label={`${matrix}, row ${r}, column ${c}`}
               style:--w={Math.min(1, Math.abs(v) / cellMax).toFixed(3)}
               class:neg={v < 0}
-              value={Number(v.toPrecision(3))}
+              value={short(v)}
               onchange={(e) => {
                 const text = e.currentTarget.value.trim();
                 // An emptied box means "never mind", not 0.
-                if (text === "") e.currentTarget.value = String(Number(v.toPrecision(3)));
+                if (text === "") e.currentTarget.value = String(short(v));
                 else onCellEdit(r, c, Number(text));
               }}
             />
@@ -326,16 +329,20 @@
     gap: 4px;
   }
   .cells input {
+    appearance: textfield; /* no arrows: they would cover the digits */
     width: 100%;
     padding: 0.5rem 0.4rem;
     font-family: var(--mono);
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     text-align: right;
     color: var(--text);
     background: color-mix(in srgb, var(--positive) calc(var(--w) * 35%), var(--bg-elev));
   }
   .cells input.neg {
     background: color-mix(in srgb, var(--negative) calc(var(--w) * 35%), var(--bg-elev));
+  }
+  .cells input::-webkit-inner-spin-button {
+    appearance: none;
   }
   .ribbon {
     max-width: 100%;

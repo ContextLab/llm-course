@@ -260,7 +260,7 @@
     background: repeating-linear-gradient(90deg, var(--warn) 0 4px, transparent 4px 7px);
   }
   .sw.eff {
-    background: var(--good);
+    background: var(--accent-2);
   }
   .chart-block {
     display: flex;
@@ -303,7 +303,7 @@
     vector-effect: non-scaling-stroke;
   }
   .effrank {
-    stroke: var(--good);
+    stroke: var(--accent-2);
     stroke-width: 1.6;
     vector-effect: non-scaling-stroke;
   }

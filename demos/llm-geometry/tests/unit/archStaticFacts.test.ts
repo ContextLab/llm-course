@@ -67,14 +67,14 @@ describe("the Info tab's static-build figures are the constants they describe", 
   const source = fs.readFileSync(INFO_TAB, "utf-8");
 
   it("prints the pooled floor the static client enforces", () => {
-    const stated = source.match(/A pool below (\d[\d,]*) preserved tokens/);
+    const stated = source.match(/any result from fewer than (\d[\d,]*) grammar-word tokens/);
     expect(stated, "the Info tab no longer states the pooled floor").not.toBeNull();
     expect(Number(stated![1].replace(/,/g, ""))).toBe(VACANCY_MIN_POOLED_PRESERVED);
   });
 
   it("prints the three q8-versus-float32 gaps the ±0.2 bound was set from", () => {
     const stated = source.match(
-      /([\d.]+) nats in the six-passage study that preceded the feature, and ([\d.]+)\s+and ([\d.]+) in this build's own two-stack comparison/,
+      /the differences were off by up to ([\d.]+), ([\d.]+) and ([\d.]+) nats/,
     );
     expect(stated, "the Info tab no longer states where ±0.2 came from").not.toBeNull();
     const [, study, ownWrongContent, ownTotal] = stated!;
