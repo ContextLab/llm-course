@@ -28,6 +28,20 @@
     --color-autumn-brown: #643c20;
     --color-forest-green: #12312b;
 
+    /* Colors for text, lines and shading. The brand green is too dark to read on a dark background, so
+       links, titles, open tabs and charts use these. Demos should use them too, and not define their own. */
+    --link: #5fcf9b;
+    --green: #5fcf9b;
+    --blue: #5aa5dd;
+    --orange: #ffa00f;
+    --violet: #b48cc4;
+    --red: #ff9d8a;
+    --warn-text: #ffbf5e;
+    --mark: rgba(255, 160, 15, 0.3);
+    --heat: 110, 214, 160;         /* shading by amount: rgba(var(--heat), amount) */
+    --heat-text: #06281a;          /* text on strong shading, */
+    --heat-switch: 0.47;           /* from this amount up */
+
     /* Background Colors (original dark slate) */
     --bg-color: #0f172a;
     --bg-secondary: #1e293b;
@@ -37,7 +51,7 @@
     /* Text Colors */
     --text-primary: #f1f5f9;
     --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-muted: #8290a5;
 
     /* Border & Divider (original) */
     --border-color: #334155;
@@ -94,13 +108,24 @@
 
 /* Light Theme */
 [data-theme="light"] {
+    --link: #00693e;
+    --green: #00693e;
+    --blue: #1f6aa5;
+    --orange: #b45f06;
+    --violet: #7a4f8a;
+    --red: #9d162e;
+    --warn-text: #9a4a00;
+    --mark: rgba(255, 160, 15, 0.38);
+    --heat: 0, 105, 62;
+    --heat-text: #ffffff;
+    --heat-switch: 0.75;
     --bg-color: #ffffff;
     --bg-secondary: #f8fafc;
     --surface-color: #f8fafc;
     --surface-hover: #e2e8f0;
     --text-primary: #0f172a;
-    --text-secondary: #64748b;
-    --text-muted: #94a3b8;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
     --border-color: #e2e8f0;
     --divider-color: #cbd5e1;
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -143,7 +168,7 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--text-primary);
 }
 
-h1 { font-size: clamp(2rem, 4vw, 3rem); }
+h1 { font-size: clamp(2rem, 4vw, 2.75rem); color: var(--link); }
 h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
 h3 { font-size: clamp(1.25rem, 2.5vw, 1.875rem); }
 h4 { font-size: clamp(1.125rem, 2vw, 1.5rem); }
@@ -156,13 +181,13 @@ p {
 }
 
 a {
-    color: var(--primary-color);
+    color: var(--link);
     text-decoration: none;
     transition: color var(--transition-fast);
 }
 
-a:hover {
-    color: var(--primary-light);
+:where(a):hover {
+    color: var(--text-primary);
 }
 
 code {
@@ -271,13 +296,13 @@ pre code {
 
 .btn-secondary:hover {
     background: var(--surface-color);
-    border-color: var(--primary-color);
+    border-color: var(--link);
 }
 
 .btn-outline {
     background: transparent;
-    color: var(--primary-color);
-    border: 2px solid var(--primary-color);
+    color: var(--link);
+    border: 2px solid var(--link);
 }
 
 .btn-outline:hover {
@@ -333,8 +358,8 @@ pre code {
 .form-textarea:focus,
 .form-select:focus {
     outline: none;
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    border-color: var(--link);
+    box-shadow: 0 0 0 3px rgba(var(--heat), 0.25);
 }
 
 .form-textarea {
@@ -402,7 +427,7 @@ pre code {
 .card-hover:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
-    border-color: var(--primary-color);
+    border-color: var(--link);
 }
 
 .card-header {
@@ -532,7 +557,7 @@ pre code {
     width: 40px;
     height: 40px;
     border: 4px solid var(--surface-hover);
-    border-top-color: var(--primary-color);
+    border-top-color: var(--link);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -700,7 +725,7 @@ pre code {
 }
 
 .demo-nav .back-link:hover {
-    color: var(--primary-color);
+    color: var(--link);
 }
 
 .demo-nav .theme-toggle {
@@ -719,7 +744,7 @@ pre code {
 
 .demo-nav .theme-toggle:hover {
     background: var(--surface-hover);
-    border-color: var(--primary-color);
+    border-color: var(--link);
 }
 
 /* Adjust body padding when demo-nav is present */

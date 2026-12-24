@@ -1,6 +1,6 @@
 /* Inside a transformer. Colors come from ../shared/css/demo-styles.css; --heat is used for all shading. */
-:root { --heat: 110, 214, 160; --heat-text: #06281a; --heat-switch: 0.47; --positive: 255, 160, 15; --negative: 72, 160, 226; --link: #5fcf9b; --line-1: #5fcf9b; --line-2: #ffa00f; --line-3: #6bb3ea; }
-[data-theme="light"] { --heat: 0, 105, 62; --heat-text: #ffffff; --heat-switch: 0.75; --positive: 201, 98, 0; --negative: 38, 122, 186; --link: #00693e; --line-1: #00693e; --line-2: #b85a00; --line-3: #267aba; --text-secondary: #475569; }
+:root { --positive: 255, 160, 15; --negative: 72, 160, 226; --line-1: var(--green); --line-2: var(--orange); --line-3: var(--blue); }
+[data-theme="light"] { --positive: 201, 98, 0; --negative: 38, 122, 186; }
 
 .page { max-width: 1100px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
 .page a { color: var(--link); text-decoration: underline; }

@@ -1,6 +1,6 @@
 /* GPT playground. Colors come from ../shared/css/demo-styles.css. */
-:root { --heat: 110, 214, 160; --was: #64748b; --surprise: 255, 160, 15; --link: #5fcf9b; }
-[data-theme="light"] { --heat: 0, 105, 62; --was: #94a3b8; --surprise: 255, 150, 0; --link: #00693e; --text-secondary: #475569; }
+:root { --was: #64748b; --surprise: 255, 160, 15; }
+[data-theme="light"] { --was: #94a3b8; }
 
 .page { max-width: 1160px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
 .page a { color: var(--link); text-decoration: underline; }

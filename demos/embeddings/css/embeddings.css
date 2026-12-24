@@ -1,7 +1,5 @@
 /* Text embeddings explorer. Colors come from ../shared/css/demo-styles.css. */
 
-:root { --blue: #5aa5dd; --green: #3fbf86; --orange: #ffa00f; }
-[data-theme="light"] { --blue: #1f6aa5; --green: #00693e; --orange: #b45f06; }
 
 .demo-container { max-width: 1200px; }
 .intro { margin-bottom: var(--spacing-lg); }
@@ -11,8 +9,7 @@
 .demo-section h3 { font-size: 1.1rem; margin: var(--spacing-lg) 0 var(--spacing-sm); }
 .demo-section > p { max-width: 48rem; }
 main p strong, main p em, main li em { color: var(--text-primary); }
-main p a, main li a { color: var(--blue); text-decoration: underline; }
-[data-theme="light"] main { --text-secondary: #475569; }
+main p a, main li a { color: var(--link); text-decoration: underline; }
 .small { font-size: 0.9rem; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }

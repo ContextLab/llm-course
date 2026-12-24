@@ -23,8 +23,7 @@ const joined = capture => (Array.isArray(capture) ? capture.join(' ') : capture)
 const STYLES = `
 .eb-stage { border: 1px solid var(--border-color); border-left: 4px solid var(--eb-accent); border-radius: 8px;
   padding: 16px; margin-bottom: 14px; background: var(--surface-color); min-width: 0; }
-.eb-stage, .eb-pipeline { --eb-accent: var(--color-rich-spring); }
-[data-theme="light"] .eb-stage, [data-theme="light"] .eb-pipeline { --eb-accent: var(--primary-color); }
+.eb-stage, .eb-pipeline { --eb-accent: var(--link); }
 .eb-stage.eb-memory { border-left-color: var(--warning-color); }
 .eb-stage h3 { font-size: 1.05rem; margin: 0 0 4px; color: var(--text-primary); }
 .eb-stage h3 .eb-num { color: var(--eb-accent); margin-right: 8px; }

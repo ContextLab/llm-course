@@ -498,10 +498,7 @@ def get_page_template(title, nav_active, content, depth=1):
         .page-nav .logo {{
             font-size: 1.5rem;
             font-weight: 700;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
         }}
         .page-nav .nav-links {{
             display: flex;
@@ -516,7 +513,7 @@ def get_page_template(title, nav_active, content, depth=1):
         }}
         .page-nav .nav-links a:hover,
         .page-nav .nav-links a.active {{
-            color: var(--primary-color);
+            color: var(--link);
         }}
         .page-nav .theme-toggle {{
             background: var(--surface-color);
@@ -532,7 +529,7 @@ def get_page_template(title, nav_active, content, depth=1):
         }}
         .page-nav .theme-toggle:hover {{
             background: var(--surface-hover);
-            border-color: var(--primary-color);
+            border-color: var(--link);
         }}
         .page-header {{
             margin-top: 70px;
@@ -544,10 +541,7 @@ def get_page_template(title, nav_active, content, depth=1):
             font-size: clamp(2rem, 4vw, 3rem);
             font-weight: 800;
             margin-bottom: 1rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
         }}
         .content {{
             max-width: 900px;
@@ -595,7 +589,7 @@ def get_page_template(title, nav_active, content, depth=1):
             line-height: 1.6;
         }}
         .content a {{
-            color: var(--primary-color);
+            color: var(--link);
             text-decoration: none;
         }}
         .content a:hover {{
@@ -636,7 +630,7 @@ def get_page_template(title, nav_active, content, depth=1):
             border-radius: 4px;
             font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
             font-size: 0.9em;
-            color: var(--primary-color);
+            color: var(--link);
         }}
         .content pre {{
             background: var(--surface-color);
@@ -671,7 +665,7 @@ def get_page_template(title, nav_active, content, depth=1):
             margin: 0.5rem 0;
         }}
         footer a {{
-            color: var(--primary-color);
+            color: var(--link);
             text-decoration: none;
         }}
         footer a:hover {{

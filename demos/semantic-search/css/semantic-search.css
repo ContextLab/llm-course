@@ -2,8 +2,7 @@
 
 [hidden] { display: none !important; }
 
-.ss-page { --link: #5fb3e8; --accent-text: #4cc38a; --mark: rgba(255, 160, 15, 0.32); max-width: 1320px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
-[data-theme="light"] .ss-page { --link: #1d6296; --accent-text: #00693e; --text-secondary: #475569; --mark: rgba(255, 160, 15, 0.4); }
+.ss-page { max-width: 1320px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
 .ss-page a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .ss-page strong { color: var(--text-primary); }
 .ss-page p { margin: 0 0 var(--spacing-sm); }
@@ -14,7 +13,7 @@
 .ss-page .form-select { width: auto; max-width: 100%; padding: 0.35rem 0.5rem; font-size: 0.92rem; }
 .ss-page .form-range { display: block; width: 100%; margin: 0.6rem 0; }
 .ss-page .btn-secondary { border: 1px solid var(--divider-color); }
-.ss-header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: var(--spacing-sm); }
+.ss-header h1 { margin-bottom: var(--spacing-sm); }
 .ss-header p { max-width: 50rem; }
 .ss-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ss-hint { font-size: 0.86rem; line-height: 1.45; }
@@ -22,7 +21,7 @@
 .ss-message:empty, .ss-note:empty, .ss-metrics:empty { display: none; }
 .ss-message[data-kind="error"] { color: var(--error-color); }
 [data-theme="light"] .ss-message[data-kind="error"] { color: #b91c1c; }
-.ss-page output { color: var(--accent-text); font-variant-numeric: tabular-nums; font-weight: 600; }
+.ss-page output { color: var(--link); font-variant-numeric: tabular-nums; font-weight: 600; }
 
 @media (min-width: 900px) {
     .ss-page .demo-guide ol { columns: 2; column-gap: 3rem; }
@@ -45,7 +44,7 @@
 .ss-presets > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .ss-presets span { font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
 .ss-chip { font: inherit; font-size: 0.88rem; line-height: 1.35; text-align: left; padding: 0.3rem 0.7rem; cursor: pointer; color: var(--text-primary); background: var(--bg-color); border: 1px solid var(--divider-color); border-radius: 1rem; }
-.ss-chip:hover, .ss-chip[aria-pressed="true"] { border-color: var(--accent-text); }
+.ss-chip:hover, .ss-chip[aria-pressed="true"] { border-color: var(--link); }
 .ss-more { margin: var(--spacing-sm) 0; font-size: 0.93rem; }
 .ss-more summary { cursor: pointer; font-weight: 600; color: var(--text-primary); }
 .ss-more[open] > summary { margin-bottom: var(--spacing-sm); }
@@ -60,21 +59,21 @@
 @media (max-width: 960px) { .ss-columns { grid-template-columns: minmax(0, 1fr); } }
 .ss-columns > section, .ss-panel { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--spacing-md); min-width: 0; }
 .ss-panel { margin-top: var(--spacing-md); }
-.ss-metrics { font-size: 0.9rem; padding: 0.4rem 0.6rem; border-left: 3px solid var(--accent-text); background: var(--surface-color); }
+.ss-metrics { font-size: 0.9rem; padding: 0.4rem 0.6rem; border-left: 3px solid var(--link); background: var(--surface-color); }
 .ss-note { font-size: 0.9rem; }
 .ss-list { list-style: none; margin: var(--spacing-sm) 0 0; padding: 0; }
 .ss-list > li { padding: var(--spacing-sm) 0; border-top: 1px solid var(--border-color); overflow-wrap: anywhere; }
 .ss-title { display: flex; justify-content: space-between; gap: var(--spacing-sm); font-weight: 600; line-height: 1.4; }
 .ss-title b { font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ss-bar { height: 4px; margin: 0.3rem 0; background: var(--surface-hover); border-radius: 2px; }
-.ss-bar i { display: block; height: 100%; background: var(--accent-text); border-radius: 2px; }
+.ss-bar i { display: block; height: 100%; background: var(--link); border-radius: 2px; }
 .ss-snippet { font-size: 0.87rem; line-height: 1.5; color: var(--text-secondary); }
 .result-highlight { background: var(--mark); color: var(--text-primary); border-radius: 2px; padding: 0 1px; }
 .ss-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem var(--spacing-md); margin-top: 0.3rem; font-size: 0.84rem; color: var(--text-secondary); }
 .ss-foot label { cursor: pointer; white-space: nowrap; color: var(--text-primary); }
 .ss-foot input { accent-color: var(--primary-light); }
-.ss-relevant { box-shadow: inset 3px 0 0 var(--accent-text); padding-left: 0.6rem !important; }
-.ss-tag { font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.45rem; border: 1px solid var(--accent-text); border-radius: 1rem; color: var(--accent-text); white-space: nowrap; }
+.ss-relevant { box-shadow: inset 3px 0 0 var(--link); padding-left: 0.6rem !important; }
+.ss-tag { font-size: 0.75rem; font-weight: 600; padding: 0.05rem 0.45rem; border: 1px solid var(--link); border-radius: 1rem; color: var(--link); white-space: nowrap; }
 .ss-why { font-size: 0.86rem; margin-top: 0.3rem; color: var(--text-secondary); }
 .ss-why summary { cursor: pointer; color: var(--link); }
 .ss-why p { margin: 0.4rem 0; }
@@ -89,7 +88,7 @@
 .ss-page th { color: var(--text-primary); font-weight: 600; vertical-align: bottom; }
 .ss-page :is(tbody :is(th, td):first-child, thead tr:first-child th:first-child) { text-align: left; }
 .ss-page tbody td:first-child { overflow-wrap: break-word; }
-.ss-page td.best { color: var(--accent-text); font-weight: 700; }
+.ss-page td.best { color: var(--link); font-weight: 700; }
 .ss-page tr.group th { padding-top: var(--spacing-md); }
 .ss-page tr.total :is(th, td) { border-top: 2px solid var(--divider-color); }
 .ss-page td .ss-chip { border-radius: var(--radius-sm); }
@@ -110,7 +109,7 @@
 .ss-two li { overflow-wrap: anywhere; margin-bottom: 0.2rem; }
 .ss-route { display: flex; flex-wrap: wrap; gap: 0.3rem; list-style: none; padding: 0; margin: var(--spacing-sm) 0 var(--spacing-md); font-size: 0.86rem; }
 .ss-route li { padding: 0.25rem 0.6rem; border: 1px solid var(--divider-color); border-radius: var(--radius-sm); background: var(--bg-color); overflow-wrap: anywhere; }
-.ss-route li:not(:last-child)::after { content: " →"; color: var(--accent-text); }
+.ss-route li:not(:last-child)::after { content: " →"; color: var(--link); }
 .ss-route b { color: var(--text-secondary); font-weight: 500; }
 #view-speed h3 { margin-top: var(--spacing-lg); }
 

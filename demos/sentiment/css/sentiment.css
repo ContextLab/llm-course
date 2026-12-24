@@ -1,8 +1,7 @@
 /* Sentiment analysis demo. Colors come from ../../shared/css/demo-styles.css. */
 
-:root { --pos: 90, 165, 221; --neg: 255, 160, 15; --pos-text: #7cbcec; --neg-text: #ffb443; --link: #5aa5dd; }
-[data-theme="light"] { --pos: 38, 122, 186; --neg: 232, 126, 10; --pos-text: #1c5f94; --neg-text: #9a4b00; --link: #1f6aa5; }
-[data-theme="light"] main { --text-secondary: #475569; }
+:root { --pos: 90, 165, 221; --neg: 255, 160, 15; --pos-text: #7cbcec; --neg-text: #ffb443; }
+[data-theme="light"] { --pos: 38, 122, 186; --neg: 232, 126, 10; --pos-text: #1c5f94; --neg-text: #9a4b00; }
 
 .demo-container { max-width: 1100px; }
 .intro { margin-bottom: var(--spacing-lg); }

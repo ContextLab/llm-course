@@ -1,6 +1,6 @@
 /* Attention, up close. Colors come from ../shared/css/demo-styles.css; --heat is used for all shading of weights. */
-:root { --heat: 110, 214, 160; --heat-text: #06281a; --heat-switch: 0.47; --link: #5fcf9b; --line-1: #5fcf9b; --line-2: #ffa00f; --back: #4f9bd8; --self: #94a3b8; --ahead: #ffa00f; --markers: #6b4a86; }
-[data-theme="light"] { --heat: 0, 105, 62; --heat-text: #ffffff; --heat-switch: 0.75; --link: #00693e; --line-1: #00693e; --line-2: #b85a00; --back: #267aba; --self: #64748b; --ahead: #e08600; --markers: #c9b3d4; --text-secondary: #475569; }
+:root { --line-1: var(--green); --line-2: var(--orange); --back: var(--blue); --self: var(--text-muted); --ahead: #ffa00f; --markers: #6b4a86; }
+[data-theme="light"] { --ahead: #e08600; --markers: #c9b3d4; }
 
 .page { max-width: 1140px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
 .page a { color: var(--link); text-decoration: underline; }
