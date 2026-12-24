@@ -64,7 +64,7 @@ We will use the following tools in this course:
 - [Google Colaboratory](https://colab.research.google.com/): a Google resource we will use to write code, download data, and run analyses
 - [Discord](https://discord.com/): used to coordinate all course communication.  Use this link to join our class server:
 
-[![](https://dcbadge.vercel.app/api/server/sftEk9Ygdw)](https://discord.gg/sftEk9Ygdw)
+[![](https://dcbadge.limes.pink/api/server/sftEk9Ygdw)](https://discord.gg/sftEk9Ygdw)
 
 ## Setup 
 1. Start by creating a free [GitHub account](https://www.github.com) if you don't already have one.  (If you already have an account, you may use it for this course.)

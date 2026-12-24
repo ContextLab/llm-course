@@ -40,7 +40,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - The Chinese room argument, volition, and the grounding problem
 - Language vs. thought: The language network in the brain, the Whorfian spectrum
 - Reading: [Searle (1980)](https://doi.org/10.1017/S0140525X00005756) - Minds, Brains, and Programs
-- Reading: [Fedorenko et al. (2024)](https://www.nature.com/articles/s41586-024-07522-w) - The language network as a natural kind
+- Reading: [Fedorenko et al. (2024)](https://www.nature.com/articles/s41586-024-07522-w) - Language is primarily a tool for communication rather than thought
 - Reading: [Lupyan et al. (2020)](https://doi.org/10.1016/j.tics.2020.08.005) - Effects of language on visual perception
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture1.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture1.html)
 
@@ -235,7 +235,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Kaplan et al. (2020)](https://arxiv.org/abs/2001.08361) - Scaling Laws for Neural Language Models
 - Reading: [Hoffmann et al. (2022)](https://arxiv.org/abs/2203.15556) - Training Compute-Optimal Large Language Models (Chinchilla)
 - Reading: [Ouyang et al. (2022)](https://arxiv.org/abs/2203.02155) - Training Language Models to Follow Instructions (InstructGPT)
-- Reading: [Bai et al. (2022)](https://arxiv.org/abs/2204.05862) - Constitutional AI
+- Reading: [Bai et al. (2022)](https://arxiv.org/abs/2212.08073) - Constitutional AI
 - HuggingFace: [Chapter 3](https://huggingface.co/learn/nlp-course/chapter3)
 - **📝 Assignment 3 Due (Feb 10, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week5/lecture16.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week5/lecture16.html)
@@ -270,7 +270,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Ethayarajh (2019)](https://aclanthology.org/D19-1006/) - How Contextual are Contextualized Word Representations?
 - Reading: [Schrimpf et al. (2021)](https://doi.org/10.1073/pnas.2105646118) - Neural Architecture of Language
 - Reading: [Goldstein et al. (2022)](https://doi.org/10.1038/s41593-022-01026-4) - Shared Computational Principles for Language Processing in Humans and Deep Language Models
-- Reading: [Michaelov et al. (2023)](https://doi.org/10.1109/TCDS.2022.3176783) - Strong Prediction in Language Model Representations
+- Reading: [Michaelov et al. (2023)](https://doi.org/10.1109/TCDS.2022.3176783) - So Cloze Yet So Far: predicting the N400 with language models
 - HuggingFace: [Chapter 1](https://huggingface.co/learn/nlp-course/chapter1)
 - 🎮 **Try it:** [Fill in the blank with BERT](https://contextlab.github.io/llm-course/demos/bert-mlm/)
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb)
@@ -312,15 +312,15 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Regev, Honey & Hasson (2013)](https://doi.org/10.1523/JNEUROSCI.1580-13.2013) - Selective and invariant neural responses to language
 - Reading: [Zadbood et al. (2017)](https://academic.oup.com/cercor/article/27/10/4988/4080827) - How we transmit memories to other brains
 - Reading: [Gibson et al. (2019)](https://doi.org/10.1016/j.tics.2019.02.003) - How efficiency shapes human language
-- Reading: [Heusser et al. (2021)](https://rdcu.be/cpMwZ) - Geometric models reveal brain representations
+- Reading: [Heusser et al. (2021)](https://rdcu.be/cpMwZ) - Geometric models reveal behavioural and neural signatures of transforming experiences into memories
 - Reading: [Clark (2013)](https://doi.org/10.1017/S0140525X12000477) - Whatever next? Predictive brains, situated agents
 - Reading: [Delétang et al. (2024)](https://arxiv.org/abs/2309.10668) - Language modeling is compression
 - Reading: [Zada et al. (2024)](https://doi.org/10.1016/j.neuron.2024.06.025) - A shared linguistic space for transmitting our thoughts
-- Reading: [Shanahan (2024)](https://doi.org/10.1145/3624724) - LLMs as role-play engines
+- Reading: [Shanahan et al. (2023)](https://doi.org/10.1038/s41586-023-06647-8) - Role play with large language models
 - Reading: [Anthropic (2024)](https://transformer-circuits.pub/2024/scaling-monosemanticity/) - Scaling Monosemanticity
 - Reading: [LeCun (2022)](https://openreview.net/forum?id=BZ5a1r-kVsf) - A Path Towards Autonomous Machine Intelligence
-- Reading: [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) - Understanding as predictive compression
-- Reading: [Farrell, Graziano et al. (2025)](https://arxiv.org/abs/2411.00983) - Attention without awareness
+- Reading: [Queloz & Beckmann (2025)](https://philarchive.org/rec/QUEWWC-2) - What was ChatGPT's training really about?
+- Reading: [Farrell, Graziano et al. (2025)](https://arxiv.org/abs/2411.00983) - Testing components of the attention schema theory in artificial neural networks
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week6/lecture20.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week6/lecture20.html)
 
 ---
@@ -379,8 +379,8 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Liu et al. (2023)](https://arxiv.org/abs/2308.05734) - AudioLDM 2
 - Reading: [Copet et al. (2023)](https://arxiv.org/abs/2306.05284) - MusicGen
 - Reading: [Evans et al. (2024)](https://arxiv.org/abs/2404.10301) - Stable Audio
-- Reading: [Hong et al. (2024)](https://arxiv.org/abs/2408.06072) - CogVideoX
-- Reading: [Yang et al. (2024)](https://arxiv.org/abs/2409.00587) - Diffusion Models Survey
+- Reading: [Yang et al. (2024)](https://arxiv.org/abs/2408.06072) - CogVideoX
+- Reading: [Yang et al. (2024)](https://arxiv.org/abs/2209.00796) - Diffusion Models Survey
 - Reading: [OpenAI (2024)](https://openai.com/research/video-generation-models-as-world-simulators) - Sora
 - Reference: [Wan 2.1](https://github.com/Wan-Video/Wan2.1) - Open-source video generation
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/video_audio_diffusion_demo.ipynb) — Generate video and audio with diffusion models
@@ -432,7 +432,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - AI and military autonomy: the Pentagon-Anthropic confrontation and the autonomy dilemma
 - Reading: [Yao et al. (2023)](https://arxiv.org/abs/2210.03629) - ReAct: Synergizing Reasoning and Acting
 - Reading: [Jimenez et al. (2024)](https://arxiv.org/abs/2310.06770) - SWE-bench
-- Reading: [Nezhurina et al. (2024)](https://arxiv.org/abs/2405.19616) - Alice in Wonderland: LLM Reasoning Failures
+- Reading: [Nezhurina et al. (2024)](https://arxiv.org/abs/2406.02061) - Alice in Wonderland: LLM Reasoning Failures
 - Reading: [Anthropic (2025)](https://www.anthropic.com/research/measuring-agent-autonomy) - Measuring Agent Autonomy
 - Reading: [International AI Safety Report (2026)](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) - Agent risks
 - Reference: [Model Context Protocol](https://modelcontextprotocol.io)
@@ -457,13 +457,13 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Denison et al. (2024)](https://www.anthropic.com/research/reward-tampering) - Reward Tampering
 - Reading: [Motwani et al. (2024)](https://arxiv.org/abs/2402.07510) - Strategic Dishonesty in LLMs
 - Reading: [Bricken et al. (2023)](https://transformer-circuits.pub/2023/monosemantic-features/) - Towards Monosemanticity
-- Reading: [Lindsey et al. (2025)](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) - Circuit Tracing and Attribution Graphs
+- Reading: [Ameisen et al. (2025)](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) - Circuit Tracing and Attribution Graphs
 - Reading: [Shumailov et al. (2024)](https://www.nature.com/articles/s41586-024-07566-y) - Model Collapse
 - Reading: [Hu et al. (2021)](https://arxiv.org/abs/2106.09685) - LoRA
 - Reading: [Behrouz et al. (2025)](https://arxiv.org/abs/2512.24695) - Nested Learning for Continual Training
-- Reading: [Casper et al. (2025)](https://arxiv.org/abs/2504.18536) - Safety Stripping
+- Reading: [Lermen et al. (2023)](https://arxiv.org/abs/2310.20624) - Safety Stripping
 - Reading: [Bengio, Hinton et al. (2024)](https://www.science.org/doi/10.1126/science.adn0117) - Managing Extreme AI Risks
-- Reading: [Grace et al. (2025)](https://arxiv.org/abs/2502.14870) - Thousands of AI Authors on the Future of AI
+- Reading: [Grace et al. (2024)](https://arxiv.org/abs/2401.02843) - Thousands of AI Authors on the Future of AI
 - Reading: [Zohar et al. (2025)](https://arxiv.org/abs/2412.10360) - Apollo: Multimodal Video Understanding
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week9/lecture26.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week9/lecture26.html)
 

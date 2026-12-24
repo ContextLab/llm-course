@@ -68,7 +68,7 @@ Edit `diffusion_scenes.py` to modify:
 The generated GIFs are designed to have transparent backgrounds, allowing them to overlay seamlessly on the slide background. Reference them in lecture21.md like:
 
 ```markdown
-![height:500](animations/gifs/forwarddiffusion.gif)
+![height:500](gifs/forwarddiffusion.gif)
 ```
 
 ## Content Source

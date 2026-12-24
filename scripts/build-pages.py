@@ -170,7 +170,9 @@ def convert_links(html):
         else:
             return f'<a href="{url}">{text}</a>'
 
-    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", replace_link, html)
+    return re.sub(  # an address may itself hold parentheses, as some DOIs do
+        r"\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)", replace_link, html
+    )
 
 
 def convert_tables(html):

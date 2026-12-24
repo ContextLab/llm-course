@@ -5,7 +5,7 @@ Build the vector files that the word analogy demo loads.
     python3 build_vectors.py glove.6B.300d.txt word2vec-google-news-300.gz questions-words.txt
 
 Sources
-  glove.6B.300d.txt            https://nlp.stanford.edu/projects/glove/ (Wikipedia 2014 + Gigaword 5)
+  glove.6B.300d.txt            https://github.com/stanfordnlp/GloVe (Wikipedia 2014 + Gigaword 5)
   word2vec-google-news-300.gz  https://code.google.com/archive/p/word2vec/ (Google News)
   questions-words.txt          the analogy test set distributed with word2vec
 

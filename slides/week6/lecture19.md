@@ -95,7 +95,7 @@ More diverse training signal → better generalization. On its own, this only he
 |------|-----------|---------|-------------|
 | [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) (F1) | 83.1 | **89.4** | +6.3 |
 | [MNLI](https://cims.nyu.edu/~sbowman/multinli/) (accuracy) | 86.7 | **90.2** | +3.5 |
-| [SST-2](https://nlp.stanford.edu/sentiment/index.html) (accuracy) | 94.9 | **96.4** | +1.5 |
+| [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) (accuracy) | 94.9 | **96.4** | +1.5 |
 | [RACE](https://www.cs.cmu.edu/~glai1/data/race/) (accuracy) | 72.0 | **83.2** | +11.2 |
 
 </div>
@@ -275,7 +275,7 @@ The teacher's "wrong" predictions contain useful information — e.g., predictin
 
 <div class="definition-box" data-title="What is GLUE?">
 
-[GLUE](https://gluebenchmark.com/) (General Language Understanding Evaluation) is a benchmark suite of 9 tasks — including [MNLI](https://cims.nyu.edu/~sbowman/multinli/), [SST-2](https://nlp.stanford.edu/sentiment/index.html), and others — that tests grammar, sentiment, similarity, and inference. The score is an average across all tasks; human baseline is ~87.
+[GLUE](https://gluebenchmark.com/) (General Language Understanding Evaluation) is a benchmark suite of 9 tasks — including [MNLI](https://cims.nyu.edu/~sbowman/multinli/), [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2), and others — that tests grammar, sentiment, similarity, and inference. The score is an average across all tasks; human baseline is ~87.
 
 </div>
 

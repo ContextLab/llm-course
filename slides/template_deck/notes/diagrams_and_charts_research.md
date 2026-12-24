@@ -58,7 +58,7 @@ Marp has **no built-in Mermaid integration**. Even with plugins, there are funda
 
 **Example URL:**
 ```
-https://kroki.io/mermaid/svg/eNpLy8lPSswpBgA=
+https://kroki.io/mermaid/svg/eNpLL0osyFAIcbFWcNTVtXMCACboBEE=
 ```
 
 **Advantages:**

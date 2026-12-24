@@ -380,7 +380,7 @@ print("Tokens:", tokens2)
 
 [**Kudo & Richardson (2018, *EMNLP*):**](https://aclanthology.org/D18-2012/) SentencePiece: a simple and language independent subword tokenizer
 
-[**Provilkov, Emelianeko, & Voita (2019, *arXiv*):**](https://arxiv.org/abs/1910.13267) BPE-Dropout: simple and effective subword regularization
+[**Provilkov, Emelianenko, & Voita (2019, *arXiv*):**](https://arxiv.org/abs/1910.13267) BPE-Dropout: simple and effective subword regularization
 
 </div>
 

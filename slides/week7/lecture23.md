@@ -143,7 +143,7 @@ All major text-to-video models share Sora's core recipe — **video VAE + DiT + 
 
 <div class="note-box" data-title="Further reading">
 
-[**Hong et al. (2024)**](https://arxiv.org/abs/2408.06072) "CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer" — 3D causal VAE + expert adaptive LayerNorm.
+[**Yang et al. (2024)**](https://arxiv.org/abs/2408.06072) "CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer" — 3D causal VAE + expert adaptive LayerNorm.
 
 [**Wan Video Team (2025)**](https://github.com/Wan-Video/Wan2.1) "Wan 2.1" — Top [VBench](https://vchitect.github.io/VBench-project/) scores; 1.3B model runs on consumer GPUs (~8 GB VRAM).
 
@@ -281,7 +281,7 @@ Diffusion models can generate photorealistic images of people who never consente
 
 <div class="important-box" data-title="Scale of the problem">
 
-A [2019 Sensity AI (Deeptrace) report](https://sensity.ai/blog/deepfake-detection/mapping-the-deepfake-landscape/) found that **96% of deepfake videos online are non-consensual intimate imagery**, and the number of deepfake videos doubled in just 9 months. By 2023, [Sumsub reported](https://sumsub.com/blog/deepfake-statistics/) a 10× increase in detected deepfakes year-over-year. The democratization of generation tools has far outpaced legal and technical protections.
+A [2019 Sensity AI (Deeptrace) report](https://www.technologyreview.com/2019/10/07/132735/deepfake-porn-deeptrace-legislation-california-election-disinformation/) found that **96% of deepfake videos online are non-consensual intimate imagery**, and the number of deepfake videos almost doubled in just 7 months. By 2023, [Sumsub reported](https://sumsub.com/newsroom/sumsub-research-global-deepfake-incidents-surge-tenfold-from-2022-to-2023/) a 10× increase in detected deepfakes year-over-year. The democratization of generation tools has far outpaced legal and technical protections.
 
 </div>
 
@@ -389,7 +389,7 @@ Regulation works when enforced. But technical solutions (watermarking, detection
 
 [**Liu et al. (2023, *IEEE/ACM TASLP*)**](https://arxiv.org/abs/2308.05734) "AudioLDM 2: Learning Holistic Audio Generation with Self-supervised Pretraining" — Latent diffusion for audio with CLAP conditioning.
 
-[**Hong et al. (2024)**](https://arxiv.org/abs/2408.06072) "CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer" — Open-source text-to-video with 3D causal VAE.
+[**Yang et al. (2024)**](https://arxiv.org/abs/2408.06072) "CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer" — Open-source text-to-video with 3D causal VAE.
 
 [**Yang et al. (2024, *ACM Computing Surveys*)**](https://arxiv.org/abs/2209.00796) "Diffusion Models: A Comprehensive Survey of Methods and Applications" — Broad overview of diffusion across modalities.
 
