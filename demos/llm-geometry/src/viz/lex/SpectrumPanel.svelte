@@ -313,13 +313,13 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
   .waiting {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     color: var(--text-dim);
   }
@@ -327,7 +327,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
   }
   .key {
@@ -360,7 +360,7 @@
     min-width: 0;
   }
   .chart-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -406,7 +406,7 @@
   }
   .axis {
     margin: 0;
-    font-size: 0.67rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
   }
   .why {
@@ -431,7 +431,7 @@
     grid-column: 1 / -1;
   }
   .stat .k {
-    font-size: 0.64rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -447,7 +447,7 @@
     color: var(--good);
   }
   .stat .d {
-    font-size: 0.66rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     line-height: 1.45;
   }
@@ -457,7 +457,7 @@
   }
   .degenerate {
     margin: 0.15rem 0 0;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.5;
     color: var(--bad);
     background: color-mix(in srgb, var(--bad) 10%, transparent);
@@ -470,7 +470,7 @@
   }
   .untrained {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--warn-text);
     background: color-mix(in srgb, var(--warn) 8%, transparent);

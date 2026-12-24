@@ -340,19 +340,19 @@
   }
   .hint {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.45;
   }
   .hint.small {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
   }
   .hint b {
     color: var(--text);
   }
   .panel-note {
     margin: 0.1rem 0 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
   }
@@ -370,7 +370,7 @@
   }
   .io-row button {
     padding: 0.35rem 0.8rem;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
   }
   .io-row button:disabled {
     opacity: 0.45;
@@ -385,14 +385,14 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     line-height: 1.45;
   }
   .claim {
     border: 1px dashed var(--border);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.5;
     color: var(--text-dim);
   }
@@ -402,7 +402,7 @@
     border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     line-height: 1.45;
     overflow-wrap: anywhere;
   }

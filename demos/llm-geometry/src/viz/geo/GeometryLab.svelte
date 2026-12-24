@@ -32,6 +32,7 @@
   import FinetunePanel from "./FinetunePanel.svelte";
   import TrainPanel from "./TrainPanel.svelte";
   import AttentionView from "./AttentionView.svelte";
+  import { errorText, isAbort } from "../../lib/errorText";
   import Explain from "../../lib/Explain.svelte";
   import { view } from "../../lib/stores";
   import { SPECIALS, tokenText, verifyVocab } from "./vocab";
@@ -101,7 +102,7 @@
     phase = "boot";
     bootError = "";
     progress = 0;
-    progressMsg = "checking the tiny model…";
+    progressMsg = "loading the model…";
     try {
       const s = await client.getGeoSpec();
       spec = s;
@@ -118,13 +119,13 @@
       }
     } catch (e) {
       phase = "error";
-      bootError = friendly(e);
+      bootError = errorText(e);
     }
   }
 
   function attach(jobId: string) {
     phase = "training";
-    progressMsg = "training the tiny transformer…";
+    progressMsg = "training the model…";
     unsubTrain?.();
     unsubTrain = client.subscribeProgress(jobId, {
       onProgress: (p, m) => {
@@ -137,7 +138,7 @@
       },
       onError: (_type, message) => {
         phase = "error";
-        bootError = `Training hit a snag: ${message}`;
+        bootError = errorText(new Error(message));
       },
     });
   }
@@ -194,7 +195,7 @@
       .catch((e) => {
         if (ctl !== fieldCtl || isAbort(e)) return;
         if (healEvictedToken(e)) return; // token cleared -> effect refires on learned
-        fieldError = friendly(e);
+        fieldError = errorText(e);
         fieldLoading = false;
       });
   }, 400);
@@ -215,7 +216,7 @@
         if (ctl !== traceCtl || isAbort(e)) return;
         if (healEvictedToken(e)) return;
         trace = null;
-        traceError = friendly(e);
+        traceError = errorText(e);
       });
   }, 400);
 
@@ -300,10 +301,6 @@
     return Math.max(...sf.map((f) => f.normal_residual));
   });
 
-  function isAbort(e: unknown): boolean {
-    return e instanceof DOMException && e.name === "AbortError";
-  }
-
   // A sessionStorage-restored weights_token can outlive the artifact it names (LRU
   // eviction on the backend, an LRU-dropped or refused payload in the static build).
   // Rather than wedging the view in a retry loop against a dead token, drop it — the
@@ -317,7 +314,7 @@
   let lostModelNote = $state("");
   function healEvictedToken(e: unknown): boolean {
     if (e instanceof ApiError && e.type === "NotFoundError" && $geoWeightsToken) {
-      lostModelNote = friendly(e);
+      lostModelNote = errorText(e);
       geoModelNote.set(null); // the note would otherwise describe a model that is gone
       geoWeightsToken.set(null);
       return true;
@@ -325,220 +322,208 @@
     return false;
   }
 
-  function friendly(e: unknown): string {
-    if (e instanceof ApiError) {
-      if (e.type === "NetworkError") return "Could not reach the server — is the backend running?";
-      return e.message;
-    }
-    return String(e);
-  }
-
   const LAYERS: GeoLayerSelection[] = ["full", 0, 1, 2, 3];
 </script>
 
 <section class="viz panel" data-testid="geo-view" data-ready={phase === "ready" ? 1 : 0}>
   <header>
-    <div>
-      <h2>Geometry Lab — a tiny transparent transformer</h2>
-      <p class="sub">
-        A GeoTransformer (<b>d_model = 3</b>, 4 layers, 1 head, 1000-word vocab), really trained on
-        a real corpus. Its 1003 token embeddings are unit vectors, so this sphere <b>is</b> the
-        model's embedding space at full rank — not a PCA, t-SNE, or UMAP projection of a bigger one.
-        Each dot is a token; hover it for its word. Drag to rotate, scroll to zoom, and
-        <b>⟳ spin</b> sets it turning on its own (grabbing it stops the spin). Below the sphere you can edit any weight matrix, fine-tune the model, or
-        train an entirely new one on your own text — every view updates from the real model that
-        results.
+    <h2>A transformer small enough to see</h2>
+    <p class="sub">
+      Most language models describe each word with hundreds of numbers, which nobody can picture.
+      This one uses three, so each word is a point on a sphere you can look at. It is a real
+      transformer with 4 layers, one attention head per layer and 3,651 weights, trained on
+      <i>Alice's Adventures in Wonderland</i>. It is far too small to write well. It is here so
+      that you can see what every part does.
+    </p>
+    <p class="sub">
+      <b>What to do:</b> type a prompt, switch between the two kinds of arrows, and step through
+      the layers. Then change a weight, or train the model on your own text, and see what moves.
+      Everything on this tab is computed in your browser as you use it.
+    </p>
+    {#if $geoWeightsToken}
+      <!-- A different model is driving the sphere: describing the original model's
+           corpus and loss here would be plainly false, so those facts are withheld. -->
+      <p class="facts" data-testid="geo-active-model">
+        <b>Model in use:</b> {$geoModelNote ?? "one you made earlier in this tab"}
       </p>
-      {#if $geoWeightsToken}
-        <!-- A different model is driving the sphere: describing the shipped checkpoint's
-             corpus and loss here would be plainly false, so those chips are withheld. -->
-        <p class="chips" data-testid="geo-active-model">
-          <span class="chip active">active model: {$geoModelNote ?? "one you created this session"}</span>
-          <span class="chip mono" title="content hash of the active weights">{$geoWeightsToken.slice(0, 8)}</span>
-        </p>
-      {:else if spec}
-        <p class="chips" data-testid="geo-active-model">
-          <span class="chip" title="the checkpoint that ships with this build — trained by the real backend on the corpus named here">shipped checkpoint · corpus {spec.model.corpus}</span>
-          {#if spec.checkpoint.final_loss != null}<span class="chip" title="next-token cross-entropy in nats at the end of training. A uniform model over 1003 tokens would score ln 1003 ≈ 6.91, so lower than that is real learning.">final loss {spec.checkpoint.final_loss.toFixed(2)}</span>{/if}
-          {#if spec.checkpoint.coverage_uniformity != null}<span class="chip" title="how evenly the 1003 embeddings occupy the sphere: normalized entropy of their occupancy over 64 equal-area bins, 0 = one cluster, 1 = perfectly spread. The test suite requires ≥ 0.80. This measures SPREAD, not learning — an untrained model scores higher, not lower.">coverage {spec.checkpoint.coverage_uniformity.toFixed(2)}</span>{/if}
-          {#if spec.checkpoint.field_directional_entropy != null}<span class="chip" title="how many distinct directions the next-next field points in: entropy of arrow directions over the same 64 bins, in nats, max ln 64 ≈ 4.16. The test suite requires ≥ 2.0. This guards against COLLAPSE, not against failing to learn — a model trained on structureless text scores higher than this one. Read the final loss for that.">field entropy {spec.checkpoint.field_directional_entropy.toFixed(2)}</span>{/if}
-        </p>
-      {/if}
-    </div>
+    {:else if spec}
+      <p class="facts" data-testid="geo-active-model">
+        <b>Model in use:</b> the original, trained on <i>Alice's Adventures in Wonderland</i>.
+        {#if spec.checkpoint.final_loss != null}
+          Its loss at the end of training was {spec.checkpoint.final_loss.toFixed(2)}. Guessing at
+          random among its 1,003 tokens would score 6.91, and lower is better.
+        {/if}
+      </p>
+    {/if}
   </header>
 
-  <!-- Outside the phase gate on purpose: the first open runs a real training job, and
-       that wait is exactly when a newcomer most needs to know what they are waiting for.
-       Nothing in these panels depends on `spec`, `field`, or `trace`. -->
+  <!-- Outside the phase gate on purpose: they can be read while the model loads. -->
   <div class="explainers">
     <Explain
-      title="The model, exactly"
-      hint="4 layers, 1 head, no layer norm, tied unembedding — the whole forward pass"
+      title="How this model works"
+      hint="the whole model in seven lines"
       testid="geo-explain-model"
     >
       <p>
-        Decoder-only. Token embeddings <code>E</code> are 1003 unit vectors on <code>S²</code>;
-        positions are learned absolute embeddings (50 more 3-vectors; trained and saved with the
-        rest, though the weight editor does not expose them).
-        With <code>z</code> the residual stream at each position:
+        The model reads up to 50 tokens and predicts the next one. A token here is a word or a
+        punctuation mark. The list of tokens it knows, its <b>vocabulary</b>, has 1,000 words and
+        marks plus three special ones: <code>&lt;unk&gt;</code> for an unknown word,
+        <code>&lt;eos&gt;</code> for the end of a text and <code>&lt;pad&gt;</code> for filling
+        empty space. Each token has an embedding of length 1, which is why the points sit on a
+        sphere. <code>z_i</code> is the running total (the residual stream) at position i:
       </p>
       <!-- A scroll container must be focusable or keyboard-only users cannot reach the
            overflow (WCAG 2.1.1). The linter only knows the element is non-interactive. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="eq" role="group" aria-label="equation" tabindex="0">
-        z_i⁽⁰⁾ = E[t_i] + p_i<br />
-        q_i = W_Q z_i, &nbsp; k_i = W_K z_i, &nbsp; v_i = W_V z_i<br />
-        A_ij = softmax_j ⟨k_j, q_i⟩ &nbsp; over j ≤ i<br />
-        z_i ← z_i + W_O {"Σ_{j≤i}"} A_ij v_j<br />
-        z_i ← z_i + W_outᵀ gelu(W_inᵀ z_i + b_in) + b_out<br />
-        logits = E z <span class="note">(tied unembedding)</span>
+      <div class="eq" role="group" aria-label="equations of the model" tabindex="0">
+        z_i = E[token i] + p_i <span class="note">token embedding + position embedding</span><br />
+        <span class="note">then, in each of the 4 layers:</span><br />
+        q_i = W_Q z_i, &nbsp; k_i = W_K z_i, &nbsp; v_i = W_V z_i <span class="note">query, key, value</span><br />
+        A_ij = softmax over j ≤ i of (q_i · k_j) <span class="note">attention weights</span><br />
+        z_i ← z_i + W_O {"Σ_{j≤i}"} A_ij v_j <span class="note">attention, then residual add</span><br />
+        z_i ← z_i + W_outᵀ gelu(W_inᵀ z_i + b_in) + b_out <span class="note">feed-forward, then residual add</span><br />
+        scores = E z_i <span class="note">one score per token; softmax gives probabilities</span>
       </div>
+      <p>This differs from the transformer in the lecture in three ways:</p>
+      <ul>
+        <li>
+          <b>The attention scores are not divided by √d.</b> With d = 3 the scores are small, so
+          the division matters less.
+        </li>
+        <li>
+          <b>There is no layer norm.</b> It would remove most of the information in a vector that
+          has only three numbers. During training the token embeddings are rescaled to length 1
+          instead.
+        </li>
+        <li>
+          <b>The last step reuses the embedding matrix E.</b> This is called weight tying, and
+          many larger models do it too, GPT-2 among them.
+        </li>
+      </ul>
       <p>
-        Two deliberate departures from the standard block. Attention scores are
-        <b>unscaled</b> — <code>⟨k_j, q_i⟩</code> with no <code>1/√d</code> — so the trace and the
-        force field are literally the same numbers. And there is <b>no layer norm</b>: at
-        <code>d = 3</code> it would erase precisely the radial information this tab exists to
-        show. The embedding is instead held on the sphere by renormalizing during training.
-      </p>
-      <p>
-        Because the unembedding is tied, reading out at an intermediate layer <i>is</i> the
-        <b>logit lens</b> — what the model would predict if it stopped after that layer. That is
-        what the <b>layer</b> control selects in next-next mode.
+        Weight tying has a useful effect: the output step can be applied after any layer. That
+        shows what the model would predict if it stopped there, which is known as the
+        <b>logit lens</b>. The layer buttons use it.
       </p>
     </Explain>
 
     <Explain
       title="What the arrows mean"
-      hint="the two field modes, and why the amber ones are projected"
+      hint="next word, and attention force"
       testid="geo-explain-fields"
     >
       <p>
-        <b>next-next</b> asks, for every one of the 1003 tokens: <i>if the model went here, where
-        would it go from here?</i> Each token is appended to your prompt, the model runs, and an
-        arrow is drawn from that token's embedding toward what it would predict next — the argmax
-        at temperature 0, or the top-m targets weighted by probability above 0. Brighter is more
-        probable. At <code>T = 0</code> the distribution is one-hot, so there is exactly one arrow
-        per point however “arrows/point” is set, which is why that slider disables itself.
+        <b>Next word</b> asks the same question about every token: if this token came next, what
+        would the model expect after it? The page adds the token to the end of your prompt, runs
+        the model, and draws an arrow from the token toward the prediction. Brighter arrows are
+        more probable. At temperature 0 there is one arrow per token, toward the most probable
+        one. Above 0 you can draw several.
       </p>
-      <p>
-        <b>force</b> draws the attention field of a single layer. Two different objects share the
-        view:
-      </p>
+      <p><b>Attention force</b> shows one layer's attention as pushes. It draws two things:</p>
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="eq" role="group" aria-label="equation" tabindex="0">
-        <b class="k-thin">thin arrows</b> — the per-point field x ↦ W_V x, over all 1003 embedding points<br />
-        <b class="k-amber">amber arrows</b> — the prompt's aggregate forces F_i = {"Σ_{j≤i}"} A_ij v_j
+      <div class="eq" role="group" aria-label="equations of the arrows" tabindex="0">
+        <b class="k-thin">thin arrows</b>: W_V x, the value vector of each token's embedding x<br />
+        <b class="k-force">orange arrows</b>: F_i = {"Σ_{j≤i}"} A_ij v_j, the push on token i of your prompt
       </div>
       <p>
-        <code>F_i</code> is literally the model's <code>attention @ v</code> row. Ticking
-        <b>antisymmetrize</b> substitutes <code>(W_V − W_Vᵀ)/2</code> in the per-point field only;
-        for antisymmetric <code>A</code>, <code>⟨Ax, x⟩ = 0</code> identically, so that field is
-        exactly tangent to the sphere everywhere — an algebraic fact, not a measurement.
+        <code>F_i</code> is what the attention head computes at position i, before
+        <code>W_O</code>. Reading it as a force on a particle comes from the paper
+        <a href="https://arxiv.org/abs/2607.13295" target="_blank" rel="noopener">On Transformer Dynamics</a>.
       </p>
       <p>
-        It does <b>not</b> make the amber arrows tangent. Each term <code>W_V z_j</code> is
-        tangent at <code>z_j</code>, but the sum is drawn anchored at <code>z_i</code>, where it
-        has no reason to be tangent. So each aggregate force is projected onto the tangent plane
-        at the point it is drawn from, <code>F_i − ⟨F_i, ẑ_i⟩ẑ_i</code>, and the badge reports
-        the largest radial component that projection removed. A picture that asserts a geometric
-        property should show the number that could falsify it.
+        The <span class="path-key">blue path</span> joins the tokens of your prompt in order and
+        ends at a larger dot.
       </p>
+      <p><b>Three cautions when you read the picture:</b></p>
+      <ul>
+        <li>
+          <b>Arrow lengths are relative.</b> Each picture is rescaled to fit, and thin and orange
+          arrows are scaled separately. Compare arrows of one kind within one picture, not across
+          pictures.
+        </li>
+        <li>
+          <b>Orange arrows are flattened onto the sphere.</b> A push can also point in or out of
+          the surface. That part is removed before drawing, and the page tells you how much was
+          removed.
+        </li>
+        <li>
+          <b>An arrow starts at the token's embedding.</b> By the time the model makes a
+          prediction, the running total has moved away from there.
+        </li>
+      </ul>
       <p>
-        The <span class="path-key">green path</span> traces your prompt's tokens across the
-        sphere in order, hidden where it passes behind, ending on a white dot at the last token.
-      </p>
-      <p>
-        <b>Arrow length is relative, not absolute.</b> Each render scales its arrows so the
-        90th-percentile magnitude reaches a fixed on-screen length, clipping anything longer, and
-        the two arrow classes are scaled independently. So multiplying <code>W_V</code> by a
-        constant leaves the thin arrows pixel-identical, and lengths do not compare across renders
-        or between the two classes. Trust directions, relative lengths within one field, and the
-        colour ramp; for absolute magnitudes, read the badges.
-      </p>
-      <p>
-        Both fields are <b>conditioned on your prompt</b> — retyping it redraws every arrow. And an
-        arrow's tail is the token's embedding, not the residual-stream state the prediction came
-        from: the tail is where the token lives, not where the model was.
+        <b>Swirl only</b> replaces <code>W_V</code> by <code>(W_V − W_Vᵀ)/2</code> in the thin
+        arrows. What is left is a pure rotation, so those arrows run exactly along the surface. The
+        orange arrows do not change.
       </p>
     </Explain>
 
     <Explain
-      title="What can I change, and what happens"
-      hint="which matrices move which picture — and what barely moves it"
+      title="What each matrix changes"
+      hint="where to look after you edit a weight"
       testid="geo-explain-controls"
     >
       <ul>
-        <li>
-          <b>W_V and the embedding</b> move the force field most — the thin arrows literally
-          <i>are</i> <code>W_V x</code> over the embedding points.
-        </li>
-        <li>
-          <b>W_Q and W_K</b> change only the attention matrix <code>A</code>. The attention map
-          and the amber forces respond at once, but at temperature 0 the next-next field is an
-          argmax, so small changes there often move only a few arrows.
-        </li>
-        <li>
-          <b>W_O</b> controls how strongly attention output re-enters the residual stream — watch
-          how far the green path departs from the sphere.
-        </li>
-        <li>
-          <b>Presets</b> per matrix: <code>identity</code>, <code>toeplitz_fuzzy</code>,
-          <code>random</code>, <code>random_autocorr</code>, <code>zero</code>, and
-          <code>learned</code> (back to the trained value). Editing never touches the trained
-          checkpoint — each edit mints a new weight set addressed by a hash of its own contents.
-        </li>
-        <li>
-          <b>Fine-tune</b> continues training the current weights (≤ 500 steps, default 100, lr
-          1e-2), tokenizing with the active model's own vocabulary. <b>Train from scratch</b>
-          builds a genuinely new model: fresh weights <i>and</i> a fresh vocabulary rebuilt from
-          your text, which is why a saved model file carries its vocabulary alongside its weights
-          — and why every model you derive from it keeps that vocabulary too.
-        </li>
+        <li><b>W_V</b> and the <b>embedding</b> change the attention force most: the thin arrows are W_V times the embeddings.</li>
+        <li><b>W_Q</b> and <b>W_K</b> change who attends to whom. Look at the attention map and the orange arrows. The next-word arrows may barely move at temperature 0, because they change only when a different token becomes the most probable.</li>
+        <li><b>W_O</b> sets how the result of attention is added to the running total. Look at the predictions.</li>
       </ul>
       <p>
-        Full notation, the training recipe, and what is real in this deployment are in the
-        <button class="linklike" onclick={() => view.set("info")}>Info tab</button>.
+        Editing makes a new model and keeps the original. More detail, including how the model was
+        trained, is in the <button class="linklike" onclick={() => view.set("info")}>Info tab</button>.
       </p>
     </Explain>
   </div>
 
   {#if phase === "boot" || phase === "training"}
     <div class="gate" data-testid="geo-progress">
-      <div class="gate-title">
-        {phase === "boot" ? "Waking up the Geometry Lab…" : "Training the tiny transformer (once — it's cached forever after)"}
-      </div>
+      <div class="gate-title">{phase === "boot" ? "Loading the model" : "Training the model"}</div>
       <Progress {progress} message={progressMsg} />
     </div>
   {:else if phase === "error"}
-    <div class="gate error-gate" data-testid="geo-error">
-      <div class="gate-title">The tiny model couldn't get ready</div>
+    <div class="gate error-gate" data-testid="geo-error" role="alert">
+      <div class="gate-title">The model did not load</div>
       <p class="gate-msg">{bootError}</p>
       <button onclick={() => void boot()}>Try again</button>
     </div>
   {:else}
+    <div class="prompt-row">
+      <label class="prompt">
+        <span class="ctl-label">Prompt</span>
+        <input
+          type="text"
+          value={$geoPrompt}
+          data-testid="geo-prompt"
+          placeholder="Try words from Alice, such as: the queen said to alice"
+          oninput={(e) => geoPrompt.set(e.currentTarget.value)}
+        />
+      </label>
+      <TokenStrip result={tokenized} />
+      {#if traceError && $geoPrompt.trim().length > 0}
+        <div class="inline-error" data-testid="geo-error" role="alert">{traceError}</div>
+      {/if}
+    </div>
+
     <div class="controls-row">
-      <!-- Radio groups, not tablists: these choose one of N settings and own no panels,
-           so `role="tablist"` around plain buttons left the current field and the current
-           layer readable only as a background colour (red-team D F5; issue #7).
-           SegmentedControl carries the roles, `aria-checked`, and arrow-key navigation. -->
+      <!-- Radio groups, not tablists: these choose one of N settings and own no panels. -->
       <div class="ctl">
-        <span class="ctl-label">field</span>
+        <span class="ctl-label">Arrows show</span>
         <SegmentedControl
           testid="geo-mode"
-          label="field"
+          label="Arrows show"
           value={$geoFieldMode}
           onSelect={(v) => setMode(v as "next_next" | "force")}
           options={[
-            { value: "next_next", label: "next-next", title: "from each token: where would the model go next-next?" },
-            { value: "force", label: "force", title: "the paper's attention force field W_V·z (arXiv:2607.13295)" },
+            { value: "next_next", label: "Next word", title: "If this token came next, what would follow it?" },
+            { value: "force", label: "Attention force", title: "How one layer's attention pushes on each token" },
           ]}
         />
       </div>
       <div class="ctl">
-        <span class="ctl-label">layer</span>
+        <span class="ctl-label">{$geoFieldMode === "force" ? "Layer" : "Stop after layer"}</span>
         <SegmentedControl
           testid="geo-layer"
-          label="layer"
+          label="Layer"
           value={String(effLayer)}
           onSelect={(v) => {
             // Back through LAYERS rather than Number(v): the store's type is the literal
@@ -548,21 +533,21 @@
           }}
           options={LAYERS.map((l) => ({
             value: String(l),
-            label: l === "full" ? "full" : String(l),
+            label: l === "full" ? "Whole model" : String(l),
             disabled: $geoFieldMode === "force" && l === "full",
-            title: $geoFieldMode === "force" && l === "full" ? "the force field is per-layer by definition" : undefined,
+            title: $geoFieldMode === "force" && l === "full" ? "Attention force belongs to one layer, so pick 0 to 3" : undefined,
           }))}
         />
       </div>
       {#if $geoFieldMode === "next_next"}
         <label class="ctl slider">
-          <span class="ctl-label">temperature <b>{$geoTemperature.toFixed(2)}</b></span>
+          <span class="ctl-label">Temperature: <b>{$geoTemperature.toFixed(2)}</b></span>
           <input type="range" min="0" max="2" step="0.05" value={$geoTemperature} oninput={(e) => geoTemperature.set(Number(e.currentTarget.value))} />
         </label>
-        <label class="ctl slider narrow" class:inert={$geoTemperature === 0}>
+        <label class="ctl slider" class:inert={$geoTemperature === 0}>
           <span class="ctl-label">
-            arrows/point <b>{$geoTopM}</b>
-            {#if $geoTemperature === 0}<span class="why" title="At temperature 0 the next-token distribution is one-hot, so there is only ever one arrow to draw. Raise the temperature to fan them out.">· needs T &gt; 0</span>{/if}
+            Arrows per token: <b>{$geoTemperature === 0 ? 1 : $geoTopM}</b>
+            {#if $geoTemperature === 0}<span class="why">(raise the temperature first)</span>{/if}
           </span>
           <input
             type="range"
@@ -582,52 +567,24 @@
             checked={$geoAntisymmetrize}
             onchange={(e) => geoAntisymmetrize.set(e.currentTarget.checked)}
           />
-          <span>antisymmetrize (W_V−W_Vᵀ)/2</span>
+          <span>Swirl only (W_V − W_Vᵀ)/2</span>
         </label>
-        <!-- Two DIFFERENT facts, so both are shown: whether the per-point field is
-             tangent by construction, and how much radial pull was projected out of the
-             aggregate forces before drawing them. Showing only the first would hide
-             what the projection removed. -->
-        {#if field?.tangent_exact}
-          <span class="badge tangent" data-testid="geo-tangent-badge" title="(W_V−W_Vᵀ)/2 is antisymmetric, so ⟨Az,z⟩ = 0 — the per-token field is exactly tangent to the sphere at every point">per-token field: exactly tangent</span>
-        {/if}
-        {#if maxResidual != null}
-          <span class="badge residual" data-testid="geo-residual-badge" title="Each aggregate force is drawn tangent at its own token, so its radial component is projected away first. This is the largest amount removed across the prompt — antisymmetrizing W_V does not reduce it, because each term is tangent at z_j rather than at the z_i where the sum is drawn.">radial pull projected out: {maxResidual.toFixed(3)} max</span>
-        {/if}
       {/if}
-      {#if fieldLoading}<span class="computing">computing field…</span>{/if}
+      <span class="computing" role="status">{fieldLoading ? "Computing arrows…" : ""}</span>
     </div>
 
     {#if lostModelNote}
       <div class="inline-error lost-model" data-testid="geo-model-lost" role="status">
-        <strong>The model you had loaded is not available, so this view is showing the
-          shipped model instead.</strong>
+        <strong>The model you were using is not available, so this tab is showing the original again.</strong>
         {lostModelNote}
-        <button class="retry" onclick={() => (lostModelNote = "")}>dismiss</button>
+        <button class="retry" onclick={() => (lostModelNote = "")}>Dismiss</button>
       </div>
     {/if}
 
-    <div class="prompt-row">
-      <label class="prompt">
-        <span class="ctl-label">prompt</span>
-        <input
-          type="text"
-          value={$geoPrompt}
-          data-testid="geo-prompt"
-          placeholder="type a prompt (corpus words work best — others become <unk>)"
-          oninput={(e) => geoPrompt.set(e.currentTarget.value)}
-        />
-      </label>
-      <TokenStrip result={tokenized} />
-      {#if traceError && $geoPrompt.trim().length > 0}
-        <div class="inline-error" data-testid="geo-error">{traceError}</div>
-      {/if}
-    </div>
-
     {#if fieldError}
-      <div class="inline-error" data-testid="geo-error">
+      <div class="inline-error" data-testid="geo-error" role="alert">
         {fieldError}
-        <button class="retry" onclick={() => fieldDeb({ mode: $geoFieldMode, layer: effLayer, prompt: $geoPrompt, weights_token: $geoWeightsToken ?? undefined })}>retry</button>
+        <button class="retry" onclick={() => fieldDeb({ mode: $geoFieldMode, layer: effLayer, prompt: $geoPrompt, weights_token: $geoWeightsToken ?? undefined })}>Try again</button>
       </div>
     {/if}
 
@@ -639,23 +596,40 @@
       {label}
     />
     <div class="caption-row">
-      <p class="caption">
+      <div class="caption">
         {#if $geoFieldMode === "next_next"}
-          each arrow: append that token to the prompt, then follow it to the model's <i>next</i> prediction — brighter = more probable
-          {#if $geoTemperature > 0 && $geoTopM > 1}· {$geoTopM} weighted arrows per token at T={$geoTemperature.toFixed(2)}{/if}
+          <p>
+            Each dot is a token, and its arrow points toward what the model would expect after it.
+            {#if $geoTemperature > 0 && $geoTopM > 1}The {$geoTopM} most probable tokens are drawn, and brighter means more probable.{:else}Brighter means more probable.{/if}
+            {#if effLayer !== "full"}These are the predictions if the model stopped after layer {effLayer}.{/if}
+          </p>
+          <p><b>What to notice:</b> do the arrows scatter, or do most of them point at the same few tokens? Hover over a dot to see its word.</p>
         {:else}
-          thin arrows: the per-token field {$geoAntisymmetrize ? '((W_V−W_Vᵀ)/2)·z' : 'W_V·z'} at layer {effLayer} · <span class="force-key">amber arrows</span>: the prompt's aggregate attention forces, drawn tangent to the sphere at each token{#if maxResidual != null}&nbsp;(up to {maxResidual.toFixed(3)} of radial pull projected away — see the badge above){/if} · <span class="path-key">green path</span>: the prompt's tokens across the sphere, hidden where it passes behind
+          <p>
+            Thin arrows are the value vectors of layer {effLayer}{$geoAntisymmetrize ? " (swirl only)" : ""}, one per token.
+            <span class="force-key">Orange arrows</span> are the total push of attention on each token of your prompt.
+            The <span class="path-key">blue path</span> joins the prompt's tokens in order.
+          </p>
+          {#if field?.tangent_exact}
+            <p data-testid="geo-tangent-badge">With "Swirl only" on, the thin arrows lie exactly along the surface.</p>
+          {/if}
+          {#if maxResidual != null}
+            <p data-testid="geo-residual-badge">
+              Part of each orange push points in or out of the sphere and is not drawn. The largest part left out here is {maxResidual.toFixed(3)}.
+            </p>
+          {/if}
         {/if}
-      </p>
+      </div>
       <ExportBar name="geometry-sphere" webglCanvas={() => scene?.canvasEl()} />
     </div>
 
+    <div class="card"><AttentionView {trace} /></div>
+    <h3 class="section">Change the model</h3>
     <div class="grid">
       <div class="card"><WeightLab {label} checkpointId={spec?.checkpoint.checkpoint_id ?? null} /></div>
       <div class="card"><FinetunePanel /></div>
       <div class="card"><TrainPanel /></div>
     </div>
-    <div class="card"><AttentionView {trace} /></div>
   {/if}
 </section>
 
@@ -668,28 +642,22 @@
   }
   header h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.35rem;
   }
   .sub {
     margin: 0.2rem 0 0;
     color: var(--text-dim);
-    font-size: 0.82rem;
-    max-width: 62rem;
+    font-size: 0.92rem;
+    max-width: 800px;
   }
-  .chips {
-    margin: 0.45rem 0 0;
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+  .facts {
+    margin: 0;
+    max-width: 800px;
+    color: var(--text);
   }
-  .chip {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    color: var(--text-dim);
-    background: var(--bg-elev-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.12rem 0.55rem;
+  .section {
+    margin: 0.6rem 0 0;
+    font-size: 1.35rem;
   }
   .gate {
     display: flex;
@@ -710,7 +678,7 @@
   .gate-msg {
     margin: 0;
     color: var(--bad);
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
   .error-gate button {
     align-self: flex-start;
@@ -728,9 +696,7 @@
     gap: 0.28rem;
   }
   .ctl-label {
-    font-size: 0.7rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: 0.88rem;
     color: var(--text-dim);
     font-weight: 600;
   }
@@ -742,40 +708,20 @@
   .slider {
     min-width: 150px;
   }
-  .slider.narrow {
-    min-width: 110px;
-  }
   .check {
     flex-direction: row;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     color: var(--text);
     padding-bottom: 0.35rem;
   }
   .check input {
     accent-color: var(--accent);
   }
-  .badge {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    border-radius: 999px;
-    padding: 0.18rem 0.6rem;
-    margin-bottom: 0.3rem;
-  }
-  .badge.tangent {
-    color: var(--good);
-    background: color-mix(in srgb, var(--good) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--good) 35%, transparent);
-  }
-  .badge.residual {
-    color: var(--warn-text);
-    background: color-mix(in srgb, var(--warn) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
-  }
   .computing {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--accent);
     padding-bottom: 0.4rem;
     animation: pulse 1.2s ease-in-out infinite;
@@ -797,7 +743,7 @@
   }
   .prompt input {
     font-family: var(--mono);
-    font-size: 0.86rem;
+    font-size: 0.92rem;
   }
   .inline-error {
     display: flex;
@@ -808,7 +754,7 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
   }
   /* Not an error — a state change the user did not ask for and must be told about. */
   .lost-model {
@@ -828,7 +774,7 @@
     color: var(--bad);
     border-radius: 8px;
     padding: 0.2rem 0.6rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
   }
   .ctl.inert { opacity: 0.55; }
   .why { color: var(--warn-text); }
@@ -843,13 +789,13 @@
   .caption {
     margin: 0;
     color: var(--text-dim);
-    font-size: 0.75rem;
+    font-size: 0.88rem;
   }
   .force-key {
     color: var(--warn-text);
   }
   .path-key {
-    color: var(--good);
+    color: var(--path);
   }
   .grid {
     display: grid;
@@ -876,7 +822,7 @@
     gap: 0.4rem;
   }
   /* A key that names a colour is printed in it (the scene's exact values). */
-  .explainers :global(.eq b.k-amber) { color: var(--warn-text); }
+  .explainers :global(.eq b.k-force) { color: var(--warn-text); }
   .explainers :global(.eq b.k-thin) { color: var(--accent-2); }
   /* Reads as a link, stays a button: switching tabs is an action, not navigation. */
   .linklike {

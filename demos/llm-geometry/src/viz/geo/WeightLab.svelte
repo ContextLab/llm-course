@@ -1,14 +1,13 @@
 <script lang="ts">
   import {
     client,
-    ApiError,
     type GeoMatrixName,
     type GeoPresetName,
     type GeoWeightsData,
   } from "../../lib/dataClient";
   import { geoModelNote, geoWeightsToken } from "../../lib/explorerStores";
   import MatrixHeatmap from "../../lib/MatrixHeatmap.svelte";
-  import { STATIC_MODE } from "../../lib/staticUx";
+  import { errorText } from "../../lib/errorText";
 
   // Weight Lab (spec acceptance 2.3): inspect any of the tiny model's matrices, apply
   // presets or edit 3×3 cells directly; every edit round-trips through POST
@@ -27,16 +26,27 @@
 
   const MATRICES: GeoMatrixName[] = ["embedding", "W_Q", "W_K", "W_V", "W_O"];
   const PRESETS: GeoPresetName[] = ["identity", "toeplitz_fuzzy", "random", "random_autocorr", "zero", "learned"];
-  // STATIC build: numpy's seeded MT19937 stream isn't reproducible in float64 JS, so
-  // the TS engine ships REAL backend-computed fixture matrices for exactly these seeds
-  // (src/lib/geoEngine/presetFixtures.json `seeds`; requesting any other seed raises
-  // InvalidWeightEditError). The free seed integer becomes this honest dropdown.
+  // The random presets come from numpy's generator, which the browser cannot reproduce
+  // bit for bit, so the matrices for these seeds are shipped with the page
+  // (src/lib/geoEngine/presetFixtures.json).
+  const PRESET_NAMES: Record<GeoPresetName, string> = {
+    identity: "identity (copies its input)",
+    toeplitz_fuzzy: "blurred identity",
+    random: "random numbers",
+    random_autocorr: "random, smoothed",
+    zero: "all zeros",
+    learned: "original trained values",
+  };
+  const presets = $derived(PRESETS.filter((p) => !(isEmbedding && p === "zero")));
+  $effect(() => {
+    if (isEmbedding && preset === "zero") preset = "identity";
+  });
   const FIXTURE_SEEDS = [0, 1, 2, 7];
 
   let matrix = $state<GeoMatrixName>("W_V");
   let layer = $state(0);
   let preset = $state<GeoPresetName>("identity");
-  let seed = $state(0); // used only for the seeded presets in the static build
+  let seed = $state(0); // used only for the random presets
   let data = $state<GeoWeightsData | null>(null);
   let loading = $state(false);
   let posting = $state(false);
@@ -84,7 +94,7 @@
       data = d;
     } catch (e) {
       if (my !== runId) return;
-      error = friendly(e);
+      error = errorText(e);
     } finally {
       if (my === runId) loading = false;
     }
@@ -102,7 +112,7 @@
       geoModelNote.set(backToCanonical ? null : "hand-edited weights");
       geoWeightsToken.set(backToCanonical ? null : res.weights_token);
     } catch (e) {
-      error = friendly(e);
+      error = errorText(e);
     } finally {
       posting = false;
     }
@@ -111,21 +121,19 @@
   const seededPreset = $derived(preset === "random" || preset === "random_autocorr");
 
   function applyPreset() {
-    // The backend's default seed is 0; only the static build exposes a seed picker
-    // (limited to the shipped fixture seeds), so only it ever sends a non-default one.
     const edit: { layer: number; matrix: GeoMatrixName; preset: GeoPresetName; seed?: number } = {
       layer: isEmbedding ? 0 : layer,
       matrix,
       preset,
     };
-    if (STATIC_MODE && seededPreset) edit.seed = seed;
+    if (seededPreset) edit.seed = seed;
     void post([edit]);
   }
 
   function onCellEdit(row: number, col: number, value: number) {
     if (!data || isEmbedding) return;
     if (!Number.isFinite(value)) {
-      error = "That cell needs a finite number — try something like 0.5.";
+      error = "A weight has to be a number, such as 0.5.";
       return;
     }
     const values = data.values.map((r, ri) => r.map((v, ci) => (ri === row && ci === col ? value : v)));
@@ -137,84 +145,71 @@
     geoWeightsToken.set(null); // canonical learned checkpoint everywhere
     error = "";
   }
-
-  function friendly(e: unknown): string {
-    if (e instanceof ApiError) {
-      if (e.type === "InvalidWeightEditError") return `The edit was rejected: ${e.message}`;
-      if (e.type === "NetworkError") return "Could not reach the server — is the backend running?";
-      return e.message;
-    }
-    return String(e);
-  }
 </script>
 
 <div class="panel-body" data-testid="geo-weight-panel">
   <div class="head">
-    <h3>Weight lab</h3>
+    <h4>Edit a weight matrix</h4>
     {#if editedActive}
-      <span class="badge edited" title={`weights_token ${$geoWeightsToken}`}>{$geoModelNote ?? "a model you created"} active</span>
-      <button class="ghost" data-testid="geo-reset" onclick={resetToLearned}>reset to learned</button>
+      <span class="badge edited">{$geoModelNote ?? "a model you made"}</span>
+      <button class="ghost" data-testid="geo-reset" onclick={resetToLearned}>Back to the original</button>
     {:else}
-      <span class="badge learned">shipped checkpoint</span>
+      <span class="badge learned">original model</span>
     {/if}
   </div>
   <p class="panel-note">
-    Pick a matrix and apply a preset, or click a cell of a 3×3 matrix to type a new value — the
-    1003-row <code>embedding</code> is read-only, so change it with a preset. The sphere, both
-    fields and the attention map immediately re-run against the edited weights; nothing here is a
-    preview. Edits mint a new weight set rather than overwriting the trained one, so the
-    <code>learned</code> preset always takes you back.
+    Pick a matrix. Click one of its nine numbers to type a new value, or fill the whole matrix at
+    once. The sphere, the attention map and the predictions are recomputed right away. The original
+    is kept.
   </p>
 
   <div class="picker">
     <label class="field">
-      <span>matrix</span>
+      <span>Matrix</span>
       <select bind:value={matrix} data-testid="geo-matrix">
         {#each MATRICES as m (m)}<option value={m}>{m}</option>{/each}
       </select>
     </label>
     {#if !isEmbedding}
       <label class="field">
-        <span>layer</span>
-        <select bind:value={layer}>
+        <span>Layer</span>
+        <select bind:value={layer} data-testid="geo-weight-layer">
           {#each [0, 1, 2, 3] as l (l)}<option value={l}>{l}</option>{/each}
         </select>
       </label>
     {/if}
     <label class="field">
-      <span>preset</span>
+      <span>Fill with</span>
       <select bind:value={preset} data-testid="geo-preset">
-        {#each PRESETS as p (p)}<option value={p}>{p}</option>{/each}
+        {#each presets as p (p)}<option value={p}>{PRESET_NAMES[p]}</option>{/each}
       </select>
     </label>
-    {#if STATIC_MODE && seededPreset}
+    {#if seededPreset}
       <label class="field">
-        <span>seed</span>
-        <select
-          bind:value={seed}
-          data-testid="geo-seed"
-          title="the static demo ships real backend-computed matrices for these numpy seeds — other seeds need the full stack"
-        >
+        <span>Random draw</span>
+        <select bind:value={seed} data-testid="geo-seed">
           {#each FIXTURE_SEEDS as s (s)}<option value={s}>{s}</option>{/each}
         </select>
       </label>
     {/if}
     <button data-testid="geo-apply" onclick={applyPreset} disabled={posting}>
-      {posting ? "applying…" : "Apply"}
+      {posting ? "Applying…" : "Apply"}
     </button>
   </div>
 
   {#if error}
-    <div class="error" data-testid="geo-error">{error}</div>
+    <div class="error" data-testid="geo-error" role="alert">{error}</div>
   {/if}
 
   {#if data}
-    <div class="matrix-meta">
-      <span class="mono">{matrix}{isEmbedding ? "" : ` · layer ${layer}`} · {data.shape.join("×")}</span>
-      <span class="badge src">{data.source}</span>
-      {#if !isEmbedding}<span class="hint">click a cell to edit its value</span>
-      {:else}<span class="hint">cells are read-only (1003 rows) — use a preset above to change it (rows x/y/z)</span>{/if}
-    </div>
+    <p class="hint">
+      {#if isEmbedding}
+        The embedding: 1,003 columns, one per token, and three rows for x, y and z. Scroll sideways
+        to see more. It is too large to edit number by number, so fill it instead.
+      {:else}
+        <b>{matrix}</b>, layer {layer}. Orange is positive and blue is negative.
+      {/if}
+    </p>
     {#if isEmbedding}
       <div class="ribbon">
         <MatrixHeatmap values={displayGrid} rowLabels={dimLabels} colLabels={tokenLabels} maxCanvasPx={12040} />
@@ -230,7 +225,7 @@
       />
     {/if}
   {:else if loading}
-    <p class="hint">loading matrix…</p>
+    <p class="hint">Loading the matrix…</p>
   {/if}
 </div>
 
@@ -242,25 +237,22 @@
   }
   .panel-note {
     margin: 0.1rem 0 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
-  }
-  .panel-note code {
-    font-family: var(--mono);
-    color: var(--accent);
   }
   .head {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
-  h3 {
+  h4 {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
   }
   .badge {
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     padding: 0.12rem 0.5rem;
     border-radius: 999px;
     font-family: var(--mono);
@@ -274,17 +266,13 @@
     color: var(--good);
     background: color-mix(in srgb, var(--good) 10%, transparent);
   }
-  .badge.src {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-  }
   .ghost {
     background: var(--bg-elev-2);
     color: var(--text-dim);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.22rem 0.55rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
   }
   .ghost:hover {
@@ -302,32 +290,21 @@
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
   }
   .field select {
     padding: 0.35rem 0.5rem;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     width: auto;
   }
   .picker button {
     padding: 0.4rem 0.9rem;
-    font-size: 0.8rem;
-  }
-  .matrix-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-  }
-  .mono {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: var(--text);
+    font-size: 0.92rem;
   }
   .hint {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
   }
   .ribbon {
@@ -341,6 +318,6 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.5rem 0.7rem;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
   }
 </style>

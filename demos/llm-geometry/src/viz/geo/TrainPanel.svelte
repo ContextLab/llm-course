@@ -10,6 +10,8 @@
   } from "../../lib/dataClient";
   import { corpusStats } from "../../lib/geoEngine/scratch";
   import { geoModelNote, geoWeightsToken } from "../../lib/explorerStores";
+  import { errorText } from "../../lib/errorText";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
   import Progress from "../../lib/Progress.svelte";
   import { registerWork, releaseWork } from "../../lib/stores";
 
@@ -54,7 +56,7 @@
    */
   const WORK_ID = "geo-train";
   $effect(() => {
-    if (busy) registerWork(WORK_ID, "a from-scratch training run in the Geometry Lab");
+    if (busy) registerWork(WORK_ID, "a training run on the Geometry tab");
     else releaseWork(WORK_ID);
   });
 
@@ -94,7 +96,7 @@
     if (source === "file") {
       if (!file) throw new ApiError("InvalidParamError", "Choose a .txt or .md file first.");
       if (!/\.(txt|md)$/i.test(file.name)) {
-        throw new ApiError("InvalidParamError", `Only .txt/.md files are accepted, got '${file.name}'.`);
+        throw new ApiError("InvalidParamError", `Choose a .txt or .md file. ${file.name} is neither.`);
       }
       return client.geoTrainScratch({ text: await file.text(), epochs });
     }
@@ -102,7 +104,7 @@
       if (!hfDataset.trim()) {
         throw new ApiError(
           "InvalidParamError",
-          "Enter a Hugging Face dataset id (like `roneneldan/TinyStories`).",
+          "Enter the name of a dataset, such as roneneldan/TinyStories.",
         );
       }
       return client.geoTrainScratch({ hf_dataset: hfDataset.trim(), epochs });
@@ -118,7 +120,7 @@
     error = "";
     result = null;
     progress = 0;
-    progressMsg = "submitting…";
+    progressMsg = "starting…";
     try {
       const first = await submitOnce();
       if (first.ready) {
@@ -126,7 +128,7 @@
         return;
       }
       if (!first.job_id) {
-        throw new ApiError("ComputeError", "Training was accepted but no job id came back.");
+        throw new ApiError("ComputeError", "Training did not start. Try again.");
       }
       unsubscribe = client.subscribeProgress(first.job_id, {
         onProgress: (p, m) => {
@@ -136,7 +138,7 @@
         onDone: (data) => {
           const d = data as unknown as GeoTrainScratchResult | undefined;
           if (d && typeof d.weights_token === "string") finish({ ...d, ready: true });
-          else fail(new ApiError("ComputeError", "Training finished but reported no model."));
+          else fail(new ApiError("ComputeError", "Training finished without a result. Try again."));
         },
         onError: (type, message) => fail(new ApiError(type, message)),
       });
@@ -162,14 +164,7 @@
 
   function fail(e: unknown): void {
     busy = false;
-    if (e instanceof ApiError) {
-      error =
-        e.type === "NetworkError"
-          ? "Could not reach the server — is the backend running?"
-          : e.message;
-    } else {
-      error = String(e);
-    }
+    error = errorText(e);
   }
 
   // --- save / load ------------------------------------------------------------------
@@ -186,9 +181,9 @@
       a.download = `geotransformer-${bundle.weights_token.slice(0, 8)}.llmgeo.json`;
       a.click();
       URL.revokeObjectURL(url);
-      ioNote = `saved ${a.download}`;
+      ioNote = `Saved ${a.download}`;
     } catch (e) {
-      ioError = e instanceof ApiError ? e.message : String(e);
+      ioError = errorText(e);
     }
   }
 
@@ -204,76 +199,69 @@
       const loaded = await client.geoImportModel(parsed);
       geoModelNote.set(`loaded from ${f.name}`);
       geoWeightsToken.set(loaded.weights_token);
-      ioNote = `loaded ${f.name} · ${loaded.vocab_size}-token vocabulary`;
+      ioNote = `Loaded ${f.name}. The views above now show it.`;
     } catch (err) {
-      if (err instanceof SyntaxError) ioError = `${f.name} is not valid JSON.`;
-      else ioError = err instanceof ApiError ? err.message : String(err);
+      if (err instanceof SyntaxError) ioError = `${f.name} is not a model file saved from this tab.`;
+      else ioError = errorText(err);
     }
   }
 </script>
 
 <div class="panel-body" data-testid="geo-train">
-  <div class="head">
-    <h3>Train a new model</h3>
-    <span class="hint">a fresh vocabulary + fresh weights — not a fine-tune of the shipped one</span>
-  </div>
+  <h4>Train a new model from scratch</h4>
   <p class="panel-note">
-    The vocabulary is rebuilt as the 1000 most frequent word and punctuation types in
-    <b>your</b> text, so token ids mean different words than in any other model here — which is why
-    a saved model file carries its vocabulary alongside its weights, each with its own checksum,
-    and why anything you then derive from this model (a fine-tune, a weight edit) keeps that same
-    vocabulary. Give it a book's worth of text: fewer than 1000 distinct types and the run is
-    refused rather than padded out. Text with no structure in it will train without error and end
-    at the uniform baseline <code>ln 1003 ≈ 6.91</code> — the result says so when that happens.
+    This starts over with random weights and a new vocabulary: the 1,000 most common words and
+    punctuation marks in your text. So the text has to contain at least 1,000 different ones. A
+    long story or a book works. For example, save the plain text of
+    <a href="https://www.gutenberg.org/ebooks/12" target="_blank" rel="noopener">Through the Looking-Glass</a>
+    from Project Gutenberg and upload it here.
   </p>
 
-  <div class="tabs" role="tablist">
-    {#each [["paste", "paste text"], ["file", "upload .txt/.md"], ["hf", "HF dataset"]] as [id, lbl] (id)}
-      <button
-        role="tab"
-        aria-selected={source === id}
-        class:active={source === id}
-        data-testid={`geo-train-src-${id}`}
-        onclick={() => (source = id as Source)}
-      >{lbl}</button>
-    {/each}
-  </div>
+  <SegmentedControl
+    testid="geo-train-source"
+    label="Where the text comes from"
+    value={source}
+    onSelect={(v) => (source = v as Source)}
+    options={[
+      { value: "paste", label: "Paste text" },
+      { value: "file", label: "Upload a file" },
+      { value: "hf", label: "Hugging Face" },
+    ]}
+  />
 
   {#if source === "paste"}
     <textarea
       data-testid="geo-train-text"
+      aria-label="Text to train on"
       bind:value={text}
-      placeholder="Paste a book, a few chapters, a long article — the model learns its vocabulary from exactly this text…"
+      placeholder="Paste a long text"
     ></textarea>
     {#if stats}
       <p class="stats" class:short={!enoughText} data-testid="geo-train-stats">
-        {stats.n_tokens.toLocaleString()} tokens · {stats.n_distinct.toLocaleString()} distinct
-        words
+        {stats.n_tokens.toLocaleString()} tokens, {stats.n_distinct.toLocaleString()} different ones.
         {#if !enoughText}
-          — needs {stats.vocab_words_required.toLocaleString()} distinct to fill the
-          vocabulary, so this is {(stats.vocab_words_required - stats.n_distinct).toLocaleString()}
-          short
+          Training needs {stats.vocab_words_required.toLocaleString()}, so add more text ({(stats.vocab_words_required - stats.n_distinct).toLocaleString()} to go).
         {:else}
-          — enough to fill the {stats.vocab_words_required.toLocaleString()}-word vocabulary
+          That is enough.
         {/if}
       </p>
     {/if}
   {:else if source === "file"}
-    <input type="file" accept=".txt,.md,text/plain,text/markdown" onchange={onFileChange} data-testid="geo-train-file" />
+    <input type="file" aria-label="Text file to train on" accept=".txt,.md,text/plain,text/markdown" onchange={onFileChange} data-testid="geo-train-file" />
+    <span class="hint">Plain text (.txt or .md). The file stays on your computer.</span>
   {:else}
     <input
       type="text"
+      aria-label="Hugging Face dataset name"
       bind:value={hfDataset}
       placeholder="roneneldan/TinyStories"
       data-testid="geo-train-hf"
     />
-    <p class="hint small">
-      Read live from the Hugging Face dataset viewer — real rows, no download.
-    </p>
+    <span class="hint">The name of a public text dataset. The page reads a small sample of its rows.</span>
   {/if}
 
   <label class="epochs">
-    <span>epochs <b>{epochs}</b></span>
+    <span>Passes through the text (epochs): <b>{epochs}</b></span>
     <input type="range" min="1" max="30" step="1" bind:value={epochs} data-testid="geo-train-epochs" />
   </label>
 
@@ -282,99 +270,90 @@
     data-testid="geo-train-run"
     disabled={busy || (source === "paste" && !enoughText)}
     onclick={() => void run()}
-  >{busy ? "training…" : "Train from scratch"}</button>
+  >{busy ? "Training…" : "Train from scratch"}</button>
 
   {#if busy}
     <Progress {progress} message={progressMsg} />
   {/if}
 
   {#if error}
-    <div class="err" data-testid="geo-train-error">{error}</div>
+    <div class="err" data-testid="geo-train-error" role="alert">{error}</div>
   {/if}
 
   {#if result?.weights_token}
-    <div class="ok" data-testid="geo-train-result">
-      trained a new model · final loss {result.final_loss?.toFixed(2)} ·
-      {result.n_tokens?.toLocaleString()} tokens · {result.epochs} epochs — it is now the
-      active model, with its own vocabulary
+    <div class="ok" data-testid="geo-train-result" role="status">
+      Trained a new model on {result.n_tokens?.toLocaleString()} tokens, {result.epochs}
+      {result.epochs === 1 ? "epoch" : "epochs"}. Final loss: {result.final_loss?.toFixed(2)}. Random
+      guessing scores 6.91, and lower is better. The views above now show this model and its words.
     </div>
     {#if result.learned === false && result.uniform_baseline != null}
-      <!-- Not a failure of the trainer: text with no structure in it has nothing to
-           learn. But the banner above, and the field-entropy chip in the header, both
-           read as success, so the run has to say what it actually did. -->
+      <!-- Not a failure of the trainer: text with no structure in it has nothing to learn,
+           and the message above reads as success, so say what the run actually did. -->
       <div class="not-learned" data-testid="geo-train-not-learned">
-        <b>This run never left the uniform baseline.</b>
-        A model that predicts every token equally scores
-        {result.uniform_baseline.toFixed(2)} nats (that is <code>ln 1003</code>), and this run
-        finished at {result.final_loss?.toFixed(2)}. It has not learned anything from the text
-        yet — either the text has no structure to learn, or it needs more epochs. The
-        embedding chips in the header will still look healthy: they measure spread, not
-        learning, and near-random embeddings are maximally spread.
+        <b>This model has not learned anything yet.</b>
+        Its loss, {result.final_loss?.toFixed(2)}, is about the same as guessing at random
+        ({result.uniform_baseline.toFixed(2)}). Either it needs more epochs, or the text has no
+        pattern to learn.
       </div>
     {/if}
   {/if}
 
   <div class="divider"></div>
   <div class="io">
-    <span class="hint">Models live in this browser session — save one to keep it.</span>
+    <span class="hint">A model you make is lost when you close this tab. Save it to a file to keep it.</span>
     <div class="io-row">
-      <button data-testid="geo-save-model" onclick={() => void saveModel()}>↓ Save model</button>
-      <button data-testid="geo-load-model" onclick={() => fileInput?.click()}>↑ Load model</button>
+      <button data-testid="geo-save-model" onclick={() => void saveModel()}>Save model</button>
+      <button data-testid="geo-load-model" onclick={() => fileInput?.click()}>Load model</button>
       <input
         bind:this={fileInput}
         type="file"
         accept=".json,application/json"
         class="hidden-file"
+        tabindex="-1"
+        aria-label="Model file to load"
         data-testid="geo-load-model-input"
         onchange={(e) => void loadModel(e)}
       />
     </div>
-    {#if ioError}<div class="err" data-testid="geo-io-error">{ioError}</div>{/if}
-    {#if ioNote}<div class="ok" data-testid="geo-io-note">{ioNote}</div>{/if}
+    {#if ioError}<div class="err" data-testid="geo-io-error" role="alert">{ioError}</div>{/if}
+    {#if ioNote}<div class="ok" data-testid="geo-io-note" role="status">{ioNote}</div>{/if}
   </div>
 </div>
 
 <style>
   .panel-body { display: flex; flex-direction: column; gap: 0.55rem; }
-  .head { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
-  h3 { margin: 0; font-size: 0.95rem; }
-  .hint { font-size: 0.72rem; color: var(--text-dim); line-height: 1.4; }
-  .panel-note { margin: 0.1rem 0 0; font-size: 0.74rem; line-height: 1.55; color: var(--text-dim); }
-  .panel-note b { color: var(--text); font-weight: 600; }
-  .hint.small { margin: 0; }
-  .tabs { display: inline-flex; gap: 0.25rem; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; padding: 0.2rem; align-self: flex-start; }
-  .tabs button { background: transparent; color: var(--text-dim); border: none; border-radius: 999px; padding: 0.22rem 0.7rem; font-size: 0.74rem; }
-  .tabs button.active { background: var(--accent-grad); color: var(--on-accent); font-weight: 600; }
-  textarea { min-height: 84px; resize: vertical; font-size: 0.78rem; }
-  .stats { margin: 0; font-size: 0.72rem; font-family: var(--mono); color: var(--good); }
+  h4 { margin: 0; font-size: 0.95rem; }
+  .hint { font-size: 0.88rem; color: var(--text-dim); line-height: 1.4; }
+  .panel-note { margin: 0.1rem 0 0; font-size: 0.88rem; line-height: 1.55; color: var(--text-dim); }
+  textarea { min-height: 84px; resize: vertical; font-size: 0.92rem; }
+  .stats { margin: 0; font-size: 0.88rem; font-family: var(--mono); color: var(--good); }
   .stats.short { color: var(--warn-text); }
-  .epochs { display: flex; flex-direction: column; gap: 0.22rem; font-size: 0.74rem; color: var(--text-dim); }
+  .epochs { display: flex; flex-direction: column; gap: 0.22rem; font-size: 0.88rem; color: var(--text-dim); }
   .epochs b { color: var(--text); font-variant-numeric: tabular-nums; }
   .go { align-self: flex-start; }
   .go:disabled { opacity: 0.45; cursor: default; }
   .err {
     background: color-mix(in srgb, var(--bad) 10%, transparent); color: var(--bad);
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent); border-radius: 9px;
-    padding: 0.45rem 0.6rem; font-size: 0.76rem; line-height: 1.45;
+    padding: 0.45rem 0.6rem; font-size: 0.92rem; line-height: 1.45;
   }
   .ok {
     background: color-mix(in srgb, var(--good) 8%, transparent); color: var(--good);
     border: 1px solid color-mix(in srgb, var(--good) 28%, transparent); border-radius: 9px;
-    padding: 0.45rem 0.6rem; font-size: 0.76rem; line-height: 1.45;
+    padding: 0.45rem 0.6rem; font-size: 0.92rem; line-height: 1.45;
   }
   .not-learned {
     background: color-mix(in srgb, var(--warn) 10%, transparent); color: var(--warn-text);
     border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent); border-radius: 9px;
-    padding: 0.45rem 0.6rem; font-size: 0.74rem; line-height: 1.5;
+    padding: 0.45rem 0.6rem; font-size: 0.88rem; line-height: 1.5;
   }
   .not-learned b { color: var(--warn-text); }
-  .not-learned code { font-family: var(--mono); }
   .divider { height: 1px; background: var(--border); margin: 0.15rem 0; }
   .io { display: flex; flex-direction: column; gap: 0.4rem; }
   .io-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
   .io-row button {
     background: var(--bg-elev); color: var(--text-dim); border: 1px solid var(--border);
-    border-radius: 8px; padding: 0.28rem 0.7rem; font-size: 0.75rem; font-family: var(--mono);
+    border-radius: 8px; padding: 0.28rem 0.7rem; font-size: 0.88rem; font-family: var(--mono);
   }
   .io-row button:hover { color: var(--text); border-color: var(--accent); }
   .hidden-file { display: none; }

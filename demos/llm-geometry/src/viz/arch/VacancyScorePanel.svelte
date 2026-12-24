@@ -7,6 +7,7 @@
   import Explain from "../../lib/Explain.svelte";
   import Notice from "../../lib/Notice.svelte";
   import RuntimeStatus from "../../lib/RuntimeStatus.svelte";
+  import { view } from "../../lib/stores";
   import { VACANCY_FP32_REFERENCE as REF } from "../../lib/staticClient/arch";
 
   /**

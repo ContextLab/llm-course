@@ -242,7 +242,7 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
@@ -252,7 +252,7 @@
     gap: 0.28rem;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -284,7 +284,7 @@
     border: none;
     border-radius: 999px;
     padding: 0.26rem 0.7rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -309,7 +309,7 @@
   }
   .rows {
     margin: 0;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     color: var(--text-dim);
     font-family: var(--mono);
   }
@@ -337,7 +337,7 @@
     min-width: 0;
   }
   .counter .k {
-    font-size: 0.66rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -345,7 +345,7 @@
   }
   .counter .v {
     font-family: var(--mono);
-    font-size: 1.1rem;
+    font-size: 1.35rem;
     color: var(--text);
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
@@ -357,11 +357,11 @@
     color: var(--warn-text);
   }
   .counter .of {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
   }
   .counter .d {
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     line-height: 1.45;
   }
@@ -371,7 +371,7 @@
   }
   .waiting {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     font-family: var(--mono);
   }

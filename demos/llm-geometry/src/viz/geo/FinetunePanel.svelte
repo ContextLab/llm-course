@@ -3,6 +3,8 @@
 
   import { client, ApiError, type GeoFinetuneResult } from "../../lib/dataClient";
   import { geoModelNote, geoWeightsToken } from "../../lib/explorerStores";
+  import { errorText } from "../../lib/errorText";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
   import Progress from "../../lib/Progress.svelte";
   import { registerWork, releaseWork } from "../../lib/stores";
 
@@ -35,7 +37,7 @@
   /** Same as the scratch panel: an in-flight fine-tune dies with this component. */
   const WORK_ID = "geo-finetune";
   $effect(() => {
-    if (busy) registerWork(WORK_ID, "a fine-tuning run in the Geometry Lab");
+    if (busy) registerWork(WORK_ID, "a fine-tuning run on the Geometry tab");
     else releaseWork(WORK_ID);
   });
 
@@ -56,7 +58,7 @@
       return client.geoFinetuneFile(file, file.name, { steps, base });
     }
     if (source === "hf") {
-      if (!hfDataset.trim()) throw new ApiError("InvalidParamError", "Enter a Hugging Face dataset id (like `roneneldan/TinyStories`).");
+      if (!hfDataset.trim()) throw new ApiError("InvalidParamError", "Enter the name of a dataset, such as roneneldan/TinyStories.");
       return client.geoFinetune({ hf_dataset: hfDataset.trim(), steps, base });
     }
     if (!text.trim()) throw new ApiError("InvalidParamError", "Paste some text to fine-tune on first.");
@@ -71,14 +73,14 @@
     result = null;
     unk = null;
     progress = 0;
-    progressMsg = "submitting…";
+    progressMsg = "starting…";
     try {
       const first = await submitOnce();
       if (first.ready) {
         finish(first);
         return;
       }
-      if (!first.job_id) throw new ApiError("ComputeError", "The server accepted the job but returned no job id.");
+      if (!first.job_id) throw new ApiError("ComputeError", "Training did not start. Try again.");
       unsubscribe = client.subscribeProgress(first.job_id, {
         onProgress: (p, m) => {
           progress = p;
@@ -95,7 +97,7 @@
             fail(
               new ApiError(
                 "ComputeError",
-                "Fine-tune finished but the completion event carried no result.",
+                "Training finished without a result. Try again.",
               ),
             );
           }
@@ -125,95 +127,78 @@
 
   function fail(e: unknown) {
     busy = false;
-    if (e instanceof ApiError) {
-      if (e.type === "NetworkError") error = "Could not reach the server — is the backend running?";
-      else if (e.type === "InvalidParamError" && /dataset/i.test(e.message)) error = `That dataset didn't work: ${e.message}`;
-      else error = e.message;
-    } else {
-      error = String(e);
-    }
+    error = errorText(e);
   }
 </script>
 
 <div class="panel-body" data-testid="geo-finetune">
-  <div class="head">
-    <h3>Fine-tune on your text</h3>
-    <span class="hint">a new checkpoint is minted — the learned one is never touched</span>
-  </div>
+  <h4>Fine-tune it on your text</h4>
   <p class="panel-note">
-    Real gradient steps (SGD, lr 1e-2) on the <b>currently active</b> weights — so this adapts the
-    model you are looking at rather than starting one. Watch the embedding drift on the sphere as
-    the loss falls. Your text is tokenized with the <b>active model's own</b> vocabulary, and the
-    new checkpoint keeps that vocabulary, so fine-tuning a model you trained from scratch really
-    does use its words. Words the model has never seen become <code>&lt;unk&gt;</code>; the share
-    of them is reported with the loss, and text that is almost entirely unknown — <b>90 % of the
-    tokens or more</b> — is refused rather
-    than turned into a loss drop that says nothing about it. To build a vocabulary from your own
-    text, use <b>Train a new model</b>.
+    Fine-tuning continues the training of the model in use, with new text. It keeps the same 1,000
+    words, so any other word is read as <code>&lt;unk&gt;</code>. If 90% or more of your text is unknown, the
+    page will not train on it, because the model could only learn to predict
+    <code>&lt;unk&gt;</code>. To teach it new words, train a new model instead.
   </p>
 
-  <div class="tabs" role="tablist">
-    <!-- All three sources work in BOTH builds (feature 004): the Hub's dataset viewer
-         is a public CORS-enabled service, so the static build reads real rows instead
-         of refusing. This tab used to be disabled here with a "needs the Python
-         backend" note that is no longer true. -->
-    {#each [["paste", "paste text"], ["file", "upload .txt/.md"], ["hf", "HF dataset"]] as [id, lbl] (id)}
-      <button
-        class:active={source === id}
-        role="tab"
-        aria-selected={source === id}
-        data-testid={id === "hf" ? "geo-finetune-hf-tab" : undefined}
-        onclick={() => (source = id as Source)}
-      >{lbl}</button>
-    {/each}
-  </div>
+  <SegmentedControl
+    testid="geo-finetune-source"
+    label="Where the text comes from"
+    value={source}
+    onSelect={(v) => (source = v as Source)}
+    options={[
+      { value: "paste", label: "Paste text" },
+      { value: "file", label: "Upload a file" },
+      { value: "hf", label: "Hugging Face" },
+    ]}
+  />
 
   {#if source === "paste"}
-    <textarea rows="4" placeholder="Paste a paragraph or two — the model will take real gradient steps on it…" bind:value={text}></textarea>
+    <textarea
+      rows="4"
+      aria-label="Text to fine-tune on"
+      data-testid="geo-finetune-text"
+      placeholder="Paste a paragraph or two"
+      bind:value={text}
+    ></textarea>
   {:else if source === "file"}
-    <input class="file" type="file" accept=".txt,.md" onchange={onFileChange} />
-    {#if file}<span class="hint mono">{file.name} · {(file.size / 1024).toFixed(1)} kB</span>{/if}
+    <input class="file" type="file" aria-label="Text file to fine-tune on" accept=".txt,.md" onchange={onFileChange} />
+    <span class="hint">{file ? `${file.name}, ${(file.size / 1024).toFixed(1)} KB. ` : ""}Plain text (.txt or .md). The file stays on your computer.</span>
   {:else}
-    <input type="text" placeholder="dataset id, e.g. roneneldan/TinyStories" bind:value={hfDataset} />
+    <input type="text" aria-label="Hugging Face dataset name" placeholder="roneneldan/TinyStories" bind:value={hfDataset} data-testid="geo-finetune-hf" />
+    <span class="hint">The name of a public text dataset. The page reads a small sample of its rows.</span>
   {/if}
 
   <label class="steps">
-    <span>steps <b>{steps}</b></span>
+    <span>Training steps: <b>{steps}</b></span>
     <input type="range" min="10" max="500" step="10" bind:value={steps} />
   </label>
 
   <div class="actions">
-    <button onclick={run} disabled={busy}>{busy ? "fine-tuning…" : "Fine-tune"}</button>
-    {#if result}
-      <span class="loss" data-testid="geo-finetune-loss">
-        loss {result.before.toFixed(2)} <span class="arrow">→</span> {result.after.toFixed(2)} on {sourceLabel}
-      </span>
-    {/if}
+    <button onclick={run} disabled={busy}>{busy ? "Fine-tuning…" : "Fine-tune"}</button>
   </div>
+  {#if result}
+    <p class="loss" role="status" data-testid="geo-finetune-loss">
+      Loss on {sourceLabel}: <b>{result.before.toFixed(2)}</b> before, <b>{result.after.toFixed(2)}</b> after.
+      Lower is better. The views above now show the fine-tuned model.
+    </p>
+  {/if}
 
   {#if unk}
     <!-- The loss above is only "on your text" to the extent your text was in the
          model's vocabulary. Stated always, and flagged once it is large enough to
          change how the number should be read. -->
-    <div class="unk" class:high={unk.rate > 0.25} data-testid="geo-finetune-unk">
-      {#if unk.rate > 0.25}
-        <b>{unk.nUnk.toLocaleString()} of {unk.nTokens.toLocaleString()} tokens
-          ({Math.round(unk.rate * 100)}%)</b>
-        were outside this model's vocabulary and trained as <code>&lt;unk&gt;</code> — the loss is
-        partly about the unknown-word token, not only your words.
-      {:else}
-        {unk.nUnk.toLocaleString()} of {unk.nTokens.toLocaleString()} tokens
-        ({Math.round(unk.rate * 100)}%) were outside this model's vocabulary
-        (<code>&lt;unk&gt;</code>).
-      {/if}
-    </div>
+    <p class="unk" class:high={unk.rate > 0.25} data-testid="geo-finetune-unk">
+      {unk.nUnk.toLocaleString()} of {unk.nTokens.toLocaleString()} tokens ({Math.round(unk.rate * 100)}%)
+      were not in the model's vocabulary and were read as <code>&lt;unk&gt;</code>.
+      {#if unk.rate > 0.25}So part of the change in loss is about predicting <code>&lt;unk&gt;</code>, not about your words.{/if}
+    </p>
   {/if}
 
   {#if busy && progressMsg}
     <Progress {progress} message={progressMsg} />
   {/if}
   {#if error}
-    <div class="error" data-testid="geo-error">{error}</div>
+    <div class="error" data-testid="geo-error" role="alert">{error}</div>
   {/if}
 </div>
 
@@ -225,72 +210,30 @@
   }
   .panel-note {
     margin: 0.1rem 0 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
   }
-  .panel-note b {
-    color: var(--text);
-    font-weight: 600;
-  }
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    flex-wrap: wrap;
-  }
-  h3 {
+  h4 {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
-  }
-  .mono {
-    font-family: var(--mono);
-  }
-  .tabs {
-    display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.2rem;
-    background: var(--bg-elev-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    align-self: flex-start;
-  }
-  .tabs button {
-    background: transparent;
-    color: var(--text-dim);
-    border: none;
-    border-radius: 999px;
-    padding: 0.28rem 0.7rem;
-    font-size: 0.74rem;
-    font-weight: 500;
-  }
-  .tabs button.active {
-    background: var(--accent-grad);
-    color: var(--on-accent);
-    font-weight: 600;
-  }
-  .tabs button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-    text-decoration: line-through;
-    text-decoration-thickness: 1px;
   }
   textarea {
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
   .file {
     color: var(--text-dim);
-    font-size: 0.8rem;
+    font-size: 0.92rem;
   }
   .steps {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     color: var(--text-dim);
   }
   .steps b {
@@ -305,18 +248,15 @@
   }
   .actions button {
     padding: 0.45rem 1rem;
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
   .loss {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     color: var(--good);
   }
-  .loss .arrow {
-    color: var(--accent);
-  }
   .unk {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.5;
     color: var(--text-dim);
   }
@@ -336,6 +276,6 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.5rem 0.7rem;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
   }
 </style>

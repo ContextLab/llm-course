@@ -817,12 +817,12 @@
   }
   header h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.35rem;
   }
   .sub {
     margin: 0.2rem 0 0;
     color: var(--text-dim);
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     line-height: 1.6;
     max-width: 62rem;
   }
@@ -843,7 +843,7 @@
   }
   .chip {
     font-family: var(--mono);
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     background: var(--bg-elev-2);
     border: 1px solid var(--border);
@@ -860,7 +860,7 @@
   }
   .provenance {
     margin: 0.4rem 0 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     color: var(--text-dim);
     max-width: 62rem;
@@ -900,7 +900,7 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     line-height: 1.55;
   }
   .inline-error > div {
@@ -916,7 +916,7 @@
     color: var(--bad);
     border-radius: 8px;
     padding: 0.2rem 0.6rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
   }
   /* Reads as a link, stays a button: switching tabs is an action, not navigation. */
   .linklike {
@@ -929,7 +929,7 @@
     cursor: pointer;
   }
   .chips .linklike {
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     font-family: var(--mono);
   }
 </style>

@@ -234,7 +234,7 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
@@ -253,7 +253,7 @@
   }
   .prompt input {
     font-family: var(--mono);
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
   .slider {
     display: flex;
@@ -265,7 +265,7 @@
     max-width: 12rem;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -288,7 +288,7 @@
   }
   .badge {
     font-family: var(--mono);
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     border-radius: 999px;
     padding: 0.18rem 0.6rem;
   }
@@ -304,7 +304,7 @@
   }
   .oov {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.5;
     color: var(--warn-text);
   }
@@ -326,14 +326,14 @@
   .output .text {
     margin: 0;
     font-family: var(--mono);
-    font-size: 0.84rem;
+    font-size: 0.92rem;
     line-height: 1.7;
     color: var(--text);
     overflow-wrap: anywhere;
   }
   .output .meta {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     line-height: 1.5;
   }
@@ -347,6 +347,6 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
   }
 </style>

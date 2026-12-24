@@ -349,7 +349,7 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
@@ -365,7 +365,7 @@
     min-width: 0;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -392,7 +392,7 @@
     border: none;
     border-radius: 999px;
     padding: 0.24rem 0.62rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     font-weight: 500;
   }
@@ -420,7 +420,7 @@
     flex-direction: row;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     color: var(--text);
   }
   .check input {
@@ -449,7 +449,7 @@
     gap: 0.6rem;
   }
   .total .k {
-    font-size: 0.66rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -476,12 +476,12 @@
     align-items: baseline;
   }
   .term .tk {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text);
   }
   .term .tv {
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     font-variant-numeric: tabular-nums;
   }
@@ -504,7 +504,7 @@
   }
   .term .td {
     grid-column: 1 / -1;
-    font-size: 0.67rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     font-family: var(--mono);
   }
@@ -513,6 +513,6 @@
   }
   .panel-body :global(.eq b),
   .panel-body :global(.tiny) {
-    font-size: 0.76rem;
+    font-size: 0.92rem;
   }
 </style>

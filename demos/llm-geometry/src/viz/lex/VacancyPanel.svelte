@@ -1376,13 +1376,13 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
   .lede {
     margin: 0;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     line-height: 1.6;
     color: var(--text-dim);
     max-width: 62rem;
@@ -1415,7 +1415,7 @@
     min-width: 0;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -1459,7 +1459,7 @@
     border-radius: 8px;
     padding: 0.24rem 0.45rem;
     font-family: var(--mono);
-    font-size: 0.78rem;
+    font-size: 0.92rem;
   }
   .num:focus {
     border-color: var(--accent);
@@ -1471,7 +1471,7 @@
   .seed-error {
     flex-basis: 100%;
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.45;
     color: var(--bad);
   }
@@ -1479,7 +1479,7 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     padding-bottom: 0.2rem;
   }
@@ -1508,7 +1508,7 @@
     border: none;
     border-radius: 999px;
     padding: 0.24rem 0.7rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -1527,7 +1527,7 @@
   }
   .note {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
     max-width: 62rem;
@@ -1546,7 +1546,7 @@
   .regime {
     margin: 0;
     align-self: flex-start;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     font-family: var(--mono);
     color: var(--good);
@@ -1574,7 +1574,7 @@
     border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     color: var(--text-dim);
     max-width: 62rem;
@@ -1606,7 +1606,7 @@
   }
   .pager .range {
     font-family: var(--mono);
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     font-variant-numeric: tabular-nums;
   }
@@ -1616,7 +1616,7 @@
     border: 1px solid var(--border);
     border-radius: 7px;
     padding: 0.1rem 0.45rem;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.4;
   }
   .page:hover:not(:disabled) {
@@ -1633,7 +1633,7 @@
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.75;
     max-height: 22rem;
     overflow: auto;
@@ -1672,13 +1672,13 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.3rem 0.8rem;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
   }
   .swatch {
     font-family: var(--mono);
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     background: var(--bg-elev-2);
     border: 1px solid var(--border);
     border-radius: 999px;
@@ -1708,7 +1708,7 @@
     border-collapse: collapse;
     width: 100%;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.88rem;
   }
   .ribbon th,
   .ribbon td {
@@ -1718,7 +1718,7 @@
     border-bottom: 1px solid var(--border);
   }
   .ribbon thead th {
-    font-size: 0.64rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -1749,7 +1749,7 @@
   }
   .caption {
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     color: var(--text-dim);
     max-width: 62rem;
@@ -1778,7 +1778,7 @@
     min-width: 0;
   }
   .counter .k {
-    font-size: 0.66rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -1786,7 +1786,7 @@
   }
   .counter .v {
     font-family: var(--mono);
-    font-size: 1.1rem;
+    font-size: 1.35rem;
     color: var(--text);
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
@@ -1795,12 +1795,12 @@
     color: var(--good);
   }
   .counter .of {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     margin-left: 0.3rem;
   }
   .counter .d {
-    font-size: 0.66rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     line-height: 1.45;
   }
@@ -1826,7 +1826,7 @@
   }
   .metric {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
   }
   .metric b {
@@ -1836,7 +1836,7 @@
   }
   .split {
     border-collapse: collapse;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
   }
   .split th,
   .split td {
@@ -1845,7 +1845,7 @@
     white-space: nowrap;
   }
   .split thead th {
-    font-size: 0.62rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -1862,7 +1862,7 @@
   .honesty {
     grid-column: 1 / -1;
     margin: 0;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     line-height: 1.6;
     color: var(--text-dim);
   }
@@ -1874,7 +1874,7 @@
   .verdict {
     border-radius: 10px;
     padding: 0.5rem 0.7rem;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.6;
   }
   .verdict.ok {
@@ -1895,7 +1895,7 @@
     border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
     border-radius: 10px;
     padding: 0.6rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     line-height: 1.65;
     color: var(--text-dim);
     display: flex;
@@ -1925,7 +1925,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.3rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     font-weight: 500;
   }
@@ -1963,7 +1963,7 @@
   }
   .chart-key {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     display: flex;
     gap: 0.6rem;
@@ -1991,7 +1991,7 @@
   }
   .delta {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.6;
     color: var(--text-dim);
     border-radius: 9px;
@@ -2025,7 +2025,7 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     line-height: 1.45;
   }
   /* Reads as a link, stays a button: switching tabs is an action, not navigation. */

@@ -272,7 +272,7 @@
   }
   .tag {
     font-family: var(--mono);
-    font-size: 0.62rem;
+    font-size: 0.82rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--warn-text);
@@ -282,13 +282,13 @@
     padding: 0.1rem 0.45rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
   .waiting {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     color: var(--text-dim);
   }
@@ -302,7 +302,7 @@
     padding: 0.45rem 0.6rem;
   }
   .explained .k {
-    font-size: 0.64rem;
+    font-size: 0.82rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -312,7 +312,7 @@
     display: flex;
     gap: 0.7rem;
     flex-wrap: wrap;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     font-family: var(--mono);
   }
@@ -321,7 +321,7 @@
     font-variant-numeric: tabular-nums;
   }
   .explained .d {
-    font-size: 0.67rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     line-height: 1.5;
   }
@@ -336,10 +336,10 @@
   }
   .find input {
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.92rem;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -389,7 +389,7 @@
   }
   .caption {
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
   }

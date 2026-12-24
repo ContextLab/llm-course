@@ -571,19 +571,19 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
   .empty {
     margin: 0;
     color: var(--text-dim);
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     line-height: 1.55;
   }
   .untrained {
     margin: 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--warn-text);
     background: color-mix(in srgb, var(--warn) 10%, transparent);
@@ -602,10 +602,10 @@
   }
   .prompt input {
     font-family: var(--mono);
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -617,7 +617,7 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
   }
   .strip {
     display: flex;
@@ -627,7 +627,7 @@
   }
   .chip {
     font-family: var(--mono);
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     border: 1px solid var(--border);
     border-radius: 7px;
     padding: 0.14rem 0.42rem;
@@ -660,12 +660,12 @@
     white-space: pre;
   }
   .tid {
-    font-size: 0.6rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
   }
   .oov-note {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--warn-text);
   }
@@ -682,7 +682,7 @@
     width: 36px;
     height: 30px;
     padding: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     flex-shrink: 0;
   }
   .tbtn.play {
@@ -710,7 +710,7 @@
     border-radius: 7px;
     padding: 0.22rem 0.5rem;
     font-family: var(--mono);
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     cursor: pointer;
   }
@@ -727,7 +727,7 @@
     align-items: baseline;
     gap: 0.5rem;
     flex-wrap: wrap;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     min-height: 1.2em;
   }
   .ph-step {
@@ -739,7 +739,7 @@
   }
   .ph-detail {
     font-family: var(--mono);
-    font-size: 0.66rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     overflow-wrap: anywhere;
   }
@@ -768,7 +768,7 @@
     flex-wrap: wrap;
   }
   .cell-label {
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -786,7 +786,7 @@
     accent-color: var(--accent);
   }
   .dlabel {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
   }
   /* Fixed-width tiles that wrap, NOT `1fr` columns: this model has 1, 2 or 4 heads, and
@@ -821,7 +821,7 @@
     bottom: 2px;
     right: 3px;
     font-family: var(--mono);
-    font-size: 0.58rem;
+    font-size: 0.82rem;
     line-height: 1;
     color: var(--text);
     background: color-mix(in srgb, var(--bg) 80%, transparent);
@@ -868,7 +868,7 @@
   }
   .tag {
     font-family: var(--mono);
-    font-size: 0.62rem;
+    font-size: 0.82rem;
     text-transform: none;
     letter-spacing: 0;
     border-radius: 999px;
@@ -900,7 +900,7 @@
   }
   .ltok {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text);
     white-space: pre;
     overflow: hidden;
@@ -920,13 +920,13 @@
   }
   .lpct {
     font-family: var(--mono);
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     text-align: right;
   }
   .lens-note {
     margin: 0;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
   }

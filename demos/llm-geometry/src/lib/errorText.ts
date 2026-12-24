@@ -1,0 +1,36 @@
+import { ApiError } from "./dataClient";
+
+/**
+ * The sentence a reader sees when something fails. The engines' own messages name
+ * internal tokens and function arguments (and tests pin them), so the ones a reader can
+ * actually meet are put in plain words here. Anything else is shown as it is.
+ */
+const PLAIN: [RegExp, string][] = [
+  [
+    /weights_token .*(unknown|has no vocabulary)|saved in this tab but could not be restored/s,
+    "That model is no longer in this browser's memory. Make it again, or load it from a file if you saved one.",
+  ],
+  [/preset 'zero' is invalid for the embedding/, "The embedding cannot be all zeros, because every token has to be a point on the sphere."],
+  [/cannot be unit-normalized|degenerate/, "That would put a token at the center of the sphere, where it has no direction. Try another change."],
+  [/non-finite entries|non-finite value/, "Those numbers are too large for the model to compute with. Try smaller ones."],
+  [/not a Geometry Lab model file|model file is missing|model file carries no weights|must be a JSON object/, "This is not a model file saved from this tab."],
+  [/this model file is corrupt|cannot be verified/, "This model file is damaged or was changed after it was saved, so it was not loaded."],
+  [/different architectures/, "This model file was made for a model of a different size, so it cannot be loaded here."],
+  [/prompt is empty after tokenization/, "Type at least one word."],
+  [/too short after tokenization/, "That text is too short. Add a few more sentences."],
+  [/diverged|non-finite loss/, "Training became unstable and was stopped. Nothing was saved. Try fewer steps."],
+  [/worker failed/, "Training stopped unexpectedly. Try again, or reload the page."],
+];
+
+export function errorText(e: unknown): string {
+  const message = e instanceof Error ? e.message : String(e);
+  if (e instanceof ApiError && e.type === "NetworkError") {
+    return "The page could not download what it needs. Check your internet connection, then try again.";
+  }
+  for (const [pattern, plain] of PLAIN) if (pattern.test(message)) return plain;
+  return message;
+}
+
+export function isAbort(e: unknown): boolean {
+  return e instanceof DOMException && e.name === "AbortError";
+}

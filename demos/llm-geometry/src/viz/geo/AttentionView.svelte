@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { GeoTrace } from "../../lib/dataClient";
+  import SegmentedControl from "../../lib/SegmentedControl.svelte";
   import MatrixHeatmap from "../../lib/MatrixHeatmap.svelte";
 
   // Attention view: the real (row-stochastic, causal) T×T attention matrix of each
@@ -18,26 +19,35 @@
 
 <div class="panel-body" data-testid="geo-attention">
   <div class="head">
-    <h3>Attention &amp; predictions</h3>
+    <h3>Attention and predictions</h3>
     {#if trace}
-      <div class="tabs" role="tablist">
-        {#each trace.layers as l (l.layer)}
-          <button class:active={layer === l.layer} role="tab" aria-selected={layer === l.layer} onclick={() => (layer = l.layer)}>layer {l.layer}</button>
-        {/each}
-      </div>
+      <SegmentedControl
+        testid="geo-attention-layer"
+        label="Layer of the attention map"
+        value={String(layer)}
+        onSelect={(v) => (layer = Number(v))}
+        options={trace.layers.map((l) => ({ value: String(l.layer), label: `Layer ${l.layer}` }))}
+      />
     {/if}
   </div>
 
   {#if trace && att}
     <div class="cols">
       <div class="att">
-        <span class="hint">who attends to whom (rows = query token, cols = key token; causal)</span>
+        <p class="hint">
+          <b>Who attends to whom.</b> Each row is one token of your prompt, and shows how it
+          shares its attention among itself and the tokens before it. A row adds up to 100%. The
+          upper right is empty because a token cannot look ahead.
+        </p>
         <div class="att-scroll">
-          <MatrixHeatmap values={att} rowLabels={tokenLabels} colLabels={tokenLabels} maxCanvasPx={420} />
+          <MatrixHeatmap values={att} rowLabels={tokenLabels} colLabels={tokenLabels} maxCanvasPx={420} scale="weight" />
         </div>
       </div>
       <div class="preds">
-        <span class="hint">next token after “…{trace.tokens[trace.tokens.length - 1]?.text}”</span>
+        <p class="hint">
+          <b>What comes next.</b> The ten most probable tokens after "{trace.tokens[trace.tokens.length - 1]?.text}",
+          from the whole model at temperature 1. The bars are drawn relative to the first one.
+        </p>
         {#if topk}
           <ol class="bars">
             {#each topk.ids as id, i (id)}
@@ -52,7 +62,7 @@
       </div>
     </div>
   {:else}
-    <p class="hint">type a prompt to trace the model…</p>
+    <p class="hint">Type a prompt above to see its attention and the model's predictions.</p>
   {/if}
 </div>
 
@@ -71,29 +81,7 @@
   }
   h3 {
     margin: 0;
-    font-size: 0.92rem;
-  }
-  .tabs {
-    display: inline-flex;
-    gap: 0.25rem;
-    padding: 0.2rem;
-    background: var(--bg-elev-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-  }
-  .tabs button {
-    background: transparent;
-    color: var(--text-dim);
-    border: none;
-    border-radius: 999px;
-    padding: 0.24rem 0.65rem;
-    font-size: 0.72rem;
-    font-weight: 500;
-  }
-  .tabs button.active {
-    background: var(--accent-grad);
-    color: var(--on-accent);
-    font-weight: 600;
+    font-size: 0.95rem;
   }
   .cols {
     display: grid;
@@ -118,7 +106,7 @@
     overflow: auto;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
   }
   .bars {
@@ -131,13 +119,13 @@
   }
   .bars li {
     display: grid;
-    grid-template-columns: 5.4rem 1fr 3.2rem;
+    grid-template-columns: 6.5rem 1fr 3.8rem;
     align-items: center;
     gap: 0.5rem;
   }
   .tok {
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -157,7 +145,7 @@
   }
   .prob {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     text-align: right;
     font-variant-numeric: tabular-nums;

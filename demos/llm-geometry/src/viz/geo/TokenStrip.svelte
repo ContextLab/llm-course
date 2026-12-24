@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { GeoTokenizeResult } from "../../lib/dataClient";
-  import { showTip, hideTip } from "../../lib/tooltip";
 
   // Tokenization strip: one chip per token, <unk> substitutions visibly marked
   // (spec acceptance 2.4), truncation indicator when the prompt exceeds the
@@ -17,19 +16,25 @@
       {#if t.unk}
         <span
           class="chip unk"
-          role="note"
-          onmouseenter={(e) => showTip(e, `"${t.text}" is not in the 1000-word vocabulary — the model sees <unk>`)}
-          onmouseleave={hideTip}
         >{t.text}<small>&lt;unk&gt;</small></span>
       {:else}
         <span class="chip">{t.text}</span>
       {/if}
     {/each}
     {#if result.truncated}
-      <span class="chip trunc" title="the prompt exceeds the 50-token context window — extra tokens are cut">⋯ truncated at 50</span>
+      <span class="chip trunc" >… cut at 50 tokens</span>
     {/if}
-    <span class="meta">{result.tokens.length} tokens{result.n_unk > 0 ? ` · ${result.n_unk} unknown` : ""}</span>
+    <span class="meta">{result.tokens.length} {result.tokens.length === 1 ? "token" : "tokens"}</span>
   </div>
+  {#if result.n_unk > 0}
+    <p class="note">
+      The model does not know the {result.n_unk === 1 ? "word" : "words"} marked &lt;unk&gt;, because
+      {result.n_unk === 1 ? "it is" : "they are"} not among its 1,000 words. It reads every unknown word as the same token.
+    </p>
+  {/if}
+  {#if result.truncated}
+    <p class="note">This model reads at most 50 tokens. The attention map uses the first 50. The arrows use the end of your prompt.</p>
+  {/if}
 {/if}
 
 <style>
@@ -41,7 +46,7 @@
   }
   .chip {
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     padding: 0.14rem 0.42rem;
     border-radius: 7px;
     background: var(--bg-elev-2);
@@ -56,10 +61,9 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.3rem;
-    cursor: help;
   }
   .chip.unk small {
-    font-size: 0.6rem;
+    font-size: 0.82rem;
     opacity: 0.85;
     letter-spacing: 0.03em;
   }
@@ -68,9 +72,14 @@
     border-color: color-mix(in srgb, var(--warn) 55%, transparent);
     color: var(--warn-text);
   }
+  .note {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--text-dim);
+  }
   .meta {
     margin-left: 0.3rem;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     font-family: var(--mono);
   }

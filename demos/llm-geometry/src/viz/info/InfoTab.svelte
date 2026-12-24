@@ -1,6 +1,6 @@
 <script lang="ts">
   import { view } from "../../lib/stores";
-  import { STATIC_MODE } from "../../lib/staticUx";
+  const STATIC_MODE = true;
 
   // The reference tab: what each visualization is, what the mathematics behind it is,
   // what you can manipulate, and — as importantly — what is NOT claimed. Every number
@@ -1265,7 +1265,7 @@
   }
   .lede {
     margin: 0.45rem 0 0;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     line-height: 1.65;
     color: var(--text-dim);
   }
@@ -1284,7 +1284,7 @@
     color: var(--text-dim);
     border-radius: 999px;
     padding: 0.22rem 0.7rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
   }
   .toc button:hover {
     color: var(--accent);
@@ -1306,13 +1306,13 @@
   }
   h4.sub {
     margin: 1.1rem 0 0.1rem;
-    font-size: 0.86rem;
+    font-size: 0.92rem;
     color: var(--accent);
     letter-spacing: 0.01em;
   }
   .para {
     margin: 0.45rem 0 0;
-    font-size: 0.83rem;
+    font-size: 0.92rem;
     line-height: 1.68;
     color: var(--text-dim);
   }
@@ -1347,7 +1347,7 @@
   }
   .eq {
     font-family: var(--mono);
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     color: var(--text);
     background: var(--bg-elev-2);
     border-left: 2px solid var(--accent);
@@ -1392,11 +1392,11 @@
   }
   .card h4 {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
   }
   .card p {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     line-height: 1.6;
     color: var(--text-dim);
   }
@@ -1408,7 +1408,7 @@
     color: var(--accent);
     border-radius: 999px;
     padding: 0.3rem 0.85rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
   }
   .card .go:hover {
     background: var(--accent-grad);
@@ -1430,11 +1430,11 @@
   .tbl {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.79rem;
+    font-size: 0.92rem;
   }
   .tbl th {
     text-align: left;
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--accent);

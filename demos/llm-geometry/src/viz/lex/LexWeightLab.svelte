@@ -384,7 +384,7 @@
   }
   .panel-note {
     margin: 0.1rem 0 0;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.55;
     color: var(--text-dim);
   }
@@ -399,7 +399,7 @@
     color: var(--accent);
   }
   .badge {
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     padding: 0.12rem 0.5rem;
     border-radius: 999px;
     font-family: var(--mono);
@@ -423,7 +423,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.22rem 0.55rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
   }
   .ghost:hover {
@@ -441,14 +441,14 @@
     display: flex;
     flex-direction: column;
     gap: 0.2rem;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     min-width: 0;
   }
   .field select,
   .field input {
     padding: 0.35rem 0.5rem;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     width: auto;
     max-width: 100%;
   }
@@ -457,7 +457,7 @@
   }
   .picker button {
     padding: 0.4rem 0.9rem;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
   }
   .matrix-meta {
     display: flex;
@@ -466,17 +466,17 @@
     flex-wrap: wrap;
   }
   .mono {
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     color: var(--text);
   }
   .hint {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.45;
   }
   .hint.small {
-    font-size: 0.68rem;
+    font-size: 0.82rem;
   }
   /* Wide tensors scroll inside their own box — the page never scrolls sideways. */
   .plot {
@@ -486,7 +486,7 @@
   }
   .active-edit {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     color: var(--text-dim);
     overflow-wrap: anywhere;
@@ -497,7 +497,7 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     line-height: 1.45;
   }
 </style>

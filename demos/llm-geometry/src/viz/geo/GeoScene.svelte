@@ -658,7 +658,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 0.3rem 0.8rem;
-    font-size: 0.85rem;
+    font-size: 0.92rem;
     cursor: pointer;
   }
   .spin:hover {

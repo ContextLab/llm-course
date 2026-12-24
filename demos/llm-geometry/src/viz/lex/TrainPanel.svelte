@@ -712,7 +712,7 @@
     font-size: 0.95rem;
   }
   .hint {
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.4;
   }
@@ -725,7 +725,7 @@
     gap: 0.28rem;
   }
   .ctl-label {
-    font-size: 0.7rem;
+    font-size: 0.88rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-dim);
@@ -756,7 +756,7 @@
     border: none;
     border-radius: 999px;
     padding: 0.24rem 0.7rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-weight: 500;
     white-space: nowrap;
   }
@@ -775,7 +775,7 @@
   }
   .active-corpus {
     margin: 0.1rem 0 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--text-dim);
     line-height: 1.5;
   }
@@ -789,12 +789,12 @@
   textarea {
     min-height: 84px;
     resize: vertical;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
   }
   .loading {
     margin: 0;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     color: var(--accent);
   }
   .hypers {
@@ -824,7 +824,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.3rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     font-weight: 500;
   }
@@ -862,7 +862,7 @@
   }
   .chart-key {
     margin: 0;
-    font-size: 0.68rem;
+    font-size: 0.82rem;
     color: var(--text-dim);
     line-height: 1.5;
   }
@@ -878,7 +878,7 @@
   .sample {
     margin: 0;
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     line-height: 1.5;
     color: var(--text);
     background: var(--bg-elev);
@@ -894,7 +894,7 @@
   }
   .active-model {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: 0.88rem;
     font-family: var(--mono);
     color: var(--text-dim);
     overflow-wrap: anywhere;
@@ -905,7 +905,7 @@
     border: 1px solid color-mix(in srgb, var(--bad) 30%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     line-height: 1.45;
   }
   .ok {
@@ -914,7 +914,7 @@
     border: 1px solid color-mix(in srgb, var(--good) 28%, transparent);
     border-radius: 9px;
     padding: 0.45rem 0.6rem;
-    font-size: 0.76rem;
+    font-size: 0.92rem;
     line-height: 1.45;
   }
 </style>
