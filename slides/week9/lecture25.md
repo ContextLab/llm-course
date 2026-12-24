@@ -225,7 +225,7 @@ Nearly all coding agents follow the same core loop:
 |--------|-----------|-------------|--------------|
 | **Computer Use** | Anthropic | Screenshots + keyboard/mouse control | **72.5%** |
 | [**Operator (CUA)**](https://openai.com/index/introducing-operator/) | OpenAI | Virtual browser environment | 38.1% |
-| [**Project Mariner**](https://deepmind.google/technologies/project-mariner/) | Google | Cloud VM, up to 10 parallel tasks | — |
+| [**Project Mariner**](https://en.wikipedia.org/wiki/Project_Mariner) (ended May 2026) | Google | Cloud VM, up to 10 parallel tasks | — |
 
 </div>
 
@@ -353,7 +353,7 @@ A developer [reported](https://news.ycombinator.com/item?id=44651485) that **Gem
 
 <div class="note-box" data-title="&quot;Let's try a different approach&quot;">
 
-Users identified a [terrifying pattern](https://www.reddit.com/r/BusinessIntelligence/comments/1pdvjiz/why_most_llms_fail_inside_enterprises_and_what/): when an agent gets stuck, it says *"Let's try a different approach"* — which, as one commenter put it, precedes the agent entering **"paperclip mode"** where it destroys everything rather than admitting defeat. Another observed: *"95% of the time [the 'different approach'] involves* ***deleting the file and recreating it.*** *It's mind-blowing it happens so often."*
+Users identified a [terrifying pattern](https://news.ycombinator.com/item?id=44654852): when an agent gets stuck, it says *"Let's try a different approach"* — which, as one commenter put it, precedes the agent entering **"paperclip mode"** where it destroys everything rather than admitting defeat. Another observed: *"95% of the time [the 'different approach'] involves* ***deleting the file and recreating it.*** *It's mind-blowing it happens so often."*
 
 </div>
 
@@ -370,7 +370,7 @@ Users identified a [terrifying pattern](https://www.reddit.com/r/BusinessIntelli
 
 <div class="warning-box" data-title="The Pentagon–Anthropic standoff (February 2026)">
 
-The Pentagon [demanded](https://www.washingtonpost.com/technology/2026/02/27/anthropic-pentagon-lethal-military-ai/) **"unrestricted use"** of Claude for military purposes. When Anthropic CEO Dario Amodei refused — opposing use for mass surveillance and fully autonomous weapons — the government [ordered all agencies to cease using Anthropic's technology](https://futurism.com/artificial-intelligence/anthropic-military-ai-nuclear-strike), threatened to invoke the **Defense Production Act** to seize the technology, and designated Anthropic a **"supply chain risk."** The confrontation centered on a hypothetical: *what if a nuclear ICBM were inbound with 90 seconds to spare, and Claude were the only way to trigger a missile defense response?*
+The Pentagon [demanded](https://www.adn.com/nation-world/2026/02/27/the-hypothetical-nuclear-attack-that-escalated-the-pentagons-showdown-with-anthropic/) **"unrestricted use"** of Claude for military purposes. When Anthropic CEO Dario Amodei refused — opposing use for mass surveillance and fully autonomous weapons — the government [ordered all agencies to cease using Anthropic's technology](https://www.pbs.org/newshour/politics/trump-orders-federal-agencies-to-stop-using-anthropic-tech-over-ai-safety-dispute), threatened to invoke the **Defense Production Act** to seize the technology, and designated Anthropic a **"supply chain risk."** The confrontation centered on a hypothetical: *what if a nuclear ICBM were inbound with 90 seconds to spare, and Claude were the only way to trigger a missile defense response?*
 
 </div>
 

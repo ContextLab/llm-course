@@ -54,7 +54,7 @@ Install the tools (and *try using them*) as we go&mdash; and ask questions as th
 
 # My favorite paid options
 
-- [**Anthropic Claude:**](https://www.anthropic.com/products/claude) fantastic coding model (this is what I use most of the time!).
+- [**Anthropic Claude:**](https://claude.com/product/overview) fantastic coding model (this is what I use most of the time!).
 - [**OpenAI ChatGPT:**](https://openai.com) powerful, different behavior and feel from Claude; sometimes when one model struggles, the other can help.
 
 <div class="note-box" data-title="Student discounts">

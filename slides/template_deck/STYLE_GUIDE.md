@@ -21,7 +21,7 @@ A comprehensive style guide for creating presentations using the Contextual Dyna
 15. [Diagrams](#diagrams)
 16. [Flow Diagrams](#flow-diagrams-auto-generated)
 17. [Charts (Automated Styling)](#charts-automated-styling)
-18. [Autoscaling System](#autoscaling-system)
+18. [Content Scaling System](#content-scaling-system)
 19. [Best Practices](#best-practices)
 20. [Dartmouth Color Reference](#dartmouth-color-reference)
 21. [Diagram and Figure Color Guidelines](#diagram-and-figure-color-guidelines)

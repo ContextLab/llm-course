@@ -592,7 +592,7 @@ What other aspects of text preprocessing do you think might be important to cons
 <div class="note-box" data-title="Classic papers">
 
 - [**Porter, M. F. (1980, *Program*).**](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) An algorithm for suffix stripping.
-- [**Manning, C. D. et al. (2008, *Introduction to information retrieval*).**](https://link.springer.com/content/pdf/10.1007/s10791-009-9096-x.pdf) Text preprocessing fundamentals.
+- [**Manning, C. D. et al. (2008, *Introduction to information retrieval*).**](https://doi.org/10.1017/CBO9780511809071) Text preprocessing fundamentals.
 
 </div>
 

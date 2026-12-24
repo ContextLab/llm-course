@@ -72,7 +72,7 @@ Edit `transformer_scenes.py` to modify:
 The generated GIFs are designed to have transparent backgrounds, allowing them to overlay seamlessly on the slide background. Reference them in lecture15.md like:
 
 ```markdown
-![Transformer Function](animations/gifs/transformer-func.gif)
+![Transformer Function](gifs/transformerfunc.gif)
 ```
 
 ## Content Source

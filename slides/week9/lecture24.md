@@ -417,7 +417,7 @@ In a standard (dense) transformer, every parameter activates for every token. In
 |-------|-----------|----------------|
 | [**Claude Opus 4.6**](https://www.anthropic.com/claude/opus) | Anthropic | 1M context, adaptive thinking, visible reasoning |
 | [**GPT-5 / 5.2**](https://openai.com/index/introducing-gpt-5/) | OpenAI | Native multimodal, 100% AIME 2025 (GPT-5.2) |
-| [**Gemini 3.1 Pro**](https://blog.google/technology/google-deepmind/gemini-model-thinking-updates-march-2025/) | Google | 1M context, built-in thinking, 48.4% HLE |
+| [**Gemini 3.1 Pro**](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/) | Google | 1M context, built-in thinking, 48.4% HLE |
 | [**DeepSeek-R1**](https://github.com/deepseek-ai/DeepSeek-R1) | DeepSeek | Open-weight reasoning, 671B MoE, $5.5M training |
 | [**Llama 4 Maverick**](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) | Meta | Open-weight, 400B MoE, 1M context |
 | [**Qwen 3**](https://qwenlm.github.io/blog/qwen3/) | Alibaba | 81.5% AIME 2025 (235B base), open-weight |

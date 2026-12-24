@@ -535,7 +535,7 @@ While this is a new course without prior student examples, here are characterist
  - [Coolors](https://coolors.co/) (palette generator)
 
 - **Presentation skills:**
- - [TED's secret to great public speaking](https://www.ted.com/talks/chris_anderson_tед_s_secret_to_great_public_speaking)
+ - [TED's secret to great public speaking](https://www.ted.com/talks/chris_anderson_ted_s_secret_to_great_public_speaking)
  - [How to give a great research talk (Simon Peyton Jones)](https://www.microsoft.com/en-us/research/academic-program/give-great-research-talk/)
 
 ---

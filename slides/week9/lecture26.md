@@ -156,7 +156,7 @@ We can now trace *why* a model produces a specific output — which features act
 
 <div class="definition-box" data-title="How it works">
 
-Circuit tracing ([Lindsey et al., 2025](https://transformer-circuits.pub/2025/attribution-graphs/methods.html)) introduced **Cross-Layer Transcoders (CLTs)** — a new architecture that creates an interpretable replacement model, producing **attribution graphs**.
+Circuit tracing ([Ameisen et al., 2025](https://transformer-circuits.pub/2025/attribution-graphs/methods.html)) introduced **Cross-Layer Transcoders (CLTs)** — a new architecture that creates an interpretable replacement model, producing **attribution graphs**.
 
 </div>
 
@@ -197,7 +197,7 @@ Circuit tracing ([Lindsey et al., 2025](https://transformer-circuits.pub/2025/at
 
 <div class="note-box" data-title="The macro picture">
 
-"The broader labor market has **not experienced a discernible disruption** since ChatGPT's release." Fewer than 10% of US firms use AI regularly as of mid-2025. ([Yale Budget Lab, 2025](https://budgetlab.yale.edu/research/ai-and-macroeconomy-what-economics-literature-can-tell-us))
+"The broader labor market has **not experienced a discernible disruption** since ChatGPT's release" ([Yale Budget Lab, 2025](https://budgetlab.yale.edu/research/evaluating-impact-ai-labor-market-current-state-affairs)). About 10% of US firms used AI to produce goods or services in late 2025 ([Minneapolis Fed, 2026](https://www.minneapolisfed.org/article/2026/ai-adoption-in-business-grows-steadily-but-unevenly)).
 
 </div>
 
@@ -206,7 +206,7 @@ Circuit tracing ([Lindsey et al., 2025](https://transformer-circuits.pub/2025/at
 - [**~55,000 US layoffs**](https://www.challengergray.com/blog/2025-year-end-challenger-report-highest-q4-layoffs-since-2008-lowest-ytd-hiring-since-2010/) directly attributed to AI in 2025 ([Challenger, Gray & Christmas, 2025](https://www.challengergray.com/blog/2025-year-end-challenger-report-highest-q4-layoffs-since-2008-lowest-ytd-hiring-since-2010/))
 - US employers announced [**696,309 total job cuts**](https://www.investopedia.com/job-cuts-reach-highest-levels-since-pandemic-11749055) in the first 5 months of 2025 — up 80% year-over-year
 - **79% of employed US women** work in high-automation-risk jobs vs. 58% of men ([Kenan Institute, 2023](https://kenaninstitute.unc.edu/kenan-insight/will-generative-ai-disproportionately-affect-the-jobs-of-women/))
-- McKinsey laid off [200 tech employees](https://financialpost.com/fp-work/mckinsey-thousands-layoffs-consulting-slowdown); uses AI agents for junior consultant tasks
+- McKinsey laid off [200 tech employees](https://news.bgov.com/financial-accounting/mckinsey-cuts-about-200-tech-jobs-shifts-more-roles-to-ai); uses AI agents for junior consultant tasks
 - Salesforce cut [4,000 customer support roles](https://www.cnbc.com/2025/09/02/salesforce-ceo-confirms-4000-layoffs-because-i-need-less-heads-with-ai.html)
 
 </div>
@@ -254,7 +254,7 @@ The EU and US have taken **opposite approaches** to AI regulation.
 Key incidents:
 - [**AI robocalls**](https://www.fcc.gov/document/fcc-issues-6m-fine-nh-robocalls) impersonated Biden urging NH voters not to vote (creator fined **$6M**, criminally indicted)
 - [**Storm-1516**](https://blogs.microsoft.com/on-the-issues/2024/10/23/as-the-u-s-election-nears-russia-iran-and-china-step-up-influence-efforts/) network created deepfake videos of candidates — one shared by Elon Musk
-- **India**: [Celebrity deepfakes criticizing Modi](https://www.reuters.com/world/india/deepfakes-bollywood-stars-spark-worries-ai-meddling-india-election-2024-04-22/) went viral on WhatsApp
+- **India**: [Celebrity deepfakes criticizing Modi](https://www.voanews.com/a/deepfakes-of-bollywood-stars-spark-worries-of-ai-meddling-in-india-election/7579589.html) went viral on WhatsApp
 - **Germany**: [100+ AI-powered websites](https://www.isdglobal.org/digital-dispatch/coordinated-disinformation-network-uses-ai-media-impersonation-to-target-german-election/) distributing deepfakes ahead of elections
 
 </div>

@@ -5,7 +5,7 @@ import { EmbeddingModel } from './embeddings.js';
 export const SOURCES = {
     glove: {
         name: 'GloVe', year: 2014, textFrom: 'Wikipedia (2014) and newswire articles (the Gigaword 5 collection)', textSize: 'about 6 billion words',
-        full: '400,000', link: 'https://nlp.stanford.edu/projects/glove/',
+        full: '400,000', link: 'https://github.com/stanfordnlp/GloVe',
         note: 'All words are lowercase, so "Apple" and "apple" share one vector.'
     },
     word2vec: {

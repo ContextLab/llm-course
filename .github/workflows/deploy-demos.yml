@@ -27,10 +27,11 @@ permissions:
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment
+# One deployment at a time. A push that changes assignments starts two (this one, and another after
+# Build Course Pages); the second waits, because GitHub marks a commit as failed when a run is cancelled.
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
