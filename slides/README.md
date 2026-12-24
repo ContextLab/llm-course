@@ -312,7 +312,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Regev, Honey & Hasson (2013)](https://doi.org/10.1523/JNEUROSCI.1580-13.2013) - Selective and invariant neural responses to language
 - Reading: [Zadbood et al. (2017)](https://academic.oup.com/cercor/article/27/10/4988/4080827) - How we transmit memories to other brains
 - Reading: [Gibson et al. (2019)](https://doi.org/10.1016/j.tics.2019.02.003) - How efficiency shapes human language
-- Reading: [Heusser et al. (2021)](https://rdcu.be/cpMwZ) - Geometric models reveal behavioural and neural signatures of transforming experiences into memories
+- Reading: [Heusser et al. (2021)](https://doi.org/10.1038/s41562-021-01051-6) - Geometric models reveal behavioural and neural signatures of transforming experiences into memories
 - Reading: [Clark (2013)](https://doi.org/10.1017/S0140525X12000477) - Whatever next? Predictive brains, situated agents
 - Reading: [Delétang et al. (2024)](https://arxiv.org/abs/2309.10668) - Language modeling is compression
 - Reading: [Zada et al. (2024)](https://doi.org/10.1016/j.neuron.2024.06.025) - A shared linguistic space for transmitting our thoughts
