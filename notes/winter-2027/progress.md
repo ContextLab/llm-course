@@ -79,3 +79,8 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Fixed a crash that could hit any assignment: PDFium was used by two threads at once. All use now goes through `src/grader/app/pdf.py`.
 - Not tried yet: a team with other people in it on the real GitHub (invitations, the outsider check), real handwriting on a presentation sheet, importing the grade file into Canvas. A returned "no credit" can't be corrected in the app; change it in Canvas.
 - With Jeremy's permission, a made-up project went through the real GitHub: ContextLab/final-project-llm-course-team-99, private, Jeremy the only member. Publish, collecting, a late change held for a decision, scoring, packet on the `feedback` branch (same bytes) and the issue all worked. Submitting twice sent it once. GitHub's issue list can lag a few seconds behind a new issue. Test repositories to delete when he likes: that one and grading-test-970c2f.
+
+## Merged, 2026-12-23 night
+- The six assignment repositories' `winter-2027` branches and PR 61 are on `main` (merge 5b99cd2); the live site is Winter 2027. PR 62 (marimo) closed, branch kept. Jeremy reviews the AI policy, disclaimer and grading note before the first class (Jan 6).
+- A merge that touches assignments starts two deploys; GitHub cancels the older one. Harmless.
+- New course work starts from `main`.
