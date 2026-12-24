@@ -8,9 +8,8 @@
     <link rel="stylesheet" href="shared/css/demo-styles.css">
 
     <style>
-        /* The brand green is too dark to read on the dark background, so text uses this instead */
-        :root { --link: #5fd3a0; --muted: #a8b5c7; }
-        [data-theme="light"] { --link: #00693e; --muted: #526075; }
+        :root { --muted: #a8b5c7; }
+        [data-theme="light"] { --muted: #526075; }
 
         a:focus-visible, button:focus-visible {
             outline: 3px solid var(--link);
@@ -252,15 +251,6 @@
             -webkit-text-fill-color: currentColor;
         }
 
-        .external-note {
-            margin-bottom: 0.75rem;
-            padding: 0.1rem 0.6rem;
-            border: 1px solid var(--link);
-            border-radius: var(--radius-full);
-            font-size: 0.85rem;
-            color: var(--text-primary);
-        }
-
         .demo-description {
             color: var(--text-primary);
             margin-bottom: 0.75rem;
@@ -377,6 +367,7 @@
             <a href="../syllabus/">Syllabus</a>
             <a href="./" class="active" aria-current="page">Demos</a>
             <a href="../assignments/">Assignments</a>
+            <a href="../#ai-policy">AI policy</a>
             <a href="https://github.com/ContextLab/llm-course" target="_blank" rel="noopener">GitHub</a>
             <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
                 <span id="themeIcon">&#127769;</span>
@@ -544,14 +535,13 @@
 
             <article class="demo-card">
                 <h2 class="demo-title">LLM geometry</h2>
-                <p class="external-note">On a separate site: context-lab.com</p>
                 <p class="demo-description">Three views of a transformer: every operation of a real language model as a clickable diagram; a tiny model whose word vectors are points on a sphere, with weights you can edit; and a model you train in your browser on a vocabulary of a few hundred words.</p>
-                <p class="demo-download"><strong>Download:</strong> The diagrams and the tiny models need no large download. Chatting with a real model does: 136 MB for the smallest.</p>
+                <p class="demo-download"><strong>Download:</strong> The diagrams and the tiny models need no large download. Chatting with a real model does: about 160 MB for the smallest.</p>
                 <div class="lecture-links">
                     <span class="lecture-links-title">Goes with</span>
                     <a href="../slides/week5/lecture15.html">Lecture 15</a>
                 </div>
-                <a href="https://context-lab.com/llm-geometry/" class="demo-link" target="_blank" rel="noopener">Open demo<span class="visually-hidden">: LLM geometry (opens in a new tab)</span> <span aria-hidden="true">&#8599;</span></a>
+                <a href="llm-geometry/" class="demo-link">Open demo<span class="visually-hidden">: LLM geometry</span> <span aria-hidden="true">&#8594;</span></a>
             </article>
 
             <article class="demo-card">

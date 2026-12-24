@@ -115,7 +115,7 @@ jobs:
                       margin: 0;
                       padding: 0;
                       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-                      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                      background: linear-gradient(135deg, #00693e 0%, #12312b 100%);
                       color: white;
                       display: flex;
                       align-items: center;
@@ -140,7 +140,7 @@ jobs:
                       display: inline-block;
                       padding: 1rem 2rem;
                       background: white;
-                      color: #667eea;
+                      color: #00693e;
                       text-decoration: none;
                       border-radius: 8px;
                       font-weight: 600;
@@ -162,6 +162,19 @@ jobs:
           EOF
 
           echo "Build artifact created successfully!"
+
+      # LLM geometry is the one demo that has to be built. The copy above also took its source; only the
+      # built files are published. It is built in the repository, because it uses demos/shared/css.
+      - name: Build LLM geometry
+        working-directory: demos/llm-geometry
+        env:
+          VITE_DATA_MODE: static
+          PAGES_BASE: /llm-course/demos/llm-geometry/
+        run: |
+          npm ci
+          npx vite build
+          rm -rf ../../_site/demos/llm-geometry
+          cp -r dist ../../_site/demos/llm-geometry
 
       - name: List build contents
         run: |
@@ -214,6 +227,7 @@ jobs:
           echo "- Four kinds of embeddings, side by side: ${{ steps.deployment.outputs.page_url }}demos/embeddings-comparison/"
           echo "- Semantic search: ${{ steps.deployment.outputs.page_url }}demos/semantic-search/"
           echo "- Inside a transformer: ${{ steps.deployment.outputs.page_url }}demos/transformer/"
+          echo "- LLM geometry: ${{ steps.deployment.outputs.page_url }}demos/llm-geometry/"
           echo "- Attention, up close: ${{ steps.deployment.outputs.page_url }}demos/attention/"
           echo "- GPT playground: ${{ steps.deployment.outputs.page_url }}demos/gpt-playground/"
           echo "- Retrieval augmented generation (RAG): ${{ steps.deployment.outputs.page_url }}demos/rag/"

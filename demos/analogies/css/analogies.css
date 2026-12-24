@@ -1,7 +1,5 @@
 /* Word analogy explorer. Colors come from ../shared/css/demo-styles.css. */
 
-:root { --blue: #5aa5dd; --green: #3fbf86; --orange: #ffa00f; --quiet: #94a3b8; }
-[data-theme="light"] { --blue: #1f6aa5; --green: #00693e; --orange: #b45f06; --quiet: #64748b; }
 
 .demo-container { max-width: 1100px; }
 .intro { margin-bottom: var(--spacing-lg); }
@@ -12,13 +10,12 @@
 .demo-section > p { max-width: 46rem; }
 main p em, main li em { color: var(--text-primary); }
 main p strong { color: var(--text-primary); }
-main p a, main td a { color: var(--blue); text-decoration: underline; }
-[data-theme="light"] main { --text-secondary: #475569; }
+main p a, main td a { color: var(--link); text-decoration: underline; }
 .demo-guide p { margin: var(--spacing-md) 0 0; }
 .small { font-size: 0.9rem; }
 p.small { margin-bottom: 0; }
 
-:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent-color); outline-offset: 2px; }
 
 input:not([type="checkbox"]), select {
     font: inherit;
@@ -92,7 +89,7 @@ input[aria-invalid="true"] { border-color: var(--error-color); border-width: 2px
 .arrow.first { stroke: var(--blue); } .head.first { fill: var(--blue); }
 .arrow.copy { stroke: var(--orange); stroke-dasharray: 7 5; } .head.copy { fill: var(--orange); }
 .arrow.second { stroke: var(--green); } .head.second { fill: var(--green); }
-.arrow.pair { stroke: var(--quiet); stroke-width: 1.5; } .head.pair { fill: var(--quiet); }
+.arrow.pair { stroke: var(--text-muted); stroke-width: 1.5; } .head.pair { fill: var(--text-muted); }
 .dot { fill: var(--text-primary); }
 .dot.start { fill: var(--blue); } .dot.end { fill: var(--green); } .dot.computed { fill: var(--orange); }
 .label { fill: var(--text-primary); font-weight: 600; paint-order: stroke; stroke: var(--bg-color); stroke-width: 3px; }
@@ -101,7 +98,7 @@ input[aria-invalid="true"] { border-color: var(--error-color); border-width: 2px
 .legend i { display: inline-block; width: 1.4rem; margin-right: 0.4rem; vertical-align: middle; border-top: 3px solid; }
 .legend i.dashed { border-top-style: dashed; }
 .legend i.round { width: 0.7rem; height: 0.7rem; border: 0; border-radius: 50%; background: currentColor; }
-.c-first { color: var(--blue); } .c-copy { color: var(--orange); } .c-second { color: var(--green); } .c-pair { color: var(--quiet); }
+.c-first { color: var(--blue); } .c-copy { color: var(--orange); } .c-second { color: var(--green); } .c-pair { color: var(--text-muted); }
 
 /* Test results */
 .grade-row { border-top: 1px solid var(--border-color); }
@@ -113,7 +110,7 @@ input[aria-invalid="true"] { border-color: var(--error-color); border-width: 2px
 .grade-bar { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; gap: var(--spacing-sm); align-items: center; font-size: 0.8rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .grade-bar div { background: var(--surface-hover); height: 0.55rem; border-radius: 2px; }
 .grade-bar div i { display: block; height: 100%; border-radius: 2px; }
-.f-rule { background: var(--green); } .f-norule { background: var(--orange); } .f-none { background: var(--quiet); }
+.f-rule { background: var(--green); } .f-norule { background: var(--orange); } .f-none { background: var(--text-muted); }
 .questions { list-style: none; padding: 0 0 var(--spacing-md); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.25rem var(--spacing-md); }
 .questions button { font: inherit; font-size: 0.9rem; text-align: left; color: var(--text-secondary); background: none; border: 0; cursor: pointer; padding: 0.15rem 0; }
 .questions button:hover { text-decoration: underline; }

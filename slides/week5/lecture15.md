@@ -581,7 +581,7 @@ See [nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/model.py) for a co
 
 <div class="tip-box" data-title="Find the missing pieces">
 
-[LLM geometry](https://context-lab.com/llm-geometry/) traces every operation in a real language model. In the diagram for Layer 0, click on "pre-attention norm" and "residual add" to see where the first two items fit in.
+[LLM geometry](https://contextlab.github.io/llm-course/demos/llm-geometry/) traces every operation in a real language model. In the diagram for Layer 0, click on "pre-attention norm" and "residual add" to see where the first two items fit in.
 
 </div>
 

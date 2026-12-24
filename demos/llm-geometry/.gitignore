@@ -1,0 +1,8 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+# The repository's own .gitignore skips these names; this demo needs them.
+!package-lock.json
+!src/lib/
+!src/lib/**

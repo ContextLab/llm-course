@@ -1,0 +1,17 @@
+Excerpt from specs/007-vacancy-transform-field/architecture.md, section 8.3a, of
+https://github.com/ContextLab/llm-geometry (commit bff1186). tests/unit/archVacancy.test.ts reads the
+sample size of the q8 study from it.
+
+### 8.3a What was measured, and what the static build may therefore say
+
+Measured before implementing: 6 × 250-word real-corpus passages × 4 conditions (english /
+frequency-matched real-word swap / nonce at two seeds) × {gpt2, SmolLM2-135M}, ~700 preserved
+closed-class tokens per condition. ONNX fp32 ≡ torch to 5.3e-4 nats, and the two stacks'
+tokenizations were identical (0 id mismatches across 48 texts), so the alignment of §8.2 is
+sound and fp32 is the reference.
+
+**The result (fp32).** `nonce − english` ≈ **0.92–1.03 nats**, of which `nonce − swap` is only
+**0.06–0.21**.
+
+> **These are the PROTOTYPE's numbers, and the shipped swap is not the one they were measured
+> with** (2026-08-04). That study's swap re-attached the source suffix to a stem replacement, so

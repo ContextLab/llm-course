@@ -10,7 +10,7 @@ Welcome!  This repository contains course materials for the Dartmouth undergradu
 
 ## 🎮 Interactive Web Demos
 
-This repository has **15 interactive demos** that run in your browser, with nothing to install. Some of them download a neural network (mostly 20 to 140 MB; one optional model is 570 MB) when you ask for it.
+This repository has **16 interactive demos** that run in your browser, with nothing to install. Some of them download a neural network (mostly 20 to 140 MB; a few optional models are larger, up to 570 MB) when you ask for it.
 
 **🌐 Explore all demos:** [https://contextlab.github.io/llm-course/demos/](https://contextlab.github.io/llm-course/demos/)
 
@@ -24,7 +24,7 @@ This repository has **15 interactive demos** that run in your browser, with noth
 
 ### All Demos
 
-The others cover chatbot evolution, part-of-speech tagging and parsing, sentiment analysis, topic modeling (LSA, LDA, and BERTopic), word analogies, four kinds of embeddings, semantic search, sampling from GPT models, retrieval augmented generation (RAG), and masked language modeling with BERT. The gallery also links to [LLM geometry](https://context-lab.com/llm-geometry/), a demo on a separate site. To run, link to, or change a demo, see [demos/README.md](demos/README.md).
+The others cover chatbot evolution, part-of-speech tagging and parsing, sentiment analysis, topic modeling (LSA, LDA, and BERTopic), word analogies, four kinds of embeddings, semantic search, the steps inside four language models ([LLM geometry](https://contextlab.github.io/llm-course/demos/llm-geometry/)), sampling from GPT models, retrieval augmented generation (RAG), and masked language modeling with BERT. To run, link to, or change a demo, see [demos/README.md](demos/README.md).
 
 ## 🧪 Running Tests
 

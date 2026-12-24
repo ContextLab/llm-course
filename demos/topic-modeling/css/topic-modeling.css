@@ -3,11 +3,9 @@
 [hidden] { display: none !important; }
 
 .tm-page { max-width: 1320px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
-.tm-header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin-bottom: var(--spacing-sm); }
+.tm-header h1 { margin-bottom: var(--spacing-sm); }
 .tm-header p { max-width: 48rem; margin: 0; color: var(--text-secondary); }
 .tm-page a { color: var(--link); }
-.tm-page { --link: #5fb3e8; --accent-text: #4cc38a; }
-[data-theme="light"] .tm-page { --link: #1d6296; --accent-text: #00693e; --text-secondary: #475569; }
 
 .tm-page :is(h2, h3) { font-size: 1.15rem; margin: 0; line-height: 1.35; }
 .tm-page h2 { font-size: 1.3rem; }
@@ -26,7 +24,7 @@
 .tm-method span { display: block; color: var(--text-secondary); font-size: 0.9rem; }
 .tm-method strong { color: var(--text-primary); font-size: 1.1rem; margin-right: 0.35rem; }
 .tm-method small { display: block; margin-top: 0.25rem; font-size: 0.85rem; line-height: 1.4; }
-.tm-method:has(input:checked) { border-color: var(--accent-text); }
+.tm-method:has(input:checked) { border-color: var(--link); }
 
 /* Layout */
 .tm-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--spacing-lg); align-items: start; }
@@ -35,7 +33,7 @@
 
 .tm-field { margin-bottom: var(--spacing-md); }
 .tm-field > label { display: flex; justify-content: space-between; gap: var(--spacing-sm); font-weight: 600; font-size: 0.92rem; margin-bottom: 0.3rem; }
-.tm-field output { white-space: nowrap; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.tm-field output { white-space: nowrap; color: var(--link); font-variant-numeric: tabular-nums; }
 .tm-field .form-range, .tm-panel .form-range { display: block; width: 100%; margin: 0.6rem 0; }
 .tm-check { margin-bottom: var(--spacing-md); }
 .tm-check label { display: block; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
@@ -64,8 +62,8 @@
 .tm-chart { display: block; width: 100%; height: auto; margin-top: var(--spacing-sm); }
 .tm-chart text { fill: var(--text-secondary); font-size: 11px; }
 .tm-chart .axis { stroke: var(--divider-color); }
-.tm-chart .line { fill: none; stroke: var(--accent-text); stroke-width: 2; }
-.tm-chart .dot { fill: var(--accent-text); cursor: pointer; }
+.tm-chart .line { fill: none; stroke: var(--link); stroke-width: 2; }
+.tm-chart .dot { fill: var(--link); cursor: pointer; }
 .tm-chart .now { fill: var(--accent-color); }
 
 /* Tabs */
@@ -107,7 +105,7 @@
 .tm-list { max-height: 620px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
 .tm-list button { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.88rem; line-height: 1.35; padding: 0.5rem 0.7rem; cursor: pointer; color: var(--text-primary); background: transparent; border: 0; border-bottom: 1px solid var(--border-color); overflow-wrap: anywhere; }
 .tm-list button:hover { background: var(--surface-hover); }
-.tm-list button[aria-current="true"] { background: var(--surface-hover); box-shadow: inset 4px 0 0 var(--accent-text); }
+.tm-list button[aria-current="true"] { background: var(--surface-hover); box-shadow: inset 4px 0 0 var(--link); }
 .tm-list small { display: block; color: var(--text-secondary); }
 .tm-list p { padding: var(--spacing-md); margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
 .tm-article h3 { overflow-wrap: anywhere; }
@@ -141,7 +139,7 @@ button.tm-bar[aria-pressed="true"] { border-color: var(--accent-color); }
 .tm-view h2 + p, .tm-view h3 + p { margin-top: var(--spacing-sm); }
 .tm-view h3 { margin-top: var(--spacing-md); }
 .tm-card h3, .tm-article h3 { margin-top: 0; }
-.tm-formula { padding: var(--spacing-md); background: var(--bg-color); border-left: 4px solid var(--accent-text); border-radius: var(--radius-sm); }
+.tm-formula { padding: var(--spacing-md); background: var(--bg-color); border-left: 4px solid var(--link); border-radius: var(--radius-sm); }
 .tm-plate { display: block; width: 100%; max-width: 560px; }
 .tm-plate rect { fill: none; stroke: var(--divider-color); stroke-width: 1.5; }
 .tm-plate circle { fill: var(--bg-color); stroke: var(--text-primary); stroke-width: 1.5; }

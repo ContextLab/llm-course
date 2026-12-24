@@ -33,10 +33,7 @@
         .course-nav .logo {
             font-size: 1.5rem;
             font-weight: 700;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
         }
 
         .course-nav .nav-links {
@@ -54,7 +51,7 @@
 
         .course-nav .nav-links a:hover,
         .course-nav .nav-links a.active {
-            color: var(--primary-color);
+            color: var(--link);
         }
 
         .course-nav .theme-toggle {
@@ -73,7 +70,7 @@
 
         .course-nav .theme-toggle:hover {
             background: var(--surface-hover);
-            border-color: var(--primary-color);
+            border-color: var(--link);
             transform: scale(1.05);
         }
 
@@ -89,10 +86,7 @@
             font-size: clamp(2rem, 4vw, 3rem);
             font-weight: 800;
             margin-bottom: 1rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
             animation: fadeInUp 0.8s ease;
         }
 
@@ -157,8 +151,8 @@
         }
 
         .week-pill:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
+            border-color: var(--link);
+            color: var(--link);
         }
 
         .week-pill.active {
@@ -185,7 +179,7 @@
             width: 40px;
             height: 40px;
             border: 3px solid var(--border-color);
-            border-top-color: var(--primary-color);
+            border-top-color: var(--link);
             border-radius: 50%;
             animation: spin 1s linear infinite;
             margin: 0 auto 1rem;
@@ -214,7 +208,7 @@
         }
 
         .week-header:hover {
-            border-color: var(--primary-color);
+            border-color: var(--link);
             background: var(--surface-hover);
         }
 
@@ -230,7 +224,7 @@
 
         .week-number {
             display: inline-block;
-            background: var(--gradient-1);
+            background: var(--gradient-primary);
             color: white;
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
@@ -293,7 +287,7 @@
         }
 
         .lecture-card:hover {
-            border-color: var(--primary-color);
+            border-color: var(--link);
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
@@ -317,7 +311,7 @@
 
         .lecture-day.xhour {
             background: rgba(139, 92, 246, 0.2);
-            color: #a78bfa;
+            color: var(--violet);
         }
 
         .lecture-title {
@@ -383,8 +377,8 @@
         }
 
         .resource-link:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
+            border-color: var(--link);
+            color: var(--link);
             transform: translateY(-2px);
         }
 
@@ -418,13 +412,13 @@
         }
 
         .reading-item .icon {
-            color: var(--primary-color);
+            color: var(--link);
             flex-shrink: 0;
             margin-top: 0.1rem;
         }
 
         .reading-item a {
-            color: var(--primary-color);
+            color: var(--link);
             text-decoration: none;
         }
 
@@ -441,7 +435,7 @@
             background: rgba(34, 197, 94, 0.1);
             border: 1px solid rgba(34, 197, 94, 0.3);
             border-radius: var(--radius-md);
-            color: #22c55e;
+            color: var(--green);
             font-size: 0.9rem;
             margin-top: 0.75rem;
         }
@@ -449,7 +443,7 @@
         .assignment-badge.due {
             background: rgba(239, 68, 68, 0.1);
             border-color: rgba(239, 68, 68, 0.3);
-            color: #ef4444;
+            color: var(--red);
         }
 
         .assignment-badge a {
@@ -464,7 +458,7 @@
             border-radius: var(--radius-md);
             padding: 1.5rem;
             text-align: center;
-            color: #fbbf24;
+            color: var(--warn-text);
             margin-bottom: 1rem;
         }
 
@@ -487,7 +481,7 @@
         }
 
         .policy { scroll-margin-top: 150px; }
-        .policy a { color: var(--primary-light, #1a8a5a); text-decoration: underline; }
+        .policy a { color: var(--link); text-decoration: underline; }
         .policy h2 { color: var(--text-primary); margin-bottom: 1rem; }
 
         .policy details {
@@ -524,7 +518,7 @@
         }
 
         .footer-content a {
-            color: var(--primary-color);
+            color: var(--link);
             text-decoration: none;
         }
 
@@ -546,6 +540,9 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            body { padding-top: 0; }
+            .course-nav { position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }
+            .course-nav .nav-links { gap: 0.5rem 1rem; flex-wrap: wrap; }
             .course-nav {
                 flex-wrap: wrap;
             }

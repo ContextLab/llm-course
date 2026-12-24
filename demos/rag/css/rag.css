@@ -1,5 +1,4 @@
-.page { max-width: 1100px; margin: 0 auto; padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-2xl); --link: #4fbf8b; --mark: rgba(255, 160, 15, 0.3); }
-[data-theme="light"] .page { --link: #00693e; --mark: rgba(255, 160, 15, 0.35); }
+.page { max-width: 1100px; margin: 0 auto; padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-2xl); }
 .page a { color: var(--link); text-decoration: underline; }
 .intro h1 { margin-bottom: var(--spacing-md); }
 .intro p { font-size: 1.1rem; max-width: 75ch; }

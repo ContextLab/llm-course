@@ -91,3 +91,10 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Sites that refuse programs (journals, BLS, FCC, ...) are listed separately by the script; papers were confirmed through Crossref or arXiv, other pages in a browser.
 - Jeremy's office-hours booking page (context-lab.youcanbook.me) is offline; only Jeremy can turn it on.
 - A cancelled deploy marks `main` as failed, so deploys now wait for each other.
+
+## Demo colors, Wikipedia links and LLM geometry, 2026-12-24 (branch `course-llm-geometry`)
+- All demos and pages take their colors from `demos/shared/css/demo-styles.css`; `tests/test-theme.mjs` fails if one defines its own.
+- 31 of the 3,000 Wikipedia articles in topic modeling and semantic search have been deleted; they are listed in `topic-modeling/data/sample-docs.js` and shown without a link.
+- LLM geometry is now a course copy, `demos/llm-geometry/` (from ContextLab/llm-geometry at bff1186). It is the only demo with a build step, which deploy-demos.yml runs. The original project was not changed; its chat still has the top-p bug fixed here (transformers.js accepts `top_p` and ignores it).
+- Its end-to-end tests (`npm run test:e2e`) run by hand, not in CI: they download models.
+- Known: pasting a whole book into its text box freezes Chromium for 5 to 8 seconds; so does an empty page.

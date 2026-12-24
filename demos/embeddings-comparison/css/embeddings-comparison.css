@@ -1,6 +1,5 @@
 /* Four kinds of embeddings. Shared colors come from ../shared/css/demo-styles.css. */
-:root { --orange: #ffa00f; --violet: #b48cc4; --blue: #5aa5dd; --green: #3fbf86; --heat: 90, 165, 221; --good: #5fcf9b; --bad: #ff9d8a; --link: #7bbcec; }
-[data-theme="light"] { --orange: #b45f06; --violet: #7a4f8a; --blue: #1f6aa5; --green: #00693e; --heat: 31, 106, 165; --good: #00693e; --bad: #9d162e; --link: #1f6aa5; --text-secondary: #475569; }
+:root { --good: var(--green); --bad: var(--red); }
 
 .page { max-width: 1100px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
 .page [hidden] { display: none !important; }
@@ -89,7 +88,7 @@
 .matrix th { color: var(--text-primary); border-bottom: 3px solid var(--group); }
 .matrix tbody th { border-bottom: 0; border-right: 3px solid var(--group); }
 .matrix td { text-align: center; height: 2.1rem; border-radius: 3px; color: var(--text-primary); }
-.matrix tbody td { background: rgba(var(--heat), calc(var(--share) * 0.75)); }
+.matrix tbody td { background: rgba(var(--heat), calc(var(--share) * 0.42)); }
 .matrix tbody td.same { box-shadow: inset 0 0 0 2px var(--text-secondary); }
 .matrix tbody td.self { background: none; box-shadow: none; }
 .chart { width: 100%; display: block; }

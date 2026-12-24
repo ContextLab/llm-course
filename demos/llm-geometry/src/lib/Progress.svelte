@@ -1,0 +1,30 @@
+<script lang="ts">
+  // Determinate progress indicator with a smooth animated bar.
+  let { progress = 0, message = "" }: { progress?: number; message?: string } = $props();
+  const pct = $derived(Math.max(0, Math.min(1, progress)) * 100);
+</script>
+
+<div class="wrap" data-testid="progress">
+  <div class="track" role="progressbar" aria-label="Progress" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+    <div class="bar" style="width: {pct}%"></div>
+  </div>
+  {#if message}<div class="msg">{message}</div>{/if}
+</div>
+
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 0.4rem; }
+  .track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-elev-2);
+    overflow: hidden;
+  }
+  .bar {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .msg { font-size: 0.9rem; color: var(--text-dim); }
+</style>

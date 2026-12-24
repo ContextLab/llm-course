@@ -1,6 +1,6 @@
 /* Fill in the blank with BERT. Colors come from ../shared/css/demo-styles.css; --heat is used for all shading. */
-:root { --heat: 110, 214, 160; --link: #5fcf9b; --right-text: #7be0ae; --other-text: #ffbf5e; --people: #ffa00f; }
-[data-theme="light"] { --heat: 0, 105, 62; --link: #00693e; --right-text: #00693e; --other-text: #9a4a00; --people: #c96200; --text-secondary: #475569; }
+:root { --right-text: var(--green); --other-text: var(--warn-text); --people: #ffa00f; }
+[data-theme="light"] { --people: #c96200; }
 
 .page { max-width: 1100px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
 .page a { color: var(--link); text-decoration: underline; }

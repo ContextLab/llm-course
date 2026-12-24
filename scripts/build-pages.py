@@ -11,7 +11,6 @@ Converts markdown files to styled HTML pages with proper:
 """
 
 import re
-import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -441,6 +440,7 @@ def parse_markdown_to_html(markdown_text):
 
     html = re.sub(r"<pre><code.*?</code></pre>", set_aside, html, flags=re.S)
 
+    html = re.sub(r"(?<=\w)--(?=[\w ])", "–", html)  # as in the PDF: 10:10--11:15
     html = convert_headers(html)
     html = convert_inline_formatting(html)
     html = convert_inline_code(html)
@@ -462,6 +462,7 @@ def get_page_template(title, nav_active, content, depth=1):
         ("Syllabus", f"{prefix}syllabus/", nav_active == "syllabus"),
         ("Demos", f"{prefix}demos/", nav_active == "demos"),
         ("Assignments", f"{prefix}assignments/", nav_active == "assignments"),
+        ("AI policy", f"{prefix}#ai-policy", False),
         ("GitHub", "https://github.com/ContextLab/llm-course", False),
     ]
 
@@ -498,10 +499,7 @@ def get_page_template(title, nav_active, content, depth=1):
         .page-nav .logo {{
             font-size: 1.5rem;
             font-weight: 700;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
         }}
         .page-nav .nav-links {{
             display: flex;
@@ -516,7 +514,7 @@ def get_page_template(title, nav_active, content, depth=1):
         }}
         .page-nav .nav-links a:hover,
         .page-nav .nav-links a.active {{
-            color: var(--primary-color);
+            color: var(--link);
         }}
         .page-nav .theme-toggle {{
             background: var(--surface-color);
@@ -532,7 +530,7 @@ def get_page_template(title, nav_active, content, depth=1):
         }}
         .page-nav .theme-toggle:hover {{
             background: var(--surface-hover);
-            border-color: var(--primary-color);
+            border-color: var(--link);
         }}
         .page-header {{
             margin-top: 70px;
@@ -544,10 +542,7 @@ def get_page_template(title, nav_active, content, depth=1):
             font-size: clamp(2rem, 4vw, 3rem);
             font-weight: 800;
             margin-bottom: 1rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--link);
         }}
         .content {{
             max-width: 900px;
@@ -590,12 +585,13 @@ def get_page_template(title, nav_active, content, depth=1):
             padding-left: 1.5rem;
             margin-bottom: 1rem;
         }}
+        .content :not(pre) > code {{ overflow-wrap: anywhere; }}
         .content li {{
             margin-bottom: 0.5rem;
             line-height: 1.6;
         }}
         .content a {{
-            color: var(--primary-color);
+            color: var(--link);
             text-decoration: none;
         }}
         .content a:hover {{
@@ -636,7 +632,7 @@ def get_page_template(title, nav_active, content, depth=1):
             border-radius: 4px;
             font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
             font-size: 0.9em;
-            color: var(--primary-color);
+            color: var(--link);
         }}
         .content pre {{
             background: var(--surface-color);
@@ -671,14 +667,18 @@ def get_page_template(title, nav_active, content, depth=1):
             margin: 0.5rem 0;
         }}
         footer a {{
-            color: var(--primary-color);
+            color: var(--link);
             text-decoration: none;
         }}
         footer a:hover {{
             text-decoration: underline;
         }}
         @media (max-width: 768px) {{
-            .page-nav .nav-links {{ gap: 1rem; font-size: 0.9rem; }}
+            body:has(.page-nav) {{ padding-top: 0; }}
+            .page-nav {{ position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }}
+            .page-nav .nav-links {{ gap: 0.5rem 1rem; flex-wrap: wrap; font-size: 0.9rem; }}
+            .content {{ padding: 1.5rem 1rem; }}
+            .content table {{ display: block; overflow-x: auto; }}
         }}
     </style>
 </head>

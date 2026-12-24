@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "npm run test:all",
-    "test:all": "npm run test:eliza && npm run test:tokenization && npm run test:embeddings && npm run test:attention && npm run test:transformer && npm run test:gpt && npm run test:rag && npm run test:topic-modeling && npm run test:sentiment && npm run test:pos-tagging && npm run test:analogies && npm run test:semantic-search && npm run test:bert-mlm && npm run test:embeddings-comparison && npm run test:chatbot",
+    "test:all": "npm run test:theme && npm run test:eliza && npm run test:tokenization && npm run test:embeddings && npm run test:attention && npm run test:transformer && npm run test:gpt && npm run test:rag && npm run test:topic-modeling && npm run test:sentiment && npm run test:pos-tagging && npm run test:analogies && npm run test:semantic-search && npm run test:bert-mlm && npm run test:embeddings-comparison && npm run test:chatbot",
+    "test:theme": "node tests/test-theme.mjs",
     "test:eliza": "node tests/test-eliza.mjs",
     "test:eliza:memory": "node tests/test-eliza-memory.mjs",
     "test:tokenization": "node tests/test-tokenization.mjs",

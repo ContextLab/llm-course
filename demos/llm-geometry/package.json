@@ -1,0 +1,41 @@
+{
+  "name": "llm-geometry-course-demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "LLM geometry, the copy of the demo that belongs to PSYC 51.17.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "build:site": "VITE_DATA_MODE=static PAGES_BASE=/llm-course/demos/llm-geometry/ vite build",
+    "preview:site": "npm run build:site && PAGES_BASE=/llm-course/demos/llm-geometry/ vite preview --port 4173 --strictPort"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "@sveltejs/vite-plugin-svelte": "^4.0.0",
+    "@tsconfig/svelte": "^5.0.4",
+    "@types/d3": "^7.4.3",
+    "@types/d3-sankey": "^0.12.4",
+    "@types/three": "^0.169.0",
+    "jsdom": "^25.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.0"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "d3": "^7.9.0",
+    "d3-sankey": "^0.12.3",
+    "gifenc": "^1.0.3",
+    "jspdf": "^4.2.1",
+    "mp4-muxer": "^5.2.2",
+    "svg2pdf.js": "^2.7.0",
+    "three": "^0.169.0"
+  }
+}

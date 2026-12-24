@@ -14,7 +14,7 @@ import { documentWordMatrix, nearestWords, truncatedSVD } from '../demos/topic-m
 import { classTfidf, hdbscan, nearestNeighbors, normalizeRows, sortBySize, umapProject } from '../demos/topic-modeling/js/bertopic.js';
 import { classicalMDS, Coherence, effectiveNumber, jensenShannon } from '../demos/topic-modeling/js/metrics.js';
 import { checkpointSweeps, describeClusters, ldaSnapshot } from '../demos/topic-modeling/js/worker.js';
-import { DATASETS, trimArticle } from '../demos/topic-modeling/data/sample-docs.js';
+import { articleLink, DATASETS, trimArticle } from '../demos/topic-modeling/data/sample-docs.js';
 
 class TestRunner {
     constructor() {
@@ -730,7 +730,11 @@ async function runTests() {
 
     await testText(runner);
     await testRecovery(runner);
-    const wiki = JSON.parse(await readFile(DATASETS.wikipedia.file, 'utf-8')).map((article) => trimArticle(article.text));
+    const articles = JSON.parse(await readFile(DATASETS.wikipedia.file, 'utf-8'));
+    const wiki = articles.map((article) => trimArticle(article.text));
+    const unlinked = articles.filter((article) => !articleLink(article.id));
+    runner.assertEqual(unlinked.length, 31, 'Links: each deleted article is in the collection and has no link');
+    runner.assertEqual(articleLink(articles[0].id), `https://en.wikipedia.org/?curid=${articles[0].id}`, 'Links: other articles link to Wikipedia');
     const corpus = buildCorpus(wiki);
     testWikipediaLDA(runner, corpus);
     testLSA(runner, corpus);

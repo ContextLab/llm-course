@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LLM geometry</title>
+    <meta name="description" content="See the steps inside real language models, and train tiny transformers in the browser." />
+    <link rel="icon" type="image/svg+xml" href="./src/favicon.svg" />
+    <script>
+      // Set the theme before anything is drawn, so a light page never flashes dark.
+      try {
+        if (localStorage.getItem("theme") === "light") document.documentElement.setAttribute("data-theme", "light");
+      } catch (e) { /* storage blocked: keep the dark theme */ }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>This demo needs JavaScript.</noscript>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

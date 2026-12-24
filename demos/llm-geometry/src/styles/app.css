@@ -1,0 +1,124 @@
+/* The app's own color names, mapped onto the course's shared ones
+   (demos/shared/css/demo-styles.css, imported before this file in main.ts).
+   Change a color there and it changes here too, in both themes. */
+:root {
+  --bg: var(--bg-color);
+  --bg-elev: var(--surface-color);
+  --bg-elev-2: color-mix(in srgb, var(--surface-color) 55%, var(--surface-hover));
+  --border: var(--border-color);
+  --text: var(--text-primary);
+  --text-dim: var(--text-secondary);
+  --accent: var(--link);
+  --accent-2: var(--violet);
+  --accent-2-text: color-mix(in srgb, var(--violet) 72%, var(--text)); /* violet words, readable on cards */
+  --accent-grad: var(--gradient-primary);
+  --on-accent: #ffffff;
+  --good: var(--green);
+  --bad: var(--red);
+  --warn: var(--orange);
+  --path: var(--blue);
+  /* Signed numbers: orange above zero, blue below, as in the transformer demo. */
+  --positive: rgb(255, 160, 15);
+  --negative: rgb(72, 160, 226);
+  --radius: var(--radius-lg);
+  --shadow: var(--shadow-md);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+[data-theme="light"] {
+  --positive: rgb(201, 98, 0);
+  --negative: rgb(38, 122, 186);
+}
+
+.page { max-width: 1180px; margin: 0 auto; padding: var(--spacing-lg) var(--spacing-md) var(--spacing-2xl); }
+.page a { color: var(--link); text-decoration: underline; }
+.page :focus-visible { outline: 3px solid var(--accent-color); outline-offset: 2px; }
+.intro p { max-width: 800px; margin-top: var(--spacing-sm); font-size: 1.1rem; }
+
+.panel {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+.control { display: flex; flex-direction: column; gap: 0.4rem; }
+.control .label { font-size: 0.875rem; color: var(--text-dim); }
+.control .label b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+input[type="range"] { width: 100%; accent-color: var(--link); }
+input[type="range"]:disabled { opacity: 0.4; }
+input[type="checkbox"], input[type="radio"], progress { accent-color: var(--link); }
+
+textarea, input[type="text"], input[type="number"], select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--divider-color);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 0.7rem;
+  font-family: var(--font);
+  font-size: 1rem;
+  resize: vertical;
+}
+
+button {
+  background: var(--accent-grad);
+  color: var(--on-accent);
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { filter: brightness(1.12); }
+button:disabled { cursor: not-allowed; }
+
+.badge { font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+.badge.ok { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.badge.error { color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.badge.resolving { color: var(--text-dim); background: var(--bg-elev-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Headings inside the tabs. The shared page style sizes h3 and h4 for a page of their own. */
+.panel h2 { font-size: 1.45rem; }
+.panel h3 { font-size: 1.2rem; }
+.panel h4 { font-size: 1.02rem; margin: 0; }
+.panel .sub,
+.panel .panel-note { margin: 0.3rem 0 0; max-width: 800px; font-size: 0.97rem; line-height: 1.6; }
+
+/* Reads as a link, stays a button: switching tabs is an action, not a page change. */
+button.linklike {
+  display: inline;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: var(--accent);
+  text-align: inherit;
+  text-decoration: underline;
+}
+
+.panel code {
+  color: var(--text);
+}
+
+/* Keep what gets the focus, or is jumped to, out from under the bar at the top. */
+html {
+  scroll-padding-top: 90px;
+}

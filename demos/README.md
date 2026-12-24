@@ -1,6 +1,6 @@
 # Interactive demos
 
-Fifteen demos for PSYC 51.17, Models of Language and Communication. They run in the browser: there is no server program and no build step. The gallery is at https://contextlab.github.io/llm-course/demos/.
+Sixteen demos for PSYC 51.17, Models of Language and Communication. They run in the browser: there is no server program, and no build step except for LLM geometry (see its README). The gallery is at https://contextlab.github.io/llm-course/demos/.
 
 ## The demos
 
@@ -18,11 +18,10 @@ Fifteen demos for PSYC 51.17, Models of Language and Communication. They run in 
 | [semantic-search](semantic-search/) | Keyword, meaning-based, and hybrid search | 12, 17 | 23 to 46 MB |
 | [transformer](transformer/) | One sentence through GPT-2, step by step | 15 | 133 MB (needed) |
 | [attention](attention/) | Attention by hand, and the heads of three models | 15, 18 | 24 to 133 MB |
+| [llm-geometry](llm-geometry/) | Every step of four real models, and two tiny ones to edit and train | 15 | 160 to 540 MB per model |
 | [gpt-playground](gpt-playground/) | Sampling, few-shot prompts, instruction tuning, perplexity | 15, 16 | 132 to 146 MB per model |
 | [rag](rag/) | Retrieval augmented generation | 17 | 23 MB, 95 MB, 570 MB |
 | [bert-mlm](bert-mlm/) | Masked language modeling with BERT and ModernBERT | 18, 19, 21 | 97 MB (needed), 142 MB |
-
-The gallery also links to [LLM geometry](https://context-lab.com/llm-geometry/) (Lecture 15), which has its own [repository](https://github.com/ContextLab/llm-geometry).
 
 Most folders have a README with details: what is computed, known limits, and sources.
 
@@ -34,7 +33,7 @@ cd llm-course
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000/demos/. Opening the HTML files directly (`file://`) does not work. An internet connection is needed for the neural models, which come from Hugging Face, and for libraries from jsDelivr.
+Then open http://localhost:8000/demos/. LLM geometry has to be built first: its [README](llm-geometry/README.md) says how. Opening the HTML files directly (`file://`) does not work. An internet connection is needed for the neural models, which come from Hugging Face, and for libraries from jsDelivr.
 
 A recent version of Chrome, Edge, Firefox, or Safari is enough. Models use the graphics card where the browser offers WebGPU with 16-bit numbers, and the CPU otherwise. Add `?device=wasm` to the address of a demo to use the CPU.
 
@@ -68,7 +67,7 @@ npm test                                                   # all of them
 
 ## Change one, or add one
 
-Each demo is a folder with `index.html`, `css/`, and `js/`; most have `data/`. Edit the files and reload the page. For a new demo, add a folder, a card in `index.html`, a row in the table above, and a test in `tests/` with a line in `package.json`. [AGENTS.md](AGENTS.md) lists the shared files and which demos use files of others.
+Each demo is a folder with `index.html`, `css/`, and `js/`; most have `data/`. Edit the files and reload the page. (LLM geometry is the exception: its source is in `src/`, and it has its own tests.) For a new demo, add a folder, a card in `index.html`, a row in the table above, and a test in `tests/` with a line in `package.json`. [AGENTS.md](AGENTS.md) lists the shared files and which demos use files of others.
 
 Pushing to `main` publishes the demos (`.github/workflows/deploy-demos.yml`).
 
