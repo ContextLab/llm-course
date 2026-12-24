@@ -633,7 +633,7 @@
   .lbar {
     height: 100%;
     border-radius: 999px;
-    background: var(--accent-grad);
+    background: var(--accent);
     transition: width 0.3s ease;
   }
   .lpct {

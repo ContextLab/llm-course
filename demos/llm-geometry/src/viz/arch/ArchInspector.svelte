@@ -243,11 +243,8 @@
         class="stage"
         class:busy={loading}
         class:zoomable={canZoom}
-        role="button"
-        tabindex="-1"
-        aria-label={zoom ? "Move the window of exact values" : "Show exact values"}
+        role="presentation"
         onclick={onStageClick}
-        onkeydown={(e) => e.key === "Enter" && zoomAt(0.5, 0.5)}
       >
         <MatrixHeatmap values={weights.values} {rowLabels} {colLabels} maxCanvasPx={280} />
       </div>
@@ -262,7 +259,8 @@
           {/if}
           <button class="mini" onclick={() => (zoom = null)}>Back to the overview</button>
         {:else if canZoom}
-          <span class="small">Click the picture to load the exact values there. Point at a cell to read it.</span>
+          <button class="mini" onclick={() => zoomAt(0.5, 0.5)}>Show exact values</button>
+          <span class="small">Or click a place in the picture. Point at a cell to read it.</span>
         {:else}
           <span class="small">Point at a cell to read it.</span>
         {/if}
@@ -300,6 +298,8 @@
     color: var(--text-dim); background: var(--bg); border: 1px solid var(--divider-color);
   }
   .param.active { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+  /* The panel scrolls. Without this, a short panel squeezes the picture to nothing instead. */
+  .inspector > * { flex-shrink: 0; }
   .stage { width: fit-content; max-width: 100%; overflow: auto; background: none; }
   .stage.busy { opacity: 0.5; }
   .stage.zoomable { cursor: zoom-in; }

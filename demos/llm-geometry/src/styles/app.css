@@ -117,3 +117,8 @@ button.linklike {
 .panel code {
   color: var(--text);
 }
+
+/* Keep what gets the focus, or is jumped to, out from under the bar at the top. */
+html {
+  scroll-padding-top: 90px;
+}

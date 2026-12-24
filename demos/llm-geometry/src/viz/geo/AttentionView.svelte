@@ -141,7 +141,7 @@
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: var(--accent-grad);
+    background: var(--accent);
   }
   .prob {
     font-family: var(--mono);

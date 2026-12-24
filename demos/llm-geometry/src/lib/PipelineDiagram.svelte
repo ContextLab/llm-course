@@ -134,7 +134,7 @@
       const collapsed = collapsible && isCollapsed(group);
       headers.push({
         group,
-        label: group.replace("_", " "),
+        label: { stem: "start", head: "end" }[group] ?? group.replace("_", " "),
         y: y + HEADER_H / 2,
         collapsible,
         collapsed,

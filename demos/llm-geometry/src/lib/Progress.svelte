@@ -23,7 +23,7 @@
   .bar {
     height: 100%;
     border-radius: 999px;
-    background: var(--accent-grad);
+    background: var(--accent);
     transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .msg { font-size: 0.9rem; color: var(--text-dim); }

@@ -110,6 +110,8 @@ test("architecture: the steps the lecture slide names, recorded prompts, exact w
   const embedding = graph.nodes.find((n) => n.kind === "embedding" && n.params.length > 0)!;
   await page.getByTestId(`diagram-node-${embedding.id}`).click();
   await expect(page.getByTestId("arch-viewmeta")).toContainText("Overview.");
+  // The picture shows in full. (A flex column once squeezed it to 0 px on a phone.)
+  expect((await inspector.locator(".stage").boundingBox())!.height).toBeGreaterThan(250);
   await inspector.getByRole("button", { name: "Show exact values" }).click();
   await expect(inspector.getByRole("button", { name: "Back to the overview" })).toBeVisible({ timeout: 120_000 });
   await expect.poll(() => hub).toBe(true);
@@ -272,7 +274,8 @@ test("geometry: a model trained here keeps its own words across a reload", async
   const before = await save();
   expect(before.words).not.toContain("alice");
   await page.reload();
-  await tab(page, "geometry");
+  // The address remembers the tab.
+  await expect(page.getByTestId("tab-geometry")).toHaveAttribute("aria-current", "page");
   await expect(page.getByTestId("geo-attention").locator(".bars")).toBeVisible();
   const after = await save();
   expect(after.weights_token).toBe(before.weights_token);
