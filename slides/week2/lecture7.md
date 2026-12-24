@@ -448,7 +448,7 @@ Build intuition for text classification
   </div>
   <div class="emoji-col">
     <span class="emoji emoji-xl emoji-bg emoji-bg-green">&#x1F481;</span>
-    <span class="label">Come to <a href="https://context-lab.youcanbook.me">office hours</a></span>
+    <span class="label">Come to <a href="https://context-lab.com/scheduler/">office hours</a></span>
   </div>
 </div>
 

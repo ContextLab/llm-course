@@ -293,7 +293,7 @@ When you read a novel and feel sad for a character, are you "really" feeling sad
   </div>
   <div class="emoji-col">
     <span class="emoji emoji-xl emoji-bg emoji-bg-green">&#x1F481;</span>
-    <span class="label"><a href="https://context-lab.youcanbook.me">Office hours</a></span>
+    <span class="label"><a href="https://context-lab.com/scheduler/">Office hours</a></span>
   </div>
 </div>
 

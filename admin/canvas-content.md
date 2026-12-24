@@ -31,7 +31,7 @@ We will investigate what these models can and cannot do from cognitive, philosop
 | Instructor | Dr. Jeremy R. Manning |
 | Email | jeremy@dartmouth.edu |
 | Office | 349 Moore Hall |
-| Office hours | [By appointment](https://context-lab.youcanbook.me) |
+| Office hours | [By appointment](https://context-lab.com/scheduler/) |
 
 ---
 
@@ -198,6 +198,6 @@ Explore course concepts hands-on with our collection of 15 browser-based demos:
 
 ### Getting Help
 
-- **Office Hours:** [Book an appointment](https://context-lab.youcanbook.me)
+- **Office Hours:** [Book an appointment](https://context-lab.com/scheduler/)
 - **Discord:** Post questions in the appropriate channel
 - **GitHub Tutorial:** [Step-by-step guide for beginners](https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md)
