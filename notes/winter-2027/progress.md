@@ -98,3 +98,14 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - LLM geometry is now a course copy, `demos/llm-geometry/` (from ContextLab/llm-geometry at bff1186). It is the only demo with a build step, which deploy-demos.yml runs. The original project was not changed; its chat still has the top-p bug fixed here (transformers.js accepts `top_p` and ignores it).
 - Its end-to-end tests (`npm run test:e2e`) run by hand, not in CI: they download models.
 - Known: pasting a whole book into its text box freezes Chromium for 5 to 8 seconds; so does an empty page.
+
+## First-day accounts, survey, and the Lecture 9 local agent (Dec 25, 2026; PR 68)
+
+- Lecture 1 slides 25 to 28, the schedule and `admin/canvas-content.md` ask for GitHub and Hugging Face usernames through the Canvas survey. **To do:** add the Hugging Face question to the survey itself, second, without the word "GitHub" (the grading app finds its column by that word).
+- `slides/week3/setup/` holds the laptop setup: `setup.sh`, `setup.ps1`, `configure.mjs`. The deployed site serves them, so the one-line commands work only after merging. `test-setup.yml` runs them on macOS, Windows and Ubuntu, on changes and weekly.
+- OpenCode is pinned to 1.19.6: oh-my-opencode does not fully support version 2.
+- The models are the `q4_K_M` (llama.cpp) builds. Ollama's MLX builds crash on Macs with prompts as long as an agent's, and a crash also breaks other models running at that moment.
+- Same small coding task on an M2 Max: Qwen4 35B with the plugin, passed in 306 s; Qwen3.5 4B without it (`--pure`), passed in 42 s; Qwen3.5 4B with it, never finished. Qwen4 without the plugin was not measured. The 9B was not tried on the task.
+- Qwen4 with a 64K context takes about 22 GB of memory.
+- One Hugging Face seat per student covers all assignments and demos; final projects may need extra credits. Credits are pooled across the class.
+- Google's free year of AI Pro for students: sign up by December 31, 2026.
