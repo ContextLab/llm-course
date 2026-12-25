@@ -50,6 +50,15 @@ jobs:
         run: |
           curl -fsS -m 600 http://127.0.0.1:11434/v1/chat/completions -d '{"model":"course-qwen3.5-0.8b","messages":[{"role":"user","content":"Say hi."}],"max_tokens":60}'
           curl -fsS http://127.0.0.1:11434/api/ps | tee /dev/stderr | grep -q '"context_length":65536'
+      - name: A failure prints a report to paste, without the user's name
+        run: |
+          echo '{ broken' > ~/.config/opencode/opencode.json
+          if slides/week3/setup/setup.sh --model "$TINY" > failed.txt 2>&1; then exit 1; fi
+          cat failed.txt
+          grep -q 'llm-course/issues/new' failed.txt
+          sed -n '/copy from here/,/copy to here/p' failed.txt > report.txt
+          grep -q 'What happened' report.txt
+          ! grep -q "$HOME" report.txt
 
   windows:
     name: windows (${{ matrix.shell }})
@@ -88,3 +97,15 @@ jobs:
           (Invoke-RestMethod http://127.0.0.1:11434/v1/chat/completions -Method Post -Body $body -ContentType application/json -TimeoutSec 600).choices[0].message | ConvertTo-Json
           $loaded = (Invoke-RestMethod http://127.0.0.1:11434/api/ps).models[0]
           if ($loaded.context_length -ne 65536) { throw "Context is $($loaded.context_length)." }
+      - name: A failure prints a report to paste, without the user's name
+        run: |
+          $env:COURSE_SETUP_MODEL = $env:TINY
+          Set-Content "$HOME\.config\opencode\opencode.json" "{ broken"
+          $shell = (Get-Process -Id $PID).Path
+          & $shell -NoProfile -ExecutionPolicy Bypass -File slides/week3/setup/setup.ps1 | Tee-Object failed.txt
+          if ($LASTEXITCODE -ne 1) { throw "It should have failed." }
+          $text = Get-Content -Raw failed.txt
+          if ($text -notmatch "llm-course/issues/new") { throw "No issue link." }
+          $report = $text.Substring($text.IndexOf("copy from here"))
+          if ($report -notmatch "What happened" -or $report.Contains($HOME)) { throw "Bad report." }
+          exit 0
