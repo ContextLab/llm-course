@@ -186,13 +186,14 @@ irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
 1. Open a **new** terminal window
 2. Go to your project's folder (`cd my-project`)
 3. Type `opencode` and press Enter
+   (smaller laptop? `opencode --pure`)
 4. Check that your model's name is under the text box
 5. Ask for something!
 
 </div>
-<div class="tip-box" data-title="Be patient with the first reply" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+<div class="tip-box" data-title="What does --pure do?" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 
-The model reads thousands of words of instructions before it answers, so your first reply can take a minute or more.
+It leaves out the plugin, whose long instructions slow down smaller laptops. The setup script tells you which one to use.
 
 </div>
 </div>
@@ -250,7 +251,7 @@ The class shares one monthly pool, about $2 per person. That's plenty for coding
 - The setup script already installed it! (Its new name is oh-my-openagent.)
 - It lets a team of AI agents split up complex tasks: one plans, others explore your code, and others write and check. You don't have to do anything special to make this happen.
 - If you include the keyword "`ultrawork`" in any prompt, the agents follow much stricter rules to make sure they finish the task fully and correctly.
-- On your laptop, agents take turns, since the model does one thing at a time. Big tasks go faster with a hosted model.
+- It needs a bigger model: either Qwen4 on your laptop, or the one on Hugging Face. Be patient with the first reply, since the agents read a lot of instructions before they start!
 - The OpenCode extension for VS Code lets you run OpenCode commands directly inside the IDE (super convenient!)
 
 ---

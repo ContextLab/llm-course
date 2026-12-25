@@ -86,6 +86,8 @@ local.models[args.model] = {
   tool_call: true,
   reasoning: true,
   limit: { context: Number(args.context), output: 8192 },
+  // The small models can think for minutes before a one-line answer.
+  ...(args.model.includes("qwen3.5") && { options: { reasoningEffort: "none" } }),
 };
 
 // The same model, run by Hugging Face. It needs a token, which each student

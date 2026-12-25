@@ -207,7 +207,13 @@ function Invoke-CourseSetup {
     Say "All set!"
     Note "1. Open a NEW PowerShell window."
     Note "2. Go to your project's folder:  cd my-project"
-    Note "3. Start the agent:              opencode"
+    if ($tag -like "qwen4*") { Note "3. Start the agent:              opencode" }
+    else {
+        Note "3. Start the agent:              opencode --pure"
+        Note ""
+        Note "'--pure' leaves out the plugin, whose long instructions are slow on a smaller laptop."
+        Note "Leave off '--pure' when you use Qwen4 through Hugging Face."
+    }
 }
 
 try { Invoke-CourseSetup }

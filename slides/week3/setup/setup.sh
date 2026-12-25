@@ -198,7 +198,14 @@ main() {
   say "All set!"
   note "1. Open a NEW terminal window."
   note "2. Go to your project's folder:  cd my-project"
-  note "3. Start the agent:              opencode"
+  case "$tag" in
+    qwen4*) note "3. Start the agent:              opencode" ;;
+    *)
+      note "3. Start the agent:              opencode --pure"
+      note ""
+      note "\"--pure\" leaves out the plugin, whose long instructions are slow on a smaller laptop."
+      note "Leave off \"--pure\" when you use Qwen4 through Hugging Face." ;;
+  esac
 }
 
 start_ollama() {
