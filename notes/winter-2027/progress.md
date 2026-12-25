@@ -109,3 +109,15 @@ Jeremy's decisions (2026-12-21): presentations 8-10 min; present in class, every
 - Qwen4 with a 64K context takes about 22 GB of memory.
 - One Hugging Face seat per student covers all assignments and demos; final projects may need extra credits. Credits are pooled across the class.
 - Google's free year of AI Pro for students: sign up by December 31, 2026.
+
+### Paused Dec 25, 2026 (computer suspended)
+
+PR 68 is merged (53d7324), deployed and checked live. Nothing is uncommitted except `.claude/compound/`, which is not ours to commit.
+
+To do on resuming, in this order:
+1. **Gemini announcement**, Dec 26 or later, and before the offer ends on Dec 31. Jeremy: "send an announcement about the Gemini trial tomorrow through canvas; I'll connect my browser before then but have it drafted. I don't want to send it today because it's Christmas". Text: `gemini-announcement.md`. Check first that it was not already posted.
+2. **Open question for Jeremy:** may we publish the Canvas course (83995) just before? Students cannot see announcements until it is published. Do not publish without a yes.
+3. Add "Hugging Face username" as question 2 of the Canvas survey (quizzes/91218), without the word "GitHub". Needs Chrome connected.
+4. PR 67 (Heusser DOI link) stays open on purpose. When nature.com is back, open both links in Chrome: rdcu.be works, close PR 67; rdcu.be broken and the DOI works, merge it (Jeremy approved this rule); cannot tell, ask. A watcher in the old session checks every 30 minutes until about Dec 26.
+5. Remove the test models pulled for PR 68 from Ollama: `course-qwen4-35b-a3b-q4_K_M`, `qwen4:35b-a3b-q4_K_M`, `course-qwen3.5-4b-q4_K_M`, `qwen3.5:4b-q4_K_M`. Keep `qwen4:35b-a3b-dflash2-nvfp4`: it is Jeremy's.
+6. Later, with Jeremy's OK: the Hugging Face group and student seats, once usernames are in; the Canvas token, when it comes.
