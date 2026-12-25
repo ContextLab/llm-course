@@ -615,6 +615,115 @@ We will build language models *from scratch* to understand **what they can and c
 
 ---
 
+# Before Friday: three things to set up
+
+<div class="note-box" data-title="Due Friday, January 8">
+
+1. Create a free **GitHub** account
+2. Create a free **Hugging Face** account
+3. Tell me both usernames in a [two-question survey on Canvas](https://canvas.dartmouth.edu/courses/83995/quizzes/91218)
+
+Already have accounts? Great! Use those, and skip straight to the survey.
+
+</div>
+
+<div class="definition-box" data-title="What are these for?">
+
+- **GitHub** is where I'll hand out assignments, and where you'll turn them in
+- **Hugging Face** is where we'll find models. I'll add you to our course's group, so you can use hosted models and extra computing power
+
+</div>
+
+---
+
+# Create a GitHub account
+
+<div style="display: flex; gap: 1.5em; align-items: flex-start;">
+<div style="flex: 1; min-width: 0;">
+<div class="note-box" data-title="Steps" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+1. Go to the sign-up page, or click **Sign up** on the home page (shown here)
+2. Enter an email address, a password, and a username
+3. Follow the prompts to verify your account
+4. Write down your **username** for the survey
+
+</div>
+<div class="tip-box" data-title="Which email?" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+Any email works. To apply for GitHub's free [student benefits](https://github.com/education/students), add your Dartmouth email.
+
+</div>
+
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6em;">
+<img src="../../figures/github_signup_screenshot.png" alt="GitHub home page with the Sign up button at the top right" style="width: 100%; height: auto; margin: 0; border: 1px solid #c4ccc8; border-radius: 8px;">
+<div style="display: flex; align-items: center; gap: 0.8em;">
+<img src="../../figures/qr_github_signup.svg" alt="QR code for https://github.com/signup" style="width: 190px; height: 190px; flex-shrink: 0; margin: 0;">
+<div style="font-size: 24px !important; line-height: 1.4;">Scan the code, or go to<br><a href="https://github.com/signup"><strong>github.com/signup</strong></a></div>
+</div>
+</div>
+</div>
+
+---
+
+# Create a Hugging Face account
+
+<div style="display: flex; gap: 1.5em; align-items: flex-start;">
+<div style="flex: 1; min-width: 0;">
+<div class="note-box" data-title="Steps" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+1. Go to the sign-up page, or click **Sign Up** on the home page (shown here)
+2. Enter an email address and a password
+3. Choose a username and finish your profile
+4. Click the link in the confirmation email
+5. Write down your **username** for the survey
+
+</div>
+<div class="tip-box" data-title="Good to know" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+Any email works. Your username doesn't need to match your GitHub one.
+
+</div>
+
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.6em;">
+<img src="../../figures/huggingface_signup_screenshot.png" alt="Hugging Face home page with the Sign Up button at the top right" style="width: 100%; height: auto; margin: 0; border: 1px solid #c4ccc8; border-radius: 8px;">
+<div style="display: flex; align-items: center; gap: 0.8em;">
+<img src="../../figures/qr_huggingface_join.svg" alt="QR code for https://huggingface.co/join" style="width: 190px; height: 190px; flex-shrink: 0; margin: 0;">
+<div style="font-size: 24px !important; line-height: 1.4;">Scan the code, or go to<br><a href="https://huggingface.co/join"><strong>huggingface.co/join</strong></a></div>
+</div>
+</div>
+</div>
+
+---
+
+# Fill out the survey
+
+<div style="display: flex; gap: 1.5em; align-items: center;">
+<div style="flex: 1.4; min-width: 0;">
+<div class="note-box" data-title="Steps" style="font-size: 27px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+1. Open the survey and log in to Canvas
+2. Enter your **GitHub** username
+3. Enter your **Hugging Face** username
+4. Submit by **Friday, January 8**
+
+</div>
+<div class="warning-box" data-title="Usernames only" style="font-size: 27px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+Please don't send me your passwords! Check your spelling, too: I'll use these names to set up your access.
+
+</div>
+
+</div>
+<div style="flex: 1; min-width: 0; text-align: center;">
+<img src="../../figures/qr_canvas_survey.svg" alt="QR code for the Canvas survey" style="width: 330px; height: 330px; margin: 0 auto; display: block;">
+<div style="font-size: 26px !important; line-height: 1.4; margin-top: 0.5em; text-align: center;">Scan the code, or open the<br><a href="https://canvas.dartmouth.edu/courses/83995/quizzes/91218"><strong>survey on Canvas</strong></a></div>
+</div>
+</div>
+
+---
+
 # Required readings for this week
 
 1. [Weizenbaum (1966): ELIZA](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf)

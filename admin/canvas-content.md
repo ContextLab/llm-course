@@ -39,7 +39,7 @@ We will investigate what these models can and cannot do from cognitive, philosop
 
 ### Assignment Overview
 
-Before I can set up your repositories, I need to know your GitHub username. If you don't have an account yet, you can make one for free at [github.com](https://github.com). Then please tell me your username on Canvas (look for "Your GitHub username") by Friday, January 8. You only need to do this once: I'll use the same username for all of our assignments. Only you and the course staff can see what's in your repositories.
+Before I can set up your repositories, I need to know your GitHub username. I also need your Hugging Face username, so that I can add you to our course's group there. If you don't have accounts yet, you can make them for free at [github.com/signup](https://github.com/signup) and [huggingface.co/join](https://huggingface.co/join). Then please tell me both usernames in the [survey on Canvas](https://canvas.dartmouth.edu/courses/83995/quizzes/91218) by Friday, January 8. You only need to do this once: I'll use the same usernames all term. Only you and the course staff can see what's in your repositories.
 
 I'll make a private repository for you for each assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.
 
