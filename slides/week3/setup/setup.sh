@@ -12,6 +12,7 @@
 set -euo pipefail
 
 SITE="${COURSE_SETUP_URL:-https://context-lab.com/llm-course/slides/week3/setup}"
+OPENCODE=1.19.6  # the plugin doesn't work with OpenCode 2 yet
 CONTEXT=65536   # OpenCode needs at least 64k tokens; Ollama's own default is much less
 
 say()  { printf '\n\033[1;32m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
@@ -44,23 +45,30 @@ main() {
     *) die "this script is for macOS and Ubuntu. On Windows, use setup.ps1." ;;
   esac
 
+  # The "q4_K_M" versions run on Ollama's llama.cpp engine. On a Mac, the plain names
+  # get its MLX engine instead, which kept crashing on agent-sized prompts
+  # (https://github.com/ollama/ollama/issues/19278).
   # The full Qwen4 takes about 26 GB of memory while it runs.
   if [ -n "$choice" ]; then
     tag="$choice"; label="$choice"; size=0
   elif [ "$os" = Darwin ] && [ "$arch" = arm64 ] && [ "$ram" -ge 36 ]; then
-    tag="qwen4:35b-a3b-dflash2-nvfp4"; label="Qwen4 35B"; size=37
+    tag="qwen4:35b-a3b-q4_K_M"; label="Qwen4 35B"; size=37
   elif [ "$os" = Linux ] && { [ "$ram" -ge 46 ] || { [ "$vram" -ge 24 ] && [ "$ram" -ge 30 ]; }; }; then
-    tag="qwen4:35b-a3b"; label="Qwen4 35B"; size=37
+    tag="qwen4:35b-a3b-q4_K_M"; label="Qwen4 35B"; size=37
   elif { [ "$os" = Darwin ] && [ "$arch" = arm64 ] && [ "$ram" -ge 16 ]; } || [ "$vram" -ge 10 ] || [ "$ram" -ge 30 ]; then
-    tag="qwen3.5:9b"; label="Qwen3.5 9B"; size=8
+    tag="qwen3.5:9b-q4_K_M"; label="Qwen3.5 9B"; size=8
   else
-    tag="qwen3.5:4b"; label="Qwen3.5 4B"; size=4
+    tag="qwen3.5:4b-q4_K_M"; label="Qwen3.5 4B"; size=4
   fi
   local name; name="course-$(printf '%s' "$tag" | tr '/:' '--')"
 
+  local system="Linux ($arch)"
+  if [ "$os" = Darwin ]; then
+    if [ "$arch" = arm64 ]; then system="Mac with Apple silicon"; else system="Mac with an Intel chip"; fi
+  fi
   say "Your laptop"
-  if [ "$vram" -gt 0 ]; then note "$os $arch, ${ram} GB of memory, graphics card with ${vram} GB"
-  else note "$os $arch, ${ram} GB of memory"; fi
+  if [ "$vram" -gt 0 ]; then note "$system, ${ram} GB of memory, graphics card with ${vram} GB"
+  else note "$system, ${ram} GB of memory"; fi
   note "Model to run on it: $label ($tag)$([ "$size" -gt 0 ] && echo ", about a ${size} GB download" || true)"
   case "$tag" in
     qwen4*) ;;
@@ -68,7 +76,7 @@ main() {
   esac
   if [ "$check" = 1 ]; then note "Nothing was installed (--check)."; return 0; fi
 
-  if ! { have ollama && ollama show "$tag" >/dev/null 2>&1; }; then
+  if [ "$size" -gt 0 ] && ! { have ollama && ollama show "$tag" >/dev/null 2>&1; }; then
     local free; free="$(df -Pk "$HOME" | awk 'NR==2 {print int($4 / 1048576)}')"
     [ "$free" -ge $((size + 10)) ] || die "you need about $((size + 10)) GB of free disk space, and have ${free} GB."
   fi
@@ -110,9 +118,18 @@ main() {
 
   # ---- OpenCode and the plugin ----
   say "OpenCode (the coding agent)"
-  if have opencode; then note "already installed"
-  else curl -fsSL https://opencode.ai/install | bash; hash -r; fi
-  have opencode || die "OpenCode was installed but can't be found. Open a new terminal and run this again."
+  local current; current="$(opencode --version 2>/dev/null | tr -d '[:alpha:] ' || true)"
+  case "$current" in
+    1.*) note "already installed ($current)" ;;
+    *)
+      if [ -n "$current" ]; then note "You have version $current. The plugin needs version 1, so I'm switching to $OPENCODE."; fi
+      curl -fsSL https://opencode.ai/install | bash -s -- --version "$OPENCODE" >/dev/null; hash -r
+      current="$(opencode --version 2>/dev/null | tr -d '[:alpha:] ' || true)"
+      case "$current" in
+        1.*) note "installed ($current)" ;;
+        *) die "OpenCode $OPENCODE was installed, but the terminal finds ${current:-nothing} at $(command -v opencode || echo 'no location'). Remove that copy, then run this again." ;;
+      esac ;;
+  esac
 
   say "Bun (installs the plugin)"
   if have bun; then note "already installed"

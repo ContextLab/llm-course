@@ -13,6 +13,7 @@ function Invoke-CourseSetup {
     $ErrorActionPreference = "Stop"
     $ProgressPreference = "SilentlyContinue"   # the progress bar makes downloads very slow
     $site = if ($env:COURSE_SETUP_URL) { $env:COURSE_SETUP_URL } else { "https://context-lab.com/llm-course/slides/week3/setup" }
+    $opencode = "1.19.6"  # the plugin doesn't work with OpenCode 2 yet
     $context = 65536   # OpenCode needs at least 64k tokens; Ollama's own default is much less
 
     function Say($text)  { Write-Host "`n==> $text" -ForegroundColor Green }
@@ -66,11 +67,11 @@ function Invoke-CourseSetup {
     if ($env:COURSE_SETUP_MODEL) {
         $tag = $env:COURSE_SETUP_MODEL; $label = $tag; $size = 0
     } elseif ($ram -ge 46 -or ($vram -ge 24 -and $ram -ge 30)) {
-        $tag = "qwen4:35b-a3b"; $label = "Qwen4 35B"; $size = 37
+        $tag = "qwen4:35b-a3b-q4_K_M"; $label = "Qwen4 35B"; $size = 37
     } elseif ($vram -ge 10 -or $ram -ge 30) {
-        $tag = "qwen3.5:9b"; $label = "Qwen3.5 9B"; $size = 8
+        $tag = "qwen3.5:9b-q4_K_M"; $label = "Qwen3.5 9B"; $size = 8
     } else {
-        $tag = "qwen3.5:4b"; $label = "Qwen3.5 4B"; $size = 4
+        $tag = "qwen3.5:4b-q4_K_M"; $label = "Qwen3.5 4B"; $size = 4
     }
     $name = "course-" + ($tag -replace "[/:]", "-")
 
@@ -80,7 +81,7 @@ function Invoke-CourseSetup {
     if ($tag -notlike "qwen4*") { Note "(Qwen4 35B needs about 36 GB of memory. You can still use it through Hugging Face.)" }
     if ($env:COURSE_SETUP_CHECK) { Note "Nothing was installed (check only)."; return }
 
-    if (-not ((Have ollama) -and (Test-Run { ollama show $tag }))) {
+    if ($size -gt 0 -and -not ((Have ollama) -and (Test-Run { ollama show $tag }))) {
         $free = [math]::Floor((Get-PSDrive ($HOME.Substring(0, 1))).Free / 1GB)
         if ($free -lt $size + 10) { throw "You need about $($size + 10) GB of free disk space, and have $free GB." }
     }
@@ -125,13 +126,21 @@ function Invoke-CourseSetup {
     if (-not (Have bun)) { throw "Bun was installed but can't be found. Open a new window and run this again." }
 
     Say "OpenCode (the coding agent)"
-    if ((Have opencode) -and (Test-Run { opencode --version })) { Note "already installed" }
-    else {
-        if (-not (Test-Run { bun add --global --trust opencode-ai })) { throw "OpenCode couldn't be installed. Run this again." }
-        Update-Path
-        Note "installed"
+    function Get-OpenCodeVersion {
+        if (-not (Have opencode)) { return "" }
+        $ErrorActionPreference = "Continue"
+        return ((& opencode --version 2>$null | Out-String) -replace "[^0-9.]", "")
     }
-    if (-not (Test-Run { opencode --version })) { throw "OpenCode was installed but doesn't start. Please send this whole output to your instructor." }
+    $current = Get-OpenCodeVersion
+    if ($current -like "1.*") { Note "already installed ($current)" }
+    else {
+        if ($current) { Note "You have version $current. The plugin needs version 1, so I'm switching to $opencode." }
+        if (-not (Test-Run { bun add --global --trust "opencode-ai@$opencode" })) { throw "OpenCode couldn't be installed. Run this again." }
+        Update-Path
+        $current = Get-OpenCodeVersion
+        if ($current -notlike "1.*") { throw "OpenCode $opencode was installed, but this window finds version '$current' instead. Remove that copy, then run this again." }
+        Note "installed ($current)"
+    }
 
     Say "oh-my-opencode plugin"
     $base = if ($env:XDG_CONFIG_HOME) { $env:XDG_CONFIG_HOME } else { "$HOME\.config" }

@@ -48,7 +48,7 @@ function read(path) {
 
 function save(path, before, after) {
   if (JSON.stringify(before) === JSON.stringify(after)) {
-    console.log(`  already set: ${path}`);
+    console.log(`    already set: ${path}`);
     return;
   }
   mkdirSync(dirname(path), { recursive: true });
@@ -57,7 +57,7 @@ function save(path, before, after) {
     copyFileSync(path, `${path}.backup-${stamp}`);
   }
   writeFileSync(path, JSON.stringify(after, null, 2) + "\n");
-  console.log(`  updated: ${path}`);
+  console.log(`    updated: ${path}`);
 }
 
 // ---- OpenCode ----
@@ -69,11 +69,12 @@ const before = read(opencodePath);
 const config = structuredClone(before);
 
 config.$schema ??= "https://opencode.ai/config.json";
+config.autoupdate ??= false; // an update to OpenCode 2 would break the plugin
 config.provider ??= {};
 
 const local = (config.provider.ollama ??= {});
 local.npm ??= "@ai-sdk/openai-compatible";
-local.name ??= "Ollama (this computer)";
+local.name ??= "Ollama";
 local.options ??= {};
 local.options.baseURL ??= "http://127.0.0.1:11434/v1";
 local.models ??= {};
@@ -98,7 +99,7 @@ hosted.models[HOSTED] ??= { name: "Qwen4 35B (Hugging Face)" };
 
 for (const key of ["model", "small_model"]) {
   if (!config[key] || isCourseModel(config[key])) config[key] = ours;
-  else console.log(`  keeping your ${key}: ${config[key]}`);
+  else console.log(`    keeping your ${key}: ${config[key]}`);
 }
 save(opencodePath, before, config);
 

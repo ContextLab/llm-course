@@ -8,6 +8,8 @@ on:
     paths: ['slides/week3/setup/**', '.github/workflows/test-setup.yml']
   pull_request:
     paths: ['slides/week3/setup/**', '.github/workflows/test-setup.yml']
+  schedule:
+    - cron: '0 11 * * 1'  # Mondays: the tools it installs change often
   workflow_dispatch:
 
 permissions:
@@ -30,7 +32,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: slides/week3/setup/setup.sh --check
       - name: Set up, the way students do (piped)
         run: |
@@ -61,7 +63,7 @@ jobs:
       run:
         shell: ${{ matrix.shell }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Set up, the way students do (piped)
         run: |
           $env:COURSE_SETUP_CHECK = 1
