@@ -720,7 +720,7 @@ Winter 2027</p>
 <h1 id="free-coding-models-use-them">Free coding models: use them!</h1>
 <ul>
 <li><a href="https://github.com/education/students"><strong>GitHub Copilot:</strong></a> great at code completion, chat assistance, moderate coding tasks</li>
-<li><a href="https://gemini.google/students/"><strong>Google Gemini:</strong></a> very long context windows, powerful models that are good at reasoning-heavy tasks</li>
+<li><a href="https://gemini.google/students/"><strong>Google Gemini:</strong></a> very long context windows, powerful models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a <a href="https://one.google.com/ai-student?plans=1%2C2">free year of Google AI Pro</a>. It asks for a payment method, so remember to cancel before it renews!</li>
 <li><a href="https://chat.dartmouth.edu"><strong>Dartmouth GenAI:</strong></a> free access to many models (Claude, ChatGPT, Mistral, etc.)</li>
 <li><a href="https://ollama.com"><strong>Ollama</strong></a> and <a href="https://lmstudio.ai"><strong>LM Studio:</strong></a> run LLMs directly on your laptop (today we'll use Qwen)</li>
 <li><a href="https://huggingface.co"><strong>Hugging Face</strong></a> hosts many open models you can try in your browser, download, or use from your coding agent. You have a seat in our course's group!</li>
@@ -809,7 +809,7 @@ Winter 2027</p>
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="which-model-will-your-laptop-run">Which model will your laptop run?</h1>
 <table>
 <thead>
@@ -878,7 +878,7 @@ Winter 2027</p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="when-its-done-youll-see-this">When it's done, you'll see this</h1>
-<p><img src="img/setup_done.png" alt="" style="width:900px;" /></p>
+<p><img src="img/setup_done.png" alt="" style="width:950px;" /></p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="launch-opencode">Launch OpenCode</h1>
@@ -887,14 +887,15 @@ Winter 2027</p>
 <div class="note-box" data-title="Steps" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 <ol>
 <li>Open a <strong>new</strong> terminal window</li>
-<li>Go to your project's folder (<code>cd my-project</code>)</li>
-<li>Type <code>opencode</code> and press Enter</li>
-<li>Check that your model's name is under the text box</li>
+<li>Go to your project's folder</li>
+<li>Type <code>opencode</code> and press Enter<br />
+(smaller laptop? <code>opencode --pure</code>)</li>
+<li>Look for your model's name under the text box</li>
 <li>Ask for something!</li>
 </ol>
 </div>
-<div class="tip-box" data-title="Be patient with the first reply" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
-<p>The model reads thousands of words of instructions before it answers, so your first reply can take a minute or more.</p>
+<div class="tip-box" data-title="What does --pure do?" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+<p>It leaves out the plugin, whose long instructions slow down smaller laptops. The setup script tells you which one to use.</p>
 </div>
 </div>
 <div style="flex: 1.35; min-width: 0;">
@@ -942,7 +943,7 @@ Winter 2027</p>
 <li>The setup script already installed it! (Its new name is oh-my-openagent.)</li>
 <li>It lets a team of AI agents split up complex tasks: one plans, others explore your code, and others write and check. You don't have to do anything special to make this happen.</li>
 <li>If you include the keyword &quot;<code>ultrawork</code>&quot; in any prompt, the agents follow much stricter rules to make sure they finish the task fully and correctly.</li>
-<li>On your laptop, agents take turns, since the model does one thing at a time. Big tasks go faster with a hosted model.</li>
+<li>It needs a bigger model: either Qwen4 on your laptop, or the one on Hugging Face. Be patient with the first reply, since the agents read a lot of instructions before they start!</li>
 <li>The OpenCode extension for VS Code lets you run OpenCode commands directly inside the IDE (super convenient!)</li>
 </ul>
 </section>

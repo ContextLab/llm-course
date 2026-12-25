@@ -44,7 +44,7 @@ Install the tools (and *try using them*) as we go&mdash; and ask questions as th
 # Free coding models: use them!
 
 - [**GitHub Copilot:**](https://github.com/education/students) great at code completion, chat assistance, moderate coding tasks
-- [**Google Gemini:**](https://gemini.google/students/) very long context windows, powerful models that are good at reasoning-heavy tasks
+- [**Google Gemini:**](https://gemini.google/students/) very long context windows, powerful models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a [free year of Google AI Pro](https://one.google.com/ai-student?plans=1%2C2). It asks for a payment method, so remember to cancel before it renews!
 - [**Dartmouth GenAI:**](https://chat.dartmouth.edu) free access to many models (Claude, ChatGPT, Mistral, etc.)
 - [**Ollama**](https://ollama.com) and [**LM Studio:**](https://lmstudio.ai) run LLMs directly on your laptop (today we'll use Qwen)
 - [**Hugging Face**](https://huggingface.co) hosts many open models you can try in your browser, download, or use from your coding agent. You have a seat in our course's group!
@@ -184,10 +184,10 @@ irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
 <div class="note-box" data-title="Steps" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 
 1. Open a **new** terminal window
-2. Go to your project's folder (`cd my-project`)
+2. Go to your project's folder
 3. Type `opencode` and press Enter
    (smaller laptop? `opencode --pure`)
-4. Check that your model's name is under the text box
+4. Look for your model's name under the text box
 5. Ask for something!
 
 </div>
