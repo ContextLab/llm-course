@@ -1,0 +1,88 @@
+name: Test Laptop Setup
+
+# Runs the students' setup script for Lecture 9 on real macOS, Windows and Ubuntu
+# machines, twice each: the second run must change nothing.
+on:
+  push:
+    branches: [main]
+    paths: ['slides/week3/setup/**', '.github/workflows/test-setup.yml']
+  pull_request:
+    paths: ['slides/week3/setup/**', '.github/workflows/test-setup.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TINY: qwen3.5:0.8b  # the runners are too small for the models students get
+
+jobs:
+  unix:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: slides/week3/setup/setup.sh --check
+      - name: Set up, the way students do (piped)
+        run: |
+          (cd slides/week3/setup && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 2
+          curl -fsSL http://localhost:8123/setup.sh | COURSE_SETUP_URL=http://localhost:8123 bash -s -- --model "$TINY"
+      - name: Again, changing nothing
+        run: |
+          snap() { find ~/.config/opencode ~/.omo -maxdepth 1 -type f -exec cksum {} + | sort; }
+          before=$(snap)
+          slides/week3/setup/setup.sh --model "$TINY" | tee again.txt
+          diff <(echo "$before") <(snap)
+          [ "$(grep -c 'already' again.txt)" -ge 7 ]
+      - name: The model answers with the longer context
+        run: |
+          curl -fsS -m 600 http://127.0.0.1:11434/v1/chat/completions -d '{"model":"course-qwen3.5-0.8b","messages":[{"role":"user","content":"Say hi."}],"max_tokens":60}'
+          curl -fsS http://127.0.0.1:11434/api/ps | tee /dev/stderr | grep -q '"context_length":65536'
+
+  windows:
+    name: windows (${{ matrix.shell }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]  # 5.1, which Windows comes with, and 7
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up, the way students do (piped)
+        run: |
+          $env:COURSE_SETUP_CHECK = 1
+          Get-Content -Raw slides/week3/setup/setup.ps1 | iex
+          $env:COURSE_SETUP_CHECK = ""
+          Start-Process python -ArgumentList "-m http.server 8123 --directory slides/week3/setup" -WindowStyle Hidden
+          Start-Sleep 3
+          $env:COURSE_SETUP_URL = "http://localhost:8123"
+          $env:COURSE_SETUP_MODEL = $env:TINY
+          irm http://localhost:8123/setup.ps1 | iex
+      - name: Again, changing nothing
+        run: |
+          $env:COURSE_SETUP_MODEL = $env:TINY
+          function Snap { Get-ChildItem "$HOME\.config\opencode", "$HOME\.omo" -File | Get-FileHash | ForEach-Object { "$($_.Path) $($_.Hash)" } | Out-String }
+          $before = Snap
+          & slides/week3/setup/setup.ps1 *>&1 | Tee-Object again.txt
+          if ($before -ne (Snap)) { throw "The second run changed the settings." }
+          if ((Select-String -Path again.txt -Pattern "already").Count -lt 7) { throw "The second run did something again." }
+      - name: The model answers with the longer context
+        run: |
+          $body = '{"model":"course-qwen3.5-0.8b","messages":[{"role":"user","content":"Say hi."}],"max_tokens":60}'
+          (Invoke-RestMethod http://127.0.0.1:11434/v1/chat/completions -Method Post -Body $body -ContentType application/json -TimeoutSec 600).choices[0].message | ConvertTo-Json
+          $loaded = (Invoke-RestMethod http://127.0.0.1:11434/api/ps).models[0]
+          if ($loaded.context_length -ne 65536) { throw "Context is $($loaded.context_length)." }
