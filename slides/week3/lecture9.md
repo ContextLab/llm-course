@@ -27,7 +27,7 @@ Vibe coding means using "AI" coding agents to rapidly prototype and implement so
 
 1. **Free AI coding tools for students:** GitHub Copilot, Google Gemini
 2. **Setting up your environment:** VS Code, OpenCode, oh-my-opencode
-3. **The spec-kit workflow:** from design docs to implementation
+3. **Your own coding agent:** run a model on your laptop, for free
 4. **Live demo:** build something together!
 
 </div>
@@ -44,10 +44,10 @@ Install the tools (and *try using them*) as we go&mdash; and ask questions as th
 # Free coding models: use them!
 
 - [**GitHub Copilot:**](https://github.com/education/students) great at code completion, chat assistance, moderate coding tasks
-- [**Google Gemini:**](https://gemini.google/students/) very long context windows, powerful models that are good at reasoning-heavy tasks
+- [**Google Gemini:**](https://gemini.google/students/) very long context windows, powerful models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a [free year of Google AI Pro](https://one.google.com/ai-student?plans=1%2C2). It asks for a payment method, so remember to cancel before it renews!
 - [**Dartmouth GenAI:**](https://chat.dartmouth.edu) free access to many models (Claude, ChatGPT, Mistral, etc.)
-- [**Ollama**](https://ollama.com) and [**LM Studio:**](https://lmstudio.ai) run LLMs directly on your laptop (some good ones: llama3.2, deepseek-r1, gemma3, qwen3, gpt-oss)
-- [**Hugging Face**](https://huggingface.co) hosts many open models you can try in your browser or download to run locally. Not great for vibe coding, but useful for integrating models into your projects.
+- [**Ollama**](https://ollama.com) and [**LM Studio:**](https://lmstudio.ai) run LLMs directly on your laptop (today we'll use Qwen)
+- [**Hugging Face**](https://huggingface.co) hosts many open models you can try in your browser, download, or use from your coding agent. You have a seat in our course's group!
 
 ---
 <!-- _class: scale-80 -->
@@ -99,43 +99,148 @@ Most paid LLM services offer student discounts and/or free tiers.
 
 ---
 
-# Setting up OpenCode (in Terminal)
+# Your own coding agent, running on your laptop
 
-<div class="note-box" data-title="Run in terminal to install OpenCode">
-
-```bash
-curl -fsSL https://opencode.ai/install | bash
+```flow
+[You:green] --> [OpenCode:blue] --> [Ollama:orange] --> [Qwen:violet]
 ```
+<!-- caption: You type a request in OpenCode. OpenCode sends it to Ollama, which runs the Qwen model on your laptop. Qwen writes code and asks OpenCode to edit files and run commands. -->
+
+<div class="note-box" data-title="Why run a model yourself?">
+
+- It's **free**, with no usage limits
+- It's **private:** the model reads your code on your laptop, not on a company's server
+- It works **offline**
+- You get to see what a language model really needs to run!
 
 </div>
 
-![width:700px](img/terminal.png)
+---
+<!-- _class: scale-90 -->
+
+# Which model will your laptop run?
+
+| Memory (Mac) | Memory (Windows, Ubuntu) | Model | Download |
+|-|-|-|-|
+| 36 GB or more | 48 GB or more | Qwen4 35B | 37 GB |
+| 16 GB or more | 32 GB or more | Qwen3.5 9B | 8 GB |
+| Less | Less | Qwen3.5 4B | 4 GB |
+
+<div class="tip-box" data-title="You don't need to choose">
+
+The setup script checks your laptop and picks for you. If yours can't run Qwen4, you can still use it through Hugging Face (coming up!).
+
+</div>
+
+---
+
+# Set it up with one command
+
+<div class="note-box" data-title="Mac or Ubuntu: paste into Terminal" style="font-size: 22px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.5em 0 !important;">
+
+```bash
+curl -fsSL https://context-lab.com/llm-course/slides/week3/setup/setup.sh | bash
+```
+
+</div>
+<div class="note-box" data-title="Windows: paste into PowerShell" style="font-size: 22px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.5em 0 !important;">
+
+```powershell
+irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
+```
+
+</div>
+<div style="display: flex; gap: 1.5em; align-items: center;">
+<div style="flex: 1.3; min-width: 0;">
+<div class="tip-box" data-title="Good to know" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+- Start before class: it's a big download!
+- You don't need to download anything else first
+- If it stops, run it again: it skips what's done
+- Still stuck? It prints a report to paste into a [GitHub issue](https://github.com/ContextLab/llm-course/issues)
+
+</div>
+</div>
+<div style="flex: 1; min-width: 0;">
+<div style="display: flex; align-items: center; gap: 0.8em;">
+<img src="../../figures/qr_lecture9.svg" alt="QR code for https://context-lab.com/llm-course/slides/week3/lecture9.html" style="width: 170px; height: 170px; flex-shrink: 0; margin: 0;">
+<div style="font-size: 24px !important; line-height: 1.4;">To copy the commands, open<br><a href="https://context-lab.com/llm-course/slides/week3/lecture9.html"><strong>these slides</strong></a></div>
+</div>
+</div>
+</div>
+
+---
+
+# When it's done, you'll see this
+
+![width:950px](img/setup_done.png)
 
 ---
 
 # Launch OpenCode
 
+<div style="display: flex; gap: 1.5em; align-items: flex-start;">
+<div style="flex: 1; min-width: 0;">
+<div class="note-box" data-title="Steps" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 
-![width:700px](img/terminal_with_opencode_command.png)
+1. Open a **new** terminal window
+2. Go to your project's folder
+3. Type `opencode` and press Enter
+   (smaller laptop? `opencode --pure`)
+4. Look for your model's name under the text box
+5. Ask for something!
+
+</div>
+<div class="tip-box" data-title="What does --pure do?" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+It leaves out the plugin, whose long instructions slow down smaller laptops. The setup script tells you which one to use.
+
+</div>
+</div>
+<div style="flex: 1.35; min-width: 0;">
+<img src="img/opencode_local.png" alt="OpenCode's start screen, with Qwen4 35B (this computer) under the text box" style="width: 100%; height: auto; margin: 0;">
+</div>
+</div>
 
 ---
 
-# Launch OpenCode
+# Want the bigger model? Use your Hugging Face seat
 
+<div style="display: flex; gap: 1.5em; align-items: flex-start;">
+<div style="flex: 1.25; min-width: 0;">
+<div class="note-box" data-title="Connect it once" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 
-![width:700px](img/opencode.png)
+1. Make a **Fine-grained** token, and check **Make calls to Inference Providers**
+2. In OpenCode, type `/connect`, choose **Hugging Face**, and paste your token
+3. Type `/models` and pick **Qwen4 35B (Hugging Face)**
+
+</div>
+<div class="warning-box" data-title="Treat your token like a password" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+Never put it in your code, on GitHub, or in a message. If it gets out, delete it and make a new one.
+
+</div>
+</div>
+<div style="flex: 1; min-width: 0;">
+<div style="display: flex; align-items: center; gap: 0.8em;">
+<img src="../../figures/qr_hf_tokens.svg" alt="QR code for https://huggingface.co/settings/tokens" style="width: 170px; height: 170px; flex-shrink: 0; margin: 0;">
+<div style="font-size: 24px !important; line-height: 1.4;">Scan the code, or go to<br><a href="https://huggingface.co/settings/tokens"><strong>huggingface.co/<br>settings/tokens</strong></a></div>
+</div>
+<div class="tip-box" data-title="We share the credits" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0.8em 0 0 0 !important;">
+
+The class shares one monthly pool, about $2 per person. That's plenty for coding, but please don't leave an agent running on its own!
+
+</div>
+</div>
+</div>
 
 ---
 
-# OpenCode configuration
+# Adding other models
 
-- Use the `/models` command to connect opencode with your Copilot and Gemini accounts (and OpenAI/Anthropic accounts if you have them)
-- Then install **oh-my-opencode** by entering the following command into opencode:
-
-```
-Install and configure oh-my-opencode by following the instructions here:
-https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/refs/heads/master/docs/guide/installation.md
-```
+- Use `/connect` to add your Copilot and Gemini accounts (and OpenAI or Anthropic, if you have them)
+- Use `/models` to switch between models whenever you like
+- Small models are great for short, clear tasks. Switch to a bigger one when yours gets stuck
 
 ---
 <!-- _class: scale-80 -->
@@ -143,9 +248,10 @@ https://raw.githubusercontent.com/code-yeongyu/oh-my-opencode/refs/heads/master/
 
 # Oh-my-opencode highlights
 
-- The main thing oh-my-opencode does is intelligently (and automatically!) orchestrate multiple AI agents to work together on complex tasks. You don't have to do anything special to make this happen (just install the plugin).
-- If you include the keyword "`ultrawork`" in any prompt, the LLM will turn on much stricter execution policies to ensure it completes tasks fully and correctly.
-- The `/ralph-loop` command lets you set up a self-referential development loop that continues working on a task until it is fully complete (or you hit a max iteration limit).
+- The setup script already installed it! (Its new name is oh-my-openagent.)
+- It lets a team of AI agents split up complex tasks: one plans, others explore your code, and others write and check. You don't have to do anything special to make this happen.
+- If you include the keyword "`ultrawork`" in any prompt, the agents follow much stricter rules to make sure they finish the task fully and correctly.
+- It needs a bigger model: either Qwen4 on your laptop, or the one on Hugging Face. Be patient with the first reply, since the agents read a lot of instructions before they start!
 - The OpenCode extension for VS Code lets you run OpenCode commands directly inside the IDE (super convenient!)
 
 ---
@@ -165,9 +271,9 @@ cd <your-repo-name>
 </div>
 
 - Then launch opencode (run the `opencode` command inside the project folder):
-- Then initialize the project using the `/init-deep` command (in opencode)
-  - This launches a deep analysis of the codebase to help coding agents understand the project structure and dependencies
-  - The process leaves behind a set of `AGENTS.md` files that help future agents understand the project without having to re-analyze everything from scratch
+- Then initialize the project using the `/init` command (in opencode)
+  - This reads through your code and writes an `AGENTS.md` file: notes on how the project is organized and how to run it
+  - Agents read that file at the start of every session, so they don't have to re-analyze everything from scratch
 
 ---
 
@@ -220,274 +326,23 @@ cd <your-repo-name>
 
 ---
 
-# spec-kit: GitHub's toolkit for **Spec-Driven Development** (SDD)
-
-<div class="definition-box" data-title="Core idea">
-
-Instead of writing a technical design doc and implementation plan from scratch, you write a **specification** first. The spec becomes the executable source of truth. spec-kit guides you through the process.
-
-</div>
-
-<div class="example-box" data-title="The workflow">
-
-1. `/speckit.constitution`: define architectural rules
-2. `/speckit.specify`: create the spec (what + why, no how)
-3. `/speckit.clarify`: AI asks clarifying questions
-4. `/speckit.plan`: generate technical plan
-5. `/speckit.tasks`: break into actionable tasks
-6. `/speckit.implement`: execute with verification
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# Writing a good spec
-
-<div class="warning-box" data-title="The golden rule">
-
-Focus on **WHAT** and **WHY**, not HOW. No languages, databases, or APIs in the spec!
-
-</div>
-
-<div class="example-box" data-title="Example spec structure">
-
-```markdown
-### User Story 1 - Add task to board (Priority: P1)
-User can create a new task with a title and optional description.
-Task appears in the "To Do" column by default.
-
-**Acceptance Scenarios:**
-1. **Given** an empty board, **When** user clicks "Add Task"
-   **Then** a form appears with title and description fields
-2. **Given** a filled form, **When** user clicks "Save"
-   **Then** task appears in "To Do" column
-```
-
-</div>
-
----
-
-# Demo: AI-powered search engine
-
-<div class="note-box" data-title="What we're building">
-
-A **single HTML file** that creates an AI-powered search engine:
-1. User asks a question
-2. Browser-based LLM (SmolLM2-360M) generates search terms
-3. Fetches and parses Google results
-4. LLM summarizes each result, then synthesizes a final answer
-5. Returns answer with annotated references
-
-</div>
-
-<div class="tip-box" data-title="Design decisions">
-
-Let's create a minimalist UI with smooth animations and real-time progress indicators showing which pipeline step is running and estimated time remaining
-
-</div>
-
----
-
-# The spec-kit workflow for our demo
-
-```flow
-[Constitution:green] --> [Specify:blue] --> [Clarify:orange] --> [Plan:teal] --> [Tasks:violet] --> [Implement:red]
-```
-
-<div class="note-box" data-title="Key difference from ad-hoc prompting">
-
-Each step produces a **document** that becomes the source of truth. The AI can't drift from the spec!
-
-</div>
-
-<div class="important-box" data-title="Why this matters">
-
-LLM-based coding agents can easily get confused, distracted, or go off-track. This happens especially often with complex tasks that require multiple steps (multiple agents workng together, large codebases, and so on). The spec-kit workflow keeps everything grounded in a clear, unambiguous specification that every agent can refer back to as needed.
-
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# Constitution: define the **architectural DNA**&mdash; rules that govern ALL code in the project
-
-<div class="example-box" data-title="Prompt: /speckit.constitution">
-
-```
-Create a constitution for this project with these principles:
-- Single HTML file (no build tools, no npm)
-- Use Transformers.js for browser-based LLM inference
-- Model: SmolLM2-360M-Instruct (small enough for browser)
-- Modern CSS (flexbox, grid, CSS variables)
-- Vanilla JavaScript only (no frameworks)
-- Graceful degradation if WebGPU unavailable
-```
-
-</div>
-
-<div class="note-box" data-title="Output">
-
-A `constitution.md` file with inviolable rules.
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# Specify: describe WHAT we want (not HOW)
-
-<div class="example-box" data-title="Prompt: /speckit.specify">
-
-```
-Build a web-based AI search assistant. Single HTML file.
-
-User Journey:
-1. User sees "Ask me a question!" prompt
-2. User types question and submits
-3. System shows real-time progress with current step and time estimate
-4. System displays final answer with numbered references
-5. ... (add more details!)
-```
-
-</div>
-
-<div class="note-box" data-title="Output">
-
-A `spec.md` file with detailed user stories, acceptance criteria, and examples.
-
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# Clarify (`/speckit.clarify`): use the coding agent to identify ambiguities and ask questions
-
-<div class="example-box" data-title="The agent might ask things like">
-
-1. How should search results be fetched?
-2. What if the LLM generates poor search terms?
-3. How many results to fetch? (You said 10)
-4. What's the fallback if WebGPU is unavailable?
-5. Should users be able to ask follow-up questions?
-
-</div>
-
-<div class="tip-box" data-title="Your job">
-
-Answer these questions (interactively) and/or provide additional details and clarifications. You can run `/speckit.clarify` multiple times until you're satisfied, or you can manually edit the `spec.md` file to add, subtract, or modify any details.
-
-</div>
-
-<div class="note-box" data-title="Output">
-
-An updated `spec.md` file with clarifications incorporated.
-
-</div>
-
----
-<!-- _class: scale-78 -->
-
-# Plan: specify the technical approach
-
-<div class="example-box" data-title="Prompt: /speckit.plan">
-
-```
-Create a technical plan using:
-- Transformers.js with SmolLM2-360M-Instruct
-- Google search via allorigins.win CORS proxy
-- Single HTML file with embedded CSS/JS
-- CSS animations for progress states
-- LocalStorage for model caching
-
-Include: architecture diagram, data flow, component breakdown.
-```
-
-</div>
-
-<div class="note-box" data-title="Output">
-
-`plan.md` with architecture, data models, component specs.
-
-</div>
-
----
-<!-- _class: scale-78 -->
-
-# Tasks: break the plan into implementable chunks
-
-<div class="example-box" data-title="Prompt: /speckit.tasks">
-
-```
-Break the plan into tasks. Each task should:
-- Be completable in <30 minutes
-- Have clear acceptance criteria
-- Be independently testable
-```
-
-</div>
-
-<div class="note-box" data-title="Hypothetical generated tasks">
-
-1. HTML skeleton + CSS variables + loading animation
-2. Transformers.js setup + model loading with progress
-3. Search term generation prompt + LLM call
-4. Google search fetch + result parsing
-5. Result summarization loop with progress updates
-6. Final synthesis + reference formatting
-7. Error handling + offline support
-
-</div>
-
----
-<!-- _class: scale-78 -->
-
-# Implement: execute each task (and check against spec)
-
-<div class="example-box" data-title="Prompt: /speckit.implement">
-
-```markdown
-For each task:
-1. Write the code to implement the task.
-2. Write tests to verify correctness.
-3. Use ultrawork policies to ensure completeness.
-4. Verify appearance using the playwright tool.
-5. Run tests and fix any issues as you go.
-```
-
-</div>
-
-<div class="note-box" data-title="Output">
-
-Multiple commits implementing each task with verification steps...and a draft of the final product!
-
-</div>
-
-<div class="tip-box" data-title="Remember">
-
-Implementation can take a while to run. You can do other stuff in the meantime!
-
-</div>
-
-
----
-
 # Testing and verification
 
 <div class="important-box" data-title="Crucial step">
 
-Even if you were careful in planning out your spec and tasks, things can still go wrong during implementation. Always test each piece as you complete it, and stress-test the final product to ensure it meets all acceptance criteria. You will likely need to iterate a few times to get everything working perfectly!
+Even if you were careful in planning out your design and tasks, things can still go wrong during implementation. Always test each piece as you complete it, and stress-test the final product to ensure it meets all acceptance criteria. You will likely need to iterate a few times to get everything working perfectly!
 
 </div>
 
 <div class="tip-box" data-title="Pro tip">
 
-When you find something broken, it's tempting to vibe code a quick fix without updating the spec or plan. But this is a *very* bad idea: you (and your coding agent helpers!) will quickly find yourselves lost and confused about what the code is supposed to do. Always go back and update the spec, plan, and tasks to reflect any changes you make during implementation.
+When you find something broken, it's tempting to vibe code a quick fix without updating the design or plan. But this is a *very* bad idea: you (and your coding agent helpers!) will quickly find yourselves lost and confused about what the code is supposed to do. Always go back and update the design and plan to reflect any changes you make during implementation.
 
 </div>
 
 <div class="note-box">
 
-*You* don't necessarily need to be the one to update your spec/plan/tasks. You can have your coding agents do it for you! Just be sure to review and verify the changes they make.
+*You* don't necessarily need to be the one to update your design and plan. You can have your coding agents do it for you! Just be sure to review and verify the changes they make.
 
 </div>
 
@@ -507,7 +362,7 @@ Simplicity is the art of maximizing the amount of work not done.
 1. Spend time at the start of your project carefully figuring out what you really want to build.
 2. Ambiguities in your initial idea(s) are OK at first, but then you should work with your coding agents to clarify and refine your vision before you start implementing.
 3. Always be on the lookout for opportunities to simplify your design, plan, and implementation.
-4. Use the "single source of truth" principle whereby each function or module is coded once and resued as needed.
+4. Use the "single source of truth" principle whereby each function or module is coded once and reused as needed.
 5. Make sure your project remains clean: continually remove unused files, functions, and dependencies as you go.
 
 </div>

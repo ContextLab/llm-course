@@ -42,6 +42,7 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Searle (1980)](https://doi.org/10.1017/S0140525X00005756) - Minds, Brains, and Programs
 - Reading: [Fedorenko et al. (2024)](https://www.nature.com/articles/s41586-024-07522-w) - Language is primarily a tool for communication rather than thought
 - Reading: [Lupyan et al. (2020)](https://doi.org/10.1016/j.tics.2020.08.005) - Effects of language on visual perception
+- 📝 **Due Friday, January 8:** Create free [GitHub](https://github.com/signup) and [Hugging Face](https://huggingface.co/join) accounts, then fill out the [username survey](https://canvas.dartmouth.edu/courses/83995/quizzes/91218)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture1.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture1.html)
 
 **Friday (Lecture 2):** Pattern Matching & ELIZA
@@ -131,8 +132,8 @@ These demos run in your browser, in the order of the course. Some download a neu
 **Monday (Lecture 9):** Vibe Coding Tips & Tricks
 - Setting up VS Code and AI coding tools
 - Installing OpenCode and oh-my-opencode
-- The spec-kit workflow: from design docs to implementation
-- Live demo: building an AI-powered search engine
+- Running a Qwen model on your own laptop with Ollama
+- Live demo: building something together
 - Free AI tools for students: [GitHub Copilot](https://github.com/education/students), [Google Gemini](https://gemini.google/students/)
 - **📝 Assignment 1 Due (Jan 25, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html)

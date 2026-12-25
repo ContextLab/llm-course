@@ -89,7 +89,7 @@ sudo dnf install git
 
 ## Getting Your Repositories
 
-Before I can set up your repositories, I need to know your GitHub username. If you don't have an account yet, you can make one for free ([instructions above](#setting-up-your-account)). Then please tell me your username on Canvas (look for "Your GitHub username") by Friday, January 8. You only need to do this once: I'll use the same username for all of our assignments. Only you and the course staff can see what's in your repositories.
+Before I can set up your repositories, I need to know your GitHub username. If you don't have an account yet, you can make one for free ([instructions above](#setting-up-your-account)). Then please tell me your username in our [Canvas survey](https://canvas.dartmouth.edu/courses/83995/quizzes/91218) by Friday, January 8 (it also asks for your Hugging Face username). You only need to do this once: I'll use the same username for all of our assignments. Only you and the course staff can see what's in your repositories.
 
 I'll make a private repository for you for each assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.
 
