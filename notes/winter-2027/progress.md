@@ -116,8 +116,8 @@ PR 68 is merged (53d7324), deployed and checked live. Nothing is uncommitted exc
 
 To do on resuming, in this order:
 1. **Gemini announcement**, Dec 26 or later, and before the offer ends on Dec 31. Jeremy: "send an announcement about the Gemini trial tomorrow through canvas; I'll connect my browser before then but have it drafted. I don't want to send it today because it's Christmas". Text: `gemini-announcement.md`. Check first that it was not already posted.
-2. Settled: the announcement goes out as a welcome note, and Jeremy will look over and publish the Canvas course themselves. Send only once it is published.
-3. Add "Hugging Face username" as question 2 of the Canvas survey (quizzes/91218), without the word "GitHub". Needs Chrome connected.
+2. Dec 27: the welcome note is filled in on the New Announcement page in Jeremy's Chrome, not posted. Jeremy will edit and post it themselves. The course must be published BEFORE posting, or Canvas notifies nobody.
+3. Done Dec 27: the Canvas survey is now "Your GitHub and Hugging Face usernames" with two questions, saved and previewed; the grading app still reads the GitHub answer.
 4. PR 67 (Heusser DOI link) stays open on purpose. When nature.com is back, open both links in Chrome: rdcu.be works, close PR 67; rdcu.be broken and the DOI works, merge it (Jeremy approved this rule); cannot tell, ask. A watcher in the old session checks every 30 minutes until about Dec 26.
 5. Remove the test models pulled for PR 68 from Ollama: `course-qwen4-35b-a3b-q4_K_M`, `qwen4:35b-a3b-q4_K_M`, `course-qwen3.5-4b-q4_K_M`, `qwen3.5:4b-q4_K_M`. Keep `qwen4:35b-a3b-dflash2-nvfp4`: it is Jeremy's.
 6. Later, with Jeremy's OK: the Hugging Face group and student seats, once usernames are in; the Canvas token, when it comes.
