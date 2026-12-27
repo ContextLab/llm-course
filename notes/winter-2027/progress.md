@@ -121,3 +121,10 @@ To do on resuming, in this order:
 4. PR 67 (Heusser DOI link) stays open on purpose. When nature.com is back, open both links in Chrome: rdcu.be works, close PR 67; rdcu.be broken and the DOI works, merge it (Jeremy approved this rule); cannot tell, ask. A watcher in the old session checks every 30 minutes until about Dec 26.
 5. Remove the test models pulled for PR 68 from Ollama: `course-qwen4-35b-a3b-q4_K_M`, `qwen4:35b-a3b-q4_K_M`, `course-qwen3.5-4b-q4_K_M`, `qwen3.5:4b-q4_K_M`. Keep `qwen4:35b-a3b-dflash2-nvfp4`: it is Jeremy's.
 6. Later, with Jeremy's OK: the Hugging Face group and student seats, once usernames are in; the Canvas token, when it comes.
+
+### Dec 27, 2026: rubrics on Canvas
+
+- Each of the five problem sets and the final project has a rubric on its Canvas assignment page (Jeremy asked for it). The text is the approved wording from the grading app, with lines that describe the hidden tests left out or reworded (A1 item 1, A4 item 1, and the introductions).
+- They are out of 100 and for reference only (not used for grading), so the assignments still count 15 points each and the final project 25.
+- Build GPT has one row per quality within each part (25 rows). Bonus is a 0-point row that explains the extra points.
+- If a rubric changes in the grading app, change it on Canvas too.
