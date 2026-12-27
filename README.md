@@ -1,12 +1,33 @@
-# Models of Language and Conversation
+# Models of Language and Communication
 
 [![DOI](https://zenodo.org/badge/861365160.svg)](https://doi.org/10.5281/zenodo.19094654)
 
-Welcome!  This repository contains course materials for the Dartmouth undergraduate course on large language models and chatbots (conversational agents).  The syllabus may be found [here](https://github.com/ContextLab/llm-course/blob/main/admin/syllabus.pdf).  Feel free to follow along with the course materials (whether you are officially enrolled in the course or just visiting!), submit comments and suggestions, etc.  An outline of the course materials, including links to lecture and discussion videos and assignments may be found [here](https://github.com/ContextLab/llm-course/blob/main/slides/README.md).
+Welcome!  This repository contains course materials for the Dartmouth undergraduate course on large language models and chatbots (conversational agents), PSYC 51.17.  The course website is [context-lab.com/llm-course](https://context-lab.com/llm-course/), and the syllabus may be found [here](https://github.com/ContextLab/llm-course/blob/main/admin/syllabus.pdf).  Feel free to follow along with the course materials (whether you are officially enrolled in the course or just visiting!), submit comments and suggestions, etc.  An outline of the course materials, including links to lecture slides, readings, and assignments, may be found [here](https://github.com/ContextLab/llm-course/blob/main/slides/README.md).
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/ContextLab/llm-course/main/admin/readme_robot.png" alt="robot" width="400"/>
 </p>
+
+## Current offering: Winter 2027
+
+| | |
+|-|-|
+| Meeting times | MWF 10:10–11:15 (x-hour: Th 12:15–1:05) |
+| Classroom | Moore 302 |
+| Dates | January 6 – March 8, 2027 |
+| Instructor | [Jeremy R. Manning](mailto:jeremy@dartmouth.edu) |
+| Office hours | [By appointment](https://context-lab.com/scheduler/) |
+
+## Assignments
+
+| Assignment | Released | Due (11:59 PM EST) | Weight |
+|-|-|-|-|
+| [1: ELIZA Chatbot](https://context-lab.com/llm-course/assignments/assignment-1/) | Jan 13 | Jan 25 | 15% |
+| [2: SPAM Classifier](https://context-lab.com/llm-course/assignments/assignment-2/) | Jan 21 | Feb 1 | 15% |
+| [3: Wikipedia Embeddings](https://context-lab.com/llm-course/assignments/assignment-3/) | Jan 27 | Feb 10 | 15% |
+| [4: Customer Service Chatbot](https://context-lab.com/llm-course/assignments/assignment-4/) | Feb 5 | Feb 15 | 15% |
+| [5: Build GPT](https://context-lab.com/llm-course/assignments/assignment-5/) | Feb 8 | Feb 22 | 15% |
+| [Final project](https://context-lab.com/llm-course/assignments/final-project/) | Feb 15 | Mar 8 | 25% |
 
 ## 🎮 Interactive Web Demos
 
@@ -54,7 +75,13 @@ Feel free to follow along with this course, do the assignments, post questions a
 
 If you are a course instructor teaching overlapping material, feel free to borrow any materials used in this course!  If you directly copy (or "draw heavy inspiration from") the materials, I would appreciate a citation (e.g., a pointer to this repository).  I'd also love to hear from you about how you're using this resource!
 
-This course is a continually evolving work in progress.  I plan to update the material to keep the syllabus fresh and relevant.  By the same token, although my goal is 100% accuracy and currency, it's unlikely that I'll achieve that goal.  You should participate with the understanding that this material will likely have occasional mistakes, ommissions, errors, etc.  Given this fact, one way to approach the course is to maintain an open yet critical view of the material.  If you think there's a mistake, I encourage you to bring it to my attention!
+This course is a continually evolving work in progress.  I plan to update the material to keep the syllabus fresh and relevant.  By the same token, although my goal is 100% accuracy and currency, it's unlikely that I'll achieve that goal.  You should participate with the understanding that this material will likely have occasional mistakes, omissions, errors, etc.  Given this fact, one way to approach the course is to maintain an open yet critical view of the material.  If you think there's a mistake, I encourage you to bring it to my attention!
+
+## AI disclaimer for the course materials
+
+- The content and ideas in this course are all mine.
+- The implementation is (mostly) Claude's, with heavy guidance from me, and manual edits from me where needed. The commit messages have the details.
+- All source materials, and their full development history, are [on GitHub](https://github.com/ContextLab/llm-course).
 
 # Student instructions
 
@@ -62,6 +89,7 @@ This course is a continually evolving work in progress.  I plan to update the ma
 We will use the following tools in this course:
 - [GitHub](https://www.github.com): used to download code and data, collaborate with other students, and submit course assignments
 - [Google Colaboratory](https://colab.research.google.com/): a Google resource we will use to write code, download data, and run analyses
+- [Hugging Face](https://huggingface.co): used to download pre-trained models and datasets
 - [Discord](https://discord.com/): used to coordinate all course communication.  Use this link to join our class server:
 
 [![](https://dcbadge.limes.pink/api/server/sftEk9Ygdw)](https://discord.gg/sftEk9Ygdw)
@@ -70,3 +98,7 @@ We will use the following tools in this course:
 1. Start by creating a free [GitHub account](https://www.github.com) if you don't already have one.  (If you already have an account, you may use it for this course.)
 2. Next, sign into the course's [Discord workspace](https://discord.gg/sftEk9Ygdw).  You can ask questions and get help with all aspects of the course via our Discord community.  You'll need to create a (free) Discord account.
 3. If you don't already have one, create a [Google account](https://www.google.com/).  (If you already have an account, you may use it for this course.) Make sure you can sign into Colaboratory using [this link](https://colab.research.google.com/).
+4. Create a free [Hugging Face account](https://huggingface.co/join) if you don't already have one.
+5. If you're enrolled in the course, tell me your GitHub and Hugging Face usernames in our [Canvas survey](https://canvas.dartmouth.edu/courses/83995/quizzes/91218) by Friday, January 8.  I'll make a private repository for you for each assignment, and GitHub will email you an invitation to each one.
+
+We'll also set up a coding agent on your laptop in [Lecture 9](https://context-lab.com/llm-course/slides/week3/lecture9.html) (January 25).
