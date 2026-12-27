@@ -705,6 +705,20 @@
             return 1;
         }
 
+        // [text](address), where the address can have (parentheses) in it
+        const MARKDOWN_LINK = /\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
+
+        // Helper to convert GitHub Pages URLs to relative paths
+        function toRelativeUrl(url) {
+            if (url.includes('contextlab.github.io/llm-course/demos/')) {
+                return url.replace('https://contextlab.github.io/llm-course/demos/', './demos/');
+            }
+            if (url.includes('contextlab.github.io/llm-course/slides/')) {
+                return url.replace('https://contextlab.github.io/llm-course/slides/', './slides/');
+            }
+            return url;
+        }
+
         function parseMarkdown(markdown) {
             const courseData = [];
             const lines = markdown.split('\n');
@@ -712,17 +726,6 @@
             let currentWeek = null;
             let currentLecture = null;
             let weekNumber = 0;
-
-            // Helper to convert GitHub Pages URLs to relative paths
-            function toRelativeUrl(url) {
-                if (url.includes('contextlab.github.io/llm-course/demos/')) {
-                    return url.replace('https://contextlab.github.io/llm-course/demos/', './demos/');
-                }
-                if (url.includes('contextlab.github.io/llm-course/slides/')) {
-                    return url.replace('https://contextlab.github.io/llm-course/slides/', './slides/');
-                }
-                return url;
-            }
 
             // Helper to extract link text and URL from markdown link
             // Handles URLs with parentheses by counting balanced parens
@@ -749,15 +752,6 @@
 
                 const url = text.substring(urlStart, urlEnd);
                 return { text: linkText, url: toRelativeUrl(url) };
-            }
-
-            // Helper to get icon based on content
-            function getReadingIcon(text) {
-                if (text.includes('HuggingFace')) return '\u{1F916}';
-                if (text.includes('Tutorial') || text.includes('Animated')) return '\u{1F393}';
-                if (text.includes('Reference') || text.includes('Foundation')) return '\u{1F517}';
-                if (text.includes('YouTube') || text.includes('video') || text.includes("Let's build")) return '\u{1F3AC}';
-                return '\u{1F4D6}';
             }
 
             for (let i = 0; i < lines.length; i++) {
@@ -862,7 +856,7 @@
 
                 // Assignment due on no-class day (e.g., MLK Day)
                 if (!currentLecture && (line.includes('📝') || line.includes('\u{1F4DD}')) && line.includes('Due')) {
-                    const dueText = line.replace(/^- /, '').replace(/\*\*/g, '').replace('📝', '').replace('\u{1F4DD}', '').trim();
+                    const dueText = line.replace(/^- /, '').replace(/\u{1F4DD}\s*/u, '').trim();
                     if (!currentWeek.noClassAssignmentDue) currentWeek.noClassAssignmentDue = [];
                     currentWeek.noClassAssignmentDue.push(dueText);
                     continue;
@@ -889,21 +883,7 @@
                 if (line.includes('Reading:') || line.includes('HuggingFace:') ||
                     line.includes('Tutorial:') || line.includes('Reference:')) {
                     if (!currentLecture.readings) currentLecture.readings = [];
-                    const link = parseLink(line);
-                    if (link) {
-                        // Extract description after the link URL by finding where the link ends
-                        const linkPattern = '[' + link.text + '](' + link.url + ')';
-                        const linkEndPos = line.indexOf(linkPattern) + linkPattern.length;
-                        const afterLink = line.substring(linkEndPos);
-                        const descMatch = afterLink.match(/^\s*-\s*(.+)$/);
-                        const desc = descMatch ? descMatch[1] : '';
-                        currentLecture.readings.push({
-                            text: link.text,
-                            url: link.url,
-                            desc: desc,
-                            icon: getReadingIcon(line)
-                        });
-                    }
+                    currentLecture.readings.push(line.replace(/^- [^:[]*:\s*/, ''));
                     continue;
                 }
 
@@ -943,13 +923,9 @@
 
                 // Notebooks (📓 marker)
                 if ((line.includes('📓') || line.includes('\u{1F4D3}')) && line.includes('Notebook')) {
-                    const link = parseLink(line);
-                    if (link) {
-                        if (!currentLecture.notebooks) currentLecture.notebooks = [];
-                        currentLecture.notebooks.push({
-                            url: link.url,
-                            label: link.text || 'Companion Notebook'
-                        });
+                    if (!currentLecture.notebooks) currentLecture.notebooks = [];
+                    for (const match of line.matchAll(MARKDOWN_LINK)) {
+                        currentLecture.notebooks.push({ label: match[1], url: toRelativeUrl(match[2]) });
                     }
                     continue;
                 }
@@ -999,7 +975,7 @@
 
                 // Assignment due (📝 marker)
                 if ((line.includes('📝') || line.includes('\u{1F4DD}')) && line.includes('Due')) {
-                    const dueText = line.replace(/^- /, '').replace(/\*\*/g, '').replace('📝', '').replace('\u{1F4DD}', '').trim();
+                    const dueText = line.replace(/^- /, '').replace(/\u{1F4DD}\s*/u, '').trim();
                     currentLecture.assignmentDue = dueText;
                     continue;
                 }
@@ -1036,12 +1012,12 @@
             html += '<div class="lecture-header">';
             html += '<span class="lecture-day' + (lecture.xhour ? ' xhour' : '') + '">' + escapeHtml(lecture.day) + '</span>';
             html += '</div>';
-            html += '<h3 class="lecture-title">' + escapeHtml(lecture.title) + '</h3>';
+            html += '<h3 class="lecture-title">' + renderInline(lecture.title) + '</h3>';
             
             if (lecture.topics && lecture.topics.length > 0) {
                 html += '<div class="lecture-topics"><ul>';
                 lecture.topics.forEach(topic => {
-                    html += '<li>' + parseMarkdownLinks(topic) + '</li>';
+                    html += '<li>' + renderInline(topic) + '</li>';
                 });
                 html += '</ul></div>';
             }
@@ -1085,8 +1061,7 @@
                     html += '<div class="resource-group readings"><div class="resource-label">Readings</div>';
                     lecture.readings.forEach(reading => {
                         html += '<div class="reading-item"><span class="icon"><i class="fa-solid fa-book"></i></span><span>';
-                        html += '<a href="' + escapeHtml(reading.url) + '" target="_blank">' + escapeHtml(reading.text) + '</a>';
-                        if (reading.desc) html += ' - ' + escapeHtml(reading.desc);
+                        html += renderInline(reading);
                         html += '</span></div>';
                     });
                     html += '</div>';
@@ -1106,7 +1081,7 @@
 
             // Assignment due
             if (lecture.assignmentDue) {
-                html += '<div class="assignment-badge due"><span class="icon"><i class="fa-regular fa-calendar-check"></i></span><span><strong>' + escapeHtml(lecture.assignmentDue) + '</strong></span></div>';
+                html += '<div class="assignment-badge due"><span class="icon"><i class="fa-regular fa-calendar-check"></i></span><span>' + renderInline(lecture.assignmentDue) + '</span></div>';
             }
 
             // Final Project due (with link)
@@ -1131,8 +1106,8 @@
             html += '<div class="week-header' + (week.expanded ? ' expanded' : '') + '" onclick="toggleWeek(this)">';
             html += '<div class="week-header-content">';
             html += '<span class="week-number">Week ' + week.number + '</span>';
-            html += '<h2 class="week-title">' + escapeHtml(week.title) + '</h2>';
-            html += '<p class="week-subtitle">' + escapeHtml(week.subtitle || '') + '</p>';
+            html += '<h2 class="week-title">' + renderInline(week.title) + '</h2>';
+            html += '<p class="week-subtitle">' + renderInline(week.subtitle || '') + '</p>';
             html += '</div>';
             html += '<span class="expand-icon"><i class="fa-solid fa-chevron-down"></i></span>';
             html += '</div>';
@@ -1142,14 +1117,14 @@
             // No class notice
             if (week.noClassNotice) {
                 html += '<div class="no-class-notice">';
-                html += '<h4><i class="fa-regular fa-calendar-xmark"></i> ' + escapeHtml(week.noClassNotice) + '</h4>';
+                html += '<h4><i class="fa-regular fa-calendar-xmark"></i> ' + renderInline(week.noClassNotice) + '</h4>';
                 if (week.noClassDetails) {
-                    html += '<p>' + escapeHtml(week.noClassDetails.trim()) + '</p>';
+                    html += '<p>' + renderInline(week.noClassDetails.trim()) + '</p>';
                 }
                 // Assignment due on no-class day
                 if (week.noClassAssignmentDue && week.noClassAssignmentDue.length > 0) {
                     week.noClassAssignmentDue.forEach(function(dueText) {
-                        html += '<div class="assignment-badge due"><span class="icon"><i class="fa-regular fa-calendar-check"></i></span><span><strong>' + escapeHtml(dueText) + '</strong></span></div>';
+                        html += '<div class="assignment-badge due"><span class="icon"><i class="fa-regular fa-calendar-check"></i></span><span>' + renderInline(dueText) + '</span></div>';
                     });
                 }
                 html += '</div>';
@@ -1193,17 +1168,28 @@
             return div.innerHTML;
         }
 
-        function parseMarkdownLinks(text) {
-            // First escape HTML to prevent XSS, then convert markdown links to anchor tags
-            if (!text) return '';
-            // Escape HTML special chars manually to preserve markdown link syntax
-            let escaped = text
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-            // Now convert markdown links [text](url) to <a> tags
-            return escaped.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        // Shows one line of markdown: links, **bold**, *italics* and `code`.
+        // Everything else is escaped.
+        const INLINE_MARKDOWN = new RegExp(MARKDOWN_LINK.source + '|\\*\\*(.+?)\\*\\*|\\*([^*\\s][^*]*)\\*|`([^`]+)`', 'g');
+
+        function renderInline(text) {
+            let html = '';
+            let end = 0;
+            for (const match of (text || '').matchAll(INLINE_MARKDOWN)) {
+                const [all, label, url, bold, italic, code] = match;
+                html += escapeHtml(text.slice(end, match.index));
+                end = match.index + all.length;
+                if (url) {
+                    html += '<a href="' + escapeHtml(toRelativeUrl(url)).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">' + renderInline(label) + '</a>';
+                } else if (bold) {
+                    html += '<strong>' + renderInline(bold) + '</strong>';
+                } else if (italic) {
+                    html += '<em>' + renderInline(italic) + '</em>';
+                } else {
+                    html += '<code>' + escapeHtml(code) + '</code>';
+                }
+            }
+            return html + escapeHtml((text || '').slice(end));
         }
 
         // ============================================

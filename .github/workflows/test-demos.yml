@@ -12,7 +12,7 @@ env:
 
 jobs:
   links:
-    name: Links between our own files
+    name: Links and home page
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,8 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pypdf
+      - run: pip install pypdf playwright
       - run: python scripts/check-links.py --local
+      - run: python scripts/check-homepage.py
 
   test:
     name: Run Demo Tests
