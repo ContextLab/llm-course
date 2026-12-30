@@ -236,30 +236,22 @@
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 10, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-3-exploring-document-embeddings">Assignment 3: Exploring Document Embeddings</h1>
-<p><strong>Timeline: 1 Week</strong></p>
 <h2 id="overview">Overview</h2>
 <p><strong>"You shall know a word by the company it keeps."</strong> - J.R. Firth, 1957</p>
-<p>In this assignment, you will explore how machines represent the meaning of documents. Working with Wikipedia articles, you will implement and compare embedding methods spanning five decades of computational linguistics—from classical statistical techniques to modern transformer-based models.</p>
-You will:
-<ul>
-<li>Implement ~10 different embedding approaches</li>
-<li>Create beautiful visualizations using UMAP, clustering, and DataMapPlot</li>
-<li>Evaluate embeddings through a document matching task</li>
-<li>Reflect critically on what different methods capture about meaning</li>
-</ul>
-This is a <strong>1-week assignment</strong> designed to be achievable with GenAI assistance. Focus on understanding the trade-offs between methods rather than exhaustive implementation details.
+<p>How can a computer represent what a document is <em>about</em>? In this assignment you'll try out at least 10 answers to that question, from methods that count words (Deerwester et al., 1990) to modern transformers. You'll use each one to turn a set of Wikipedia articles into vectors, and then you'll draw maps of what you get. After that, you'll cut each article in half and see how often each method can match the halves back up. Finally, I'll ask you to write about what the different methods capture (and what they don't).</p>
+<p>I designed this to be about a week of work, and you'll have two weeks to do it (January 27 to February 10). That assumes you're using AI tools to help with the code. Try to spend your time on the trade-offs between the methods, rather than on getting every last implementation detail right.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
-By completing this assignment, you will:
+<p>By the end of this assignment, you will be able to:</p>
 <ul>
-<li>Understand the evolution of semantic representation from classical to modern NLP</li>
-<li>Implement and compare diverse embedding methods</li>
-<li>Create publication-quality visualizations of high-dimensional spaces</li>
-<li>Evaluate embeddings quantitatively through a document matching task</li>
-<li>Think critically about what different methods capture (and miss) about meaning</li>
+<li>Explain how representations of meaning have changed, from classical methods to modern NLP</li>
+<li>Implement and compare several kinds of embeddings</li>
+<li>Make clear visualizations of high-dimensional spaces</li>
+<li>Evaluate embeddings quantitatively, using a document matching task</li>
+<li>Think critically about what each method captures (and misses) about meaning</li>
 </ul>
 <hr>
 <h2 id="dataset">Dataset</h2>
-<p>We provide a curated dataset of 250,000 Wikipedia articles. The following code downloads and loads the dataset:</p>
+<p>We'll use a dataset of 250,000 Wikipedia articles. This code (which is already in your notebook) downloads and loads it:</p>
 <pre><code class="language-python">import os
 import urllib.request
 import pickle
@@ -285,110 +277,102 @@ Each article is a dictionary with:
 <li><code>'id'</code>: Unique identifier (string)</li>
 <li><code>'url'</code>: Wikipedia URL (string)</li>
 </ul>
-<strong>Important</strong>: For development and testing, start with a small subset (e.g., 5,000-10,000 articles). Scale up for final results as time permits.
+<strong>You don't need to use all of the articles.</strong> I'd start with 1,000 to 5,000 while you're getting your code to work. For your final version, 5,000 to 10,000 is realistic using the free version of Colab. A smaller set is fine too, and you won't lose points for it, but please say in your notebook how many articles you used.
 <hr>
 <h2 id="part-1-implement-embedding-methods-40-points">Part 1: Implement Embedding Methods (40 points)</h2>
-<p>Implement <strong>at least 10</strong> of the following embedding approaches. For each method, create document-level embeddings for your Wikipedia subset.</p>
+<p>Implement <strong>at least 10</strong> embedding methods. Any 10 from the lists below will do. (The first nine have starter code in the notebook, so they're a good place to begin.) Whatever the method, you should end up with a single vector for each article in your set. Make sure you use each method the way it was designed to be used (e.g., E5 expects a prefix).</p>
 <h3 id="classical-methods">Classical Methods</h3>
 <strong>1. Latent Semantic Analysis (LSA)</strong>
 <ul>
 <li>Use <code>CountVectorizer</code> to create a term-document matrix (raw counts, as in Deerwester et al., 1990)</li>
-<li>Apply <code>TruncatedSVD</code> for dimensionality reduction (e.g., 300 dimensions)</li>
+<li>Apply <code>TruncatedSVD</code> to reduce the number of dimensions (e.g., to 300)</li>
 <li>Implementation: <code>sklearn.feature_extraction.text.CountVectorizer</code> + <code>sklearn.decomposition.TruncatedSVD</code></li>
 </ul>
 <strong>2. TF-IDF + SVD</strong>
 <ul>
-<li>Variant of LSA using TF-IDF weighting instead of raw counts</li>
+<li>The same idea as LSA, but with TF-IDF weights instead of raw counts</li>
 <li>Implementation: <code>sklearn.feature_extraction.text.TfidfVectorizer</code> + <code>sklearn.decomposition.TruncatedSVD</code></li>
 </ul>
 <h3 id="static-word-embeddings-aggregate-to-document-level">Static Word Embeddings (aggregate to document level)</h3>
+<p>For these three, average the vectors of the words in each article (mean pooling), and skip any words that aren't in the model's vocabulary. All three load through <code>gensim.downloader</code>.</p>
 <strong>3. Word2Vec</strong>
 <ul>
-<li>Use pre-trained <code>word2vec-google-news-300</code> from <code>gensim</code></li>
-<li>Aggregate word vectors via mean pooling</li>
-<li>Implementation: <code>gensim.downloader</code></li>
+<li>Use the pre-trained <code>word2vec-google-news-300</code></li>
 </ul>
 <strong>4. GloVe</strong>
 <ul>
-<li>Use pre-trained <code>glove-wiki-gigaword-300</code> from <code>gensim</code></li>
-<li>Aggregate via mean pooling</li>
-<li>Implementation: <code>gensim.downloader</code></li>
+<li>Use the pre-trained <code>glove-wiki-gigaword-300</code></li>
 </ul>
 <strong>5. FastText</strong>
 <ul>
-<li>Use pre-trained <code>fasttext-wiki-news-subwords-300</code> from <code>gensim</code></li>
-<li>Handles out-of-vocabulary words via subword embeddings</li>
-<li>Implementation: <code>gensim.downloader</code></li>
+<li>Use the pre-trained <code>fasttext-wiki-news-subwords-300</code></li>
+<li>FastText learns from pieces of words, but this version only includes vectors for whole words. That means it can't handle words it hasn't seen (you'll get a <code>KeyError</code>).</li>
 </ul>
 <h3 id="transformer-based-embeddings">Transformer-Based Embeddings</h3>
+<p>You can load all of these using <code>sentence-transformers</code>.</p>
 <strong>6. Sentence-BERT (all-MiniLM-L6-v2)</strong>
 <ul>
-<li>Lightweight, fast sentence transformer</li>
-<li>Implementation: <code>sentence-transformers</code></li>
+<li>Small and fast</li>
 </ul>
 <strong>7. Sentence-BERT (all-mpnet-base-v2)</strong>
 <ul>
-<li>Higher quality, slower than MiniLM</li>
-<li>Implementation: <code>sentence-transformers</code></li>
+<li>Higher quality than MiniLM, but slower</li>
 </ul>
 <strong>8. BGE (BAAI General Embedding)</strong>
 <ul>
-<li>State-of-the-art on MTEB benchmark</li>
 <li>Try <code>BAAI/bge-small-en-v1.5</code> or <code>BAAI/bge-base-en-v1.5</code></li>
-<li>Implementation: <code>sentence-transformers</code></li>
 </ul>
 <strong>9. E5</strong>
 <ul>
-<li>Strong retrieval-focused embeddings</li>
+<li>Designed for retrieval</li>
 <li>Try <code>intfloat/e5-small-v2</code> or <code>intfloat/e5-base-v2</code></li>
-<li>Note: Requires prefix <code>"passage: "</code> for documents</li>
-<li>Implementation: <code>sentence-transformers</code></li>
+<li>Add the prefix <code>"passage: "</code> to each document</li>
 </ul>
 <strong>10. Nomic Embed</strong>
 <ul>
-<li>Open-weights, long-context model</li>
+<li>An open-weights model that can handle long documents</li>
 <li>Try <code>nomic-ai/nomic-embed-text-v1.5</code></li>
-<li>Implementation: <code>sentence-transformers</code></li>
+<li>This one needs a prefix too (the <a href="https://huggingface.co/nomic-ai/nomic-embed-text-v1.5" target="_blank">model card</a> lists them)</li>
 </ul>
 <h3 id="additional-options-pick-any-to-reach-10">Additional Options (pick any to reach 10+)</h3>
 <ul>
-<li><strong>Doc2Vec</strong>: <code>gensim.models.Doc2Vec</code> (train on your corpus)</li>
+<li><strong>Doc2Vec</strong>: <code>gensim.models.Doc2Vec</code> (train it on your articles)</li>
 <li><strong>Universal Sentence Encoder</strong>: TensorFlow Hub</li>
-<li><strong>OpenAI Embeddings</strong>: <code>text-embedding-3-small</code> (requires API key)</li>
-<li><strong>Instructor Embeddings</strong>: Task-specific prompting</li>
-<li><strong>GTR</strong>: Google's Text Representations</li>
+<li><strong>OpenAI Embeddings</strong>: <code>text-embedding-3-small</code> (requires an API key)</li>
+<li><strong>Instructor Embeddings</strong>: uses a different prompt for each task</li>
+<li><strong>GTR</strong>: Google's Generalizable T5-based dense Retrievers</li>
 </ul>
 <h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
 <ul>
 <li>Working code for each embedding method</li>
-<li>Brief documentation of hyperparameters chosen</li>
-<li>Embeddings stored in a consistent format (numpy arrays)</li>
+<li>The settings you used for each method, along with your reasons for the main ones (write these up as text or a table, so that I don't need to go looking for them in your code)</li>
+<li>Your embeddings, stored in a consistent format (numpy arrays)</li>
 </ul>
 <hr>
 <h2 id="part-2-visualization-25-points">Part 2: Visualization (25 points)</h2>
-<p>Create visualizations to understand the structure of your embedding spaces.</p>
+<p>Next you'll draw maps of your embedding spaces.</p>
 <h3 id="21-dimensionality-reduction-with-umap">2.1 Dimensionality Reduction with UMAP</h3>
 For each embedding method:
 <ol>
 <li>Apply UMAP to reduce to 2D: <code>umap.UMAP(n_neighbors=15, min_dist=0.1, metric='cosine')</code></li>
-<li>Store the 2D coordinates for visualization</li>
+<li>Store the 2D coordinates, so that you can use them in your plots</li>
 </ol>
 <h3 id="22-clustering">2.2 Clustering</h3>
-<p>Apply clustering to discover document groups:</p>
+<p>Look for groups of related articles in two different ways:</p>
 <strong>K-Means</strong>
 <ul>
-<li>Experiment with different k values (e.g., 10, 20, 50)</li>
-<li>Use silhouette score to evaluate cluster quality</li>
+<li>Try several values of k (e.g., 10, 20, 50)</li>
+<li>Use the silhouette score to evaluate the quality of your clusters</li>
 <li>Implementation: <code>sklearn.cluster.KMeans</code></li>
 </ul>
 <strong>HDBSCAN</strong>
 <ul>
-<li>Density-based clustering that automatically determines cluster count</li>
-<li>Handles noise/outliers gracefully</li>
+<li>This finds dense regions, works out the number of clusters for you, and marks everything else as noise</li>
 <li>Implementation: <code>hdbscan.HDBSCAN</code></li>
+<li>I suggest running HDBSCAN on your 2D UMAP coordinates. If you use the full embeddings instead, it tends to label nearly all of the articles as noise (density is hard to estimate when you have hundreds of dimensions).</li>
 </ul>
 <h3 id="23-datamapplot-visualizations">2.3 DataMapPlot Visualizations</h3>
-<p>Create publication-quality visualizations using DataMapPlot:</p>
+<p>Use DataMapPlot to turn your coordinates and clusters into labeled maps:</p>
 <pre><code class="language-python">import datamapplot
 
 # Create labeled visualization
@@ -402,45 +386,43 @@ fig, ax = datamapplot.create_plot(
 )</code></pre>
 <strong>Required visualizations:</strong>
 <ol>
-<li>At least <strong>3 different embedding methods</strong> visualized with DataMapPlot</li>
-<li>Compare K-Means vs HDBSCAN clustering on the same embeddings</li>
-<li>Include cluster labels that are meaningful (e.g., use article titles or LLM-generated descriptions)</li>
+<li>Use DataMapPlot to visualize at least <strong>3 different embedding methods</strong></li>
+<li>Compare K-Means and HDBSCAN clustering for the same embeddings</li>
+<li>Give your clusters meaningful labels (e.g., article titles, or descriptions written by an LLM). "Cluster 7" doesn't tell me anything!</li>
 </ol>
 <h3 id="24-comparison-visualizations">2.4 Comparison Visualizations</h3>
-Create at least one visualization that directly compares methods:
-<ul>
-<li>Side-by-side DataMapPlots of different embedding methods</li>
-<li>Or overlay showing how the same articles cluster differently</li>
-</ul>
+<p>Make at least one figure that compares your methods directly. You could put DataMapPlots of different embedding methods side by side, or show how the same articles cluster differently from one method to the next.</p>
 <h3 id="deliverables-for-part-2">Deliverables for Part 2</h3>
 <ul>
-<li>UMAP coordinates for all embedding methods</li>
-<li>Cluster assignments (K-Means and HDBSCAN)</li>
-<li>At least 5 high-quality DataMapPlot visualizations</li>
-<li>Brief analysis of what you observe</li>
+<li>UMAP coordinates for all of your embedding methods</li>
+<li>Cluster assignments (K-Means, with several values of k, and HDBSCAN)</li>
+<li>At least 5 readable DataMapPlot visualizations</li>
+<li>A brief analysis that compares your methods to each other, and walks me through one example that shows how they differ (e.g., an article that ends up in different neighborhoods)</li>
 </ul>
 <hr>
 <h2 id="part-3-document-matching-evaluation-20-points">Part 3: Document Matching Evaluation (20 points)</h2>
-<p>Evaluate embedding quality through a document matching task.</p>
+<p>If an embedding captures what an article is about, then the two halves of the same article should end up close together. That's what we'll test here.</p>
 <h3 id="the-task">The Task</h3>
 For each document:
 <ol>
-<li>Split it into two halves (first half and second half of the text)</li>
+<li>Split it into two halves (the first half and the second half of the text)</li>
 <li>Embed each half separately</li>
-<li>For the first half, find the most similar embedding among all second halves</li>
-<li>A "match" is correct if the retrieved second half belongs to the same original document</li>
+<li>For the first half, find the most similar embedding among <em>all</em> of the second halves</li>
+<li>Count it as a "match" if the second half you found came from the same document</li>
 </ol>
-This tests whether embeddings capture document-level semantics consistently.
 <h3 id="implementation">Implementation</h3>
 <pre><code class="language-python">def evaluate_document_matching(embeddings_first_half, embeddings_second_half):
     """
-    Compute matching accuracy.
-    
-    For each first-half embedding, find the nearest second-half embedding.
-    Return the fraction where the nearest neighbor is the correct match.
+    Test how well first halves can be matched to second halves.
+
+    For each first half, rank all of the second halves by similarity, and find
+    the rank of the correct one (1 = best).
+
+    Returns accuracy@1, accuracy@5, MRR, and the array of ranks (one per document).
     """
     # Your implementation here
     pass</code></pre>
+<p>You'll need the individual ranks to make your error bars. Also, LSA and TF-IDF should be fit once and then applied to both sets of halves. (If you fit them separately, the two sets of vectors won't share the same space, so comparing them won't mean anything.)</p>
 <h3 id="metrics-to-report">Metrics to Report</h3>
 For each embedding method, report:
 <ol>
@@ -449,65 +431,78 @@ For each embedding method, report:
 <li><strong>Mean Reciprocal Rank (MRR)</strong>: Average of 1/rank for the correct match</li>
 </ol>
 <h3 id="visualization">Visualization</h3>
-<p>Create a <strong>bar plot with error bars</strong> (or another appropriate visualization) comparing all embedding methods. Use bootstrap resampling to compute confidence intervals for your metrics.</p>
+<p>Make a <strong>bar plot with error bars</strong> (or another appropriate visualization) that compares all of your embedding methods. Use bootstrap resampling to compute the confidence intervals: resample your documents (i.e., their ranks) with replacement, recompute the metric, and repeat.</p>
 <h3 id="deliverables-for-part-3">Deliverables for Part 3</h3>
 <ul>
-<li>Implementation of the document matching evaluation</li>
-<li>Bar plot visualization comparing all embedding methods (with error bars)</li>
-<li>Brief analysis: Which methods perform best? Why might that be?</li>
+<li>Your implementation of the document matching evaluation</li>
+<li>All three metrics for every method, and a bar plot comparing your methods (with error bars)</li>
+<li>A brief analysis: which methods performed best? Why might that be?</li>
 </ul>
 <hr>
 <h2 id="part-4-reflection-essays-15-points">Part 4: Reflection Essays (15 points)</h2>
-<p>Write <strong>1-2 short essays</strong> (each 300-500 words) reflecting on your findings.</p>
+<p>Write <strong>1-2 short essays</strong> (300-500 words each). The first one is required, and the second is optional.</p>
 <h3 id="essay-1-trade-offs-between-methods-required">Essay 1: Trade-offs Between Methods (Required)</h3>
-Discuss the trade-offs you observed:
+Discuss all four of these trade-offs, and use some of your own results to back up what you say:
 <ul>
-<li><strong>Speed vs. Quality</strong>: Which methods are fast but lower quality? Which are slow but excellent?</li>
-<li><strong>Interpretability</strong>: Can you understand what LSA dimensions or clusters represent? How about transformer embeddings?</li>
-<li><strong>What each method captures</strong>: Do some methods capture topical similarity while others capture stylistic similarity?</li>
+<li><strong>Speed vs. quality</strong>: Which methods are fast, but lower quality? Which ones are slow, but excellent?</li>
+<li><strong>Interpretability</strong>: Can you understand what the LSA dimensions (or your clusters) represent? What about the transformer embeddings?</li>
+<li><strong>What each method captures</strong>: Do some methods pick up on topic, while others pick up on style?</li>
 <li><strong>Practical recommendations</strong>: When would you use each method in a real application?</li>
 </ul>
-<h3 id="essay-2-what-is-meaning-choose-this-or-your-own-topic">Essay 2: What Is Meaning? (Choose this OR your own topic)</h3>
-Reflect on the deeper questions:
+<h3 id="essay-2-what-is-meaning-optional">Essay 2: What Is Meaning? (Optional)</h3>
+If you'd like to go further, here are some questions to consider:
 <ul>
 <li>What does it mean for a machine to "understand" meaning?</li>
 <li>Do embeddings truly capture semantics, or just statistical patterns?</li>
 <li>What aspects of human understanding are missing from these representations?</li>
-<li>How do the limitations you observed connect to broader questions about AI and language?</li>
+<li>How do the limitations you ran into connect to broader questions about AI and language?</li>
 </ul>
-<strong>Alternative</strong>: Write about a topic of your choice related to embeddings, visualization, or semantic representation. Clear it with the instructor if unsure.
+You can also choose your own topic, as long as it's related to embeddings, visualization, or how we represent meaning. If you're not sure whether your topic fits, please ask me!
 <h3 id="deliverables-for-part-4">Deliverables for Part 4</h3>
 <ul>
-<li>1-2 essays in markdown cells in your notebook</li>
-<li>Thoughtful engagement with the material (not surface-level observations)</li>
+<li>1-2 essays, in markdown cells in your notebook</li>
 </ul>
 <hr>
 <h2 id="submission-guidelines">Submission Guidelines</h2>
 <h3 id="getting-your-repository">Getting Your Repository</h3>
 <p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
+<p>Your repository will be called <code>ContextLab/embeddings-llm-course-YOUR_USERNAME</code>, and it starts out as a copy of <a href="https://github.com/ContextLab/embeddings-llm-course" target="_blank">this template</a>.</p>
+<h3 id="turning-in-your-notebook">Turning In Your Notebook</h3>
+<p>Your repository already has a notebook in it, called <code>Assignment3_Wikipedia_Embeddings.ipynb</code>. That's the file you'll fill in and turn in. Please keep its name (and turn in just the one notebook), so that I know which file to grade!</p>
+<p><strong>If you're working in Google Colab</strong> (this is what I'd recommend):</p>
 <ol>
-<li><strong>Accept the invitation</strong>: Use the link in the email from GitHub</li>
-<li><strong>Clone your repository</strong></li>
-<li><strong>Complete your work</strong> in Google Colab</li>
-<li><strong>Push your notebook</strong> to the repository before the deadline</li>
+<li>Go to your repository on GitHub and click on <code>Assignment3_Wikipedia_Embeddings.ipynb</code>. Then click the "Open in Colab" badge at the top.</li>
+<li>Click <strong>Copy to Drive</strong> (at the top of the page). The badge opens the class template, which you can't save changes to, so do this <em>before</em> you start working.</li>
+<li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
+<li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment3_Wikipedia_Embeddings.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
+The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".
+<p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
+<pre><code class="language-bash">git clone https://github.com/ContextLab/embeddings-llm-course-YOUR_USERNAME.git
+cd embeddings-llm-course-YOUR_USERNAME
+# ...work on Assignment3_Wikipedia_Embeddings.ipynb, and save it with its outputs...
+git add Assignment3_Wikipedia_Embeddings.ipynb
+git commit -m "Complete Assignment 3"
+git push</code></pre>
+<p>If any of this is new to you, my <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md" target="_blank">GitHub tutorial</a> goes through each step.</p>
+<p><strong>However you turned it in, please check that it worked.</strong> Open your repository on <a href="https://github.com" target="_blank">github.com</a> and click on your notebook. You should see your finished work there, including the outputs of your code. If you can't see it, then I can't either! You don't need to turn in anything on Canvas.</p>
+<h3 id="deadline">Deadline</h3>
+<p>This assignment is due on <strong>February 10, 2027 at 11:59 PM EST</strong>. I'll grade the last version you pushed before the deadline. Problem sets lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details. Once you get your grade back, you can also revise your work and <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md#asking-for-a-regrade" target="_blank">ask for a regrade</a> (once per problem set).</p>
+<h3 id="ai-disclaimer-statement">AI Disclaimer Statement</h3>
+<p>Please fill in the "AI disclaimer" section at the end of your notebook. In a few sentences, tell me what you did versus what AI did. For example: <em>"I designed the experiments and wrote the discussion. Claude wrote the plotting code, which I tested and edited. I have reviewed everything in this submission."</em> If you didn't use AI, just say so. If you worked with anybody else, please list their names here too.</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
-Your notebook should:
+<p>Your notebook should run from start to finish in Google Colab with a GPU runtime. That includes the code for downloading the data and installing any libraries you need. Use markdown headings that match the parts of the assignment.</p>
+<p>I won't re-run your code for this one. Instead, the AI graders and I will look at whatever is saved in your notebook, so <strong>please make sure that all of your outputs are there when you submit</strong>. Figures need to be saved as ordinary pictures (e.g., from matplotlib, or DataMapPlot's static plots). An interactive figure (e.g., from plotly) won't show up unless you also save a static copy.</p>
+<h3 id="before-you-submit">Before You Submit</h3>
 <ul>
-<li>Run completely in Google Colab with GPU runtime</li>
-<li>Include all code to download data and install dependencies</li>
-<li>Have clear markdown sections matching the assignment parts</li>
-<li>Show all visualizations inline</li>
-<li>Include your reflection essays as markdown cells</li>
-</ul>
-<h3 id="before-submitting">Before Submitting</h3>
-<ul>
-<li><input type="checkbox" class="task-checkbox"> Notebook runs from start to finish without errors</li>
-<li><input type="checkbox" class="task-checkbox"> All 10+ embedding methods implemented</li>
-<li><input type="checkbox" class="task-checkbox"> At least 5 DataMapPlot visualizations included</li>
-<li><input type="checkbox" class="task-checkbox"> Document matching evaluation complete with bar plot (including error bars)</li>
-<li><input type="checkbox" class="task-checkbox"> 1-2 reflection essays written</li>
-<li><input type="checkbox" class="task-checkbox"> Code is reasonably commented and organized</li>
+<li><input type="checkbox" class="task-checkbox"> The notebook runs from start to finish without errors, and all of its outputs (including the figures) are saved</li>
+<li><input type="checkbox" class="task-checkbox"> You've said how many articles you used</li>
+<li><input type="checkbox" class="task-checkbox"> At least 10 embedding methods work, and you've explained your settings</li>
+<li><input type="checkbox" class="task-checkbox"> There are at least 5 DataMapPlot visualizations, with a written comparison</li>
+<li><input type="checkbox" class="task-checkbox"> The document matching results include all three metrics, a bar plot with error bars, and an analysis</li>
+<li><input type="checkbox" class="task-checkbox"> Essay 1 is written</li>
+<li><input type="checkbox" class="task-checkbox"> The code is commented and organized</li>
+<li><input type="checkbox" class="task-checkbox"> The AI disclaimer is filled in</li>
 </ul>
 <hr>
 <h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
@@ -522,45 +517,48 @@ Your notebook should:
 <tr>
 <td><strong>Part 1: Embeddings</strong></td>
 <td>40</td>
-<td>10+ methods implemented correctly, reasonable hyperparameters</td>
+<td>At least 10 methods implemented correctly; settings reported, with reasons for the main ones</td>
 </tr>
 <tr>
 <td><strong>Part 2: Visualization</strong></td>
 <td>25</td>
-<td>UMAP + clustering + 5+ quality DataMapPlot visualizations</td>
+<td>UMAP, both kinds of clustering, at least 5 readable DataMapPlots, and a comparison of your methods</td>
 </tr>
 <tr>
 <td><strong>Part 3: Evaluation</strong></td>
 <td>20</td>
-<td>Document matching implemented, bar plot with error bars, analysis</td>
+<td>Document matching for every method, a bar plot with error bars, and an analysis</td>
 </tr>
 <tr>
 <td><strong>Part 4: Essays</strong></td>
 <td>15</td>
-<td>Thoughtful, substantive reflection (300-500 words each)</td>
+<td>A thoughtful essay about trade-offs (300-500 words) that draws on your results</td>
 </tr>
 </tbody>
 </table>
-<strong>Bonus opportunities (+1 point each; bonus points are capped at +5 on every problem set):</strong>
+<strong>Bonus opportunities (+1 point each):</strong>
 <ul>
 <li>Exceptionally insightful analysis</li>
 <li>Creative additional visualizations</li>
 <li>Thorough comparison of clustering methods</li>
 </ul>
+Bonus points are capped at +5 on every problem set, but since there are only three options here, the most you can earn on this one is +3. (Writing the second essay doesn't earn you a bonus on its own.)
 <hr>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="start-small">Start Small</h3>
-<ul>
-<li>Begin with 1,000-5,000 articles for development</li>
-<li>Get your full pipeline working before scaling up</li>
-<li>Cache embeddings to avoid recomputation</li>
-</ul>
+<p>Get everything working on a small set of articles, all the way through to the bar plot, before you scale up. Save your embeddings to a file (e.g., using <code>np.save</code>) so that you don't need to recompute them every time you restart. The <code>.gitignore</code> file in your repository tells git to skip the dataset and any <code>.pkl</code>, <code>.npy</code>, or <code>.npz</code> files, since GitHub won't accept files over 100 MB.</p>
 <h3 id="computational-efficiency">Computational Efficiency</h3>
 <ul>
-<li>Use GPU runtime in Colab for transformer models</li>
-<li>Process documents in batches</li>
-<li>For large models, consider <code>float16</code> precision</li>
+<li>Use a GPU runtime in Colab for the transformer models</li>
+<li>Process your documents in batches</li>
+<li>For large models, consider using <code>float16</code> precision</li>
 </ul>
+<h3 id="running-out-of-memory">Running Out of Memory</h3>
+<p>Free Colab gives you around 12 GB of memory, and the word vectors alone can use up several of those (Word2Vec takes about 3.6 GB once it's loaded). When you're done with something big, delete it:</p>
+<pre><code class="language-python">import gc
+del w2v_model  # also try wikipedia_full, once you've chosen your articles
+gc.collect()</code></pre>
+<p>You'll need the word vectors again in Part 3. You can either load them a second time (they'll already be downloaded), or embed the halves of your articles at the same time as the full articles.</p>
 <h3 id="recommended-timeline">Recommended Timeline</h3>
 <table>
 <thead><tr>
@@ -570,23 +568,23 @@ Your notebook should:
 <tbody>
 <tr>
 <td>1-2</td>
-<td>Set up environment, implement 5+ embedding methods</td>
+<td>Set up your environment, implement 5+ embedding methods</td>
 </tr>
 <tr>
 <td>3-4</td>
-<td>Complete remaining embeddings, create visualizations</td>
+<td>Finish your embeddings, create your visualizations</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Implement document matching evaluation</td>
+<td>Implement the document matching evaluation</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Run final experiments, write essays</td>
+<td>Run your final experiments, write your essay(s)</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Polish, verify reproducibility, submit</td>
+<td>Clean up, check that everything runs, submit</td>
 </tr>
 </tbody>
 </table>
@@ -599,9 +597,9 @@ You're encouraged to use ChatGPT, Claude, or Copilot to:
 </ul>
 You must:
 <ul>
-<li>Understand all code you submit</li>
+<li>Understand all of the code you submit</li>
 <li>Write your own analysis and essays</li>
-<li>Document significant AI assistance used</li>
+<li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
 <hr>
 <h2 id="resources">Resources</h2>
@@ -623,12 +621,7 @@ You must:
 </ul>
 <hr>
 <h2 id="questions">Questions?</h2>
-<ul>
-<li>Post on the course forum</li>
-<li>Attend office hours</li>
-<li>Email the instructor</li>
-</ul>
-Good luck exploring the semantic space!
+<p>Ask on our course Discord, come to office hours, or send me an email. If you get stuck, please don't wait until the last day to reach out!</p>
     </main>
 
     <footer>

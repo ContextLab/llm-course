@@ -61,12 +61,12 @@ I'll grade the last version you pushed before the deadline. There isn't anything
 
 **Due: January 25, 11:59 PM EST | Weight: 15%**
 
-Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program (1966). You will implement string manipulation and regular expressions to create a conversational agent that simulates a Rogerian psychotherapist.
+You'll build a simplified version of ELIZA, a 1966 chatbot that plays the part of a psychotherapist by matching patterns in what you type and rearranging your words. Then you'll look at why something so simple can feel like a conversation.
 
 **Learning Objectives:**
 - Understand the foundations of conversational AI
-- Master regular expressions for pattern matching
-- Implement text transformation rules
+- Implement pattern matching and text transformation rules
+- Compare rule-based chatbots with modern ones
 
 [View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-1/)
 
@@ -76,12 +76,12 @@ Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program (19
 
 **Due: February 1, 11:59 PM EST | Weight: 15%**
 
-Develop a text classification system to identify spam messages. You will explore different feature engineering approaches, implement tokenization strategies, and evaluate classifier performance using standard metrics.
+You'll build several spam classifiers (two traditional, one neural, and an ensemble that combines them), compare how well they do, and then try to fool them.
 
 **Learning Objectives:**
-- Apply text preprocessing and tokenization
-- Engineer features for text classification
-- Evaluate models using precision, recall, and F1 score
+- Compare traditional and neural approaches to classifying text
+- Evaluate classifiers using several different metrics
+- Learn from the mistakes that a classifier makes
 
 [View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-2/)
 
@@ -121,7 +121,7 @@ You'll build a chatbot that answers customers' questions by finding the right en
 
 **Due: February 22, 11:59 PM EST | Weight: 15%**
 
-Implement and train a small GPT model from scratch. You will build the transformer architecture piece by piece, including self-attention, positional encoding, and autoregressive text generation.
+You'll build a small GPT model piece by piece, train it on text that you choose, and then look inside of it to see what it learned.
 
 **Learning Objectives:**
 - Implement the transformer architecture from scratch
