@@ -23,7 +23,7 @@ Winter 2027
 2. Describe how **CLIP** creates a shared embedding space for text and images
 3. Explain how **cross-attention** and **classifier-free guidance** enable text-controlled image generation
 4. Compare the **U-Net** and **Transformer (DiT)** backbones for diffusion models
-5. Generate images from text prompts using the HuggingFace `diffusers` library
+5. Generate images from text prompts using the Hugging Face `diffusers` library
 
 </div>
 
@@ -66,7 +66,7 @@ The **U-Net** ([Ronneberger et al., 2015](https://arxiv.org/abs/1505.04597)) is 
 
 <div class="note-box" data-title="The numbers">
 
-| Resolution | Pixels | Memory | Time per image |
+| Resolution | Values (pixels × 3 colors) | Memory | Time per image |
 |-----------|--------|--------|----------------|
 | 64 × 64 | 12,288 | ~2 GB | ~30 seconds |
 | 256 × 256 | 196,608 | ~8 GB | ~5 minutes |
@@ -351,7 +351,7 @@ The [U-Net](https://arxiv.org/abs/1505.04597) is the default backbone for diffus
 The [Diffusion Transformer (DiT)](https://arxiv.org/abs/2212.09748) replaces the U-Net with a standard Vision Transformer:
 
 1. **Patchify**: Divide the noisy latent into non-overlapping patches (e.g., 2×2)
-2. **Flatten**: Treat patches as a sequence of tokens (just like ViT treats image patches — Lecture 15)
+2. **Flatten**: Treat patches as a sequence of tokens (just like a Transformer treats words)
 3. **Process**: Apply standard Transformer blocks with self-attention
 4. **Unpatchify**: Reshape back to spatial dimensions to get the predicted noise
 
@@ -437,7 +437,7 @@ Every concept from this lecture is working together in those 5 lines of code.
 <div class="note-box" data-title="Key ideas from today">
 
 - The key bottleneck in high-resolution generation wasn't the diffusion process itself — it was **where** you run it. Compressing to latent space via a VAE made consumer-GPU generation possible.
-- Text-to-image generation requires a **bridge between modalities**: CLIP creates a shared embedding space (extending the idea of word embeddings from Lecture 11), and cross-attention lets the diffusion model "listen" to text at every spatial location (using the same mechanism as encoder-decoder attention from Lecture 15).
+- Text-to-image generation requires a **bridge between modalities**: CLIP creates a shared embedding space (extending the idea of word embeddings from Lecture 11), and cross-attention lets the diffusion model "listen" to text at every spatial location (using the same queries, keys, and values as self-attention from Lecture 15, but with the keys and values coming from the text).
 - Classifier-free guidance shows that **controlling** generation is as important as generation itself — the trick is surprisingly simple: learn what conditional and unconditional outputs look like, then amplify the difference.
 - The field evolves by **composing** innovations (VAE + CLIP + CFG + U-Net/DiT), not replacing them. Each addresses one specific limitation.
 

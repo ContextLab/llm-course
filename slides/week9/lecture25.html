@@ -747,18 +747,18 @@ Winter 2027</p>
 <p><img src="figs/react-loop.svg" alt="ReAct loop" /></p>
 <div class="example-box" data-title="ReAct in action">
 <pre><code class="language-text has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">Question: &quot;What is the elevation of the city where Dartmouth is located?&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code">Question: "What is the elevation of the city where Dartmouth is located?"</span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code">Thought 1: I need to find which city Dartmouth College is in.</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">Action 1:  search(&quot;Dartmouth College location&quot;)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">Action 1:  search("Dartmouth College location")</span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code">Obs 1:     Dartmouth College is in Hanover, New Hampshire.</span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code">Thought 2: Now I need the elevation of Hanover, NH.</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">Action 2:  search(&quot;Hanover New Hampshire elevation&quot;)</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">Action 2:  search("Hanover New Hampshire elevation")</span></span>
 <span class="line"><span class="line-num">9</span><span class="line-code">Obs 2:     Hanover, NH has an elevation of 531 feet (162 m).</span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code">Thought 3: I have the answer.</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">Action 3:  finish(&quot;531 feet (162 meters)&quot;)</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">Action 3:  finish("531 feet (162 meters)")</span></span>
 </code></pre>
 </div>
 </section>
@@ -769,12 +769,12 @@ Winter 2027</p>
 </div>
 <div class="example-box" data-title="The three-step dance">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"># Step 1: LLM generates a function call (not free text)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">response = {&quot;function_call&quot;: {&quot;name&quot;: &quot;get_weather&quot;,</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">    &quot;arguments&quot;: &#x27;{&quot;location&quot;: &quot;Hanover, NH&quot;}&#x27;}}</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Step 2: System executes the function</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">result = get_weather(location=&quot;Hanover, NH&quot;)  # → {&quot;temp&quot;: 28, &quot;condition&quot;: &quot;snowy&quot;}</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># Step 3: Result fed back → LLM generates: &quot;It&#x27;s 28°F and snowy in Hanover.&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Step 1: LLM generates a function call (not free text)</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">response</span> <span class="hl-o">=</span> <span class="hl-p">{</span><span class="hl-s2">"function_call"</span><span class="hl-p">:</span> <span class="hl-p">{</span><span class="hl-s2">"name"</span><span class="hl-p">:</span> <span class="hl-s2">"get_weather"</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">    <span class="hl-s2">"arguments"</span><span class="hl-p">:</span> <span class="hl-s1">'{"location": "Hanover, NH"}'</span><span class="hl-p">}}</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Step 2: System executes the function</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">result</span> <span class="hl-o">=</span> <span class="hl-n">get_weather</span><span class="hl-p">(</span><span class="hl-n">location</span><span class="hl-o">=</span><span class="hl-s2">"Hanover, NH"</span><span class="hl-p">)</span>  <span class="hl-c1"># → {"temp": 28, "condition": "snowy"}</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># Step 3: Result fed back → LLM generates: "It's 28°F and snowy in Hanover."</span></span></span>
 </code></pre>
 </div>
 <div class="note-box" data-title="Key insight">
@@ -829,7 +829,7 @@ Winter 2027</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-78" data-theme="cdl-theme" lang="en-US" class="scale-78" style="--class:scale-78;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="coding-agents-swe-bench-in-18-months">Coding agents: SWE-bench in 18 months</h1>
+<h1 id="coding-agents-swe-bench-in-20-months">Coding agents: SWE-bench in 20 months</h1>
 <div class="note-box" data-title="From 14% to 81% in less than two years">
 <p><a href="https://www.swebench.com/"><strong>SWE-bench Verified</strong></a> tests whether an agent can fix real GitHub issues — read the codebase, understand the bug, write a fix, and pass the test suite.</p>
 <table>
@@ -968,8 +968,8 @@ Winter 2027</p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-78" data-theme="cdl-theme" lang="en-US" class="scale-78" style="--class:scale-78;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="deep-research-agents">Deep research agents</h1>
-<div class="note-box" data-title="Autonomous multi-hour research (all launched February 2025)">
-<p>Three major AI companies shipped autonomous research agents within an 11-day window:</p>
+<div class="note-box" data-title="Autonomous multi-hour research (all launched December 2024 to February 2025)">
+<p>Three major AI companies shipped autonomous research agents within about two months of each other:</p>
 <table>
 <thead>
 <tr>
@@ -1192,7 +1192,7 @@ Winter 2027</p>
 <p><a href="https://modelcontextprotocol.io"><strong>Anthropic (2024)</strong></a> &quot;Model Context Protocol&quot; — Open standard for LLM-tool integration (now Linux Foundation).</p>
 <p><a href="https://arxiv.org/abs/2310.06770"><strong>Jimenez et al. (2024, <em>ICLR</em>)</strong></a> &quot;SWE-bench: Can Language Models Resolve Real-World GitHub Issues?&quot; — The benchmark for coding agents.</p>
 <p><a href="https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026"><strong>International AI Safety Report (2026)</strong></a> &quot;International Scientific Report on AI Safety&quot; — Global consensus on agent risks.</p>
-<p><a href="https://www.anthropic.com/research/measuring-agent-autonomy"><strong>Anthropic (2025)</strong></a> &quot;Measuring Agent Autonomy&quot; — Framework for categorizing agent risk levels.</p>
+<p><a href="https://www.anthropic.com/research/measuring-agent-autonomy"><strong>Anthropic (2026)</strong></a> &quot;Measuring Agent Autonomy&quot; — Framework for categorizing agent risk levels.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">

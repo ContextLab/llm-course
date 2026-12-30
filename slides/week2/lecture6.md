@@ -23,7 +23,7 @@ Winter 2027
 2. Explain the limitations of word-level tokenization
 3. Describe how subword tokenization works (BPE, WordPiece, SentencePiece)
 4. Compare different tokenization methods and their trade-offs
-5. Implement and experiment with different tokenizers using HuggingFace
+5. Implement and experiment with different tokenizers using Hugging Face
 
 </div>
 
@@ -300,7 +300,7 @@ Most frequent = `l, o` (appears 7 times; tied with `o, w`)
 ---
 <!-- _class: scale-75 -->
 
-# BPE in practice with HuggingFace
+# BPE in practice with Hugging Face
 
 ```python
 from transformers import AutoTokenizer
@@ -438,7 +438,7 @@ print("Chinese:", mt5_tokenizer.tokenize("这是中文"))
 | SentencePiece (Unigram) | Top-down pruning | T5, mT5 | Multilingual |
 | SentencePiece (BPE) | Bottom-up | mBART | Works with raw text |
 
-<div class="note-box" data-title="HuggingFace Resources">
+<div class="note-box" data-title="Hugging Face Resources">
 
 - [Chapter 2.4: Behind the Pipeline - Tokenizers](https://huggingface.co/learn/nlp-course/chapter2/4)
 - [Chapter 6: Tokenizers (full chapter)](https://huggingface.co/learn/nlp-course/chapter6)
@@ -621,7 +621,7 @@ print("Without special:", clean_decode)  # "hello world"
 <div class="tip-box" data-title="Prepare by...">
 
 - Playing more with the [Tokenization Explorer Demo](https://contextlab.github.io/llm-course/demos/tokenization/)
-- Experimenting with [HuggingFace tokenizers](https://github.com/huggingface/tokenizers)
+- Experimenting with [Hugging Face tokenizers](https://github.com/huggingface/tokenizers)
 
 </div>
 

@@ -118,7 +118,7 @@ Each chunk becomes one training example. Leftover tokens shorter than `block_siz
 
 <div class="note-box" data-title="Why not pad individual documents?">
 
-Padding wastes compute — every `[PAD]` token is a wasted FLOP. Concatenation ensures every token in every batch is a real training signal. This is the standard approach used by HuggingFace, GPT-2/3, LLaMA, and most modern language models.
+Padding wastes compute — every `[PAD]` token is a wasted FLOP. Concatenation ensures every token in every batch is a real training signal. This is the standard approach used by Hugging Face, GPT-2/3, LLaMA, and most modern language models.
 
 </div>
 
@@ -292,7 +292,7 @@ Key takeaway: you can predict model performance before training by running small
 ---
 <!-- _class: scale-70 -->
 
-# Training with HuggingFace
+# Training with Hugging Face
 
 <div class="example-box" data-title="Pre-training a language model">
 
@@ -391,7 +391,7 @@ The pre-trained model already understands language, facts, and reasoning. Fine-t
 ---
 <!-- _class: scale-70 -->
 
-# Fine-tuning with HuggingFace
+# Fine-tuning with Hugging Face
 
 <div class="example-box" data-title="Fine-tuning for sentiment classification">
 

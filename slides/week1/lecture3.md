@@ -266,6 +266,7 @@ ELIZA's responses "reflect back" parts of the user's input using *reassembly tem
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
 # **Post-substitutions:** reflect first and second person
 
@@ -275,7 +276,7 @@ ELIZA's responses "reflect back" parts of the user's input using *reassembly tem
 
 <div class="definition-box" data-title="How does it work?">
 
-To ensure the response sounds natural, ELIZA applies *post-substitutions* to adjust pronouns and verb forms. This step flips first-person references to second-person and vice versa. It works similarly to pre-substitutions; it's a simple string replacement based on a predefined dictionary.
+To ensure the response sounds natural, ELIZA applies *post-substitutions* to adjust pronouns and verb forms. This step flips first-person references to second-person and vice versa. It works similarly to pre-substitutions; it's a simple string replacement based on a predefined dictionary. Only the captured pieces of the user's input (e.g., `(2)`) get swapped, not the words in ELIZA's own response templates.
 
 </div>
 
@@ -303,7 +304,7 @@ With this complete pipeline in mind, let's revisit our [ELIZA demo](https://cont
 
 <div class="tip-box" data-title="Try it out...">
 
-Take a look at the [complete list of rules](https://github.com/ContextLab/eliza-llm-course/blob/a112d7f6a7004773fc9b20cf181fe2269bd3001c/instructions.txt), or view them in the "Live Rule Editor" tab of the demo. Pick out a few patterns and see if you can get ELIZA to pick up on them. Also try to find some edge cases where the pipeline breaks down! For a special challenge, try creating your own rules to see if you can "patch up" the edge cases you find.
+Take a look at the [complete list of rules](https://github.com/ContextLab/eliza-llm-course/blob/main/instructions.txt), or view them in the "Live Rule Editor" tab of the demo. Pick out a few patterns and see if you can get ELIZA to pick up on them. Also try to find some edge cases where the pipeline breaks down! For a special challenge, try creating your own rules to see if you can "patch up" the edge cases you find.
 
 </div>
 

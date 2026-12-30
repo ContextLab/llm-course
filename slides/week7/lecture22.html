@@ -707,7 +707,7 @@ Winter 2027</p>
 <li>Describe how <strong>CLIP</strong> creates a shared embedding space for text and images</li>
 <li>Explain how <strong>cross-attention</strong> and <strong>classifier-free guidance</strong> enable text-controlled image generation</li>
 <li>Compare the <strong>U-Net</strong> and <strong>Transformer (DiT)</strong> backbones for diffusion models</li>
-<li>Generate images from text prompts using the HuggingFace <code>diffusers</code> library</li>
+<li>Generate images from text prompts using the Hugging Face <code>diffusers</code> library</li>
 </ol>
 </div>
 </section>
@@ -758,7 +758,7 @@ Winter 2027</p>
 <thead>
 <tr>
 <th>Resolution</th>
-<th>Pixels</th>
+<th>Values (pixels × 3 colors)</th>
 <th>Memory</th>
 <th>Time per image</th>
 </tr>
@@ -978,16 +978,16 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="try-it-varying-the-guidance-scale">Try it: varying the guidance scale</h1>
 <div class="example-box" data-title="Experiment with CFG (Google Colab)">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from diffusers import StableDiffusionPipeline</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">import torch</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">diffusers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">StableDiffusionPipeline</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">torch</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">pipe = StableDiffusionPipeline.from_pretrained(</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    &quot;runwayml/stable-diffusion-v1-5&quot;, torch_dtype=torch.float16</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">).to(&quot;cuda&quot;)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">pipe</span> <span class="hl-o">=</span> <span class="hl-n">StableDiffusionPipeline</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-s2">"runwayml/stable-diffusion-v1-5"</span><span class="hl-p">,</span> <span class="hl-n">torch_dtype</span><span class="hl-o">=</span><span class="hl-n">torch</span><span class="hl-o">.</span><span class="hl-n">float16</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">to</span><span class="hl-p">(</span><span class="hl-s2">"cuda"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">for scale in [1.0, 7.5, 20.0]:</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    img = pipe(&quot;a cat in a hat&quot;, guidance_scale=scale).images[0]</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">    img.save(f&quot;guidance_{scale}.png&quot;)</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">scale</span> <span class="hl-ow">in</span> <span class="hl-p">[</span><span class="hl-mf">1.0</span><span class="hl-p">,</span> <span class="hl-mf">7.5</span><span class="hl-p">,</span> <span class="hl-mf">20.0</span><span class="hl-p">]:</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-n">img</span> <span class="hl-o">=</span> <span class="hl-n">pipe</span><span class="hl-p">(</span><span class="hl-s2">"a cat in a hat"</span><span class="hl-p">,</span> <span class="hl-n">guidance_scale</span><span class="hl-o">=</span><span class="hl-n">scale</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">images</span><span class="hl-p">[</span><span class="hl-mi">0</span><span class="hl-p">]</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">    <span class="hl-n">img</span><span class="hl-o">.</span><span class="hl-n">save</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"guidance_</span><span class="hl-si">{</span><span class="hl-n">scale</span><span class="hl-si">}</span><span class="hl-s2">.png"</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </div>
 <div class="tip-box" data-title="What to expect">
@@ -1020,7 +1020,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p>The <a href="https://arxiv.org/abs/2212.09748">Diffusion Transformer (DiT)</a> replaces the U-Net with a standard Vision Transformer:</p>
 <ol>
 <li><strong>Patchify</strong>: Divide the noisy latent into non-overlapping patches (e.g., 2×2)</li>
-<li><strong>Flatten</strong>: Treat patches as a sequence of tokens (just like ViT treats image patches — Lecture 15)</li>
+<li><strong>Flatten</strong>: Treat patches as a sequence of tokens (just like a Transformer treats words)</li>
 <li><strong>Process</strong>: Apply standard Transformer blocks with self-attention</li>
 <li><strong>Unpatchify</strong>: Reshape back to spatial dimensions to get the predicted noise</li>
 </ol>
@@ -1056,15 +1056,15 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="try-it-generate-an-image">Try it: generate an image</h1>
 <div class="example-box" data-title="Text-to-image with Stable Diffusion (Google Colab)">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from diffusers import StableDiffusionPipeline</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">import torch</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">diffusers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">StableDiffusionPipeline</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">torch</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">pipe = StableDiffusionPipeline.from_pretrained(</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    &quot;runwayml/stable-diffusion-v1-5&quot;, torch_dtype=torch.float16</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">).to(&quot;cuda&quot;)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">pipe</span> <span class="hl-o">=</span> <span class="hl-n">StableDiffusionPipeline</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-s2">"runwayml/stable-diffusion-v1-5"</span><span class="hl-p">,</span> <span class="hl-n">torch_dtype</span><span class="hl-o">=</span><span class="hl-n">torch</span><span class="hl-o">.</span><span class="hl-n">float16</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">to</span><span class="hl-p">(</span><span class="hl-s2">"cuda"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">image = pipe(&quot;a photo of an astronaut riding a horse on mars&quot;).images[0]</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">image.save(&quot;astronaut.png&quot;)</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">image</span> <span class="hl-o">=</span> <span class="hl-n">pipe</span><span class="hl-p">(</span><span class="hl-s2">"a photo of an astronaut riding a horse on mars"</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">images</span><span class="hl-p">[</span><span class="hl-mi">0</span><span class="hl-p">]</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-n">image</span><span class="hl-o">.</span><span class="hl-n">save</span><span class="hl-p">(</span><span class="hl-s2">"astronaut.png"</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </div>
 <div class="tip-box" data-title="What's happening under the hood">
@@ -1082,7 +1082,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <div class="note-box" data-title="Key ideas from today">
 <ul>
 <li>The key bottleneck in high-resolution generation wasn't the diffusion process itself — it was <strong>where</strong> you run it. Compressing to latent space via a VAE made consumer-GPU generation possible.</li>
-<li>Text-to-image generation requires a <strong>bridge between modalities</strong>: CLIP creates a shared embedding space (extending the idea of word embeddings from Lecture 11), and cross-attention lets the diffusion model &quot;listen&quot; to text at every spatial location (using the same mechanism as encoder-decoder attention from Lecture 15).</li>
+<li>Text-to-image generation requires a <strong>bridge between modalities</strong>: CLIP creates a shared embedding space (extending the idea of word embeddings from Lecture 11), and cross-attention lets the diffusion model &quot;listen&quot; to text at every spatial location (using the same queries, keys, and values as self-attention from Lecture 15, but with the keys and values coming from the text).</li>
 <li>Classifier-free guidance shows that <strong>controlling</strong> generation is as important as generation itself — the trick is surprisingly simple: learn what conditional and unconditional outputs look like, then amplify the difference.</li>
 <li>The field evolves by <strong>composing</strong> innovations (VAE + CLIP + CFG + U-Net/DiT), not replacing them. Each addresses one specific limitation.</li>
 </ul>

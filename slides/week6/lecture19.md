@@ -284,7 +284,7 @@ The teacher's "wrong" predictions contain useful information — e.g., predictin
 
 # DistilBERT training in Python
 
-<div class="example-box" data-title="Knowledge distillation training loop">
+<div class="example-box" data-title="Knowledge distillation training loop (simplified pseudocode)">
 
 <!-- split: 25 -->
 ```python
@@ -397,7 +397,7 @@ ELECTRA is ideal when you have limited compute budget:
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-70 -->
 
 # ModernBERT: 6 years of decoder tricks, applied to encoders
 
@@ -417,7 +417,7 @@ ELECTRA is ideal when you have limited compute budget:
 
 <div class="note-box" data-title="Results">
 
-SOTA on [GLUE](https://gluebenchmark.com/), retrieval ([MTEB](https://huggingface.co/spaces/mteb/leaderboard)), and code understanding. Available as `answerdotai/ModernBERT-base` and `answerdotai/ModernBERT-large`. Proves that the encoder architecture still has room to grow. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#models).
+State of the art on [GLUE](https://gluebenchmark.com/), retrieval ([MTEB](https://huggingface.co/spaces/mteb/leaderboard)), and code understanding. Available as `answerdotai/ModernBERT-base` and `answerdotai/ModernBERT-large`. Proves that the encoder architecture still has room to grow. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#models).
 
 </div>
 
@@ -487,16 +487,17 @@ Batched inputs require padding shorter sequences to the same length. BERT wastes
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
 # The case against encoders
 
 <div class="warning-box" data-title="Why did people start saying 'the encoder is dead'?">
 
-**2020 — In-context learning**: [GPT-3](https://arxiv.org/abs/2005.14165) (Brown et al.) showed that a single decoder model can perform classification, NLI, and QA via prompting — tasks that previously required fine-tuning separate BERT models for each.
+**2020 — In-context learning**: [GPT-3](https://arxiv.org/abs/2005.14165) (Brown et al.) showed that a single decoder model can perform classification, natural language inference (NLI), and question answering (QA) via prompting — tasks that previously required fine-tuning separate BERT models for each.
 
-**2023 — Decoders match fine-tuned encoders**: [GPT-4](https://arxiv.org/abs/2303.08774) (OpenAI) matched or exceeded fine-tuned BERT/RoBERTa on many NLU benchmarks without any task-specific training.
+**2023 — Decoders match fine-tuned encoders**: [GPT-4](https://arxiv.org/abs/2303.08774) (OpenAI) matched or exceeded fine-tuned BERT/RoBERTa on many natural language understanding (NLU) benchmarks without any task-specific training.
 
-**2024 — Decoders do retrieval too**: [GritLM](https://arxiv.org/abs/2402.09906) (Muennighoff et al.) demonstrated a single decoder model that handles both generation *and* embedding at SOTA levels — the last domain where encoders had a clear advantage.
+**2024 — Decoders do retrieval too**: [GritLM](https://arxiv.org/abs/2402.09906) (Muennighoff et al.) demonstrated a single decoder model that handles both generation *and* embedding at state-of-the-art levels — the last domain where encoders had a clear advantage.
 
 </div>
 

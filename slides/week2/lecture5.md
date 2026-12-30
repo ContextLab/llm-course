@@ -170,10 +170,10 @@ print(text) # "I LOVE this!!!"
 | **Raw** | `<p>I LOVE this product 😁!!! https://ex.com</p>` |
 | **Remove HTML** | `I LOVE this product 😁!!! https://ex.com` |
 | **Remove URLs** | `I LOVE this product 😁!!!` |
-| **Remove emojis** | `I LOVE this product !!!` |
-| **Normalize spaces** | `I LOVE this product!!! ` |
-| **Lowercase** | `i love this product!!!` |
-| **Remove extra punctuation** | `i love this product!` |
+| **Remove emojis** | `I LOVE this product  !!!` |
+| **Normalize spaces** | `I LOVE this product !!!` |
+| **Lowercase** | `i love this product !!!` |
+| **Remove extra punctuation** | `i love this product !` |
 
 
 <div class="note-box" data-title="Example decision points">
@@ -459,8 +459,9 @@ Use spaCy for most tasks! It's faster, more accurate, and easier to use in produ
 # Stop words in practice
 
 ```python
+import nltk, spacy
 from nltk.corpus import stopwords
-import spacy
+nltk.download('stopwords')  # only needed once
 
 stop_words_nltk = set(stopwords.words('english'))  # NLTK approach
 text = "This is an example showing stop word removal"
@@ -509,7 +510,7 @@ What other aspects of text preprocessing do you think might be important to cons
 3. **Document your pipeline** &mdash; Track what preprocessing you applied and why
 4. **Experiment!** &mdash; Try different approaches, measure impact on task
 5. **Validate incrementally** &mdash; Check results after each preprocessing step
-6. **Consider automation** &mdash; Use libraries: spaCy, NLTK, HuggingFace tokenizers
+6. **Consider automation** &mdash; Use libraries: spaCy, NLTK, Hugging Face tokenizers
 
 </div>
 
@@ -562,7 +563,7 @@ What other aspects of text preprocessing do you think might be important to cons
 </div>
 
 <div class="inline-example">
-<span class="example-title">HuggingFace Resources</span>
+<span class="example-title">Hugging Face Resources</span>
 <span class="example-text">
 
 - [Chapter 3.2: Processing Data](https://huggingface.co/learn/nlp-course/chapter3/2)

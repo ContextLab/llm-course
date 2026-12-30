@@ -820,11 +820,11 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="text-conditioning-in-audioldm-2">Text conditioning in AudioLDM 2</h1>
 <div class="definition-box" data-title="How text controls audio generation">
-<p><a href="https://arxiv.org/abs/2308.05734">AudioLDM 2</a> uses <strong>dual cross-attention</strong> to condition the UNet on text — similar to text-to-image diffusion (Lecture 22), but with two embedding sources:</p>
+<p><a href="https://arxiv.org/abs/2308.05734">AudioLDM 2</a> uses <strong>dual cross-attention</strong> to condition the U-Net on text — similar to text-to-image diffusion (Lecture 22), but with two embedding sources:</p>
 <ol>
 <li><strong><a href="https://arxiv.org/abs/2211.06687">CLAP</a> + <a href="https://arxiv.org/abs/2210.11416">Flan-T5</a></strong> encode the text prompt into embeddings</li>
 <li><strong><a href="https://en.wikipedia.org/wiki/GPT-2">GPT-2</a></strong> auto-regressively generates audio-space embeddings from the text embeddings</li>
-<li>The UNet receives <strong>two cross-attention inputs</strong>: Flan-T5 embeddings AND GPT-2 output embeddings</li>
+<li>The U-Net receives <strong>two cross-attention inputs</strong>: Flan-T5 embeddings AND GPT-2 output embeddings</li>
 </ol>
 </div>
 <div class="tip-box" data-title="Cross-attention recap (Lecture 22)">

@@ -157,7 +157,7 @@ Within 14 months, MCP became the de facto universal standard. In December 2025, 
 
 ---
 
-# Coding agents: SWE-bench in 18 months
+# Coding agents: SWE-bench in 20 months
 
 <div class="note-box" data-title="From 14% to 81% in less than two years">
 
@@ -239,9 +239,9 @@ Claude's computer use score on OSWorld improved **3.3×** in 16 months: 22% (Oct
 
 # Deep research agents
 
-<div class="note-box" data-title="Autonomous multi-hour research (all launched February 2025)">
+<div class="note-box" data-title="Autonomous multi-hour research (all launched December 2024 to February 2025)">
 
-Three major AI companies shipped autonomous research agents within an 11-day window:
+Three major AI companies shipped autonomous research agents within about two months of each other:
 
 | Agent | Developer | How it works |
 |-------|-----------|-------------|
@@ -431,7 +431,7 @@ Each step up gives agents more capability — and more potential for harm. Anthr
 
 [**International AI Safety Report (2026)**](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) "International Scientific Report on AI Safety" — Global consensus on agent risks.
 
-[**Anthropic (2025)**](https://www.anthropic.com/research/measuring-agent-autonomy) "Measuring Agent Autonomy" — Framework for categorizing agent risk levels.
+[**Anthropic (2026)**](https://www.anthropic.com/research/measuring-agent-autonomy) "Measuring Agent Autonomy" — Framework for categorizing agent risk levels.
 
 </div>
 

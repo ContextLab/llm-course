@@ -2,7 +2,7 @@
 
 **Course:** Models of Language and Communication (PSYC 51.17)
 **Instructor:** Dr. Jeremy R. Manning
-**Presentation Dates:** Monday, March 8 (Week 10)
+**Presentation Date:** Monday, March 8 (Week 10)
 
 ---
 
@@ -103,7 +103,7 @@ Your presentation must cover the following sections:
 ```
 Approach: Fine-Tuning with LoRA
 - Base model: LLaMA-2-7B
-- Training data: 50K counseling conversations from XYZ dataset
+- Training data: About 1,300 emotional support conversations from the ESConv dataset
 - Method: Low-Rank Adaptation (LoRA) for parameter-efficient fine-tuning
  - Rank r=16, alpha=32
  - Target modules: Q, V attention matrices
@@ -315,7 +315,7 @@ Your presentation is worth **15% of your final project grade**. I'll score it as
 3. **Check timing:** Is it within 8-10 minutes?
 4. **Add captions:** Consider adding subtitles for accessibility
 5. **Upload to YouTube:** Make sure link works and privacy settings are correct
-6. **Submit link:** Include in your writeup, double-check it's accessible
+6. **Submit link:** Add it to the "Video" line at the top of your notebook and to your writeup, and double-check that it's accessible
 
 ### For Live Q&A
 
@@ -350,7 +350,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 
 **Slide 4: Approach Overview**
 - Base model: LLaMA-2-7B (open-source, reasonable size)
-- Training data: 50K counseling conversations from ESConv dataset
+- Training data: About 1,300 emotional support conversations from the ESConv dataset
 - Method: LoRA fine-tuning (parameter-efficient)
 - Evaluation: Automatic metrics + human evaluation of empathy
 
@@ -537,6 +537,6 @@ If you have questions about presentation expectations, format, or logistics:
 - **Office Hours:** Schedule time to discuss
 - **Email:** jeremy@dartmouth.edu
 
-We're excited to see your presentations and learn about the amazing work you've done this quarter!
+We're excited to see your presentations and learn about the amazing work you've done this term!
 
 **Good luck!** 

@@ -162,7 +162,7 @@ Words that occur in similar documents have similar meanings. We can represent ea
 
 <div class="example-box" data-title="The LSA algorithm">
 
-1. Build term-document matrix $X$
+1. Build term-document matrix $X$, with one row per word and one column per document (i.e., the table from two slides ago, flipped on its side)
 2. Perform SVD: $X = U\Sigma V^T$
 3. Keep top $k$ dimensions
 4. Use $U_k$ as word embeddings
@@ -204,10 +204,10 @@ documents = [
 vectorizer = CountVectorizer(max_features=5000, stop_words='english')
 doc_term_matrix = vectorizer.fit_transform(documents)
 
-# Apply LSA - reduce to 100 dimensions
-# (Note: for small data, use smaller n_components)
-lsa = TruncatedSVD(n_components=100, random_state=42)
+# Apply LSA. 2 dimensions is enough for 3 toy documents (try 100 or more for a real corpus)
+lsa = TruncatedSVD(n_components=2, random_state=42)
 doc_embeddings = lsa.fit_transform(doc_term_matrix)
+# scikit-learn puts documents in rows, so the word vectors are in lsa.components_.T
 ```
 
 ---

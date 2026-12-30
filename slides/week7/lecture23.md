@@ -200,11 +200,11 @@ The result: a 2D image (frequency × time) that diffusion models can process usi
 
 <div class="definition-box" data-title="How text controls audio generation">
 
-[AudioLDM 2](https://arxiv.org/abs/2308.05734) uses **dual cross-attention** to condition the UNet on text — similar to text-to-image diffusion (Lecture 22), but with two embedding sources:
+[AudioLDM 2](https://arxiv.org/abs/2308.05734) uses **dual cross-attention** to condition the U-Net on text — similar to text-to-image diffusion (Lecture 22), but with two embedding sources:
 
 1. **[CLAP](https://arxiv.org/abs/2211.06687) + [Flan-T5](https://arxiv.org/abs/2210.11416)** encode the text prompt into embeddings
 2. **[GPT-2](https://en.wikipedia.org/wiki/GPT-2)** auto-regressively generates audio-space embeddings from the text embeddings
-3. The UNet receives **two cross-attention inputs**: Flan-T5 embeddings AND GPT-2 output embeddings
+3. The U-Net receives **two cross-attention inputs**: Flan-T5 embeddings AND GPT-2 output embeddings
 
 </div>
 

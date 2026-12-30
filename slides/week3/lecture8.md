@@ -73,7 +73,7 @@ DET   NOUN  VERB  ADP  DET   NOUN
 
 **Universal POS (17 tags):**
 - ADJ, ADV, ADP, AUX
-- CONJ, DET, NOUN, NUM
+- CCONJ, DET, NOUN, NUM
 - PRON, PROPN, VERB, ...
 
 </div>
@@ -209,7 +209,7 @@ Examples: `"to book"` vs `"a book"`.  Preceding words tell us whether `"book"` i
 ---
 <!-- _class: scale-70 -->
 
-# Token classification with HuggingFace
+# Token classification with Hugging Face
 
 ```python
 from transformers import pipeline
@@ -222,15 +222,16 @@ results = pos_tagger(sentence)
 
 for result in results:
     print(f"{result['word']:<15} {result['entity_group']:<8} ({result['score']:.3f})")
-# Apple           PROPN    (0.998)
-# Inc.            PROPN    (0.995)
-# is              AUX      (0.999)
-# looking         VERB     (0.997)
+# apple inc       PROPN    (0.998)
+# .               PUNCT    (1.000)
+# is              AUX      (0.994)
+# looking         VERB     (1.000)
+# ...
 ```
 
 <div class="note-box" data-title="Further reading">
 
-[HuggingFace Chapter 7.2: Token Classification](https://huggingface.co/learn/nlp-course/chapter7/2)
+[Hugging Face Chapter 7.2: Token Classification](https://huggingface.co/learn/nlp-course/chapter7/2)
 
 </div>
 
@@ -392,7 +393,7 @@ Sentiment is often linked to adjectives/adverbs (e.g., "great", "terrible"). POS
 ---
 <!-- _class: scale-65 -->
 
-# Sentiment analysis with HuggingFace
+# Sentiment analysis with Hugging Face
 
 <div class="example-box" data-title="Testing how models handle tricky cases">
 
@@ -423,7 +424,7 @@ Even modern models still struggle with sarcasm and complex negation!
 
 <div class="note-box" data-title="Further reading">
 
-[Hugging Face Chapter 1.2: NLP Tasks with Pipeline](https://huggingface.co/learn/nlp-course/chapter1/2)
+[Hugging Face Chapter 1.3: Transformers, what can they do?](https://huggingface.co/learn/nlp-course/chapter1/3)
 
 </div>
 

@@ -243,7 +243,7 @@ Problem: "What is 17 × 23?"
 
 <div class="warning-box" data-title="DeepSeek-R1-Zero: zero supervised fine-tuning">
 
-[**DeepSeek-R1**](https://arxiv.org/abs/2501.12948) was fine-tuned with RL only — no human-written reasoning examples at all. The reward signal was *solely* whether the final answer was correct. Yet the model spontaneously developed:
+[**DeepSeek-R1-Zero**](https://arxiv.org/abs/2501.12948) (the first version of DeepSeek-R1) was fine-tuned with RL only — no human-written reasoning examples at all. The reward signal was *solely* whether the final answer was correct. Yet the model spontaneously developed:
 
 - **Self-verification**: "Let me check this... wait, that's wrong"
 - **Backtracking**: "Actually, I should try a different approach"
@@ -264,9 +264,9 @@ The [American Invitational Mathematics Examination](https://maa.org/maa-invitati
 
 </div>
 
-<div class="note-box" data-title="DeepSeek-R1's performance">
+<div class="note-box" data-title="DeepSeek-R1-Zero's performance">
 
-DeepSeek-R1's performance on the AIME jumped from **15.6%** (base model) to **71.0%** (after RL training).
+DeepSeek-R1-Zero's performance on the AIME jumped from **15.6%** (base model) to **71.0%** (after RL training).
 
 </div>
 
@@ -420,8 +420,8 @@ In a standard (dense) transformer, every parameter activates for every token. In
 |-------|-----------|----------------|
 | [**Claude Opus 4.6**](https://www.anthropic.com/claude/opus) | Anthropic | 1M context, adaptive thinking, visible reasoning |
 | [**GPT-5 / 5.2**](https://openai.com/index/introducing-gpt-5/) | OpenAI | Native multimodal, 100% AIME 2025 (GPT-5.2) |
-| [**Gemini 3.1 Pro**](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/) | Google | 1M context, built-in thinking, 48.4% HLE |
-| [**DeepSeek-R1**](https://github.com/deepseek-ai/DeepSeek-R1) | DeepSeek | Open-weight reasoning, 671B MoE, $5.5M training |
+| [**Gemini 3.1 Pro**](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/) | Google | 1M context, built-in thinking, 48.4% on Humanity's Last Exam |
+| [**DeepSeek-R1**](https://github.com/deepseek-ai/DeepSeek-R1) | DeepSeek | Open-weight reasoning, 671B MoE, built on DeepSeek-V3 |
 | [**Llama 4 Maverick**](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) | Meta | Open-weight, 400B MoE, 1M context |
 | [**Qwen 3**](https://qwenlm.github.io/blog/qwen3/) | Alibaba | 81.5% AIME 2025 (235B base), open-weight |
 

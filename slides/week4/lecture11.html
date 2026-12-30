@@ -738,7 +738,7 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="word2vec-words-that-appear-in-similar-contexts-should-have-similar-embeddings">Word2Vec: words that appear in similar contexts should have similar embeddings</h1>
 <div class="definition-box" data-title="Context">
-<p>In NLP, <strong>context</strong> refers to the words surrounding a target word within a specified window size (i.e., number of preceding and proceeding words/tokens).</p>
+<p>In NLP, <strong>context</strong> refers to the words surrounding a target word within a specified window size (i.e., number of preceding and following words/tokens).</p>
 </div>
 <div class="example-box" data-title="Example context window">
 <p>&quot;The quick brown <strong>[TARGET]</strong> jumped over the lazy dog&quot;</p>
@@ -789,12 +789,12 @@ Winter 2027</p>
 <h1 id="context-windows-worked-example">Context windows: worked example</h1>
 <p><strong>Sentence:</strong> &quot;The cat sat on the mat&quot; | <strong>Window size = 2</strong></p>
 <pre><code class="has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">Position 0: &quot;The&quot; → Context: [cat, sat]</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">Position 1: &quot;cat&quot; → Context: [The, sat, on]</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">Position 2: &quot;sat&quot; → Context: [The, cat, on, the]</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">Position 3: &quot;on&quot;  → Context: [cat, sat, the, mat]</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">Position 4: &quot;the&quot; → Context: [sat, on, mat]</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">Position 5: &quot;mat&quot; → Context: [on, the]</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code">Position 0: "The" → Context: [cat, sat]</span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">Position 1: "cat" → Context: [The, sat, on]</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">Position 2: "sat" → Context: [The, cat, on, the]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">Position 3: "on"  → Context: [cat, sat, the, mat]</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">Position 4: "the" → Context: [sat, on, mat]</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">Position 5: "mat" → Context: [on, the]</span></span>
 </code></pre>
 <p><strong>Skip-gram training pairs</strong> (target → context):</p>
 <pre><code class="has-line-numbers" data-start-line="1">
@@ -827,18 +827,18 @@ Winter 2027</p>
 <h1 id="negative-sampling-example">Negative sampling example</h1>
 <p><strong>Training pair:</strong> (&quot;cat&quot;, &quot;sat&quot;) — cat is center, sat is context</p>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"># Positive sample: Does &quot;sat&quot; appear near &quot;cat&quot;? YES (label=1)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">positive_pair = (&quot;cat&quot;, &quot;sat&quot;, label=1)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Positive sample: Does "sat" appear near "cat"? YES (label=1)</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">positive_pair</span> <span class="hl-o">=</span> <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"sat"</span><span class="hl-p">,</span> <span class="hl-mi">1</span><span class="hl-p">)</span>  <span class="hl-c1"># (center, context, label)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Negative samples: Random words that DON&#x27;T appear near &quot;cat&quot;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">negative_pairs = [</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    (&quot;cat&quot;, &quot;algorithm&quot;, label=0),</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    (&quot;cat&quot;, &quot;president&quot;, label=0),</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    (&quot;cat&quot;, &quot;quantum&quot;, label=0),</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Negative samples: Random words that DON'T appear near "cat"</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">negative_pairs</span> <span class="hl-o">=</span> <span class="hl-p">[</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"algorithm"</span><span class="hl-p">,</span> <span class="hl-mi">0</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"president"</span><span class="hl-p">,</span> <span class="hl-mi">0</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"quantum"</span><span class="hl-p">,</span> <span class="hl-mi">0</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Train binary classifier: Is this a real context pair?</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Instead of 100k-way softmax → just 4 binary predictions!</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Train binary classifier: Is this a real context pair?</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Instead of 100k-way softmax → just 4 binary predictions!</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -957,23 +957,23 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="word2vec-in-python">Word2Vec in Python</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from gensim.models import Word2Vec</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">import gensim.downloader as api</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">gensim.models</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">Word2Vec</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">gensim.downloader</span><span class="hl-w"> </span><span class="hl-k">as</span><span class="hl-w"> </span><span class="hl-nn">api</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Load pre-trained model (~100B words of news, 3M vocabulary, 300 dimensions)</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">model = api.load(&#x27;word2vec-google-news-300&#x27;)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Load pre-trained model (~100B words of news, 3M vocabulary, 300 dimensions)</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">model</span> <span class="hl-o">=</span> <span class="hl-n">api</span><span class="hl-o">.</span><span class="hl-n">load</span><span class="hl-p">(</span><span class="hl-s1">'word2vec-google-news-300'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"># Find similar words</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">model.most_similar(&#x27;computer&#x27;, topn=5)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># [(&#x27;computers&#x27;, 0.80), (&#x27;laptop&#x27;, 0.66), (&#x27;laptop_computer&#x27;, 0.66), ...]</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-c1"># Find similar words</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">most_similar</span><span class="hl-p">(</span><span class="hl-s1">'computer'</span><span class="hl-p">,</span> <span class="hl-n">topn</span><span class="hl-o">=</span><span class="hl-mi">5</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># [('computers', 0.80), ('laptop', 0.66), ('laptop_computer', 0.66), ...]</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Word analogies: king - man + woman = ?</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">model.most_similar(positive=[&#x27;king&#x27;, &#x27;woman&#x27;], negative=[&#x27;man&#x27;], topn=1)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># [(&#x27;queen&#x27;, 0.71)]</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Word analogies: king - man + woman = ?</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">most_similar</span><span class="hl-p">(</span><span class="hl-n">positive</span><span class="hl-o">=</span><span class="hl-p">[</span><span class="hl-s1">'king'</span><span class="hl-p">,</span> <span class="hl-s1">'woman'</span><span class="hl-p">],</span> <span class="hl-n">negative</span><span class="hl-o">=</span><span class="hl-p">[</span><span class="hl-s1">'man'</span><span class="hl-p">],</span> <span class="hl-n">topn</span><span class="hl-o">=</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># [('queen', 0.71)]</span></span></span>
 <span class="line"><span class="line-num">14</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code"># Train your own</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">sentences = [[&#x27;the&#x27;, &#x27;cat&#x27;, &#x27;sat&#x27;], [&#x27;the&#x27;, &#x27;dog&#x27;, &#x27;ran&#x27;]]</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">custom_model = Word2Vec(sentences, vector_size=100, window=5, min_count=1, sg=1)</span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-c1"># Train your own</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-n">sentences</span> <span class="hl-o">=</span> <span class="hl-p">[[</span><span class="hl-s1">'the'</span><span class="hl-p">,</span> <span class="hl-s1">'cat'</span><span class="hl-p">,</span> <span class="hl-s1">'sat'</span><span class="hl-p">],</span> <span class="hl-p">[</span><span class="hl-s1">'the'</span><span class="hl-p">,</span> <span class="hl-s1">'dog'</span><span class="hl-p">,</span> <span class="hl-s1">'ran'</span><span class="hl-p">]]</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-n">custom_model</span> <span class="hl-o">=</span> <span class="hl-n">Word2Vec</span><span class="hl-p">(</span><span class="hl-n">sentences</span><span class="hl-p">,</span> <span class="hl-n">vector_size</span><span class="hl-o">=</span><span class="hl-mi">100</span><span class="hl-p">,</span> <span class="hl-n">window</span><span class="hl-o">=</span><span class="hl-mi">5</span><span class="hl-p">,</span> <span class="hl-n">min_count</span><span class="hl-o">=</span><span class="hl-mi">1</span><span class="hl-p">,</span> <span class="hl-n">sg</span><span class="hl-o">=</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1179,12 +1179,12 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 <h1 id="estimating-bias">Estimating bias</h1>
 <div class="example-box" data-title="Example: estimating term-specific gender bias">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">def gender_bias_score(word):</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    return model.similarity(word, &#x27;man&#x27;) - model.similarity(word, &#x27;woman&#x27;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">gender_bias_score</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">similarity</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">,</span> <span class="hl-s1">'man'</span><span class="hl-p">)</span> <span class="hl-o">-</span> <span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">similarity</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">,</span> <span class="hl-s1">'woman'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Results from Google News Word2Vec:</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"># programmer: +0.036 (toward man)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># nurse: -0.187 (toward woman)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Results from Google News Word2Vec:</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-c1"># programmer: +0.036 (toward man)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># nurse: -0.187 (toward woman)</span></span></span>
 </code></pre>
 </div>
 <div class="important-box" data-title="Why this matters">

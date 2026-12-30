@@ -29,10 +29,10 @@
 <text x="334" y="14" text-anchor="middle" font-size="8" font-family="Avenir,sans-serif" fill="#2d3436" font-weight="bold">GPT-2</text>
 <text x="334" y="26" text-anchor="middle" font-size="6.5" font-family="Avenir,sans-serif" fill="#636e72">→ audio embeddings</text>
 
-<!-- Down arrow from GPT-2 to UNet -->
+<!-- Down arrow from GPT-2 to U-Net -->
 <use href="#ad2-darrow" x="327" y="34" width="14" height="28" style="color: #0a2518"/>
 
-<!-- Down arrow from T5 to UNet -->
+<!-- Down arrow from T5 to U-Net -->
 <use href="#ad2-darrow" x="183" y="34" width="14" height="28" style="color: #0a2518"/>
 
 <!-- ===== MAIN PIPELINE (bottom row) ===== -->
@@ -45,9 +45,9 @@
 <!-- Arrow -->
 <use href="#ad2-arrow" x="72" y="80" width="36" height="8" style="color: #0a2518"/>
 
-<!-- ===== UNet with DUAL cross-attention (highlighted) ===== -->
+<!-- ===== U-Net with DUAL cross-attention (highlighted) ===== -->
 <rect x="112" y="62" width="260" height="52" rx="6" fill="#ffeaa7" stroke="#2d3436" stroke-width="1.4"/>
-<text x="242" y="78" text-anchor="middle" font-size="10" font-family="Avenir,sans-serif" fill="#2d3436" font-weight="bold">UNet (latent diffusion)</text>
+<text x="242" y="78" text-anchor="middle" font-size="10" font-family="Avenir,sans-serif" fill="#2d3436" font-weight="bold">U-Net (latent diffusion)</text>
 
 <!-- Two cross-attention indicators -->
 <rect x="122" y="86" width="105" height="20" rx="3" fill="#f7dc6f" stroke="#2d3436" stroke-width="0.6"/>
@@ -119,5 +119,5 @@
 <text x="720" y="120" text-anchor="middle" font-size="7.5" font-family="Avenir,sans-serif" fill="#2d3436" font-weight="bold">Audio</text>
 
 <!-- ===== BOTTOM ANNOTATION ===== -->
-<text x="242" y="136" text-anchor="middle" font-size="7.5" font-family="Avenir,sans-serif" fill="#636e72" font-style="italic">Text conditions the UNet via dual cross-attention — like text-to-image (L22), but with two embedding sources.</text>
+<text x="242" y="136" text-anchor="middle" font-size="7.5" font-family="Avenir,sans-serif" fill="#636e72" font-style="italic">Text conditions the U-Net via dual cross-attention — like text-to-image (L22), but with two embedding sources.</text>
 </svg>

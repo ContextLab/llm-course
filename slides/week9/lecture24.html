@@ -901,7 +901,7 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="what-emerges-from-rl-training">What emerges from RL training</h1>
 <div class="warning-box" data-title="DeepSeek-R1-Zero: zero supervised fine-tuning">
-<p><a href="https://arxiv.org/abs/2501.12948"><strong>DeepSeek-R1</strong></a> was fine-tuned with RL only — no human-written reasoning examples at all. The reward signal was <em>solely</em> whether the final answer was correct. Yet the model spontaneously developed:</p>
+<p><a href="https://arxiv.org/abs/2501.12948"><strong>DeepSeek-R1-Zero</strong></a> (the first version of DeepSeek-R1) was fine-tuned with RL only — no human-written reasoning examples at all. The reward signal was <em>solely</em> whether the final answer was correct. Yet the model spontaneously developed:</p>
 <ul>
 <li><strong>Self-verification</strong>: &quot;Let me check this... wait, that's wrong&quot;</li>
 <li><strong>Backtracking</strong>: &quot;Actually, I should try a different approach&quot;</li>
@@ -915,8 +915,8 @@ Winter 2027</p>
 <div class="definition-box" data-title="What is AIME?">
 <p>The <a href="https://maa.org/maa-invitational-competitions/">American Invitational Mathematics Examination</a> is a 15-question, 3-hour competition for top high school math students. Problems cover algebra, geometry, number theory, and combinatorics. Each answer is an integer 0–999. It is widely used as a benchmark for AI mathematical reasoning.</p>
 </div>
-<div class="note-box" data-title="DeepSeek-R1's performance">
-<p>DeepSeek-R1's performance on the AIME jumped from <strong>15.6%</strong> (base model) to <strong>71.0%</strong> (after RL training).</p>
+<div class="note-box" data-title="DeepSeek-R1-Zero's performance">
+<p>DeepSeek-R1-Zero's performance on the AIME jumped from <strong>15.6%</strong> (base model) to <strong>71.0%</strong> (after RL training).</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1114,12 +1114,12 @@ Winter 2027</p>
 <tr>
 <td><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/"><strong>Gemini 3.1 Pro</strong></a></td>
 <td>Google</td>
-<td>1M context, built-in thinking, 48.4% HLE</td>
+<td>1M context, built-in thinking, 48.4% on Humanity's Last Exam</td>
 </tr>
 <tr>
 <td><a href="https://github.com/deepseek-ai/DeepSeek-R1"><strong>DeepSeek-R1</strong></a></td>
 <td>DeepSeek</td>
-<td>Open-weight reasoning, 671B MoE, $5.5M training</td>
+<td>Open-weight reasoning, 671B MoE, built on DeepSeek-V3</td>
 </tr>
 <tr>
 <td><a href="https://ai.meta.com/blog/llama-4-multimodal-intelligence/"><strong>Llama 4 Maverick</strong></a></td>

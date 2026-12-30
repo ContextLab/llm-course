@@ -66,7 +66,7 @@ Beyond the implementation details, there is an even more fundamental difference 
 
 <div class="definition-box" data-title="Context">
 
-In NLP, **context** refers to the words surrounding a target word within a specified window size (i.e., number of preceding and proceeding words/tokens).
+In NLP, **context** refers to the words surrounding a target word within a specified window size (i.e., number of preceding and following words/tokens).
 
 </div>
 
@@ -199,13 +199,13 @@ Typical $k$: 5&ndash;20 negative samples per positive example.
 
 ```python
 # Positive sample: Does "sat" appear near "cat"? YES (label=1)
-positive_pair = ("cat", "sat", label=1)
+positive_pair = ("cat", "sat", 1)  # (center, context, label)
 
 # Negative samples: Random words that DON'T appear near "cat"
 negative_pairs = [
-    ("cat", "algorithm", label=0),
-    ("cat", "president", label=0),
-    ("cat", "quantum", label=0),
+    ("cat", "algorithm", 0),
+    ("cat", "president", 0),
+    ("cat", "quantum", 0),
 ]
 
 # Train binary classifier: Is this a real context pair?

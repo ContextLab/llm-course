@@ -270,7 +270,7 @@ cd <your-repo-name>
 
 </div>
 
-- Then launch opencode (run the `opencode` command inside the project folder):
+- Then launch opencode (run the `opencode` command inside the project folder)
 - Then initialize the project using the `/init` command (in opencode)
   - This reads through your code and writes an `AGENTS.md` file: notes on how the project is organized and how to run it
   - Agents read that file at the start of every session, so they don't have to re-analyze everything from scratch

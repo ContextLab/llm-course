@@ -829,15 +829,15 @@ Winter 2027</p>
 </div>
 <div style="flex: 1;">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import re</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">raw = &quot;&lt;p&gt;I LOVE this!!! https://ex.com a@b.com&lt;/p&gt;&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">re</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">raw</span> <span class="hl-o">=</span> <span class="hl-s2">"&lt;p&gt;I LOVE this!!! https://ex.com a@b.com&lt;/p&gt;"</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">text = re.sub(r&#x27;&lt;.*?&gt;&#x27;, &#x27;&#x27;, raw)   # HTML tags</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">text = re.sub(r&#x27;http\S+&#x27;, &#x27;&#x27;, text)  # URLs</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">text = re.sub(r&#x27;\S+@\S+&#x27;, &#x27;&#x27;, text)  # ← Emails ↓ Whitespace</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">text = &#x27; &#x27;.join(text.split())</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'&lt;.*?&gt;'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">raw</span><span class="hl-p">)</span>   <span class="hl-c1"># HTML tags</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'http\S+'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># URLs</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'\S+@\S+'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># ← Emails ↓ Whitespace</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s1">' '</span><span class="hl-o">.</span><span class="hl-n">join</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">())</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">print(text) # &quot;I LOVE this!!!&quot;</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span> <span class="hl-c1"># "I LOVE this!!!"</span></span></span>
 </code></pre>
 </div>
 </div>
@@ -866,19 +866,19 @@ Winter 2027</p>
 </tr>
 <tr>
 <td><strong>Remove emojis</strong></td>
-<td><code>I LOVE this product !!!</code></td>
+<td><code>I LOVE this product  !!!</code></td>
 </tr>
 <tr>
 <td><strong>Normalize spaces</strong></td>
-<td><code>I LOVE this product!!! </code></td>
+<td><code>I LOVE this product !!!</code></td>
 </tr>
 <tr>
 <td><strong>Lowercase</strong></td>
-<td><code>i love this product!!!</code></td>
+<td><code>i love this product !!!</code></td>
 </tr>
 <tr>
 <td><strong>Remove extra punctuation</strong></td>
-<td><code>i love this product!</code></td>
+<td><code>i love this product !</code></td>
 </tr>
 </tbody>
 </table>
@@ -961,46 +961,46 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="basic-web-scraping-with-beautiful-soup">Basic web scraping with Beautiful Soup</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from bs4 import BeautifulSoup</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">import requests</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">bs4</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">BeautifulSoup</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">requests</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Fetch webpage</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">url = &quot;https://example.com/article&quot;</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">response = requests.get(url)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">html_content = response.content</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Fetch webpage</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">url</span> <span class="hl-o">=</span> <span class="hl-s2">"https://example.com/article"</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">response</span> <span class="hl-o">=</span> <span class="hl-n">requests</span><span class="hl-o">.</span><span class="hl-n">get</span><span class="hl-p">(</span><span class="hl-n">url</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">html_content</span> <span class="hl-o">=</span> <span class="hl-n">response</span><span class="hl-o">.</span><span class="hl-n">content</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># Parse HTML</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">soup = BeautifulSoup(html_content, &#x27;html.parser&#x27;)</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># Parse HTML</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">soup</span> <span class="hl-o">=</span> <span class="hl-n">BeautifulSoup</span><span class="hl-p">(</span><span class="hl-n">html_content</span><span class="hl-p">,</span> <span class="hl-s1">'html.parser'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Extract text from specific elements</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">title = soup.find(&#x27;h1&#x27;).get_text()</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">article = soup.find(&#x27;article&#x27;).get_text()</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">clean_text = &#x27; &#x27;.join(article.split())  # Remove extra whitespace</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">print(f&quot;Title: {title}\nArticle: {clean_text[:200]}...&quot;)</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Extract text from specific elements</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-n">title</span> <span class="hl-o">=</span> <span class="hl-n">soup</span><span class="hl-o">.</span><span class="hl-n">find</span><span class="hl-p">(</span><span class="hl-s1">'h1'</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">get_text</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-n">article</span> <span class="hl-o">=</span> <span class="hl-n">soup</span><span class="hl-o">.</span><span class="hl-n">find</span><span class="hl-p">(</span><span class="hl-s1">'article'</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">get_text</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-n">clean_text</span> <span class="hl-o">=</span> <span class="hl-s1">' '</span><span class="hl-o">.</span><span class="hl-n">join</span><span class="hl-p">(</span><span class="hl-n">article</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">())</span>  <span class="hl-c1"># Remove extra whitespace</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"Title: </span><span class="hl-si">{</span><span class="hl-n">title</span><span class="hl-si">}</span><span class="hl-se">\n</span><span class="hl-s2">Article: </span><span class="hl-si">{</span><span class="hl-n">clean_text</span><span class="hl-p">[:</span><span class="hl-mi">200</span><span class="hl-p">]</span><span class="hl-si">}</span><span class="hl-s2">..."</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="advanced-beautiful-soup-techniques">Advanced Beautiful Soup techniques</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from bs4 import BeautifulSoup</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">bs4</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">BeautifulSoup</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">html = &quot;&quot;&quot;&lt;div class=&quot;article&quot;&gt;</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"> &lt;h2&gt;Breaking News&lt;/h2&gt;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"> &lt;p class=&quot;content&quot;&gt;First paragraph.&lt;/p&gt;</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"> &lt;p class=&quot;content&quot;&gt;Second paragraph.&lt;/p&gt;</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"> &lt;div class=&quot;ads&quot;&gt;Advertisement&lt;/div&gt;</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">&lt;/div&gt;&quot;&quot;&quot;</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">html</span> <span class="hl-o">=</span> <span class="hl-s2">"""&lt;div class="article"&gt;</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"> <span class="hl-o">&lt;</span><span class="hl-n">h2</span><span class="hl-o">&gt;</span><span class="hl-n">Breaking</span> <span class="hl-n">News</span><span class="hl-o">&lt;/</span><span class="hl-n">h2</span><span class="hl-o">&gt;</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"> <span class="hl-o">&lt;</span><span class="hl-n">p</span> <span class="hl-n">class</span><span class="hl-o">=</span><span class="hl-s2">"content"</span><span class="hl-o">&gt;</span><span class="hl-n">First</span> <span class="hl-n">paragraph</span><span class="hl-o">.&lt;/</span><span class="hl-n">p</span><span class="hl-o">&gt;</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"> <span class="hl-o">&lt;</span><span class="hl-n">p</span> <span class="hl-n">class</span><span class="hl-o">=</span><span class="hl-s2">"content"</span><span class="hl-o">&gt;</span><span class="hl-n">Second</span> <span class="hl-n">paragraph</span><span class="hl-o">.&lt;/</span><span class="hl-n">p</span><span class="hl-o">&gt;</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"> <span class="hl-o">&lt;</span><span class="hl-n">div</span> <span class="hl-n">class</span><span class="hl-o">=</span><span class="hl-s2">"ads"</span><span class="hl-o">&gt;</span><span class="hl-n">Advertisement</span><span class="hl-o">&lt;/</span><span class="hl-n">div</span><span class="hl-o">&gt;</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-o">&lt;/</span><span class="hl-n">div</span><span class="hl-o">&gt;</span><span class="hl-s2">"""</span></span></span>
 <span class="line"><span class="line-num">9</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">soup = BeautifulSoup(html, &#x27;html.parser&#x27;)</span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">soup</span> <span class="hl-o">=</span> <span class="hl-n">BeautifulSoup</span><span class="hl-p">(</span><span class="hl-n">html</span><span class="hl-p">,</span> <span class="hl-s1">'html.parser'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">paragraphs = soup.find_all(&#x27;p&#x27;, class_=&#x27;content&#x27;)  # Find content paragraphs</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">text = &#x27; &#x27;.join([p.get_text() for p in paragraphs])</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">paragraphs</span> <span class="hl-o">=</span> <span class="hl-n">soup</span><span class="hl-o">.</span><span class="hl-n">find_all</span><span class="hl-p">(</span><span class="hl-s1">'p'</span><span class="hl-p">,</span> <span class="hl-n">class_</span><span class="hl-o">=</span><span class="hl-s1">'content'</span><span class="hl-p">)</span>  <span class="hl-c1"># Find content paragraphs</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s1">' '</span><span class="hl-o">.</span><span class="hl-n">join</span><span class="hl-p">([</span><span class="hl-n">p</span><span class="hl-o">.</span><span class="hl-n">get_text</span><span class="hl-p">()</span> <span class="hl-k">for</span> <span class="hl-n">p</span> <span class="hl-ow">in</span> <span class="hl-n">paragraphs</span><span class="hl-p">])</span></span></span>
 <span class="line"><span class="line-num">14</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">for ad in soup.find_all(&#x27;div&#x27;, class_=&#x27;ads&#x27;):      # Remove unwanted sections</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">    ad.decompose()</span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">ad</span> <span class="hl-ow">in</span> <span class="hl-n">soup</span><span class="hl-o">.</span><span class="hl-n">find_all</span><span class="hl-p">(</span><span class="hl-s1">'div'</span><span class="hl-p">,</span> <span class="hl-n">class_</span><span class="hl-o">=</span><span class="hl-s1">'ads'</span><span class="hl-p">):</span>      <span class="hl-c1"># Remove unwanted sections</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code">    <span class="hl-n">ad</span><span class="hl-o">.</span><span class="hl-n">decompose</span><span class="hl-p">()</span></span></span>
 <span class="line"><span class="line-num">17</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">article_text = soup.get_text(separator=&#x27; &#x27;, strip=True)</span></span>
-<span class="line"><span class="line-num">19</span><span class="line-code">print(article_text)</span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code"><span class="hl-n">article_text</span> <span class="hl-o">=</span> <span class="hl-n">soup</span><span class="hl-o">.</span><span class="hl-n">get_text</span><span class="hl-p">(</span><span class="hl-n">separator</span><span class="hl-o">=</span><span class="hl-s1">' '</span><span class="hl-p">,</span> <span class="hl-n">strip</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">19</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">article_text</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1101,45 +1101,45 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="stemming-with-nltk">Stemming with NLTK</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from nltk.stem import PorterStemmer, SnowballStemmer</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">porter = PorterStemmer()</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">snowball = SnowballStemmer(&#x27;english&#x27;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">nltk.stem</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">PorterStemmer</span><span class="hl-p">,</span> <span class="hl-n">SnowballStemmer</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">porter</span> <span class="hl-o">=</span> <span class="hl-n">PorterStemmer</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">snowball</span> <span class="hl-o">=</span> <span class="hl-n">SnowballStemmer</span><span class="hl-p">(</span><span class="hl-s1">'english'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">words = [&#x27;running&#x27;, &#x27;runs&#x27;, &#x27;runner&#x27;, &#x27;ran&#x27;, &#x27;easily&#x27;, &#x27;fairly&#x27;]</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">words</span> <span class="hl-o">=</span> <span class="hl-p">[</span><span class="hl-s1">'running'</span><span class="hl-p">,</span> <span class="hl-s1">'runs'</span><span class="hl-p">,</span> <span class="hl-s1">'runner'</span><span class="hl-p">,</span> <span class="hl-s1">'ran'</span><span class="hl-p">,</span> <span class="hl-s1">'easily'</span><span class="hl-p">,</span> <span class="hl-s1">'fairly'</span><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">print(&quot;Word         Porter       Snowball&quot;)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">for word in words:</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    print(f&quot;{word:12} {porter.stem(word):12} {snowball.stem(word)}&quot;)</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Word         Porter       Snowball"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">word</span> <span class="hl-ow">in</span> <span class="hl-n">words</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"</span><span class="hl-si">{</span><span class="hl-n">word</span><span class="hl-si">:</span><span class="hl-s2">12</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-n">porter</span><span class="hl-o">.</span><span class="hl-n">stem</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">)</span><span class="hl-si">:</span><span class="hl-s2">12</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-n">snowball</span><span class="hl-o">.</span><span class="hl-n">stem</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">)</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Output:</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># running      run          run</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># runs         run          run</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code"># runner       runner       runner</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code"># ran          ran          ran</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code"># easily       easili       easili</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code"># fairly       fairli       fair</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Output:</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># running      run          run</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># runs         run          run</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-c1"># runner       runner       runner</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-c1"># ran          ran          ran</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-c1"># easily       easili       easili</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-c1"># fairly       fairli       fair</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="lemmatization-with-spacy">Lemmatization with spaCy</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import spacy</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">nlp = spacy.load(&quot;en_core_web_sm&quot;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">spacy</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">nlp</span> <span class="hl-o">=</span> <span class="hl-n">spacy</span><span class="hl-o">.</span><span class="hl-n">load</span><span class="hl-p">(</span><span class="hl-s2">"en_core_web_sm"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">text = &quot;The cats are running faster than dogs ran yesterday&quot;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">doc = nlp(text)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"The cats are running faster than dogs ran yesterday"</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">doc</span> <span class="hl-o">=</span> <span class="hl-n">nlp</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">print(f&quot;{&#x27;Word&#x27;:&lt;12} {&#x27;Lemma&#x27;:&lt;12} {&#x27;POS&#x27;}&quot;)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">print(&quot;-&quot; * 36)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">for token in doc:</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">    print(f&quot;{token.text:&lt;12} {token.lemma_:&lt;12} {token.pos_}&quot;)</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"</span><span class="hl-si">{</span><span class="hl-s1">'Word'</span><span class="hl-si">:</span><span class="hl-s2">&lt;12</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-s1">'Lemma'</span><span class="hl-si">:</span><span class="hl-s2">&lt;12</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-s1">'POS'</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"-"</span> <span class="hl-o">*</span> <span class="hl-mi">36</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">token</span> <span class="hl-ow">in</span> <span class="hl-n">doc</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"</span><span class="hl-si">{</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">text</span><span class="hl-si">:</span><span class="hl-s2">&lt;12</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">lemma_</span><span class="hl-si">:</span><span class="hl-s2">&lt;12</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">pos_</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Output:</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># Word         Lemma        POS</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code"># cats         cat          NOUN</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code"># running      run          VERB</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code"># dogs         dog          NOUN</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code"># ran          run          VERB</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Output:</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># Word         Lemma        POS</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-c1"># cats         cat          NOUN</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-c1"># running      run          VERB</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-c1"># dogs         dog          NOUN</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-c1"># ran          run          VERB</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1216,18 +1216,19 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="stop-words-in-practice">Stop words in practice</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from nltk.corpus import stopwords</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">import spacy</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">stop_words_nltk = set(stopwords.words(&#x27;english&#x27;))  # NLTK approach</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">text = &quot;This is an example showing stop word removal&quot;</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">filtered_nltk = [w for w in text.lower().split() if w not in stop_words_nltk]</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">print(&quot;NLTK:&quot;, filtered_nltk)  # [&#x27;example&#x27;, &#x27;showing&#x27;, &#x27;stop&#x27;, &#x27;word&#x27;, &#x27;removal&#x27;]</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">nlp = spacy.load(&quot;en_core_web_sm&quot;)  # spaCy approach</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">doc = nlp(text)</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">filtered_spacy = [token.text for token in doc if not token.is_stop]</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">print(&quot;spaCy:&quot;, filtered_spacy)  # [&#x27;example&#x27;, &#x27;showing&#x27;, &#x27;stop&#x27;, &#x27;word&#x27;, &#x27;removal&#x27;]</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">nltk</span><span class="hl-o">,</span><span class="hl-w"> </span><span class="hl-nn">spacy</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">nltk.corpus</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">stopwords</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">nltk</span><span class="hl-o">.</span><span class="hl-n">download</span><span class="hl-p">(</span><span class="hl-s1">'stopwords'</span><span class="hl-p">)</span>  <span class="hl-c1"># only needed once</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">stop_words_nltk</span> <span class="hl-o">=</span> <span class="hl-nb">set</span><span class="hl-p">(</span><span class="hl-n">stopwords</span><span class="hl-o">.</span><span class="hl-n">words</span><span class="hl-p">(</span><span class="hl-s1">'english'</span><span class="hl-p">))</span>  <span class="hl-c1"># NLTK approach</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"This is an example showing stop word removal"</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">filtered_nltk</span> <span class="hl-o">=</span> <span class="hl-p">[</span><span class="hl-n">w</span> <span class="hl-k">for</span> <span class="hl-n">w</span> <span class="hl-ow">in</span> <span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">lower</span><span class="hl-p">()</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">()</span> <span class="hl-k">if</span> <span class="hl-n">w</span> <span class="hl-ow">not</span> <span class="hl-ow">in</span> <span class="hl-n">stop_words_nltk</span><span class="hl-p">]</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"NLTK:"</span><span class="hl-p">,</span> <span class="hl-n">filtered_nltk</span><span class="hl-p">)</span>  <span class="hl-c1"># ['example', 'showing', 'stop', 'word', 'removal']</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">nlp</span> <span class="hl-o">=</span> <span class="hl-n">spacy</span><span class="hl-o">.</span><span class="hl-n">load</span><span class="hl-p">(</span><span class="hl-s2">"en_core_web_sm"</span><span class="hl-p">)</span>  <span class="hl-c1"># spaCy approach</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-n">doc</span> <span class="hl-o">=</span> <span class="hl-n">nlp</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">filtered_spacy</span> <span class="hl-o">=</span> <span class="hl-p">[</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">text</span> <span class="hl-k">for</span> <span class="hl-n">token</span> <span class="hl-ow">in</span> <span class="hl-n">doc</span> <span class="hl-k">if</span> <span class="hl-ow">not</span> <span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">is_stop</span><span class="hl-p">]</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"spaCy:"</span><span class="hl-p">,</span> <span class="hl-n">filtered_spacy</span><span class="hl-p">)</span>  <span class="hl-c1"># ['example', 'showing', 'stop', 'word', 'removal']</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1269,7 +1270,7 @@ Winter 2027</p>
 <li><strong>Document your pipeline</strong> — Track what preprocessing you applied and why</li>
 <li><strong>Experiment!</strong> — Try different approaches, measure impact on task</li>
 <li><strong>Validate incrementally</strong> — Check results after each preprocessing step</li>
-<li><strong>Consider automation</strong> — Use libraries: spaCy, NLTK, HuggingFace tokenizers</li>
+<li><strong>Consider automation</strong> — Use libraries: spaCy, NLTK, Hugging Face tokenizers</li>
 </ol>
 </div>
 </section>
@@ -1312,7 +1313,7 @@ Winter 2027</p>
 </span>
 </div>
 <div class="inline-example">
-<span class="example-title">HuggingFace Resources</span>
+<span class="example-title">Hugging Face Resources</span>
 <span class="example-text">
 <ul>
 <li><a href="https://huggingface.co/learn/nlp-course/chapter3/2">Chapter 3.2: Processing Data</a></li>

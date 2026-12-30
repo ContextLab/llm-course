@@ -138,7 +138,7 @@ We will explore how machines can understand and generate human language:
 <div class="tip-box" data-title="Tools" style="flex: 1;">
 
 - Google Colaboratory
-- HuggingFace
+- Hugging Face
 - GitHub / Discord
 - GenAI (Claude, ChatGPT, Gemini)
 
@@ -362,7 +362,7 @@ Current evidence points toward the middle: language and thought interact in comp
 
 <div class="note-box" data-title="Further reading">
 
-[**Fedorenko et al. (2024, *Nature*):**](https://www.nature.com/articles/s41586-024-07522-w) The language network as a natural kind
+[**Fedorenko et al. (2024, *Nature*):**](https://www.nature.com/articles/s41586-024-07522-w) Language is primarily a tool for communication rather than thought
 
 [**Stanford Encyclopedia of Philosophy:**](https://plato.stanford.edu/entries/linguistics/whorfianism.html) Whorfianism
 
@@ -728,9 +728,10 @@ Please don't send me your passwords! Check your spelling, too: I'll use these na
 
 # Required readings for this week
 
-1. [Weizenbaum (1966): ELIZA](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf)
-2. [Fedorenko et al. (2024): The language network](https://www.nature.com/articles/s41586-024-07522-w)
-3. [Lupyan et al. (2020): Effects of language on visual perception](https://doi.org/10.1016/j.tics.2020.08.005)
+1. [Searle (1980): Minds, brains, and programs](https://doi.org/10.1017/S0140525X00005756)
+2. [Weizenbaum (1966): ELIZA](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf)
+3. [Fedorenko et al. (2024): Language is primarily a tool for communication rather than thought](https://www.nature.com/articles/s41586-024-07522-w)
+4. [Lupyan et al. (2020): Effects of language on visual perception](https://doi.org/10.1016/j.tics.2020.08.005)
 
 <div class="tip-box">
 

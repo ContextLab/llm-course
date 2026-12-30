@@ -707,7 +707,7 @@ Winter 2027</p>
 <li>Explain the limitations of word-level tokenization</li>
 <li>Describe how subword tokenization works (BPE, WordPiece, SentencePiece)</li>
 <li>Compare different tokenization methods and their trade-offs</li>
-<li>Implement and experiment with different tokenizers using HuggingFace</li>
+<li>Implement and experiment with different tokenizers using Hugging Face</li>
 </ol>
 </div>
 <div class="tip-box" data-title="Central question">
@@ -852,25 +852,25 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="the-oov-problem-in-action">The OOV problem in action</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"># Simple word-level vocabulary</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">vocab = {&quot;hello&quot;, &quot;world&quot;, &quot;the&quot;, &quot;cat&quot;, &quot;sat&quot;}</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Simple word-level vocabulary</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">vocab</span> <span class="hl-o">=</span> <span class="hl-p">{</span><span class="hl-s2">"hello"</span><span class="hl-p">,</span> <span class="hl-s2">"world"</span><span class="hl-p">,</span> <span class="hl-s2">"the"</span><span class="hl-p">,</span> <span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"sat"</span><span class="hl-p">}</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">def tokenize_word_level(text, vocab):</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"> tokens = text.lower().split()</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"> result = []</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"> for token in tokens:</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">   if token in vocab:</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">     result.append(token)</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">   else:</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">     result.append(&quot;&lt;UNK&gt;&quot;) # Unknown token</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"> return result</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">tokenize_word_level</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">,</span> <span class="hl-n">vocab</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"> <span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">lower</span><span class="hl-p">()</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"> <span class="hl-n">result</span> <span class="hl-o">=</span> <span class="hl-p">[]</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"> <span class="hl-k">for</span> <span class="hl-n">token</span> <span class="hl-ow">in</span> <span class="hl-n">tokens</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">   <span class="hl-k">if</span> <span class="hl-n">token</span> <span class="hl-ow">in</span> <span class="hl-n">vocab</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">     <span class="hl-n">result</span><span class="hl-o">.</span><span class="hl-n">append</span><span class="hl-p">(</span><span class="hl-n">token</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">   <span class="hl-k">else</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code">     <span class="hl-n">result</span><span class="hl-o">.</span><span class="hl-n">append</span><span class="hl-p">(</span><span class="hl-s2">"&lt;UNK&gt;"</span><span class="hl-p">)</span> <span class="hl-c1"># Unknown token</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"> <span class="hl-k">return</span> <span class="hl-n">result</span></span></span>
 <span class="line"><span class="line-num">13</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code"># Example</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">text = &quot;Hello! The cat jumped&quot;</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">tokens = tokenize_word_level(text, vocab)</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">print(tokens)</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code"># Output: [&#x27;&lt;UNK&gt;&#x27;, &#x27;the&#x27;, &#x27;cat&#x27;, &#x27;&lt;UNK&gt;&#x27;]</span></span>
-<span class="line"><span class="line-num">19</span><span class="line-code"># ^^^ &quot;jumped&quot; is unknown...and so is &quot;hello!&quot; (with its &quot;!&quot;)</span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-c1"># Example</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"Hello! The cat jumped"</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenize_word_level</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">,</span> <span class="hl-n">vocab</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">tokens</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code"><span class="hl-c1"># Output: ['&lt;UNK&gt;', 'the', 'cat', '&lt;UNK&gt;']</span></span></span>
+<span class="line"><span class="line-num">19</span><span class="line-code"><span class="hl-c1"># ^^^ "jumped" is unknown...and so is "hello!" (with its "!")</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-75" data-theme="cdl-theme" lang="en-US" class="scale-75" style="--class:scale-75;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -903,24 +903,24 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="subword-tokenization-solves-the-oov-problem">Subword tokenization solves the OOV problem</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"># Word-level vocabulary (only words seen in training)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">vocab = {&quot;the&quot;, &quot;cat&quot;, &quot;sat&quot;, &quot;on&quot;, &quot;mat&quot;, &quot;dog&quot;, &quot;ran&quot;}</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Word-level vocabulary (only words seen in training)</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">vocab</span> <span class="hl-o">=</span> <span class="hl-p">{</span><span class="hl-s2">"the"</span><span class="hl-p">,</span> <span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"sat"</span><span class="hl-p">,</span> <span class="hl-s2">"on"</span><span class="hl-p">,</span> <span class="hl-s2">"mat"</span><span class="hl-p">,</span> <span class="hl-s2">"dog"</span><span class="hl-p">,</span> <span class="hl-s2">"ran"</span><span class="hl-p">}</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Trying to tokenize a new sentence:</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">sentence = &quot;The supercalifragilisticexpialidocious cat meowed&quot;</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># Word-level result loses almost everything: [&quot;&lt;UNK&gt;&quot;, &quot;&lt;UNK&gt;&quot;, &quot;cat&quot;, &quot;&lt;UNK&gt;&quot;]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Trying to tokenize a new sentence:</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">sentence</span> <span class="hl-o">=</span> <span class="hl-s2">"The supercalifragilisticexpialidocious cat meowed"</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># Word-level result loses almost everything: ["&lt;UNK&gt;", "&lt;UNK&gt;", "cat", "&lt;UNK&gt;"]</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code"># The subword solution</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">from transformers import AutoTokenizer</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;gpt2&quot;)</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-c1"># The subword solution</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"gpt2"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Same difficult sentence:</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">tokens = tokenizer.tokenize(&quot;supercalifragilisticexpialidocious&quot;)</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">print(tokens)</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code"># [&#x27;super&#x27;, &#x27;cal&#x27;, &#x27;if&#x27;, &#x27;rag&#x27;, &#x27;il&#x27;, &#x27;ist&#x27;, &#x27;ice&#x27;, &#x27;xp&#x27;, &#x27;ial&#x27;, &#x27;id&#x27;, &#x27;ocious&#x27;]</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Same difficult sentence:</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-s2">"supercalifragilisticexpialidocious"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">tokens</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-c1"># ['super', 'cal', 'if', 'rag', 'il', 'ist', 'ice', 'xp', 'ial', 'id', 'ocious']</span></span></span>
 <span class="line"><span class="line-num">16</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code"># Every word can be tokenized! No information loss.</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code"># Model can learn that &#x27;super-&#x27; often means &quot;very/above&quot;</span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-c1"># Every word can be tokenized! No information loss.</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code"><span class="hl-c1"># Model can learn that 'super-' often means "very/above"</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1017,22 +1017,22 @@ Winter 2027</p>
 <p>...continue until we hit the target vocabulary size (e.g., 30,000) or run out of merges. <a href="https://contextlab.github.io/llm-course/demos/tokenization/#bpe">Step through it in the demo</a>: how does it cut &quot;lowest&quot;, a word it has never seen?</p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-75" data-theme="cdl-theme" lang="en-US" class="scale-75" style="--class:scale-75;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="bpe-in-practice-with-huggingface">BPE in practice with HuggingFace</h1>
+<h1 id="bpe-in-practice-with-hugging-face">BPE in practice with Hugging Face</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoTokenizer</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;gpt2&quot;)  # GPT-2 uses BPE</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"gpt2"</span><span class="hl-p">)</span>  <span class="hl-c1"># GPT-2 uses BPE</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">text = &quot;I&#x27;m learning about tokenization!&quot;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">tokens = tokenizer.tokenize(text)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">print(&quot;Tokens:&quot;, tokens)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"># [&#x27;I&#x27;, &quot;&#x27;m&quot;, &#x27;Ġlearning&#x27;, &#x27;Ġabout&#x27;, &#x27;Ġtoken&#x27;, &#x27;ization&#x27;, &#x27;!&#x27;]</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code"># Note: &#x27;Ġ&#x27; represents space</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"I'm learning about tokenization!"</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Tokens:"</span><span class="hl-p">,</span> <span class="hl-n">tokens</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-c1"># ['I', "'m", 'Ġlearning', 'Ġabout', 'Ġtoken', 'ization', '!']</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-c1"># Note: 'Ġ' represents space</span></span></span>
 <span class="line"><span class="line-num">9</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">token_ids = tokenizer.encode(text)  # Get token IDs</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">print(&quot;Token IDs:&quot;, token_ids)  # [40, 1101, 4673, 546, 11241, 1634, 0]</span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">token_ids</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">encode</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># Get token IDs</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Token IDs:"</span><span class="hl-p">,</span> <span class="hl-n">token_ids</span><span class="hl-p">)</span>  <span class="hl-c1"># [40, 1101, 4673, 546, 11241, 1634, 0]</span></span></span>
 <span class="line"><span class="line-num">12</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">decoded = tokenizer.decode(token_ids)  # Decode back</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">print(&quot;Decoded:&quot;, decoded)  # &quot;I&#x27;m learning about tokenization!&quot;</span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-n">decoded</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">decode</span><span class="hl-p">(</span><span class="hl-n">token_ids</span><span class="hl-p">)</span>  <span class="hl-c1"># Decode back</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Decoded:"</span><span class="hl-p">,</span> <span class="hl-n">decoded</span><span class="hl-p">)</span>  <span class="hl-c1"># "I'm learning about tokenization!"</span></span></span>
 </code></pre>
 <div class="note-box" data-title="Try it out!">
 <p>Use the <a href="https://contextlab.github.io/llm-course/demos/tokenization/">Tokenization Explorer Demo</a> to experiment with different tokenizers interactively.</p>
@@ -1056,24 +1056,24 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="wordpiece-example-with-bert">WordPiece example with BERT</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoTokenizer</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"># BERT uses WordPiece</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;bert-base-uncased&quot;)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># BERT uses WordPiece</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"bert-base-uncased"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">text = &quot;I&#x27;m learning about tokenization!&quot;</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"I'm learning about tokenization!"</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">tokens = tokenizer.tokenize(text)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">print(&quot;Tokens:&quot;, tokens)</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code"># Output: [&#x27;i&#x27;, &quot;&#x27;&quot;, &#x27;m&#x27;, &#x27;learning&#x27;, &#x27;about&#x27;, &#x27;token&#x27;, &#x27;##ization&#x27;, &#x27;!&#x27;]</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># ^^^ Note the ##. Also: BERT lowercases by default (unless using cased model)</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Tokens:"</span><span class="hl-p">,</span> <span class="hl-n">tokens</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-c1"># Output: ['i', "'", 'm', 'learning', 'about', 'token', '##ization', '!']</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># ^^^ Note the ##. Also: BERT lowercases by default (unless using cased model)</span></span></span>
 <span class="line"><span class="line-num">12</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># Compare with longer word</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">text2 = &quot;unhappiness&quot;</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">tokens2 = tokenizer.tokenize(text2)</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">print(&quot;Tokens:&quot;, tokens2)</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code"># Output: [&#x27;un&#x27;, &#x27;##ha&#x27;, &#x27;##pp&#x27;, &#x27;##iness&#x27;]</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code"># Pieces are frequent strings, not always meaningful parts!</span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># Compare with longer word</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-n">text2</span> <span class="hl-o">=</span> <span class="hl-s2">"unhappiness"</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-n">tokens2</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-n">text2</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Tokens:"</span><span class="hl-p">,</span> <span class="hl-n">tokens2</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-c1"># Output: ['un', '##ha', '##pp', '##iness']</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code"><span class="hl-c1"># Pieces are frequent strings, not always meaningful parts!</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1099,23 +1099,23 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="sentencepiece-in-action">SentencePiece in action</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoTokenizer</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"># T5 uses SentencePiece</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;t5-small&quot;)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># T5 uses SentencePiece</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"t5-small"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">text = &quot;I&#x27;m learning about tokenization!&quot;</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"I'm learning about tokenization!"</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">tokens = tokenizer.tokenize(text)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">print(&quot;Tokens:&quot;, tokens)</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code"># Output: [&#x27;▁I&#x27;, &quot;&#x27;&quot;, &#x27;m&#x27;, &#x27;▁learning&#x27;, &#x27;▁about&#x27;, &#x27;▁token&#x27;, &#x27;ization&#x27;, &#x27;!&#x27;]</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># ^^^ Note the ▁ for spaces</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Tokens:"</span><span class="hl-p">,</span> <span class="hl-n">tokens</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-c1"># Output: ['▁I', "'", 'm', '▁learning', '▁about', '▁token', 'ization', '!']</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># ^^^ Note the ▁ for spaces</span></span></span>
 <span class="line"><span class="line-num">12</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># Works with other languages too, if the vocabulary was learned from them</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">mt5_tokenizer = AutoTokenizer.from_pretrained(&quot;google/mt5-small&quot;)</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">print(&quot;Chinese:&quot;, mt5_tokenizer.tokenize(&quot;这是中文&quot;))</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code"># Output: [&#x27;▁&#x27;, &#x27;这是&#x27;, &#x27;中文&#x27;]</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code"># No pre-tokenization needed! (T5 never learned Chinese: it gives &lt;unk&gt;)</span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># Works with other languages too, if the vocabulary was learned from them</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-n">mt5_tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"google/mt5-small"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Chinese:"</span><span class="hl-p">,</span> <span class="hl-n">mt5_tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-s2">"这是中文"</span><span class="hl-p">))</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-c1"># Output: ['▁', '这是', '中文']</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-c1"># No pre-tokenization needed! (T5 never learned Chinese: it gives &lt;unk&gt;)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1156,7 +1156,7 @@ Winter 2027</p>
 </tr>
 </tbody>
 </table>
-<div class="note-box" data-title="HuggingFace Resources">
+<div class="note-box" data-title="Hugging Face Resources">
 <ul>
 <li><a href="https://huggingface.co/learn/nlp-course/chapter2/4">Chapter 2.4: Behind the Pipeline - Tokenizers</a></li>
 <li><a href="https://huggingface.co/learn/nlp-course/chapter6">Chapter 6: Tokenizers (full chapter)</a></li>
@@ -1174,17 +1174,17 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="comparing-tokenizers-side-by-side-in-python">Comparing tokenizers side-by-side (in Python)</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoTokenizer</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">text = &quot;The unhappiest researchers couldn&#x27;t preprocess data!&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"The unhappiest researchers couldn't preprocess data!"</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">models = {&quot;GPT-2 (BPE)&quot;: &quot;gpt2&quot;, &quot;BERT (WordPiece)&quot;: &quot;bert-base-uncased&quot;, &quot;T5 (SentencePiece)&quot;: &quot;t5-small&quot;}</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">models</span> <span class="hl-o">=</span> <span class="hl-p">{</span><span class="hl-s2">"GPT-2 (BPE)"</span><span class="hl-p">:</span> <span class="hl-s2">"gpt2"</span><span class="hl-p">,</span> <span class="hl-s2">"BERT (WordPiece)"</span><span class="hl-p">:</span> <span class="hl-s2">"bert-base-uncased"</span><span class="hl-p">,</span> <span class="hl-s2">"T5 (SentencePiece)"</span><span class="hl-p">:</span> <span class="hl-s2">"t5-small"</span><span class="hl-p">}</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">for name, model_name in models.items():</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    tokenizer = AutoTokenizer.from_pretrained(model_name)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    tokens = tokenizer.tokenize(text)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    print(f&quot;{name}: Tokens ({len(tokens)}): {tokens}&quot;)</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">name</span><span class="hl-p">,</span> <span class="hl-n">model_name</span> <span class="hl-ow">in</span> <span class="hl-n">models</span><span class="hl-o">.</span><span class="hl-n">items</span><span class="hl-p">():</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-n">model_name</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">tokenize</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"</span><span class="hl-si">{</span><span class="hl-n">name</span><span class="hl-si">}</span><span class="hl-s2">: Tokens (</span><span class="hl-si">{</span><span class="hl-nb">len</span><span class="hl-p">(</span><span class="hl-n">tokens</span><span class="hl-p">)</span><span class="hl-si">}</span><span class="hl-s2">): </span><span class="hl-si">{</span><span class="hl-n">tokens</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Observe: Different handling of &quot;unhappiest&quot;, spaces, and token counts!</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Observe: Different handling of "unhappiest", spaces, and token counts!</span></span></span>
 </code></pre>
 <div class="tip-box" data-title="Check your predictions">
 <p>How many tokens will each one need? Guess first, then <a href="https://contextlab.github.io/llm-course/demos/tokenization/?text=The%20unhappiest%20researchers%20couldn%27t%20preprocess%20data!#compare">open this sentence in the demo</a>.</p>
@@ -1245,19 +1245,19 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="working-with-special-tokens">Working with special tokens</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoTokenizer</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;bert-base-uncased&quot;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"bert-base-uncased"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">text = &quot;Hello world&quot;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">encoded = tokenizer(text, return_tensors=&quot;pt&quot;)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">print(&quot;Input IDs:&quot;, encoded[&#x27;input_ids&#x27;])  # [101, 7592, 2088, 102]</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"># ^^^ [CLS] and [SEP] added automatically!</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"Hello world"</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">encoded</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">,</span> <span class="hl-n">return_tensors</span><span class="hl-o">=</span><span class="hl-s2">"pt"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Input IDs:"</span><span class="hl-p">,</span> <span class="hl-n">encoded</span><span class="hl-p">[</span><span class="hl-s1">'input_ids'</span><span class="hl-p">])</span>  <span class="hl-c1"># [101, 7592, 2088, 102]</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-c1"># ^^^ [CLS] and [SEP] added automatically!</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">full_decode = tokenizer.decode(encoded[&#x27;input_ids&#x27;][0])</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">print(&quot;With special:&quot;, full_decode)  # &quot;[CLS] hello world [SEP]&quot;</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-n">full_decode</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">decode</span><span class="hl-p">(</span><span class="hl-n">encoded</span><span class="hl-p">[</span><span class="hl-s1">'input_ids'</span><span class="hl-p">][</span><span class="hl-mi">0</span><span class="hl-p">])</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"With special:"</span><span class="hl-p">,</span> <span class="hl-n">full_decode</span><span class="hl-p">)</span>  <span class="hl-c1"># "[CLS] hello world [SEP]"</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">clean_decode = tokenizer.decode(encoded[&#x27;input_ids&#x27;][0], skip_special_tokens=True)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">print(&quot;Without special:&quot;, clean_decode)  # &quot;hello world&quot;</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">clean_decode</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">decode</span><span class="hl-p">(</span><span class="hl-n">encoded</span><span class="hl-p">[</span><span class="hl-s1">'input_ids'</span><span class="hl-p">][</span><span class="hl-mi">0</span><span class="hl-p">],</span> <span class="hl-n">skip_special_tokens</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Without special:"</span><span class="hl-p">,</span> <span class="hl-n">clean_decode</span><span class="hl-p">)</span>  <span class="hl-c1"># "hello world"</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1342,7 +1342,7 @@ Winter 2027</p>
 <div class="tip-box" data-title="Prepare by...">
 <ul>
 <li>Playing more with the <a href="https://contextlab.github.io/llm-course/demos/tokenization/">Tokenization Explorer Demo</a></li>
-<li>Experimenting with <a href="https://github.com/huggingface/tokenizers">HuggingFace tokenizers</a></li>
+<li>Experimenting with <a href="https://github.com/huggingface/tokenizers">Hugging Face tokenizers</a></li>
 </ul>
 </div>
 </section>

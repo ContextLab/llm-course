@@ -763,7 +763,7 @@ Winter 2027</p>
 <p>Each chunk becomes one training example. Leftover tokens shorter than <code>block_size</code> are dropped.</p>
 </div>
 <div class="note-box" data-title="Why not pad individual documents?">
-<p>Padding wastes compute — every <code>[PAD]</code> token is a wasted FLOP. Concatenation ensures every token in every batch is a real training signal. This is the standard approach used by HuggingFace, GPT-2/3, LLaMA, and most modern language models.</p>
+<p>Padding wastes compute — every <code>[PAD]</code> token is a wasted FLOP. Concatenation ensures every token in every batch is a real training signal. This is the standard approach used by Hugging Face, GPT-2/3, LLaMA, and most modern language models.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -799,7 +799,7 @@ Winter 2027</p>
 <div class="example-box" data-title="Concrete example">
 <pre><code class="has-line-numbers" data-start-line="1">
 <span class="line"><span class="line-num">1</span><span class="line-code">Vocabulary: [the, cat, sat, on, mat]  (V=5)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">True next token: &quot;sat&quot; → y = [0, 0, 1, 0, 0]</span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">True next token: "sat" → y = [0, 0, 1, 0, 0]</span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code">Model prediction: ŷ = [0.1, 0.2, 0.5, 0.15, 0.05]</span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code">Loss = -log(0.5) = 0.69</span></span>
@@ -875,41 +875,41 @@ Winter 2027</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="training-with-huggingface">Training with HuggingFace</h1>
+<h1 id="training-with-hugging-face">Training with Hugging Face</h1>
 <div class="example-box" data-title="Pre-training a language model">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">from transformers import DataCollatorForLanguageModeling, Trainer, TrainingArguments</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">from datasets import load_dataset</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoConfig</span><span class="hl-p">,</span> <span class="hl-n">AutoModelForCausalLM</span><span class="hl-p">,</span> <span class="hl-n">AutoTokenizer</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">DataCollatorForLanguageModeling</span><span class="hl-p">,</span> <span class="hl-n">Trainer</span><span class="hl-p">,</span> <span class="hl-n">TrainingArguments</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">datasets</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">load_dataset</span></span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">config = AutoConfig.from_pretrained(&quot;gpt2&quot;)       # GPT-2&#x27;s architecture...</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">model = AutoModelForCausalLM.from_config(config)  # ...with random weights</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;gpt2&quot;)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">tokenizer.pad_token = tokenizer.eos_token</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">config</span> <span class="hl-o">=</span> <span class="hl-n">AutoConfig</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"gpt2"</span><span class="hl-p">)</span>       <span class="hl-c1"># GPT-2's architecture...</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">model</span> <span class="hl-o">=</span> <span class="hl-n">AutoModelForCausalLM</span><span class="hl-o">.</span><span class="hl-n">from_config</span><span class="hl-p">(</span><span class="hl-n">config</span><span class="hl-p">)</span>  <span class="hl-c1"># ...with random weights</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"gpt2"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">pad_token</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">eos_token</span></span></span>
 <span class="line"><span class="line-num">9</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">dataset = load_dataset(&quot;Salesforce/wikitext&quot;, &quot;wikitext-2-raw-v1&quot;, split=&quot;train&quot;)</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">dataset = dataset.filter(lambda x: x[&quot;text&quot;].strip())  # drop empty lines</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">def tokenize(examples):</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    return tokenizer(examples[&quot;text&quot;], truncation=True, max_length=512)</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">tokenized = dataset.map(tokenize, batched=True, remove_columns=[&quot;text&quot;])</span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">dataset</span> <span class="hl-o">=</span> <span class="hl-n">load_dataset</span><span class="hl-p">(</span><span class="hl-s2">"Salesforce/wikitext"</span><span class="hl-p">,</span> <span class="hl-s2">"wikitext-2-raw-v1"</span><span class="hl-p">,</span> <span class="hl-n">split</span><span class="hl-o">=</span><span class="hl-s2">"train"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-n">dataset</span> <span class="hl-o">=</span> <span class="hl-n">dataset</span><span class="hl-o">.</span><span class="hl-n">filter</span><span class="hl-p">(</span><span class="hl-k">lambda</span> <span class="hl-n">x</span><span class="hl-p">:</span> <span class="hl-n">x</span><span class="hl-p">[</span><span class="hl-s2">"text"</span><span class="hl-p">]</span><span class="hl-o">.</span><span class="hl-n">strip</span><span class="hl-p">())</span>  <span class="hl-c1"># drop empty lines</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">tokenize</span><span class="hl-p">(</span><span class="hl-n">examples</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-n">tokenizer</span><span class="hl-p">(</span><span class="hl-n">examples</span><span class="hl-p">[</span><span class="hl-s2">"text"</span><span class="hl-p">],</span> <span class="hl-n">truncation</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">,</span> <span class="hl-n">max_length</span><span class="hl-o">=</span><span class="hl-mi">512</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-n">tokenized</span> <span class="hl-o">=</span> <span class="hl-n">dataset</span><span class="hl-o">.</span><span class="hl-n">map</span><span class="hl-p">(</span><span class="hl-n">tokenize</span><span class="hl-p">,</span> <span class="hl-n">batched</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">,</span> <span class="hl-n">remove_columns</span><span class="hl-o">=</span><span class="hl-p">[</span><span class="hl-s2">"text"</span><span class="hl-p">])</span></span></span>
 <span class="line"><span class="line-num">15</span><span class="line-code"></span></span>
 </code></pre>
 <div class="code-continued-indicator">continued...</div>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="training-with-huggingface-1">Training with HuggingFace</h1>
+<h1 id="training-with-hugging-face-1">Training with Hugging Face</h1>
 <div class="example-box" data-title="Pre-training a language model">
 <pre><code class="language-python has-line-numbers" data-start-line="16">
-<span class="line"><span class="line-num">16</span><span class="line-code">args = TrainingArguments(</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">    output_dir=&quot;./results&quot;, num_train_epochs=3,</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">    per_device_train_batch_size=8, learning_rate=5e-5,</span></span>
-<span class="line"><span class="line-num">19</span><span class="line-code">    warmup_steps=500, weight_decay=0.01,</span></span>
-<span class="line"><span class="line-num">20</span><span class="line-code">)</span></span>
-<span class="line"><span class="line-num">21</span><span class="line-code"># The collator adds the labels</span></span>
-<span class="line"><span class="line-num">22</span><span class="line-code">collator = DataCollatorForLanguageModeling(tokenizer, mlm=False)</span></span>
-<span class="line"><span class="line-num">23</span><span class="line-code">trainer = Trainer(model=model, args=args, train_dataset=tokenized, data_collator=collator)</span></span>
-<span class="line"><span class="line-num">24</span><span class="line-code">trainer.train()</span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-n">args</span> <span class="hl-o">=</span> <span class="hl-n">TrainingArguments</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code">    <span class="hl-n">output_dir</span><span class="hl-o">=</span><span class="hl-s2">"./results"</span><span class="hl-p">,</span> <span class="hl-n">num_train_epochs</span><span class="hl-o">=</span><span class="hl-mi">3</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code">    <span class="hl-n">per_device_train_batch_size</span><span class="hl-o">=</span><span class="hl-mi">8</span><span class="hl-p">,</span> <span class="hl-n">learning_rate</span><span class="hl-o">=</span><span class="hl-mf">5e-5</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">19</span><span class="line-code">    <span class="hl-n">warmup_steps</span><span class="hl-o">=</span><span class="hl-mi">500</span><span class="hl-p">,</span> <span class="hl-n">weight_decay</span><span class="hl-o">=</span><span class="hl-mf">0.01</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">20</span><span class="line-code"><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">21</span><span class="line-code"><span class="hl-c1"># The collator adds the labels</span></span></span>
+<span class="line"><span class="line-num">22</span><span class="line-code"><span class="hl-n">collator</span> <span class="hl-o">=</span> <span class="hl-n">DataCollatorForLanguageModeling</span><span class="hl-p">(</span><span class="hl-n">tokenizer</span><span class="hl-p">,</span> <span class="hl-n">mlm</span><span class="hl-o">=</span><span class="hl-kc">False</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">23</span><span class="line-code"><span class="hl-n">trainer</span> <span class="hl-o">=</span> <span class="hl-n">Trainer</span><span class="hl-p">(</span><span class="hl-n">model</span><span class="hl-o">=</span><span class="hl-n">model</span><span class="hl-p">,</span> <span class="hl-n">args</span><span class="hl-o">=</span><span class="hl-n">args</span><span class="hl-p">,</span> <span class="hl-n">train_dataset</span><span class="hl-o">=</span><span class="hl-n">tokenized</span><span class="hl-p">,</span> <span class="hl-n">data_collator</span><span class="hl-o">=</span><span class="hl-n">collator</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">24</span><span class="line-code"><span class="hl-n">trainer</span><span class="hl-o">.</span><span class="hl-n">train</span><span class="hl-p">()</span></span></span>
 </code></pre>
 <div class="code-continued-indicator-last">...continued</div>
 </div>
@@ -959,37 +959,37 @@ Winter 2027</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="fine-tuning-with-huggingface">Fine-tuning with HuggingFace</h1>
+<h1 id="fine-tuning-with-hugging-face">Fine-tuning with Hugging Face</h1>
 <div class="example-box" data-title="Fine-tuning for sentiment classification">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import AutoModelForSequenceClassification, AutoTokenizer</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">from transformers import Trainer, TrainingArguments</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">from datasets import load_dataset</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoModelForSequenceClassification</span><span class="hl-p">,</span> <span class="hl-n">AutoTokenizer</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">Trainer</span><span class="hl-p">,</span> <span class="hl-n">TrainingArguments</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">datasets</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">load_dataset</span></span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">name = &quot;bert-base-uncased&quot;</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(name)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">dataset = load_dataset(&quot;stanfordnlp/imdb&quot;)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">dataset = dataset.map(lambda x: tokenizer(x[&quot;text&quot;], truncation=True), batched=True)</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">name</span> <span class="hl-o">=</span> <span class="hl-s2">"bert-base-uncased"</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">model</span> <span class="hl-o">=</span> <span class="hl-n">AutoModelForSequenceClassification</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-n">name</span><span class="hl-p">,</span> <span class="hl-n">num_labels</span><span class="hl-o">=</span><span class="hl-mi">2</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-n">name</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">dataset</span> <span class="hl-o">=</span> <span class="hl-n">load_dataset</span><span class="hl-p">(</span><span class="hl-s2">"stanfordnlp/imdb"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-n">dataset</span> <span class="hl-o">=</span> <span class="hl-n">dataset</span><span class="hl-o">.</span><span class="hl-n">map</span><span class="hl-p">(</span><span class="hl-k">lambda</span> <span class="hl-n">x</span><span class="hl-p">:</span> <span class="hl-n">tokenizer</span><span class="hl-p">(</span><span class="hl-n">x</span><span class="hl-p">[</span><span class="hl-s2">"text"</span><span class="hl-p">],</span> <span class="hl-n">truncation</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">),</span> <span class="hl-n">batched</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
 </code></pre>
 <div class="code-continued-indicator">continued...</div>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="fine-tuning-with-huggingface-1">Fine-tuning with HuggingFace</h1>
+<h1 id="fine-tuning-with-hugging-face-1">Fine-tuning with Hugging Face</h1>
 <div class="example-box" data-title="Fine-tuning for sentiment classification">
 <pre><code class="language-python has-line-numbers" data-start-line="11">
-<span class="line"><span class="line-num">11</span><span class="line-code">args = TrainingArguments(</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">    output_dir=&quot;./sentiment-model&quot;, num_train_epochs=3,</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    per_device_train_batch_size=16, learning_rate=2e-5,</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">    warmup_steps=500, weight_decay=0.01,</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">    eval_strategy=&quot;epoch&quot;,</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">)</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">trainer = Trainer(</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">    model=model, args=args, processing_class=tokenizer,</span></span>
-<span class="line"><span class="line-num">19</span><span class="line-code">    train_dataset=dataset[&quot;train&quot;], eval_dataset=dataset[&quot;test&quot;])</span></span>
-<span class="line"><span class="line-num">20</span><span class="line-code">trainer.train()</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-n">args</span> <span class="hl-o">=</span> <span class="hl-n">TrainingArguments</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">    <span class="hl-n">output_dir</span><span class="hl-o">=</span><span class="hl-s2">"./sentiment-model"</span><span class="hl-p">,</span> <span class="hl-n">num_train_epochs</span><span class="hl-o">=</span><span class="hl-mi">3</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-n">per_device_train_batch_size</span><span class="hl-o">=</span><span class="hl-mi">16</span><span class="hl-p">,</span> <span class="hl-n">learning_rate</span><span class="hl-o">=</span><span class="hl-mf">2e-5</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">    <span class="hl-n">warmup_steps</span><span class="hl-o">=</span><span class="hl-mi">500</span><span class="hl-p">,</span> <span class="hl-n">weight_decay</span><span class="hl-o">=</span><span class="hl-mf">0.01</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code">    <span class="hl-n">eval_strategy</span><span class="hl-o">=</span><span class="hl-s2">"epoch"</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-n">trainer</span> <span class="hl-o">=</span> <span class="hl-n">Trainer</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code">    <span class="hl-n">model</span><span class="hl-o">=</span><span class="hl-n">model</span><span class="hl-p">,</span> <span class="hl-n">args</span><span class="hl-o">=</span><span class="hl-n">args</span><span class="hl-p">,</span> <span class="hl-n">processing_class</span><span class="hl-o">=</span><span class="hl-n">tokenizer</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">19</span><span class="line-code">    <span class="hl-n">train_dataset</span><span class="hl-o">=</span><span class="hl-n">dataset</span><span class="hl-p">[</span><span class="hl-s2">"train"</span><span class="hl-p">],</span> <span class="hl-n">eval_dataset</span><span class="hl-o">=</span><span class="hl-n">dataset</span><span class="hl-p">[</span><span class="hl-s2">"test"</span><span class="hl-p">])</span></span></span>
+<span class="line"><span class="line-num">20</span><span class="line-code"><span class="hl-n">trainer</span><span class="hl-o">.</span><span class="hl-n">train</span><span class="hl-p">()</span></span></span>
 </code></pre>
 <div class="code-continued-indicator-last">...continued</div>
 </div>

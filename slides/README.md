@@ -513,8 +513,8 @@ The slides for this course use the [Marp](https://marp.app/) presentation framew
 
 ```bash
 cd slides/week1
-./compile.sh lecture1.md           # Compile to HTML
-./compile.sh lecture1.md -f pdf    # Compile to PDF
+../template_deck/compile.sh lecture1.md           # Compile to HTML and PDF
+../template_deck/compile.sh lecture1.md -f pdf    # Compile to PDF only
 ```
 
 ### Documentation

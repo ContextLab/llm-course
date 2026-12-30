@@ -1344,7 +1344,7 @@ Winter 2027</p>
 </table>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="post-substitutions-reflect-first-and-second-person"><strong>Post-substitutions:</strong> reflect first and second person</h1>
 <div class="diagram-container">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2281 120">
@@ -1390,7 +1390,7 @@ Winter 2027</p>
 </svg>
 </div>
 <div class="definition-box" data-title="How does it work?">
-<p>To ensure the response sounds natural, ELIZA applies <em>post-substitutions</em> to adjust pronouns and verb forms. This step flips first-person references to second-person and vice versa. It works similarly to pre-substitutions; it's a simple string replacement based on a predefined dictionary.</p>
+<p>To ensure the response sounds natural, ELIZA applies <em>post-substitutions</em> to adjust pronouns and verb forms. This step flips first-person references to second-person and vice versa. It works similarly to pre-substitutions; it's a simple string replacement based on a predefined dictionary. Only the captured pieces of the user's input (e.g., <code>(2)</code>) get swapped, not the words in ELIZA's own response templates.</p>
 </div>
 <div class="example-box" data-title="Example post-substitutions">
 <ul>
@@ -1449,7 +1449,7 @@ Winter 2027</p>
 </div>
 <p>With this complete pipeline in mind, let's revisit our <a href="https://context-lab.com/llm-course/demos/eliza/">ELIZA demo</a> to see how it all fits together. Use the &quot;Rule Breakdown&quot; tab to trace each step of the pipeline for different inputs. Start with <a href="https://context-lab.com/llm-course/demos/eliza/?tab=breakdown&amp;say=I+dreamed+about+my+computer">&quot;I dreamed about my computer&quot;</a>: which keyword wins, and why?</p>
 <div class="tip-box" data-title="Try it out...">
-<p>Take a look at the <a href="https://github.com/ContextLab/eliza-llm-course/blob/a112d7f6a7004773fc9b20cf181fe2269bd3001c/instructions.txt">complete list of rules</a>, or view them in the &quot;Live Rule Editor&quot; tab of the demo. Pick out a few patterns and see if you can get ELIZA to pick up on them. Also try to find some edge cases where the pipeline breaks down! For a special challenge, try creating your own rules to see if you can &quot;patch up&quot; the edge cases you find.</p>
+<p>Take a look at the <a href="https://github.com/ContextLab/eliza-llm-course/blob/main/instructions.txt">complete list of rules</a>, or view them in the &quot;Live Rule Editor&quot; tab of the demo. Pick out a few patterns and see if you can get ELIZA to pick up on them. Also try to find some edge cases where the pipeline breaks down! For a special challenge, try creating your own rules to see if you can &quot;patch up&quot; the edge cases you find.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1468,15 +1468,15 @@ Winter 2027</p>
 <h1 id="debugging-tips">Debugging tips</h1>
 <div class="tip-box" data-title="Use print statements">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">def find_match(text, rules):</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    for rule in rules:</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">        match = re.search(rule[&quot;pattern&quot;], text)</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">        if match:</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">            print(f&quot;Matched: {rule[&#x27;pattern&#x27;]}&quot;)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">            print(f&quot;Groups: {match.groups()}&quot;)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">            return rule, match</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    print(&quot;No match found!&quot;)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    return None, None</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">find_match</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">,</span> <span class="hl-n">rules</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">for</span> <span class="hl-n">rule</span> <span class="hl-ow">in</span> <span class="hl-n">rules</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">        <span class="hl-n">match</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">search</span><span class="hl-p">(</span><span class="hl-n">rule</span><span class="hl-p">[</span><span class="hl-s2">"pattern"</span><span class="hl-p">],</span> <span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">        <span class="hl-k">if</span> <span class="hl-n">match</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">            <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"Matched: </span><span class="hl-si">{</span><span class="hl-n">rule</span><span class="hl-p">[</span><span class="hl-s1">'pattern'</span><span class="hl-p">]</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">            <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"Groups: </span><span class="hl-si">{</span><span class="hl-n">match</span><span class="hl-o">.</span><span class="hl-n">groups</span><span class="hl-p">()</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">            <span class="hl-k">return</span> <span class="hl-n">rule</span><span class="hl-p">,</span> <span class="hl-n">match</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"No match found!"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-kc">None</span><span class="hl-p">,</span> <span class="hl-kc">None</span></span></span>
 </code></pre>
 </div>
 <p>Print what patterns match and why. Remove prints when done.</p>

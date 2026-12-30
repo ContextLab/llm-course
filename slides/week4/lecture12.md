@@ -63,9 +63,9 @@ Word2Vec, GloVe, and FastText assign the **same** vector to every occurrence of 
 
 ```python
 model = Word2Vec(...)
-vec1 = model['bank']
-vec2 = model['bank']
-assert vec1 == vec2  # Always True!
+vec1 = model.wv['bank']
+vec2 = model.wv['bank']
+assert (vec1 == vec2).all()  # Always True!
 ```
 
 </div>
@@ -89,7 +89,7 @@ sent1 = "river bank"
 sent2 = "money bank"
 vec1 = get_embedding(model, sent1, 'bank')
 vec2 = get_embedding(model, sent2, 'bank')
-assert vec1 != vec2  # Always True!
+assert (vec1 != vec2).any()  # Always True!
 ```
 
 </div>
@@ -299,7 +299,7 @@ We will cover Transformers in detail later. For now: it's a very powerful archit
 
 <div class="tip-box" data-title="Impact">
 
-SOTA on 11 NLP tasks. Sparked the "BERT-era" with 1000+ variants (RoBERTa, ALBERT, DistilBERT, ...). We've already used some of these (e.g., DistilBERT for sentiment analysis)!
+State of the art (SOTA) on 11 NLP tasks. Sparked the "BERT-era" with 1000+ variants (RoBERTa, ALBERT, DistilBERT, ...). We've already used some of these (e.g., DistilBERT for sentiment analysis)!
 
 </div>
 
@@ -381,7 +381,8 @@ Later research (RoBERTa) found NSP less important than MLM for most tasks.
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-70 -->
+<!-- split: 30, 9 -->
 
 # BERT input representation
 
@@ -399,6 +400,7 @@ Later research (RoBERTa) found NSP less important than MLM for most tasks.
 | It | E_It | B | 5 |
 | is | E_is | B | 6 |
 | fun | E_fun | B | 7 |
+| [SEP] | E_SEP | B | 8 |
 
 </div>
 

@@ -787,19 +787,19 @@ Winter 2027</p>
 </ul>
 </div>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">text = &quot;Hello, how are you today?&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"Hello, how are you today?"</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"># Finding (True)</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">&quot;how&quot; in text</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># Finding (True)</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-s2">"how"</span> <span class="hl-ow">in</span> <span class="hl-n">text</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># Replacing (&quot;Hello, how are we today?&quot;)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">text.replace(&quot;you&quot;, &quot;we&quot;)</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># Replacing ("Hello, how are we today?")</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">replace</span><span class="hl-p">(</span><span class="hl-s2">"you"</span><span class="hl-p">,</span> <span class="hl-s2">"we"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># Extracting (&quot;how are you today?&quot;)</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">text.split(&quot;, &quot;)[1]</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># Extracting ("how are you today?")</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">(</span><span class="hl-s2">", "</span><span class="hl-p">)[</span><span class="hl-mi">1</span><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Transforming ([&quot;hello&quot;, &quot;how&quot;, &quot;are&quot;, &quot;you&quot;, &quot;today?&quot;])</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">text.lower().split()</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Transforming (["hello", "how", "are", "you", "today?"])</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">lower</span><span class="hl-p">()</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">()</span></span></span>
 </code></pre>
 </div>
 </div>
@@ -875,9 +875,9 @@ Winter 2027</p>
 <td><code>cat|dog</code> matches &quot;cat&quot; or &quot;dog&quot;</td>
 </tr>
 <tr>
-<td><code>^</code></td>
-<td>Negation</td>
-<td><code>[^a-z]</code> matches any non-lowercase letter</td>
+<td><code>[^ ]</code></td>
+<td>Anything except</td>
+<td><code>[^a-z]</code> matches any character that isn't a lowercase letter</td>
 </tr>
 </tbody>
 </table>
@@ -886,22 +886,22 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="regular-expressions-in-python">Regular expressions in Python</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import re</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">re</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">text = &quot;I am feeling very happy today&quot;</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"I am feeling very happy today"</span></span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"># Simple pattern matching</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">if re.search(r&quot;happy|sad|angry&quot;, text):</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    print(&quot;Found an emotion!&quot;)</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-c1"># Simple pattern matching</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-k">if</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">search</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s2">"happy|sad|angry"</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Found an emotion!"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># Capture groups - extract parts of a match</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">match = re.search(r&quot;I am feeling (.*?) today&quot;, text)</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">if match:</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">    emotion = match.group(1)  # &quot;very happy&quot;</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># Capture groups - extract parts of a match</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">match</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">search</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s2">"I am feeling (.*?) today"</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-k">if</span> <span class="hl-n">match</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">    <span class="hl-n">emotion</span> <span class="hl-o">=</span> <span class="hl-n">match</span><span class="hl-o">.</span><span class="hl-n">group</span><span class="hl-p">(</span><span class="hl-mi">1</span><span class="hl-p">)</span>  <span class="hl-c1"># "very happy"</span></span></span>
 <span class="line"><span class="line-num">13</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code"># Substitution</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">new_text = re.sub(r&quot;I am&quot;, &quot;You are&quot;, text)</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code"># &quot;You are feeling very happy today&quot;</span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-c1"># Substitution</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-n">new_text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s2">"I am"</span><span class="hl-p">,</span> <span class="hl-s2">"You are"</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-c1"># "You are feeling very happy today"</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -910,34 +910,34 @@ Winter 2027</p>
 <div style="flex: 1;">
 <p><strong>Goal:</strong> Respond to &quot;I am [feeling]&quot; statements</p>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import re</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">re</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">def simple_respond(user_input):</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    # Try to match &quot;I am [something]&quot;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    match = re.search(</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">        r&quot;I am (.*)&quot;,</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">        user_input,</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">        re.IGNORECASE</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    )</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">simple_respond</span><span class="hl-p">(</span><span class="hl-n">user_input</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-c1"># Try to match "I am [something]"</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-n">match</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">search</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">        <span class="hl-sa">r</span><span class="hl-s2">"I am (.*)"</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">        <span class="hl-n">user_input</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">        <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">IGNORECASE</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">    if match:</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">        feeling = match.group(1)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">        return f&quot;Why are you {feeling}?&quot;</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code">    <span class="hl-k">if</span> <span class="hl-n">match</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">        <span class="hl-n">feeling</span> <span class="hl-o">=</span> <span class="hl-n">match</span><span class="hl-o">.</span><span class="hl-n">group</span><span class="hl-p">(</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">        <span class="hl-k">return</span> <span class="hl-sa">f</span><span class="hl-s2">"Why are you </span><span class="hl-si">{</span><span class="hl-n">feeling</span><span class="hl-si">}</span><span class="hl-s2">?"</span></span></span>
 <span class="line"><span class="line-num">14</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">    return &quot;Tell me more.&quot;</span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-s2">"Tell me more."</span></span></span>
 </code></pre>
 </div>
 <div style="flex: 1;">
 <p><strong>Try it:</strong></p>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">&gt;&gt;&gt; simple_respond(&quot;I am tired&quot;)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">&quot;Why are you tired?&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-o">&gt;&gt;&gt;</span> <span class="hl-n">simple_respond</span><span class="hl-p">(</span><span class="hl-s2">"I am tired"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-s2">"Why are you tired?"</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">&gt;&gt;&gt; simple_respond(&quot;I am feeling anxious&quot;)</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">&quot;Why are you feeling anxious?&quot;</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-o">&gt;&gt;&gt;</span> <span class="hl-n">simple_respond</span><span class="hl-p">(</span><span class="hl-s2">"I am feeling anxious"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-s2">"Why are you feeling anxious?"</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">&gt;&gt;&gt; simple_respond(&quot;Hello there&quot;)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">&quot;Tell me more.&quot;</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-o">&gt;&gt;&gt;</span> <span class="hl-n">simple_respond</span><span class="hl-p">(</span><span class="hl-s2">"Hello there"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-s2">"Tell me more."</span></span></span>
 </code></pre>
 <div class="inline-warning">
 <span class="warning-title">Key insight</span>
@@ -947,42 +947,42 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="lets-build-our-first-very-simple-chatbot">Let's build our first (very simple) chatbot!</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import re</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">re</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"># response function: process user input and</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># respond appropriately</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">def respond(user_input):</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">  # look for &quot;I am ___&quot; patterns</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">  i_am = re.search(r&quot;I am (.*)&quot;, user_input, re.IGNORECASE)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># response function: process user input and</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># respond appropriately</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">respond</span><span class="hl-p">(</span><span class="hl-n">user_input</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">  <span class="hl-c1"># look for "I am ___" patterns</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">  <span class="hl-n">i_am</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">search</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s2">"I am (.*)"</span><span class="hl-p">,</span> <span class="hl-n">user_input</span><span class="hl-p">,</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">IGNORECASE</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">  # look for &quot;You are ___&quot; patterns</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">  you_are = re.search(r&quot;You are (.*)&quot;, user_input, re.IGNORECASE)</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">  <span class="hl-c1"># look for "You are ___" patterns</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">  <span class="hl-n">you_are</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">search</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s2">"You are (.*)"</span><span class="hl-p">,</span> <span class="hl-n">user_input</span><span class="hl-p">,</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">IGNORECASE</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">  if i_am:</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    feeling = i_am.group(1)</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">    return f&quot;Why are you {feeling}?&quot;</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">  elif you_are:</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">    trait = you_are.group(1)</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">  <span class="hl-k">if</span> <span class="hl-n">i_am</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-n">feeling</span> <span class="hl-o">=</span> <span class="hl-n">i_am</span><span class="hl-o">.</span><span class="hl-n">group</span><span class="hl-p">(</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-sa">f</span><span class="hl-s2">"Why are you </span><span class="hl-si">{</span><span class="hl-n">feeling</span><span class="hl-si">}</span><span class="hl-s2">?"</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code">  <span class="hl-k">elif</span> <span class="hl-n">you_are</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code">    <span class="hl-n">trait</span> <span class="hl-o">=</span> <span class="hl-n">you_are</span><span class="hl-o">.</span><span class="hl-n">group</span><span class="hl-p">(</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
 </code></pre>
 <div class="code-continued-indicator">continued...</div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="lets-build-our-first-very-simple-chatbot-1">Let's build our first (very simple) chatbot!</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="17">
-<span class="line"><span class="line-num">17</span><span class="line-code">    return f&quot;What makes you think I am {trait}?&quot;</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">  # add some more patterns!</span></span>
-<span class="line"><span class="line-num">19</span><span class="line-code">  else:    </span></span>
-<span class="line"><span class="line-num">20</span><span class="line-code">    return &quot;Tell me more.&quot;</span></span>
-<span class="line"><span class="line-num">21</span><span class="line-code"># main loop: interact with user</span></span>
-<span class="line"><span class="line-num">22</span><span class="line-code">print(&quot;Bot: Hello! I&#x27;m here to listen. Type &#x27;exit&#x27; to quit.&quot;)</span></span>
-<span class="line"><span class="line-num">23</span><span class="line-code">while True:</span></span>
-<span class="line"><span class="line-num">24</span><span class="line-code">  user_input = input(&quot;You: &quot;)</span></span>
-<span class="line"><span class="line-num">25</span><span class="line-code">  if user_input.lower() in [&quot;exit&quot;, &quot;quit&quot;]:</span></span>
-<span class="line"><span class="line-num">26</span><span class="line-code">    break</span></span>
-<span class="line"><span class="line-num">27</span><span class="line-code">  else: </span></span>
-<span class="line"><span class="line-num">28</span><span class="line-code">    response = respond(user_input)</span></span>
-<span class="line"><span class="line-num">29</span><span class="line-code">  print(&quot;Bot:&quot;, response)</span></span>
-<span class="line"><span class="line-num">30</span><span class="line-code">print(&quot;Bot: Goodbye!&quot;)</span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-sa">f</span><span class="hl-s2">"What makes you think I am </span><span class="hl-si">{</span><span class="hl-n">trait</span><span class="hl-si">}</span><span class="hl-s2">?"</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code">  <span class="hl-c1"># add some more patterns!</span></span></span>
+<span class="line"><span class="line-num">19</span><span class="line-code">  <span class="hl-k">else</span><span class="hl-p">:</span>    </span></span>
+<span class="line"><span class="line-num">20</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-s2">"Tell me more."</span></span></span>
+<span class="line"><span class="line-num">21</span><span class="line-code"><span class="hl-c1"># main loop: interact with user</span></span></span>
+<span class="line"><span class="line-num">22</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Bot: Hello! I'm here to listen. Type 'exit' to quit."</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">23</span><span class="line-code"><span class="hl-k">while</span> <span class="hl-kc">True</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">24</span><span class="line-code">  <span class="hl-n">user_input</span> <span class="hl-o">=</span> <span class="hl-nb">input</span><span class="hl-p">(</span><span class="hl-s2">"You: "</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">25</span><span class="line-code">  <span class="hl-k">if</span> <span class="hl-n">user_input</span><span class="hl-o">.</span><span class="hl-n">lower</span><span class="hl-p">()</span> <span class="hl-ow">in</span> <span class="hl-p">[</span><span class="hl-s2">"exit"</span><span class="hl-p">,</span> <span class="hl-s2">"quit"</span><span class="hl-p">]:</span></span></span>
+<span class="line"><span class="line-num">26</span><span class="line-code">    <span class="hl-k">break</span></span></span>
+<span class="line"><span class="line-num">27</span><span class="line-code">  <span class="hl-k">else</span><span class="hl-p">:</span> </span></span>
+<span class="line"><span class="line-num">28</span><span class="line-code">    <span class="hl-n">response</span> <span class="hl-o">=</span> <span class="hl-n">respond</span><span class="hl-p">(</span><span class="hl-n">user_input</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">29</span><span class="line-code">  <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Bot:"</span><span class="hl-p">,</span> <span class="hl-n">response</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">30</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Bot: Goodbye!"</span><span class="hl-p">)</span></span></span>
 </code></pre>
 <div class="code-continued-indicator-last">...continued</div>
 </section>
@@ -1029,14 +1029,14 @@ Winter 2027</p>
 <pre><code class="has-line-numbers" data-start-line="1">
 <span class="line"><span class="line-num">1</span><span class="line-code">User:   I am feeling sad today</span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code">ELIZA:  I am sorry to hear that you are sad.</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">User:   My mother doesn&#x27;t understand me</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">User:   My mother doesn't understand me</span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code">ELIZA:  Tell me more about your family.</span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code">User:   She always criticizes everything I do</span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code">ELIZA:  Can you think of a specific example?</span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code">User:   Yes, and my father too</span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code">ELIZA:  You seem to be quite positive.</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">User:   I don&#x27;t know</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">ELIZA:  Don&#x27;t you really know?</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">User:   I don't know</span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">ELIZA:  Don't you really know?</span></span>
 </code></pre>
 <p>These are real replies: try it with the <a href="https://contextlab.github.io/llm-course/demos/eliza/">ELIZA demo</a>!</p>
 </div>
@@ -1059,7 +1059,7 @@ Winter 2027</p>
 <pre><code class="has-line-numbers" data-start-line="1">
 <span class="line"><span class="line-num">1</span><span class="line-code">User:   What is 2 + 2?</span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code">ELIZA:  Why do you ask?</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">User:   I want to know if you&#x27;re intelligent</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">User:   I want to know if you're intelligent</span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code">ELIZA:  Do you think its likely that me are intelligent?</span></span>
 </code></pre>
 </span>
@@ -1123,10 +1123,10 @@ Winter 2027</p>
 <span class="example-title">Feels like understanding:</span>
 <span class="example-text">
 <pre><code class="has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">User: I&#x27;m really stressed about my exam</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">AI:   I can hear that you&#x27;re feeling overwhelmed. Exams can be really stressful. What subject is it?</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code">User: I'm really stressed about my exam</span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">AI:   I can hear that you're feeling overwhelmed. Exams can be really stressful. What subject is it?</span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">User: Physics. I&#x27;ve been studying for weeks</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">User: Physics. I've been studying for weeks</span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code">AI:   Studying for weeks shows real dedication. What part of physics is giving you trouble?</span></span>
 </code></pre>
 </span>

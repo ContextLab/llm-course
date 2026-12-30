@@ -913,15 +913,15 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="factorized-embedding-in-python">Factorized embedding in Python</h1>
 <div class="example-box" data-title="Try it yourself!">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import torch.nn as nn</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">torch.nn</span><span class="hl-w"> </span><span class="hl-k">as</span><span class="hl-w"> </span><span class="hl-nn">nn</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"># BERT: direct embedding (30K vocab × 768 hidden = 23M params)</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">bert_embed = nn.Embedding(30000, 768)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># BERT: direct embedding (30K vocab × 768 hidden = 23M params)</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">bert_embed</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Embedding</span><span class="hl-p">(</span><span class="hl-mi">30000</span><span class="hl-p">,</span> <span class="hl-mi">768</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># ALBERT: two-step embedding (30K × 128 + 128 × 768 = 3.9M params)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">albert_embed = nn.Embedding(30000, 128)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">albert_project = nn.Linear(128, 768)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># 83% fewer embedding parameters!</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># ALBERT: two-step embedding (30K × 128 + 128 × 768 = 3.9M params)</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">albert_embed</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Embedding</span><span class="hl-p">(</span><span class="hl-mi">30000</span><span class="hl-p">,</span> <span class="hl-mi">128</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">albert_project</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Linear</span><span class="hl-p">(</span><span class="hl-mi">128</span><span class="hl-p">,</span> <span class="hl-mi">768</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># 83% fewer embedding parameters!</span></span></span>
 </code></pre>
 </div>
 </section>
@@ -929,16 +929,16 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="cross-layer-parameter-sharing-bert-vs-albert">Cross-layer parameter sharing: BERT vs ALBERT</h1>
 <div class="example-box" data-title="BERT layer structure">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">class BERT:</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    def __init__(self):</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">        # Each layer has unique parameters</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">        self.layers = [TransformerLayer() for _ in range(12)]</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">        # 12 × 7M params = 85M params in transformer layers</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">class</span><span class="hl-w"> </span><span class="hl-nc">BERT</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-fm">__init__</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">        <span class="hl-c1"># Each layer has unique parameters</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">layers</span> <span class="hl-o">=</span> <span class="hl-p">[</span><span class="hl-n">TransformerLayer</span><span class="hl-p">()</span> <span class="hl-k">for</span> <span class="hl-n">_</span> <span class="hl-ow">in</span> <span class="hl-nb">range</span><span class="hl-p">(</span><span class="hl-mi">12</span><span class="hl-p">)]</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">        <span class="hl-c1"># 12 × 7M params = 85M params in transformer layers</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    def forward(self, x):</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">        for layer in self.layers:</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">            x = layer(x)   # Different weights each time</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">        return x</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">forward</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">,</span> <span class="hl-n">x</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">        <span class="hl-k">for</span> <span class="hl-n">layer</span> <span class="hl-ow">in</span> <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">layers</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">            <span class="hl-n">x</span> <span class="hl-o">=</span> <span class="hl-n">layer</span><span class="hl-p">(</span><span class="hl-n">x</span><span class="hl-p">)</span>   <span class="hl-c1"># Different weights each time</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">        <span class="hl-k">return</span> <span class="hl-n">x</span></span></span>
 </code></pre>
 </div>
 </section>
@@ -946,16 +946,16 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="cross-layer-parameter-sharing-bert-vs-albert-1">Cross-layer parameter sharing: BERT vs ALBERT</h1>
 <div class="example-box" data-title="ALBERT layer structure">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">class ALBERT:</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    def __init__(self):</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">        # Single shared layer</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">        self.shared_layer = TransformerLayer()</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">        # 1 × 7M params = 7M params (92% reduction!)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">class</span><span class="hl-w"> </span><span class="hl-nc">ALBERT</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-fm">__init__</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">        <span class="hl-c1"># Single shared layer</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">shared_layer</span> <span class="hl-o">=</span> <span class="hl-n">TransformerLayer</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">        <span class="hl-c1"># 1 × 7M params = 7M params (92% reduction!)</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    def forward(self, x):</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">        for _ in range(12):</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">            x = self.shared_layer(x)  # Same weights reused</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">        return x</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">forward</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">,</span> <span class="hl-n">x</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">        <span class="hl-k">for</span> <span class="hl-n">_</span> <span class="hl-ow">in</span> <span class="hl-nb">range</span><span class="hl-p">(</span><span class="hl-mi">12</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">            <span class="hl-n">x</span> <span class="hl-o">=</span> <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">shared_layer</span><span class="hl-p">(</span><span class="hl-n">x</span><span class="hl-p">)</span>  <span class="hl-c1"># Same weights reused</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">        <span class="hl-k">return</span> <span class="hl-n">x</span></span></span>
 </code></pre>
 </div>
 <div class="note-box" data-title="Trade-off">
@@ -1011,28 +1011,28 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="distilbert-training-in-python">DistilBERT training in Python</h1>
-<div class="example-box" data-title="Knowledge distillation training loop">
+<div class="example-box" data-title="Knowledge distillation training loop (simplified pseudocode)">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">teacher = BertModel.from_pretrained(&quot;bert-base&quot;)  # 12 layers, frozen</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">student = DistilBertModel(num_layers=6)            # 6 layers, trainable</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-n">teacher</span> <span class="hl-o">=</span> <span class="hl-n">BertModel</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"bert-base"</span><span class="hl-p">)</span>  <span class="hl-c1"># 12 layers, frozen</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">student</span> <span class="hl-o">=</span> <span class="hl-n">DistilBertModel</span><span class="hl-p">(</span><span class="hl-n">num_layers</span><span class="hl-o">=</span><span class="hl-mi">6</span><span class="hl-p">)</span>            <span class="hl-c1"># 6 layers, trainable</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">for batch in training_data:</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    # Teacher provides &quot;soft targets&quot; (probability distributions)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    with torch.no_grad():</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">        teacher_logits = teacher(batch)  # e.g., [0.7, 0.2, 0.1, ...]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">batch</span> <span class="hl-ow">in</span> <span class="hl-n">training_data</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-c1"># Teacher provides "soft targets" (probability distributions)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-k">with</span> <span class="hl-n">torch</span><span class="hl-o">.</span><span class="hl-n">no_grad</span><span class="hl-p">():</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">        <span class="hl-n">teacher_logits</span> <span class="hl-o">=</span> <span class="hl-n">teacher</span><span class="hl-p">(</span><span class="hl-n">batch</span><span class="hl-p">)</span>  <span class="hl-c1"># e.g., [0.7, 0.2, 0.1, ...]</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    # Student tries to match teacher&#x27;s distribution</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">    student_logits = student(batch)</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-c1"># Student tries to match teacher's distribution</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">    <span class="hl-n">student_logits</span> <span class="hl-o">=</span> <span class="hl-n">student</span><span class="hl-p">(</span><span class="hl-n">batch</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">    # Distillation loss: KL divergence between soft distributions</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    # Temperature T=2 softens the distribution (more informative)</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">    loss_distill = KL_divergence(</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">        softmax(student_logits / T),</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">        softmax(teacher_logits / T)</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">    )</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">    loss_mlm = masked_lm_loss(student_logits, labels)</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">    <span class="hl-c1"># Distillation loss: KL divergence between soft distributions</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-c1"># Temperature T=2 softens the distribution (more informative)</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">    <span class="hl-n">loss_distill</span> <span class="hl-o">=</span> <span class="hl-n">KL_divergence</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code">        <span class="hl-n">softmax</span><span class="hl-p">(</span><span class="hl-n">student_logits</span> <span class="hl-o">/</span> <span class="hl-n">T</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code">        <span class="hl-n">softmax</span><span class="hl-p">(</span><span class="hl-n">teacher_logits</span> <span class="hl-o">/</span> <span class="hl-n">T</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code">    <span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code">    <span class="hl-n">loss_mlm</span> <span class="hl-o">=</span> <span class="hl-n">masked_lm_loss</span><span class="hl-p">(</span><span class="hl-n">student_logits</span><span class="hl-p">,</span> <span class="hl-n">labels</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">19</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">20</span><span class="line-code">    loss = 0.5 * loss_distill + 0.5 * loss_mlm</span></span>
+<span class="line"><span class="line-num">20</span><span class="line-code">    <span class="hl-n">loss</span> <span class="hl-o">=</span> <span class="hl-mf">0.5</span> <span class="hl-o">*</span> <span class="hl-n">loss_distill</span> <span class="hl-o">+</span> <span class="hl-mf">0.5</span> <span class="hl-o">*</span> <span class="hl-n">loss_mlm</span></span></span>
 </code></pre>
 </div>
 </section>
@@ -1054,25 +1054,25 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="electra-in-python">ELECTRA in Python</h1>
 <div class="example-box" data-title="Complete example — paste into Colab and run!">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import torch</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">from transformers import AutoTokenizer, AutoModelForMaskedLM, ElectraForPreTraining</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">torch</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">AutoTokenizer</span><span class="hl-p">,</span> <span class="hl-n">AutoModelForMaskedLM</span><span class="hl-p">,</span> <span class="hl-n">ElectraForPreTraining</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">tokenizer = AutoTokenizer.from_pretrained(&quot;google/electra-small-generator&quot;)</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">generator = AutoModelForMaskedLM.from_pretrained(&quot;google/electra-small-generator&quot;)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">discriminator = ElectraForPreTraining.from_pretrained(&quot;google/electra-small-discriminator&quot;)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">tokenizer</span> <span class="hl-o">=</span> <span class="hl-n">AutoTokenizer</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"google/electra-small-generator"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">generator</span> <span class="hl-o">=</span> <span class="hl-n">AutoModelForMaskedLM</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"google/electra-small-generator"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">discriminator</span> <span class="hl-o">=</span> <span class="hl-n">ElectraForPreTraining</span><span class="hl-o">.</span><span class="hl-n">from_pretrained</span><span class="hl-p">(</span><span class="hl-s2">"google/electra-small-discriminator"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code"># Step 1: Mask a token and let the generator fill it in</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">original = &quot;The chef cooked a delicious meal&quot;</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">masked = &quot;The chef [MASK] a delicious meal&quot;</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">inputs = tokenizer(masked, return_tensors=&quot;pt&quot;)</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-c1"># Step 1: Mask a token and let the generator fill it in</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-n">original</span> <span class="hl-o">=</span> <span class="hl-s2">"The chef cooked a delicious meal"</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">masked</span> <span class="hl-o">=</span> <span class="hl-s2">"The chef [MASK] a delicious meal"</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-n">inputs</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-p">(</span><span class="hl-n">masked</span><span class="hl-p">,</span> <span class="hl-n">return_tensors</span><span class="hl-o">=</span><span class="hl-s2">"pt"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">12</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">with torch.no_grad():</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">    gen_logits = generator(**inputs).logits</span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-k">with</span> <span class="hl-n">torch</span><span class="hl-o">.</span><span class="hl-n">no_grad</span><span class="hl-p">():</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">    <span class="hl-n">gen_logits</span> <span class="hl-o">=</span> <span class="hl-n">generator</span><span class="hl-p">(</span><span class="hl-o">**</span><span class="hl-n">inputs</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">logits</span></span></span>
 <span class="line"><span class="line-num">15</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">mask_idx = (inputs.input_ids == tokenizer.mask_token_id).nonzero(as_tuple=True)[1]</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">predicted_id = gen_logits[0, mask_idx].argmax(dim=-1)</span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">replacement = tokenizer.decode(predicted_id)</span></span>
-<span class="line"><span class="line-num">19</span><span class="line-code">print(f&quot;Generator filled [MASK] → &#x27;{replacement}&#x27;&quot;)  # e.g., &quot;prepared&quot;</span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-n">mask_idx</span> <span class="hl-o">=</span> <span class="hl-p">(</span><span class="hl-n">inputs</span><span class="hl-o">.</span><span class="hl-n">input_ids</span> <span class="hl-o">==</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">mask_token_id</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">nonzero</span><span class="hl-p">(</span><span class="hl-n">as_tuple</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">)[</span><span class="hl-mi">1</span><span class="hl-p">]</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-n">predicted_id</span> <span class="hl-o">=</span> <span class="hl-n">gen_logits</span><span class="hl-p">[</span><span class="hl-mi">0</span><span class="hl-p">,</span> <span class="hl-n">mask_idx</span><span class="hl-p">]</span><span class="hl-o">.</span><span class="hl-n">argmax</span><span class="hl-p">(</span><span class="hl-n">dim</span><span class="hl-o">=-</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code"><span class="hl-n">replacement</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">decode</span><span class="hl-p">(</span><span class="hl-n">predicted_id</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">19</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"Generator filled [MASK] → '</span><span class="hl-si">{</span><span class="hl-n">replacement</span><span class="hl-si">}</span><span class="hl-s2">'"</span><span class="hl-p">)</span>  <span class="hl-c1"># e.g., "prepared"</span></span></span>
 <span class="line"><span class="line-num">20</span><span class="line-code"></span></span>
 </code></pre>
 <div class="code-continued-indicator">continued...</div>
@@ -1082,16 +1082,16 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <h1 id="electra-in-python-1">ELECTRA in Python</h1>
 <div class="example-box" data-title="Complete example — paste into Colab and run!">
 <pre><code class="language-python has-line-numbers" data-start-line="21">
-<span class="line"><span class="line-num">21</span><span class="line-code"># Step 2: Discriminator classifies EVERY token as original or replaced</span></span>
-<span class="line"><span class="line-num">22</span><span class="line-code">fake_ids = inputs.input_ids.clone()</span></span>
-<span class="line"><span class="line-num">23</span><span class="line-code">fake_ids[0, mask_idx] = predicted_id</span></span>
-<span class="line"><span class="line-num">24</span><span class="line-code">with torch.no_grad():</span></span>
-<span class="line"><span class="line-num">25</span><span class="line-code">    disc_logits = discriminator(fake_ids).logits</span></span>
+<span class="line"><span class="line-num">21</span><span class="line-code"><span class="hl-c1"># Step 2: Discriminator classifies EVERY token as original or replaced</span></span></span>
+<span class="line"><span class="line-num">22</span><span class="line-code"><span class="hl-n">fake_ids</span> <span class="hl-o">=</span> <span class="hl-n">inputs</span><span class="hl-o">.</span><span class="hl-n">input_ids</span><span class="hl-o">.</span><span class="hl-n">clone</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">23</span><span class="line-code"><span class="hl-n">fake_ids</span><span class="hl-p">[</span><span class="hl-mi">0</span><span class="hl-p">,</span> <span class="hl-n">mask_idx</span><span class="hl-p">]</span> <span class="hl-o">=</span> <span class="hl-n">predicted_id</span></span></span>
+<span class="line"><span class="line-num">24</span><span class="line-code"><span class="hl-k">with</span> <span class="hl-n">torch</span><span class="hl-o">.</span><span class="hl-n">no_grad</span><span class="hl-p">():</span></span></span>
+<span class="line"><span class="line-num">25</span><span class="line-code">    <span class="hl-n">disc_logits</span> <span class="hl-o">=</span> <span class="hl-n">discriminator</span><span class="hl-p">(</span><span class="hl-n">fake_ids</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">logits</span></span></span>
 <span class="line"><span class="line-num">26</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">27</span><span class="line-code">predictions = (disc_logits.squeeze() &gt; 0).long()  # positive logit = &quot;fake&quot;</span></span>
-<span class="line"><span class="line-num">28</span><span class="line-code">tokens = tokenizer.convert_ids_to_tokens(fake_ids[0])</span></span>
-<span class="line"><span class="line-num">29</span><span class="line-code">for tok, pred in zip(tokens, predictions):</span></span>
-<span class="line"><span class="line-num">30</span><span class="line-code">    print(f&quot;  {tok:12s} → {&#x27;REPLACED&#x27; if pred else &#x27;original&#x27;}&quot;)</span></span>
+<span class="line"><span class="line-num">27</span><span class="line-code"><span class="hl-n">predictions</span> <span class="hl-o">=</span> <span class="hl-p">(</span><span class="hl-n">disc_logits</span><span class="hl-o">.</span><span class="hl-n">squeeze</span><span class="hl-p">()</span> <span class="hl-o">&gt;</span> <span class="hl-mi">0</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">long</span><span class="hl-p">()</span>  <span class="hl-c1"># positive logit = "fake"</span></span></span>
+<span class="line"><span class="line-num">28</span><span class="line-code"><span class="hl-n">tokens</span> <span class="hl-o">=</span> <span class="hl-n">tokenizer</span><span class="hl-o">.</span><span class="hl-n">convert_ids_to_tokens</span><span class="hl-p">(</span><span class="hl-n">fake_ids</span><span class="hl-p">[</span><span class="hl-mi">0</span><span class="hl-p">])</span></span></span>
+<span class="line"><span class="line-num">29</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">tok</span><span class="hl-p">,</span> <span class="hl-n">pred</span> <span class="hl-ow">in</span> <span class="hl-nb">zip</span><span class="hl-p">(</span><span class="hl-n">tokens</span><span class="hl-p">,</span> <span class="hl-n">predictions</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">30</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"  </span><span class="hl-si">{</span><span class="hl-n">tok</span><span class="hl-si">:</span><span class="hl-s2">12s</span><span class="hl-si">}</span><span class="hl-s2"> → </span><span class="hl-si">{</span><span class="hl-s1">'REPLACED'</span><span class="hl-w"> </span><span class="hl-k">if</span><span class="hl-w"> </span><span class="hl-n">pred</span><span class="hl-w"> </span><span class="hl-k">else</span><span class="hl-w"> </span><span class="hl-s1">'original'</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
 </code></pre>
 <div class="code-continued-indicator-last">...continued</div>
 </div>
@@ -1110,7 +1110,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-75" data-theme="cdl-theme" lang="en-US" class="scale-75" style="--class:scale-75;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="modernbert-6-years-of-decoder-tricks-applied-to-encoders">ModernBERT: 6 years of decoder tricks, applied to encoders</h1>
 <div class="definition-box" data-title="Key idea: modernize the encoder with techniques from the GPT era">
 <p><a href="https://arxiv.org/abs/2412.13663">ModernBERT</a> (Warner et al., 2024) asks: what if we rebuilt BERT from scratch using everything we've learned from training decoders?</p>
@@ -1152,7 +1152,7 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 </table>
 </div>
 <div class="note-box" data-title="Results">
-<p>SOTA on <a href="https://gluebenchmark.com/">GLUE</a>, retrieval (<a href="https://huggingface.co/spaces/mteb/leaderboard">MTEB</a>), and code understanding. Available as <code>answerdotai/ModernBERT-base</code> and <code>answerdotai/ModernBERT-large</code>. Proves that the encoder architecture still has room to grow. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our <a href="https://contextlab.github.io/llm-course/demos/bert-mlm/#models">BERT demo</a>.</p>
+<p>State of the art on <a href="https://gluebenchmark.com/">GLUE</a>, retrieval (<a href="https://huggingface.co/spaces/mteb/leaderboard">MTEB</a>), and code understanding. Available as <code>answerdotai/ModernBERT-base</code> and <code>answerdotai/ModernBERT-large</code>. Proves that the encoder architecture still has room to grow. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our <a href="https://contextlab.github.io/llm-course/demos/bert-mlm/#models">BERT demo</a>.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1231,12 +1231,12 @@ c100.7 8.3 195.3 44 280 108 55.3 42 101.7 93 139 153l9 14c2.7-4 5.7-8.7 9-14
 <p><a href="https://arxiv.org/abs/1910.13461"><strong>BART</strong></a> (Facebook, 2019): Encoder-decoder architecture (not encoder-only). Denoising autoencoder with various corruption strategies. Excellent for generation tasks.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="the-case-against-encoders">The case against encoders</h1>
 <div class="warning-box" data-title="Why did people start saying 'the encoder is dead'?">
-<p><strong>2020 — In-context learning</strong>: <a href="https://arxiv.org/abs/2005.14165">GPT-3</a> (Brown et al.) showed that a single decoder model can perform classification, NLI, and QA via prompting — tasks that previously required fine-tuning separate BERT models for each.</p>
-<p><strong>2023 — Decoders match fine-tuned encoders</strong>: <a href="https://arxiv.org/abs/2303.08774">GPT-4</a> (OpenAI) matched or exceeded fine-tuned BERT/RoBERTa on many NLU benchmarks without any task-specific training.</p>
-<p><strong>2024 — Decoders do retrieval too</strong>: <a href="https://arxiv.org/abs/2402.09906">GritLM</a> (Muennighoff et al.) demonstrated a single decoder model that handles both generation <em>and</em> embedding at SOTA levels — the last domain where encoders had a clear advantage.</p>
+<p><strong>2020 — In-context learning</strong>: <a href="https://arxiv.org/abs/2005.14165">GPT-3</a> (Brown et al.) showed that a single decoder model can perform classification, natural language inference (NLI), and question answering (QA) via prompting — tasks that previously required fine-tuning separate BERT models for each.</p>
+<p><strong>2023 — Decoders match fine-tuned encoders</strong>: <a href="https://arxiv.org/abs/2303.08774">GPT-4</a> (OpenAI) matched or exceeded fine-tuned BERT/RoBERTa on many natural language understanding (NLU) benchmarks without any task-specific training.</p>
+<p><strong>2024 — Decoders do retrieval too</strong>: <a href="https://arxiv.org/abs/2402.09906">GritLM</a> (Muennighoff et al.) demonstrated a single decoder model that handles both generation <em>and</em> embedding at state-of-the-art levels — the last domain where encoders had a clear advantage.</p>
 </div>
 <div class="tip-box" data-title="The argument in one sentence">
 <p>Why fine-tune six BERT models for six tasks when one decoder does them all via prompting?</p>
