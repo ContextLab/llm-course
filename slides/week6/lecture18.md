@@ -45,7 +45,7 @@ Winter 2027
 </div>
 
 ---
-<!-- _class: scale-90 -->
+<!-- _class: scale-80 -->
 
 # Final project
 
@@ -59,14 +59,15 @@ Work in **teams of 2-3(ish)** to build an ambitious, open-ended project over **W
 
 - **Week 7**: Form teams and brainstorm ideas
 - **Week 8**: Core development and experiments
-- **Weeks 9–10**: Final submission + in-class presentations (**March 8, 11:59 PM EST**)
+- **Week 9**: Finish your project, and record your video
+- **Week 10**: We'll watch your videos in class on **Monday, March 8**. Final versions of everything are due that night (**11:59 PM EST**)
 
 </div>
 
 <div class="tip-box" data-title="Get started">
 
 - Full instructions: [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/)
-- Send me your team members' names and GitHub usernames
+- Send me your team members' names and GitHub usernames, so that I can make your team's repository
 - 20+ project ideas on the assignment page to inspire you!
 
 </div>

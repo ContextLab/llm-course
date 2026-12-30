@@ -20,13 +20,13 @@ Winter 2027
 
 <div class="important-box" data-title="Final Project Due: March 8, 11:59 PM EST">
 
-You'll present **in class today**. The final versions of everything (notebook, writeup, video link, and any supplementary materials) are due in your private repository by **11:59 PM tonight**.
+We'll watch your videos **in class today**. The final versions of everything (notebook, writeup, video link, and any supplementary materials) are due in your private repository by **11:59 PM tonight**.
 
 </div>
 
 <div class="note-box" data-title="Schedule for today">
 
-1. **Project presentations** (8-10 minutes each + brief Q&A)
+1. **Project presentations** (8-10 minute videos, each followed by a brief Q&A)
 2. **Course wrap-up** and reflections
 3. **What comes next** in language and AI
 

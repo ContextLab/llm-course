@@ -712,7 +712,7 @@ Winter 2027</p>
 </ol>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="the-home-stretch">The home stretch</h1>
 <div class="important-box" data-title="The last content week">
 <p>This is our final week of new material. Three (content) lectures remain:</p>
@@ -726,9 +726,10 @@ Winter 2027</p>
 <p><strong>Final Project</strong> presentations are on <strong>March 8</strong> (next Monday, our final day of class). Deliverables:</p>
 <ul>
 <li>A <strong>notebook</strong> containing your project's code, results, and analysis (should run in Google Colab)</li>
-<li>A <strong>presentation</strong> (presented <em>in class</em> on March 8) summarizing what you did, what you found, and why it matters. You should also upload your slides to Canvas.</li>
-<li>A <strong>final report</strong> (roughly 2—5 pages) describing your project in detail</li>
+<li>A <strong>video presentation</strong> (8–10 minutes, uploaded to YouTube) about what you did, what you found, and why it matters. We'll watch it <em>in class</em> on March 8 (please have it ready by the start of class), and then you'll answer a few questions.</li>
+<li>A <strong>writeup</strong> (2–5 pages, as a PDF) describing your project in detail, with a link to your video</li>
 </ul>
+<p>Everything goes in your team's GitHub repository (you don't need to upload anything to Canvas).</p>
 </div>
 <div class="note-box" data-title="Optional help session">
 <p>I can be available during our X-hour (<strong>Thursday</strong>) to help with final projects, if there is interest in this. I'll treat it as an open Q&amp;A session; I'll plan to stay, answer questions or help on a first-come-first-served basis, until there are no more questions, and then we'll wrap up.</p>
@@ -889,11 +890,11 @@ Winter 2027</p>
 </div>
 <div class="example-box" data-title="Concrete example">
 <pre><code class="language-text has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">Problem: &quot;What is 17 × 23?&quot;</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">  Solution 1: &quot;17 × 23 = 17 × 20 + 17 × 3 = 340 + 51 = 391&quot; ✓ → reinforce</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">  Solution 2: &quot;17 × 23 = 17 × 25 - 17 × 2 = 425 - 34 = 391&quot; ✓ → reinforce</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">  Solution 3: &quot;17 × 23 = 300 + 91 = 391&quot;                    ✓ → reinforce (less)</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">  Solution 4: &quot;17 × 23 = 381&quot;                               ✗ → suppress</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code">Problem: "What is 17 × 23?"</span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">  Solution 1: "17 × 23 = 17 × 20 + 17 × 3 = 340 + 51 = 391" ✓ → reinforce</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">  Solution 2: "17 × 23 = 17 × 25 - 17 × 2 = 425 - 34 = 391" ✓ → reinforce</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">  Solution 3: "17 × 23 = 300 + 91 = 391"                    ✓ → reinforce (less)</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">  Solution 4: "17 × 23 = 381"                               ✗ → suppress</span></span>
 </code></pre>
 </div>
 </section>
@@ -1001,16 +1002,16 @@ Winter 2027</p>
 </div>
 <div class="example-box" data-title="API usage">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from anthropic import Anthropic</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">anthropic</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">Anthropic</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">client = Anthropic()  # Reads ANTHROPIC_API_KEY from environment</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">response = client.messages.create(</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    model=&quot;claude-sonnet-4-6&quot;,</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    max_tokens=16000,</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    thinking={&quot;type&quot;: &quot;enabled&quot;, &quot;budget_tokens&quot;: 10000},</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Prove that √2 is irrational.&quot;}]</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">)</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code"># Response includes a visible &quot;thinking&quot; block + final answer</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">client</span> <span class="hl-o">=</span> <span class="hl-n">Anthropic</span><span class="hl-p">()</span>  <span class="hl-c1"># Reads ANTHROPIC_API_KEY from environment</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">response</span> <span class="hl-o">=</span> <span class="hl-n">client</span><span class="hl-o">.</span><span class="hl-n">messages</span><span class="hl-o">.</span><span class="hl-n">create</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-n">model</span><span class="hl-o">=</span><span class="hl-s2">"claude-sonnet-4-6"</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-n">max_tokens</span><span class="hl-o">=</span><span class="hl-mi">16000</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-n">thinking</span><span class="hl-o">=</span><span class="hl-p">{</span><span class="hl-s2">"type"</span><span class="hl-p">:</span> <span class="hl-s2">"enabled"</span><span class="hl-p">,</span> <span class="hl-s2">"budget_tokens"</span><span class="hl-p">:</span> <span class="hl-mi">10000</span><span class="hl-p">},</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-n">messages</span><span class="hl-o">=</span><span class="hl-p">[{</span><span class="hl-s2">"role"</span><span class="hl-p">:</span> <span class="hl-s2">"user"</span><span class="hl-p">,</span> <span class="hl-s2">"content"</span><span class="hl-p">:</span> <span class="hl-s2">"Prove that √2 is irrational."</span><span class="hl-p">}]</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-c1"># Response includes a visible "thinking" block + final answer</span></span></span>
 </code></pre>
 </div>
 <div class="note-box" data-title="Key differences from OpenAI">

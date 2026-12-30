@@ -30,6 +30,7 @@ Winter 2027
 </div>
 
 ---
+<!-- _class: scale-70 -->
 
 # The home stretch
 
@@ -48,8 +49,10 @@ This is our final week of new material. Three (content) lectures remain:
 **Final Project** presentations are on **March 8** (next Monday, our final day of class). Deliverables:
 
  - A **notebook** containing your project's code, results, and analysis (should run in Google Colab)
- - A **presentation** (presented *in class* on March 8) summarizing what you did, what you found, and why it matters. You should also upload your slides to Canvas.
- - A **final report** (roughly 2&mdash;5 pages) describing your project in detail
+ - A **video presentation** (8&ndash;10 minutes, uploaded to YouTube) about what you did, what you found, and why it matters. We'll watch it *in class* on March 8 (please have it ready by the start of class), and then you'll answer a few questions.
+ - A **writeup** (2&ndash;5 pages, as a PDF) describing your project in detail, with a link to your video
+
+Everything goes in your team's GitHub repository (you don't need to upload anything to Canvas).
 
 </div>
 

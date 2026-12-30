@@ -1,6 +1,6 @@
 # Final Project Presentation Guidelines
 
-**Course:** Models of Language and Conversation (PSYC 51.17)
+**Course:** Models of Language and Communication (PSYC 51.17)
 **Instructor:** Dr. Jeremy R. Manning
 **Presentation Dates:** Monday, March 8 (Week 10)
 
@@ -39,7 +39,7 @@ Your presentation consists of two components:
 
 ### Monday, March 8 (Week 10): Presentations
 - All teams will present
-- Exact schedule will be posted on Canvas before class
+- I'll post the exact schedule before class
 - Each team gets ~10-13 minutes total (8-10 minute presentation + brief Q&A)
 - Course wrap-up and reflections afterward
 
@@ -253,22 +253,12 @@ Approach: Fine-Tuning with LoRA
 
 ## Grading Rubric
 
-Your presentation is worth **15% of your final project grade**, evaluated on:
+Your presentation is worth **15% of your final project grade**. I'll score it as a whole, by choosing one of these four levels:
 
-### Content (60% of presentation grade)
-- **Clarity of motivation** (10%): Is the problem well-defined and justified?
-- **Technical depth** (20%): Do you demonstrate understanding of methods and implementation?
-- **Results quality** (15%): Are results clearly presented and well-analyzed?
-- **Critical thinking** (15%): Are limitations and implications thoughtfully discussed?
-
-### Presentation Quality (30% of presentation grade)
-- **Visual design** (10%): Are slides clear, readable, and well-designed?
-- **Delivery** (10%): Is the presentation engaging and well-paced?
-- **Organization** (10%): Is content logically structured and easy to follow?
-
-### Team Participation (10% of presentation grade)
-- **Balanced participation**: Do all team members contribute meaningfully?
-- **Q&A engagement**: Can team answer questions thoughtfully and accurately?
+- *Strong:* You explain your project in a way that makes sense to the whole class, including anybody who hadn't thought about your topic before. You also give thoughtful answers to our questions (e.g., you tell us something that wasn't in your video).
+- *Solid:* Why did you choose this project? What did you do, what did you find, and what are the limitations? You should answer all of these in your video, which should be roughly 8 to 10 minutes long, and you should have some figures (or a demo) to show us. Everyone on your team should take part. Afterwards, you should be able to answer a few questions.
+- *Partial:* One of those questions doesn't get answered, or I had a hard time following along, or somebody on your team didn't take part.
+- *Missing:* There's no presentation here, or it's only a minute or two long.
 
 ---
 
@@ -344,7 +334,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 **Slide 1: Title**
 - Project: "EmotiChat: Fine-Tuned Empathetic Dialogue System"
 - Team: Alex Chen, Jordan Lee, Sam Patel
-- Course: Models of Language and Conversation
+- Course: Models of Language and Communication
 
 **Slide 2: The Problem**
 - Mental health support demand exceeds capacity
@@ -420,7 +410,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 ## Frequently Asked Questions
 
 **Q: Can we go slightly over 10 minutes?**
-A: Keep it to 10 minutes maximum. Practice and edit ruthlessly. If you have more to say, include it in your written report.
+A: Keep it to 10 minutes maximum. Practice and edit ruthlessly. If you have more to say, include it in your writeup.
 
 **Q: What if our results are negative or experiments failed?**
 A: That's completely fine! Present what you did, analyze why it didn't work, and discuss what you learned. Negative results with good analysis are valuable.
@@ -432,7 +422,7 @@ A: Only if it illuminates a key point. Usually architecture diagrams or pseudoco
 A: No, the video format is required. But you can include screen recordings of demos in your video.
 
 **Q: What if we can't all be there in person for the live Q&A?**
-A: All team members are expected to attend. If there's a legitimate conflict (illness, emergency), notify the instructor immediately.
+A: All team members are expected to attend. If there's a legitimate conflict (illness, emergency), please let me know as soon as you can.
 
 **Q: How should we handle videos that are too long when we practice?**
 A: Cut content—be more concise, remove less critical slides, speed up delivery slightly. Quality over quantity.
@@ -494,7 +484,7 @@ Before your presentation day:
 - [ ] All team members participate in video
 - [ ] Video uploaded to YouTube
 - [ ] Link is accessible (test in incognito/private browser)
-- [ ] Link included in written writeup
+- [ ] Link included in your writeup
 - [ ] Practiced Q&A with team
 - [ ] All team members know the schedule and will attend
 - [ ] Prepared slides/notes for Q&A reference

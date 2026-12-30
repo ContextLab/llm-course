@@ -723,7 +723,7 @@ Winter 2027</p>
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="final-project">Final project</h1>
 <div class="important-box" data-title="Your LLM Research Capstone">
 <p>Work in <strong>teams of 2-3(ish)</strong> to build an ambitious, open-ended project over <strong>Weeks 7-10</strong>. Explore novel applications, replicate and extend published research, build innovative systems, or evaluate LLM capabilities.</p>
@@ -732,13 +732,14 @@ Winter 2027</p>
 <ul>
 <li><strong>Week 7</strong>: Form teams and brainstorm ideas</li>
 <li><strong>Week 8</strong>: Core development and experiments</li>
-<li><strong>Weeks 9â€“10</strong>: Final submission + in-class presentations (<strong>March 8, 11:59 PM EST</strong>)</li>
+<li><strong>Week 9</strong>: Finish your project, and record your video</li>
+<li><strong>Week 10</strong>: We'll watch your videos in class on <strong>Monday, March 8</strong>. Final versions of everything are due that night (<strong>11:59 PM EST</strong>)</li>
 </ul>
 </div>
 <div class="tip-box" data-title="Get started">
 <ul>
 <li>Full instructions: <a href="https://contextlab.github.io/llm-course/assignments/final-project/">Final Project</a></li>
-<li>Send me your team members' names and GitHub usernames</li>
+<li>Send me your team members' names and GitHub usernames, so that I can make your team's repository</li>
 <li>20+ project ideas on the assignment page to inspire you!</li>
 </ul>
 </div>
@@ -867,11 +868,11 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
 <h1 id="try-it-what-does-bert-predict">Try it! what does BERT predict?</h1>
 <div class="example-box" data-title="Run this in Google Colaboratory">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import pipeline</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">fill_mask = pipeline(&quot;fill-mask&quot;, model=&quot;bert-base-uncased&quot;)</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">fill_mask(&quot;The [MASK] barked at the mailman.&quot;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">pipeline</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">fill_mask</span> <span class="hl-o">=</span> <span class="hl-n">pipeline</span><span class="hl-p">(</span><span class="hl-s2">"fill-mask"</span><span class="hl-p">,</span> <span class="hl-n">model</span><span class="hl-o">=</span><span class="hl-s2">"bert-base-uncased"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">fill_mask</span><span class="hl-p">(</span><span class="hl-s2">"The [MASK] barked at the mailman."</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">4</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">fill_mask(&quot;The capital of Japan is [MASK].&quot;)</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">fill_mask</span><span class="hl-p">(</span><span class="hl-s2">"The capital of Japan is [MASK]."</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </div>
 </section>
@@ -879,11 +880,11 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">â€
 <h1 id="bert-reveals-its-biases">BERT reveals its biases</h1>
 <div class="example-box" data-title="Exposing training data biases">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">fill_mask(&quot;The nurse said [MASK] would be right back.&quot;)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code"># highest probability word: &quot;she&quot;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-n">fill_mask</span><span class="hl-p">(</span><span class="hl-s2">"The nurse said [MASK] would be right back."</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-c1"># highest probability word: "she"</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">fill_mask(&quot;The doctor said [MASK] would be right back.&quot;)</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"># highest probability word: &quot;he&quot;</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">fill_mask</span><span class="hl-p">(</span><span class="hl-s2">"The doctor said [MASK] would be right back."</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-c1"># highest probability word: "he"</span></span></span>
 </code></pre>
 </div>
 <div class="warning-box" data-title="A feature and a bug">

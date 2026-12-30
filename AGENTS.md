@@ -6,13 +6,13 @@
 
 ## OVERVIEW
 
-LLM/NLP educational course repository: 15 browser-based interactive demos + Marp/LaTeX lecture slides + Jupyter assignments. Dartmouth PSYC 51.17 "Models of Language and Communication".
+LLM/NLP educational course repository: 16 browser-based interactive demos + Marp/LaTeX lecture slides + Jupyter assignments. Dartmouth PSYC 51.17 "Models of Language and Communication".
 
 ## STRUCTURE
 
 ```
 llm-course/
-├── demos/           # 15 interactive web demos (vanilla JS, Transformers.js)
+├── demos/           # 16 interactive web demos (vanilla JS, Transformers.js)
 │   ├── shared/      # CSS theme, model loader, helpers
 │   └── <name>/      # eliza, tokenization, transformer, ...
 ├── slides/          # Marp markdown lectures
