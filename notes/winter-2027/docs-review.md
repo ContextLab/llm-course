@@ -12,7 +12,7 @@ Merge the six templates first, then the course repo (its submodules point at the
 
 ## What was tested
 
-Every assignment was completed, pushed to a real private repository, collected and graded with the real app. After figures and extension reviews were added (Claude / OpenAI, before bonus): A1 91.7 / 96.2, A2 90.6 / 94.5, A3 86.8 / 88.9, A4 86.3 / 89.3. A5 (86.2 / 87.6) was graded before that change.
+Every assignment was completed, pushed to a real private repository, collected and graded with the real app. After figures and extension reviews were added (Claude / OpenAI, before bonus): A1 91.7 / 96.2, A2 90.6 / 94.5, A3 86.8 / 88.9, A4 86.3 / 89.3. A5 85.8 / 88.8, final project 70.9 / 74.5 out of the 80 points that the models score.
 
 ## Things to remember
 
