@@ -19,11 +19,15 @@ Every assignment was completed, pushed to a real private repository, collected a
 - If the extensions on an assignment page change, run `python scripts/copy_extensions.py ~/llm-course/assignments` in the grading app. A live test compares the two.
 - `scripts/try_submission.py` in the grading app grades a test submission without touching the real records.
 - Interactive and SVG figures can't be sent to the graders. Names inside pictures aren't covered up.
-- `rubrics/final.md` line 7 changed (figures). The Canvas copy of that rubric needs the same change.
-- Canvas itself hasn't been edited; `admin/canvas-content.md` has the new text.
+- `rubrics/final.md` line 7 changed (figures). Canvas never had that sentence, so nothing to change there.
+- Canvas: the six assignment descriptions were updated on December 30 (new summaries, how to turn it in, late policy). Points, dates and rubrics weren't touched.
 - Not tested: running the revised notebooks on Colab.
 - Couldn't be reached from this computer on December 30, so not verified: gluebenchmark.com, marp.app, chinalawtranslate.com, crewai.com.
 
 ## Test repositories that can be deleted (all private, in ContextLab)
 
 `eliza-llm-course-jeremymanning`, `spam-classifier-llm-course-jeremymanning`, `embeddings-llm-course-jeremymanning`, `customer-service-bot-llm-course-jeremymanning`, `gpt-llm-course-jeremymanning`. Test commits were also added to `final-project-llm-course-team-99`, which already existed.
+
+## Next: make the assignments need understanding (asked for on December 30)
+
+Jeremy wants a one-shot attempt by Claude's or OpenAI's flagship to earn about 75% or less, so that students need to understand the material. The test submissions above earned 86 to 96 (they weren't strict one-shots). Design to be agreed before any changes. Assignment 1 is released January 13.
