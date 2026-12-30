@@ -58,7 +58,7 @@ Classes will include:
 
 - **Lectures**: Foundational topics, discussions on implementing and leveraging conversational agents, text embeddings, and text analysis.
 - **Hands-on Labs**: Experimenting with conversational agents, designing simple conversational agents, and conducting research using these models.
-- **Problem Sets and Projects**: Bi-weekly problem sets to apply what you've learned. These will typically take the form of small-scale "research" projects.
+- **Problem Sets and Projects**: Five problem sets to apply what you've learned. These will typically take the form of small-scale "research" projects.
 
 ## Platforms and Tools
 
@@ -74,7 +74,7 @@ Grades will be based on the following components:
 - **Problem Sets** (75%): A total of 5 problem sets designed to reinforce key concepts (each is worth 15% of the final course grade).
 - **Final Project** (25%): You will carry out a larger scale (relative to the problem sets) "research" project on a topic of your choosing. This will include:
   - Python code, organized as a Colaboratory notebook
-  - A "presentation" to the class (also submitted as a YouTube video), along with an in-class discussion of your project
+  - A video presentation (8--10 minutes, submitted as a YouTube link) that we'll watch in class, along with an in-class discussion of your project
   - A brief (2--5 page) writeup of the main approach and key findings or takeaways
 
 Students may work together on all of the assignments, unless otherwise noted in class or in the assignment instructions. However, **each student must submit their own problem set and indicate who they worked with**. Final projects will (typically) be completed in groups of 2--3 students, with the entire group turning in the same project (and receiving the same grade for it).
@@ -97,7 +97,7 @@ You may resubmit any problem set **once** for a regrade. (Final projects can't b
 - **Fast option (auto-regrade):** a repeat of the initial process, with AI-generated feedback plus my notes.
 - **Slow option (manual regrade):** I do my own manual checks.
 
-In either case, the regrade is final.
+In either case, the regrade is final. To ask for one, push your revised notebook to your repository, and then fill in the "Request a regrade" form under the repository's "Issues" tab. (Here are the [steps](https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md#asking-for-a-regrade).)
 
 ### If something looks wrong
 
@@ -139,11 +139,11 @@ An AI disclaimer statement can be short. For example: *"I designed the experimen
 
 ## Scheduling Conflicts
 
-Attendance is expected for all classes unless previously arranged. A critical part of the course is the in-class discussions and demos, and those will only work if you are physically present in class. If you anticipate any conflicts due to religious observances or other commitments, please inform the instructor by Week 2 to make appropriate arrangements.
+Attendance is expected for all classes unless previously arranged. A critical part of the course is the in-class discussions and demos, and those will only work if you are physically present in class. If you anticipate any conflicts due to religious observances or other commitments, please let me know by Week 2 to make appropriate arrangements.
 
 ## Student Needs
 
-We strive to create an inclusive learning environment where all students feel supported and engaged. If you require any accommodations, please contact the Student Accessibility Services office, or discuss your needs with the instructor privately.
+We strive to create an inclusive learning environment where all students feel supported and engaged. If you require any accommodations, please contact the Student Accessibility Services office, or talk with me privately about what you need.
 
 ## Course Schedule
 
@@ -253,7 +253,7 @@ All assignments are due at 11:59 PM EST.
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Mar 8 | Lecture 27 | Final Project Presentations & Wrap-up | -- | Last day of classes, **[Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) Due (Mar 8, 11:59 PM EST)** |
+| Mon Mar 8 | Lecture 27 | Final Project Presentations & Wrap-up | [HTML](https://contextlab.github.io/llm-course/slides/week10/lecture27.html), [PDF](https://contextlab.github.io/llm-course/slides/week10/lecture27.pdf) | Last day of classes, **[Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) Due (Mar 8, 11:59 PM EST)** |
 
 ### Final Exam Period (March 12--16)
 

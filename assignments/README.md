@@ -11,10 +11,12 @@ I'll make a private repository for you for each assignment, and GitHub will emai
 **Submission Process:**
 
 1. Accept the invitation, using the link in the email from GitHub
-2. Clone the repository to your local machine or open in Google Colab
-3. Complete the assignment following the instructions
-4. Commit and push your changes before the deadline
-5. Your latest commit before the deadline will be graded
+2. Open the notebook in Google Colab and save a copy to your Drive, or clone the repository to your own computer
+3. Fill in the notebook, following the instructions on the assignment's page. At the end, please fill in the AI disclaimer (what you did versus what AI did, and who you worked with)
+4. Run the whole notebook, and save it back to your repository with its outputs. (In Colab, use **File > Save a copy in GitHub**. On your own computer, commit and push.)
+5. Look at your repository on GitHub, and make sure that your finished notebook is there
+
+I'll grade the last version you pushed before the deadline. There isn't anything to turn in on Canvas. If you haven't used GitHub before, my [GitHub tutorial](https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md) goes through each step.
 
 ## Assignment Schedule
 
@@ -29,21 +31,16 @@ I'll make a private repository for you for each assignment, and GitHub will emai
 
 ## Late Policy
 
-Assignments lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The final project must be submitted on time.
+Problem sets lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The final project must be submitted on time.
 
 ## Grading
 
-Each assignment is graded on:
-
-- **Correctness**: Does your code produce the expected outputs?
-- **Code Quality**: Is your code well-organized and documented?
-- **Understanding**: Do your explanations demonstrate understanding of the concepts?
+Each assignment has its own rubric, and its page lists what each part is worth. If you meet all of the requirements, you'll earn a solid "B." The [syllabus](https://context-lab.com/llm-course/syllabus/) explains how I grade your work, and how regrades work. (Here's [how to ask for one](https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md#asking-for-a-regrade).)
 
 ## Getting Help
 
 - **Office Hours**: By appointment
-- **Discord**: Join our class server for discussions
-- **GitHub Issues**: Report bugs or ask questions on the assignment repositories
+- **Discord**: Ask questions (and answer them!) on [our class server](https://discord.gg/sftEk9Ygdw)
 
 ---
 
@@ -51,24 +48,24 @@ Each assignment is graded on:
 
 ### [Assignment 1: ELIZA Chatbot](./assignment-1/)
 
-Build a pattern-matching chatbot based on Weizenbaum's classic ELIZA program. Learn about string manipulation, regular expressions, and the foundations of conversational AI.
+You'll build your own version of ELIZA, the chatbot that Joseph Weizenbaum wrote in 1966. It doesn't use any AI (in the modern sense): it looks for patterns in what you type, and then rearranges your own words into a reply. You'll also think about why people get so attached to it.
 
 ### [Assignment 2: SPAM Classifier](./assignment-2/)
 
-Develop a text classification system to identify spam messages. Explore feature engineering, tokenization, and evaluation metrics.
+How can you tell whether an email is spam? You'll build a few different classifiers, compare them, and then figure out where each one goes wrong.
 
 ### [Assignment 3: Wikipedia Embeddings](./assignment-3/)
 
-Compare different text embedding methods on Wikipedia articles. Visualize semantic relationships and evaluate embedding quality.
+You'll turn a few thousand Wikipedia articles into vectors using at least 10 different methods. Then you'll make maps of the articles, and see which methods do the best job of capturing what the articles are about.
 
 ### [Assignment 4: Customer Service Chatbot](./assignment-4/)
 
-Create a context-aware customer service chatbot using transformer-based models. Implement retrieval and response generation.
+You'll build a chatbot that answers customers' questions by finding the right entry in a company's FAQ. Along the way, you'll compare searching by keyword with searching by meaning.
 
 ### [Assignment 5: Build GPT](./assignment-5/)
 
-Implement and train a small GPT model from scratch. Understand the transformer architecture, attention mechanisms, and autoregressive generation.
+You'll build a small GPT model, train it, and use it to generate text. Then you'll look inside of your model to see what it learned, and compare it with a model that somebody else trained.
 
 ### [Final Project: Research Project](./final-project/)
 
-Conduct an independent research project applying concepts from the course. Present your findings to the class.
+You'll work in a small group on a research project of your own choosing, and then you'll show the class what you found.

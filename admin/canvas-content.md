@@ -45,17 +45,15 @@ I'll make a private repository for you for each assignment, and GitHub will emai
 
 **How to Submit:**
 1. Accept the invitation, using the link in the email from GitHub
-2. Clone your repository or open in Google Colab
-3. Complete the work following the instructions
-4. Commit and push your changes before the deadline
-5. Your latest commit at the deadline is your submission
+2. Fill in the notebook in your repository, following the instructions on the assignment's page
+3. Run the whole notebook, and save it back to your repository with its outputs. (In Colab, use **File > Save a copy in GitHub**. On your own computer, commit and push.)
+4. Look at your repository on GitHub, and make sure that your finished notebook is there
 
-**Late Policy:** 10 points off per week late (rounded up). Final project must be on time.
+I'll grade the last version you pushed before the deadline. There isn't anything to turn in on Canvas.
 
-**Grading Criteria:**
-- Correctness (does your code work?)
-- Code Quality (is it well-organized and documented?)
-- Understanding (do your explanations show mastery?)
+**Late Policy:** Problem sets lose 10 points (out of 100) for each week late, rounded up. Final project must be on time.
+
+**Grading:** Each assignment has its own rubric. If you meet all of the requirements, you'll earn a solid "B."
 
 ---
 
@@ -93,7 +91,7 @@ Develop a text classification system to identify spam messages. You will explore
 
 **Due: February 10, 11:59 PM EST | Weight: 15%**
 
-Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia articles. You will visualize semantic relationships in embedding space and evaluate how well different methods capture meaning.
+You'll turn a few thousand Wikipedia articles into vectors using at least 10 different methods. Then you'll make maps of the articles, and see which methods do the best job of capturing what the articles are about.
 
 **Learning Objectives:**
 - Understand classic and modern embedding approaches
@@ -108,12 +106,12 @@ Compare different text embedding methods (LSA, Word2Vec, BERT) on Wikipedia arti
 
 **Due: February 15, 11:59 PM EST | Weight: 15%**
 
-Create a context-aware customer service chatbot using transformer-based models. You will implement retrieval-augmented generation to answer questions based on a knowledge base.
+You'll build a chatbot that answers customers' questions by finding the right entry in a company's FAQ. Along the way, you'll compare searching by keyword with searching by meaning.
 
 **Learning Objectives:**
 - Work with pre-trained transformer models
-- Implement retrieval-augmented generation (RAG)
-- Handle multi-turn conversations with context
+- Compare keyword search with semantic search
+- Measure how well a retrieval system works
 
 [View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-4/)
 
@@ -138,12 +136,12 @@ Implement and train a small GPT model from scratch. You will build the transform
 
 **Due: March 8, 11:59 PM EST | Weight: 25%**
 
-Conduct an independent research project applying concepts from the course to a question of your choosing. Work in groups of 2-3 to explore a novel application of language models.
+Work in a group of 2-3 students on a research project of your own choosing.
 
 **Deliverables:**
 - Python code as a Colab notebook
-- Class presentation (also submitted as YouTube video)
-- Written report (2-5 pages)
+- A video presentation (8-10 minutes, on YouTube) that we'll watch in class
+- A writeup (2-5 pages, as a PDF)
 
 **Learning Objectives:**
 - Apply course concepts to a novel problem
@@ -178,7 +176,7 @@ The complete syllabus including course policies, grading breakdown, and detailed
 
 ### Interactive Demos
 
-Explore course concepts hands-on with our collection of 15 browser-based demos:
+Explore course concepts hands-on with our collection of 16 browser-based demos:
 
 [Browse All Demos](https://context-lab.com/llm-course/demos/)
 

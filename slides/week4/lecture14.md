@@ -19,7 +19,7 @@ Winter 2027
 
 <div class="note-box" data-title="Assignment 4 released">
 
-[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/): build a context-aware chatbot using retrieval and generation techniques.
+[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/): build a chatbot that answers customers' questions by searching a company's FAQ.
 
 Due: **Monday, February 15 at 11:59 PM EST**. We cover retrieval augmented generation in Lecture 17 (Friday, February 12). You already know what you need to start on the embedding and similarity search parts.
 
