@@ -83,18 +83,18 @@ Grading Scale: A (93–100), A- (90–92), B+ (87–89), B (83–86), B- (80–8
 
 ### Presenting Your Problem Sets
 
-Each problem set has two parts: the notebook you turn in (60 points) and a live presentation (40 points). We'll do the presentations during the X-hour (Thursday, 12:15--1:05) after each problem set is due. You'll have about 10 minutes:
+Each problem set has two parts: the notebook you turn in (50 points) and a live presentation (50 points). We'll do the presentations during the X-hour (Thursday, 12:15--1:05) after each problem set is due. You'll have about 10 minutes:
 
 1. **Run your notebook live** (about 3 minutes, 10 points). You'll show us a short demo from your notebook. Please also share a link with the class, so that we can all run it along with you.
-2. **Walk us through part of your code** (about 5 minutes, 20 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how *your* code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your full notebook open and already run before class starts (the copy that you share for the demo won't have everything in it).
-3. **Answer questions** from me and your classmates (about 2 minutes, 10 points).
+2. **Walk us through part of your code** (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how *your* code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your full notebook open and already run before class starts (the copy that you share for the demo won't have everything in it).
+3. **Answer questions** from me and your classmates (about 2 minutes, 15 points).
 
-The walkthrough and the questions are where you show me that you understand your work. If you can only partly explain something, you'll typically earn about half of the points for it. If you can't explain it, you'll earn less than 30%.
+The walkthrough and the questions are where you show me that you understand your work. If you can only partly explain something, you'll typically earn about half of the points for it. If you can't explain it, you'll earn less than 30%. Bonus points only count if you earn at least 20 of the 25 walkthrough points.
 
 The best way to prepare is to make sure that you understand *all* of your notebook, including anything that AI helped you with. The presentations are also a chance for us to go over the hardest parts of each assignment together.
 
 - **If your notebook is late**, you'll skip the class session. Instead, you'll present just to me, during an office hour within 1 week of the X-hour. The format is the same.
-- **If you can't make it to a session**, please let me know ahead of time, and we'll do the same thing (an office hour within 1 week). If you miss a session without telling me, or if you haven't presented by the end of that week, you'll get a 0 for the 40 presentation points.
+- **If you can't make it to a session**, please let me know ahead of time, and we'll do the same thing (an office hour within 1 week). If you miss a session without telling me, or if you haven't presented by the end of that week, you'll get a 0 for the 50 presentation points.
 - **If presenting to the class won't work for you**, for any reason, please talk with me. You can present to me privately instead.
 
 ### How Your Work Is Graded
