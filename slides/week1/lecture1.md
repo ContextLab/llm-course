@@ -128,6 +128,8 @@ We will explore how machines can understand and generate human language:
 <div class="note-box" data-title="Grading" style="flex: 1;">
 
 - Problem sets (5): 75%
+  - Notebook (60 points)
+  - Live presentation in the X-hour (40 points)
 - Final project: 25%
   - Groups of 2-3 students (typically)
 - See [syllabus](https://context-lab.com/llm-course/syllabus/) for additional details

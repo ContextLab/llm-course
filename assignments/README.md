@@ -20,14 +20,16 @@ I'll grade the last version you pushed before the deadline. There isn't anything
 
 ## Assignment Schedule
 
-| # | Title | Released | Due | Weight |
-|---|-------|----------|-----|--------|
-| 1 | [ELIZA Chatbot](./assignment-1/) | Week 2 (Jan 13) | **Jan 25, 11:59 PM EST** | 15% |
-| 2 | [SPAM Classifier](./assignment-2/) | Week 3 (Jan 21) | **Feb 1, 11:59 PM EST** | 15% |
-| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 4 (Jan 27) | **Feb 10, 11:59 PM EST** | 15% |
-| 4 | [Customer Service Chatbot](./assignment-4/) | Week 5 (Feb 5) | **Feb 15, 11:59 PM EST** | 15% |
-| 5 | [Build GPT](./assignment-5/) | Week 6 (Feb 8) | **Feb 22, 11:59 PM EST** | 15% |
-| Final | [Research Project](./final-project/) | Week 7 (Feb 15) | **Mar 8, 11:59 PM EST** | 25% |
+| # | Title | Released | Due | Presented | Weight |
+|-|-|-|-|-|-|
+| 1 | [ELIZA Chatbot](./assignment-1/) | Week 2 (Jan 13) | **Jan 25, 11:59 PM EST** | Jan 28 | 15% |
+| 2 | [SPAM Classifier](./assignment-2/) | Week 3 (Jan 21) | **Feb 1, 11:59 PM EST** | Feb 4 | 15% |
+| 3 | [Wikipedia Embeddings](./assignment-3/) | Week 4 (Jan 27) | **Feb 10, 11:59 PM EST** | Feb 11 | 15% |
+| 4 | [Customer Service Chatbot](./assignment-4/) | Week 5 (Feb 5) | **Feb 15, 11:59 PM EST** | Feb 18 | 15% |
+| 5 | [Build GPT](./assignment-5/) | Week 6 (Feb 8) | **Feb 22, 11:59 PM EST** | Feb 25 | 15% |
+| Final | [Research Project](./final-project/) | Week 7 (Feb 15) | **Mar 8, 11:59 PM EST** | Mar 8 (in class) | 25% |
+
+Each problem set is worth 100 points: 60 for the notebook, and 40 for a live presentation in the X-hour after it's due. The [syllabus](https://context-lab.com/llm-course/syllabus/) explains how the presentations work.
 
 ## Late Policy
 

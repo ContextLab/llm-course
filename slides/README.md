@@ -2,7 +2,7 @@
 
 This directory contains slides for the 27 lectures of the 10-week course. We normally meet three times per week (M/W/F). Slides are provided in both PDF and web-viewable HTML formats. Folder names (`week1/`, `week2/`, ...) do not always match the calendar week in which a lecture is given; use the outline below to find each lecture.
 
-**📅 Schedule:** MWF 10:10-11:15 | **📍 X-Hour:** Thursday 12:15-1:05 (January 21 only, plus catch-up sessions if needed)
+**📅 Schedule:** MWF 10:10-11:15 | **📍 X-Hour:** Thursday 12:15-1:05 (January 21, plus five presentation sessions)
 
 ---
 
@@ -530,9 +530,14 @@ For detailed usage instructions, see:
 **Location:** Moore 302
 **Time:** Thursday 12:15-1:05
 
-X-hours are not regularly used. One is scheduled this term:
+We'll use six X-hours this term:
 
 - **Thursday, January 21 (Lecture 7):** Text Classification Workshop. We meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). The notebook and slides are listed under Week 3 above.
+- **Thursday, January 28:** Problem Set 1 presentations
+- **Thursday, February 4:** Problem Set 2 presentations
+- **Thursday, February 11:** Problem Set 3 presentations
+- **Thursday, February 18:** Problem Set 4 presentations
+- **Thursday, February 25:** Problem Set 5 presentations
 
 Other X-hours may be used if we need to catch up.
 
