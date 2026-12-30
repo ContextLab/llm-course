@@ -267,7 +267,7 @@
 <h3 id="the-gpt-family">The GPT Family</h3>
 <ul>
 <li><strong>GPT</strong> (Radford et al., 2018): Showed that pre-training followed by fine-tuning works well for NLP</li>
-<li><strong>GPT-2</strong> (Radford et al., 2019): Showed that a larger model with more data can do many tasks zero-shot</li>
+<li><strong>GPT-2</strong> (Radford et al., 2019): Showed that a larger model with more data can do many tasks zero-shot (i.e., without being shown any examples)</li>
 <li><strong>GPT-3</strong> (Brown et al., 2020): Scaled up to 175B parameters, and could learn new tasks from a few examples</li>
 <li><strong>GPT-4</strong> and beyond: Continued scaling, with changes to the architecture and training</li>
 </ul>
@@ -372,11 +372,11 @@ Generate samples with each method, and analyze their quality, diversity, and coh
 </ul>
 <strong>b) Quantitative Comparison</strong>
 <ul>
-<li>Compare the two models' perplexity on the same held-out test set</li>
+<li>Compare the two models' perplexity on the same held-out test set. (Perplexity is e raised to the average cross-entropy loss per token. Lower is better.)</li>
 <li>Compare generation quality using metrics like:
 <ul>
 <li>Perplexity</li>
-<li>Self-BLEU (for diversity)</li>
+<li>Self-BLEU (how much your generated samples overlap with each other; lower scores mean more diversity)</li>
 <li>Human evaluation (optional, but recommended)</li>
 </ul>
 </li>
@@ -404,8 +404,8 @@ Pick something that interests you, and that's a sensible size for the model you'
 <p>Implement everything yourself using PyTorch or JAX. You'll control (and learn about) every component, but this option also takes the most time.</p>
 <h3 id="option-2-using-nanogpt-as-a-starting-point">Option 2: Using nanoGPT as a Starting Point</h3>
 <p>Andrej Karpathy's <a href="https://github.com/karpathy/nanoGPT" target="_blank">nanoGPT</a> is a small, readable GPT implementation. If you start from it, make sure that you understand every line. Then modify and extend it for your needs, and add your analyses and visualizations. Please also say in your notebook which parts came from nanoGPT.</p>
-<h3 id="option-3-using-huggingface-transformers">Option 3: Using HuggingFace Transformers</h3>
-<p>Use HuggingFace's data loading and training utilities, but implement your own attention mechanism or transformer block. You'll get results faster this way, and you can spend more of your time on experiments and analysis, but you'll get less practice with the implementation.</p>
+<h3 id="option-3-using-hugging-face-transformers">Option 3: Using Hugging Face Transformers</h3>
+<p>Use Hugging Face's data loading and training utilities, but implement your own attention mechanism or transformer block. You'll get results faster this way, and you can spend more of your time on experiments and analysis, but you'll get less practice with the implementation.</p>
 <h3 id="where-your-models-code-should-go">Where Your Model's Code Should Go</h3>
 <p>For all three options, please put your model's code in the notebook itself. (In other words, copy the parts that you need into your notebook, rather than importing them from a repository that you've cloned.) The sizes of your model (vocabulary, embedding dimension, heads, layers, and context length) should be arguments, like they are in the template's <code>GPT</code> class. I'll be running some tests on a small, untrained copy of your model, and I can only make that copy if the code is there and the sizes can be changed.</p>
 <h2 id="technical-requirements">Technical Requirements</h2>
@@ -428,7 +428,7 @@ The template uses GPT-2's tokenizer, which has a vocabulary of about 50K tokens.
 <li>Your model should be trainable on Google Colab with a GPU (you can use gradient accumulation if you need larger effective batch sizes)</li>
 </ul>
 <h3 id="checkpoints">Checkpoints</h3>
-<p>If your notebook trains your model from start to finish, you don't need to turn in a checkpoint. If training takes too long for that, you can train your model separately and load the checkpoint in your notebook. In that case your notebook still needs to include all of your training code, the training results, and an explanation of how you trained the model. The checkpoint also needs a public link (e.g., on the HuggingFace Hub, or on Google Drive with sharing set to "Anyone with the link"), because I can't open files that are private to you.</p>
+<p>If your notebook trains your model from start to finish, you don't need to turn in a checkpoint. If training takes too long for that, you can train your model separately and load the checkpoint in your notebook. In that case your notebook still needs to include all of your training code, the training results, and an explanation of how you trained the model. The checkpoint also needs a public link (e.g., on the Hugging Face Hub, or on Google Drive with sharing set to "Anyone with the link"), because I can't open files that are private to you.</p>
 <p>Please don't push checkpoints to your repository. GitHub refuses files that are over 100 MB, and one large file can block your whole submission. The <code>.gitignore</code> file in your repository skips the most common kinds of checkpoint files (e.g., <code>.pt</code> and <code>.safetensors</code>) and anything in a folder called <code>checkpoints</code>.</p>
 <h3 id="code-quality">Code Quality</h3>
 <ul>
@@ -582,7 +582,7 @@ I won't re-train your model. Instead, I'll judge your training using the results
 <li>Builds a small GPT step by step</li>
 </ul>
 </li>
-<li><strong>HuggingFace Course: Transformer Models</strong>
+<li><strong>Hugging Face Course: Transformer Models</strong>
 <ul>
 <li><a href="https://huggingface.co/learn/nlp-course/chapter1/1" target="_blank">Course Link</a></li>
 <li>Covers transformers and what you can do with them</li>
@@ -603,7 +603,7 @@ I won't re-train your model. Instead, I'll judge your training using the results
 <li>Another small GPT implementation, with good documentation</li>
 </ul>
 </li>
-<li><strong>HuggingFace Transformers</strong>
+<li><strong>Hugging Face Transformers</strong>
 <ul>
 <li><a href="https://huggingface.co/docs/transformers/index" target="_blank">Documentation</a></li>
 <li><a href="https://huggingface.co/docs/transformers/model_doc/gpt2" target="_blank">GPT-2 Model Documentation</a></li>
@@ -652,7 +652,7 @@ I won't re-train your model. Instead, I'll judge your training using the results
 <h3 id="tools-and-libraries">Tools and Libraries</h3>
 <ul>
 <li><strong>PyTorch</strong>: <a href="https://pytorch.org/" target="_blank">pytorch.org</a></li>
-<li><strong>HuggingFace Transformers</strong>: <a href="https://huggingface.co/transformers" target="_blank">huggingface.co/transformers</a></li>
+<li><strong>Hugging Face Transformers</strong>: <a href="https://huggingface.co/transformers" target="_blank">huggingface.co/transformers</a></li>
 <li><strong>Tokenizers</strong>: <a href="https://huggingface.co/docs/tokenizers" target="_blank">huggingface.co/docs/tokenizers</a></li>
 <li><strong>Weights & Biases</strong>: For experiment tracking <a href="https://wandb.ai/" target="_blank">wandb.ai</a></li>
 <li><strong>BERTViz</strong>: For visualizing attention <a href="https://github.com/jessevig/bertviz" target="_blank">github.com/jessevig/bertviz</a></li>

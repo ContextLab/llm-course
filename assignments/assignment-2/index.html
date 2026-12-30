@@ -369,8 +369,8 @@ Cross-validating a neural model means training it five times, which can take a w
 </ul>
 <h4 id="feature-importance-analysis-5-points">Feature Importance Analysis (5 points)</h4>
 <ul>
-<li>For your traditional models, which features matter most? (Use the feature coefficients or SHAP values.)</li>
-<li>For your neural model, use attention visualization or probing classifiers</li>
+<li>For your traditional models, which features matter most? (Use the feature coefficients, or <a href="https://shap.readthedocs.io/" target="_blank">SHAP</a> values, which estimate how much each feature contributed to a prediction.)</li>
+<li>For your neural model, use attention visualization (which words does the model focus on?) or probing classifiers (small classifiers that you train on the model's internal representations, to see what information is in there)</li>
 <li>Which words and patterns are most strongly associated with spam? What about ham?</li>
 </ul>
 <h3 id="part-4-adversarial-testing-10-points">Part 4: Adversarial Testing (10 points)</h3>
@@ -391,7 +391,7 @@ How much does each model's performance drop? Which one holds up best?
 <ul>
 <li>How did you handle class imbalance in training? (The classes in this dataset are close to balanced, so your answer might be that you didn't need to.)</li>
 <li>What would happen if the mix of spam and ham changed once your classifier was in use?</li>
-<li>Should you use sampling techniques (e.g., SMOTE or undersampling)?</li>
+<li>Should you use sampling techniques (e.g., SMOTE, which makes up new examples of the smaller class, or undersampling, which leaves out some examples of the larger one)?</li>
 </ul>
 <h4 id="deployment-scenarios-3-points">Deployment Scenarios (3 points)</h4>
 Which model would you choose for each of these, and why? Use evidence from your own experiments.
@@ -493,7 +493,7 @@ If your notebook is late, or if you can't make it to the session, you'll present
 </li>
 <li><strong>Error Analysis (20 points)</strong>
 <ul>
-<li>At least 20 mistakes, sorted into categories (8 pts)</li>
+<li>At least 20 mistakes (or all of them, if your models made fewer), sorted into categories (8 pts)</li>
 <li>Patterns that you found in the mistakes (6 pts)</li>
 <li>A comparison of the mistakes that different models make (3 pts)</li>
 <li>Feature importance analysis (3 pts)</li>
@@ -515,7 +515,7 @@ If your notebook is late, or if you can't make it to the session, you'll present
 <ul>
 <li><strong>Exceptionally thorough analysis</strong> that goes beyond requirements</li>
 <li><strong>Novel techniques or insights</strong> not covered in class</li>
-<li><strong>Additional robustness tests</strong> (e.g., multilingual spam, zero-day attacks)</li>
+<li><strong>Additional robustness tests</strong> (e.g., multilingual spam, or new tricks that your classifiers have never seen)</li>
 <li><strong>Deployment-ready code</strong> with API endpoint or containerization</li>
 <li><strong>Interactive demo</strong> or visualization tool</li>
 </ul>
@@ -667,7 +667,7 @@ git push</code></pre>
 <ul>
 <li>Runs from top to bottom without errors in a fresh Colab session, and has its random seeds set</li>
 <li>Has three classifiers and an ensemble, with every metric reported for each of them</li>
-<li>Has the error analysis (with at least 20 mistakes) and both kinds of adversarial tests</li>
+<li>Has the error analysis (with at least 20 mistakes, or all of them if your models made fewer) and both kinds of adversarial tests</li>
 <li>Shows all of your results and figures</li>
 <li>Explains what you did and why, and cites any outside resources that you used</li>
 <li>Has a "Live demo" section that works</li>

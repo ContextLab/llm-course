@@ -182,10 +182,10 @@ Explore course concepts hands-on with our collection of 16 browser-based demos:
 
 **Featured:**
 - [ELIZA Chatbot](https://context-lab.com/llm-course/demos/eliza/) - Chat with the 1966 pattern-matching therapist
-- [Tokenization Explorer](https://context-lab.com/llm-course/demos/tokenization/) - Compare BPE, WordPiece, and more
-- [Word Embeddings](https://context-lab.com/llm-course/demos/embeddings/) - Visualize semantic relationships in 3D
-- [Attention Mechanism](https://context-lab.com/llm-course/demos/attention/) - See attention weights in real-time
-- [Transformer Architecture](https://context-lab.com/llm-course/demos/transformer/) - Step through layers interactively
+- [Tokenization Explorer](https://context-lab.com/llm-course/demos/tokenization/) - Compare how GPT-2, BERT, and T5 cut up the same text
+- [Text Embeddings Explorer](https://context-lab.com/llm-course/demos/embeddings/) - Map sentence embeddings in 2D or 3D
+- [Attention, Up Close](https://context-lab.com/llm-course/demos/attention/) - Work out attention by hand, then look at every head in three real models
+- [Inside a Transformer](https://context-lab.com/llm-course/demos/transformer/) - Follow one sentence through GPT-2
 
 ### Tools We Use
 

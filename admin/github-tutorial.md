@@ -156,7 +156,7 @@ That's it! Saving to GitHub from Colab adds, commits, and pushes your notebook a
    jupyter notebook
    ```
 3. Fill in the notebook that's already there. Please keep its name, so that I know which file to grade!
-4. Before you turn it in, choose **Kernel > Restart & Run All**, and save the notebook with its outputs
+4. Before you turn it in, choose **Kernel > Restart Kernel and Run All Cells** (older versions call it **Restart & Run All**), and save the notebook with its outputs
 
 ### Checking Your Changes
 
@@ -229,7 +229,7 @@ I'll grade the last version you **pushed** before the deadline. A commit stays o
 
 ## Asking for a Regrade
 
-You can ask for a regrade once for each problem set, after you get your grade back. (Final projects can't be regraded, since they're due on the last day of class.) The [syllabus](https://context-lab.com/llm-course/syllabus/) explains how regrades work.
+You can ask for a regrade once for each problem set, after you get your grade back. (Final projects can't be regraded, since they're due on the last day of class.) Regrades only cover your notebook, so your presentation score will stay the same. The [syllabus](https://context-lab.com/llm-course/syllabus/) explains how regrades work.
 
 1. Revise your notebook, and push it to the same repository
 2. On your repository's page on GitHub, click **Issues**, and then **New issue**
