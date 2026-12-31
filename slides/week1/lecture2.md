@@ -34,7 +34,7 @@ Winter 2027
 
 <div class="tip-box" data-title="Today's focus">
 
-Pattern matching can create powerful *illusions* of experience and understanding, even without any *real* comprehension or grounding. We'll explore some foundational techniques for text processing that were used to build one of the first chatbots, ELIZA. (Next time, we'll dig into *how* ELIZA works under the hood!)
+Pattern matching can create powerful *illusions* of experience and understanding, even without any *real* comprehension or grounding. We'll explore some text processing techniques that were used to build one of the first chatbots, ELIZA. (Next time, we'll dig into *how* ELIZA works under the hood!)
 
 </div>
 
@@ -102,36 +102,22 @@ The illusion of understanding comes from the programmer's skill at designing cle
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-90 -->
 # Text processing and string manipulation
 
-<div style="display: flex; gap: 1.5em;">
-<div>
+Let's start with `text = "Hello, how are you today?"`
 
-- **Finding:** Locate patterns within text
-- **Replacing:** Substitute one pattern for another
-- **Extracting:** Pull out specific parts of text
-- **Transforming:** Convert text to different formats
+| To... | You could write... | And you'd get... |
+|-|-|-|
+| **Find** a pattern | `"how" in text` | `True` |
+| **Replace** it with another | `text.replace("you", "we")` | `"Hello, how are we today?"` |
+| **Extract** one part | `text.split(", ")[1]` | `"how are you today?"` |
+| **Transform** the format | `text.lower().split()` | `["hello,", "how", "are", "you", "today?"]` |
 
-</div>
+<div class="tip-box" data-title="Look closely!">
 
-```python
-text = "Hello, how are you today?"
+The last one splits on *spaces*, so the comma stays stuck to "hello".
 
-# Finding (True)
-"how" in text
-
-# Replacing ("Hello, how are we today?")
-text.replace("you", "we")
-
-# Extracting ("how are you today?")
-text.split(", ")[1]
-
-# Transforming (["hello", "how", "are", "you", "today?"])
-text.lower().split()
-```
-
-</div>
 </div>
 
 ---
@@ -145,7 +131,7 @@ text.lower().split()
 
 <div class="note-box">
 
-*Every* substantive conversational AI system, from ELIZA to ChatGPT, fundamentally processes text through some form of pattern matching and pattern completion, though with vastly different levels of sophistication.
+*Every* substantive conversational AI system, from ELIZA to ChatGPT, works by matching or completing patterns in text. Some are just *much* more sophisticated than others.
 
 </div>
 
@@ -155,7 +141,7 @@ text.lower().split()
 
 <div class="definition-box" data-title="Regular expression (regex)">
 
-A sequence of characters that defines a search pattern. Regular expressions provide flexible, powerful pattern matching for text processing.
+A sequence of characters that defines a search pattern. They're a flexible way to match patterns in text.
 
 </div>
 
@@ -239,7 +225,7 @@ def simple_respond(user_input):
 ```
 
 <div class="inline-warning">
-<span class="warning-title">Key insight</span>
+<span class="warning-title">Remember</span>
 <span class="warning-text">The computer has no idea what "tired" or "anxious" mean. It's just copying text!</span>
 </div>
 
@@ -544,9 +530,9 @@ The AI has no office. It cannot have your notes. But it responds as if this make
 
 # Key takeaways
 
-1. **String manipulation is foundational:** all text-based AI builds on finding, replacing, and extracting patterns
-2. **Regular expressions are powerful:** flexible pattern matching enables sophisticated text processing
-3. **ELIZA demonstrated the power of simplicity:** a few clever rules can create convincing illusions
+1. **It starts with strings:** all text-based AI builds on finding, replacing, and extracting patterns
+2. **Regular expressions are flexible:** one short pattern can match lots of different strings
+3. **Simple can go a long way:** a few clever rules can create convincing illusions
 4. **The ELIZA effect is real:** we naturally anthropomorphize systems that use language
 5. **Seeming $\neq$ being:** appearing intelligent does not require actual understanding
 

@@ -715,7 +715,7 @@ Winter 2027</p>
 </ul>
 </div>
 <div class="tip-box" data-title="Today's focus">
-<p>Pattern matching can create powerful <em>illusions</em> of experience and understanding, even without any <em>real</em> comprehension or grounding. We'll explore some foundational techniques for text processing that were used to build one of the first chatbots, ELIZA. (Next time, we'll dig into <em>how</em> ELIZA works under the hood!)</p>
+<p>Pattern matching can create powerful <em>illusions</em> of experience and understanding, even without any <em>real</em> comprehension or grounding. We'll explore some text processing techniques that were used to build one of the first chatbots, ELIZA. (Next time, we'll dig into <em>how</em> ELIZA works under the hood!)</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;flip&quot;,&quot;duration&quot;:&quot;0.5s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;flip&quot;,&quot;duration&quot;:&quot;0.5s&quot;,&quot;builtinFallback&quot;:true}">
@@ -775,33 +775,42 @@ Winter 2027</p>
 <p>The illusion of understanding comes from the programmer's skill at designing clever pattern matching rules, along with the <em>user</em> having understanding and experience (and a tendency to anthropomorphize), not from any <em>actual</em> understanding on the part of the machine.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="text-processing-and-string-manipulation">Text processing and string manipulation</h1>
-<div style="display: flex; gap: 1.5em;">
-<div>
-<ul>
-<li><strong>Finding:</strong> Locate patterns within text</li>
-<li><strong>Replacing:</strong> Substitute one pattern for another</li>
-<li><strong>Extracting:</strong> Pull out specific parts of text</li>
-<li><strong>Transforming:</strong> Convert text to different formats</li>
-</ul>
-</div>
-<pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s2">"Hello, how are you today?"</span></span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># Finding (True)</span></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-s2">"how"</span> <span class="hl-ow">in</span> <span class="hl-n">text</span></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># Replacing ("Hello, how are we today?")</span></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">replace</span><span class="hl-p">(</span><span class="hl-s2">"you"</span><span class="hl-p">,</span> <span class="hl-s2">"we"</span><span class="hl-p">)</span></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># Extracting ("how are you today?")</span></span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">(</span><span class="hl-s2">", "</span><span class="hl-p">)[</span><span class="hl-mi">1</span><span class="hl-p">]</span></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Transforming (["hello", "how", "are", "you", "today?"])</span></span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">lower</span><span class="hl-p">()</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">()</span></span></span>
-</code></pre>
-</div>
+<p>Let's start with <code>text = &quot;Hello, how are you today?&quot;</code></p>
+<table>
+<thead>
+<tr>
+<th>To...</th>
+<th>You could write...</th>
+<th>And you'd get...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Find</strong> a pattern</td>
+<td><code>&quot;how&quot; in text</code></td>
+<td><code>True</code></td>
+</tr>
+<tr>
+<td><strong>Replace</strong> it with another</td>
+<td><code>text.replace(&quot;you&quot;, &quot;we&quot;)</code></td>
+<td><code>&quot;Hello, how are we today?&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Extract</strong> one part</td>
+<td><code>text.split(&quot;, &quot;)[1]</code></td>
+<td><code>&quot;how are you today?&quot;</code></td>
+</tr>
+<tr>
+<td><strong>Transform</strong> the format</td>
+<td><code>text.lower().split()</code></td>
+<td><code>[&quot;hello,&quot;, &quot;how&quot;, &quot;are&quot;, &quot;you&quot;, &quot;today?&quot;]</code></td>
+</tr>
+</tbody>
+</table>
+<div class="tip-box" data-title="Look closely!">
+<p>The last one splits on <em>spaces</em>, so the comma stays stuck to &quot;hello&quot;.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -836,13 +845,13 @@ Winter 2027</p>
 </div>
 <div class="diagram-caption">Basic conversational AI pipeline</div>
 <div class="note-box">
-<p><em>Every</em> substantive conversational AI system, from ELIZA to ChatGPT, fundamentally processes text through some form of pattern matching and pattern completion, though with vastly different levels of sophistication.</p>
+<p><em>Every</em> substantive conversational AI system, from ELIZA to ChatGPT, works by matching or completing patterns in text. Some are just <em>much</em> more sophisticated than others.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-78" data-theme="cdl-theme" lang="en-US" class="scale-78" style="--class:scale-78;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="regular-expressions">Regular expressions</h1>
 <div class="definition-box" data-title="Regular expression (regex)">
-<p>A sequence of characters that defines a search pattern. Regular expressions provide flexible, powerful pattern matching for text processing.</p>
+<p>A sequence of characters that defines a search pattern. They're a flexible way to match patterns in text.</p>
 </div>
 <div class="tip-box" data-title="Key syntax">
 <table>
@@ -940,7 +949,7 @@ Winter 2027</p>
 <span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-s2">"Tell me more."</span></span></span>
 </code></pre>
 <div class="inline-warning">
-<span class="warning-title">Key insight</span>
+<span class="warning-title">Remember</span>
 <span class="warning-text">The computer has no idea what "tired" or "anxious" mean. It's just copying text!</span>
 </div>
 </section>
@@ -1188,9 +1197,9 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="key-takeaways">Key takeaways</h1>
 <ol>
-<li><strong>String manipulation is foundational:</strong> all text-based AI builds on finding, replacing, and extracting patterns</li>
-<li><strong>Regular expressions are powerful:</strong> flexible pattern matching enables sophisticated text processing</li>
-<li><strong>ELIZA demonstrated the power of simplicity:</strong> a few clever rules can create convincing illusions</li>
+<li><strong>It starts with strings:</strong> all text-based AI builds on finding, replacing, and extracting patterns</li>
+<li><strong>Regular expressions are flexible:</strong> one short pattern can match lots of different strings</li>
+<li><strong>Simple can go a long way:</strong> a few clever rules can create convincing illusions</li>
 <li><strong>The ELIZA effect is real:</strong> we naturally anthropomorphize systems that use language</li>
 <li><strong>Seeming <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo mathvariant="normal">≠</mo></mrow><annotation encoding="application/x-tex">\neq</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mrel"></span></span></span><span class="fix"></span></span></span></span></span><span class="mspace nobreak"></span><span class="mrel">=</span></span></span></span></span> being:</strong> appearing intelligent does not require actual understanding</li>
 </ol>
