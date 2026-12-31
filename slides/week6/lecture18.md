@@ -19,7 +19,7 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Explain the ONE architectural change that makes BERT bidirectional
+1. Explain the one change that makes BERT bidirectional
 2. Analyze concrete examples where unidirectional models fail
 3. Describe what different BERT layers and attention heads learn
 4. Run BERT code to explore masked predictions and attention patterns
@@ -90,7 +90,7 @@ In lecture 15, we built the full transformer architecture, including Q/K/V atten
 
 <div class="tip-box" data-title="Today's focus">
 
-Today we go deeper into *why* these design choices matter and *what* BERT actually learns.
+Why do these choices matter? And what does BERT actually learn?
 
 </div>
 
@@ -112,7 +112,7 @@ GPT adds a **causal mask** $M$ before the softmax: $M_{ij} = -\infty$ when $j > 
 
 $$A_{\text{GPT}} = \text{softmax}\left(\frac{QK^T}{\sqrt{H}} + M_{\text{causal}}\right)V$$
 
-This forces GPT to predict the next word using only the words that came before it — just like reading left to right.
+This forces GPT to predict the next word using only the words that came before it, like reading left to right.
 
 </div>
 
@@ -123,13 +123,13 @@ This forces GPT to predict the next word using only the words that came before i
 <div class="definition-box" data-title="Two ways to use a transformer">
 
 - A **decoder** generates text one token at a time, left to right. It uses the causal mask so each token can only attend to previous tokens. GPT is a decoder.
-- An **encoder** processes the entire input at once. Every token can attend to every other token — no mask needed. BERT is an encoder.
+- An **encoder** processes the entire input at once. Every token can attend to every other token, so there's no mask. BERT is an encoder.
 
 </div>
 
 <div class="tip-box" data-title="Why chatbots use decoders">
 
-In a conversation, future text from the user **doesn't exist yet** — the model must respond with only what it has seen so far. Decoders are built for exactly this: generate one token at a time, conditioning only on the past. Encoders like BERT need the *entire* input up front, which makes them great for understanding a complete document but unsuitable for open-ended generation.
+In a conversation, the rest of the text **doesn't exist yet**. Decoders are built for this: they write one token at a time, using only the past. Encoders like BERT need the *entire* input up front. That's great for understanding a finished document, but not for writing a new one.
 
 </div>
 
@@ -137,13 +137,13 @@ In a conversation, future text from the user **doesn't exist yet** — the model
 
 # Breaking the causal mask
 
-<div class="definition-box" data-title="One line of math changes everything">
+<div class="definition-box" data-title="Take out one term">
 
-BERT simply removes the causal mask — all positions attend to all positions:
+BERT removes the causal mask, so every position attends to every other position:
 
 $$A_{\text{BERT}} = \text{softmax}\left(\frac{QK^T}{\sqrt{H}}\right)V$$
 
-That's it. Every token sees the full sentence, left and right, at every layer.
+That's it! Every token sees the full sentence, left and right, at every layer.
 
 </div>
 
@@ -155,7 +155,7 @@ What goes in the blank? "She opened the ___ and began to read." Our [BERT demo](
 
 <div class="warning-box" data-title="Trade-off">
 
-Removing the mask means BERT **cannot generate text** autoregressively — it sees the future! But it excels at *understanding* tasks where the full input is available.
+Without the mask, BERT **can't generate text** one word at a time, because it's trained to see the future! It's best at *understanding* tasks, where the full input is available.
 
 </div>
 
@@ -167,14 +167,14 @@ Removing the mask means BERT **cannot generate text** autoregressively — it se
 <div class="example-box" data-title="Contextual ambiguity">
 
 Consider these [Winograd](https://en.wikipedia.org/wiki/Terry_Winograd)-style examples where left-context alone is insufficient:
-- "The trophy didn't fit in the suitcase because **it** was too [big/small]" — "it" refers to trophy or suitcase depending on the final word.
-- "The animal didn't cross the street because **it** was too [wide/tired]" — need right context to resolve "it".
+- "The trophy didn't fit in the suitcase because **it** was too [big/small]." Does "it" mean the trophy or the suitcase? That depends on the last word.
+- "The animal didn't cross the street because **it** was too [wide/tired]." Same problem!
 
 </div>
 
 <div class="tip-box" data-title="The BERT advantage">
 
-A left-to-right model processes "it" before seeing the last word — it must guess. BERT reads both directions, so the last word can change its answer. Ask it to fill in "The [MASK] was too wide" or "...too tired," and it says "street" for *wide* and "animal" for *tired*.
+A left-to-right model processes "it" before seeing the last word, so it has to guess. BERT reads both directions, so the last word can change its answer. Ask it to fill in "The [MASK] was too wide" or "...too tired," and it says "street" for *wide* and "animal" for *tired*.
 
 But seeing both sides isn't the same as understanding! For the trophy sentence, BERT says "trophy" for both *big* and *small*. Try the pairs in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#swap).
 
@@ -212,7 +212,7 @@ Filling in blanks forces BERT to learn grammar ("The [MASK] barked" → dog), se
 
 <div class="tip-box" data-title="Self-supervised curriculum">
 
-Think of MLM as a self-supervised curriculum: every masked position is a test question, and the surrounding text is the study material.
+MLM is like a quiz that writes itself: every masked word is a question, and the text around it is the study material.
 
 </div>
 
@@ -273,9 +273,9 @@ On one hand, biases can perpetuate harmful stereotypes. On the other hand, ignor
 
 </div>
 
-<div class="note-box" data-title="Emergent properties">
+<div class="note-box" data-title="Where did these come from?">
 
-No one programmed these specializations — they emerged from masked language modeling alone!
+Nobody programmed these in. They came from filling in blanks!
 
 </div>
 
@@ -292,15 +292,15 @@ In [Heads with jobs](https://contextlab.github.io/llm-course/demos/attention/#jo
 <div class="definition-box" data-title="Layer-wise processing">
 
 [Tenney et al. (2019)](https://aclanthology.org/P19-1452/) showed BERT's layers form a processing pipeline:
-1. **Lower layers (1–4)**: Surface features — POS tags, word boundaries
-2. **Middle layers (5–8)**: Syntax — parse trees, dependency relations
-3. **Upper layers (9–12)**: Semantics — word sense disambiguation, coreference
+1. **Lower layers (1–4)**: Surface features (parts of speech, word boundaries)
+2. **Middle layers (5–8)**: Syntax (parse trees, dependency relations)
+3. **Upper layers (9–12)**: Semantics (word senses, coreference)
 
 </div>
 
 <div class="note-box" data-title="Classical NLP">
 
-This mirrors the classical NLP pipeline that used to require separate hand-crafted systems for each level. BERT learns it all in one model, end-to-end!
+This is the order of the old NLP pipeline, which needed a separate hand-built system for each step. BERT learns all of the steps in one model!
 
 </div>
 
@@ -312,10 +312,10 @@ This mirrors the classical NLP pipeline that used to require separate hand-craft
 <div class="example-box" data-title="Word sense transformation">
 
 Consider the word "cells" in: "The cells in the prison were cold." vs "The cells in the body divide."
-- **Layer 0 (embedding)**: Identical vectors — same word, same position, and no context yet (cosine similarity = 1.00).
+- **Layer 0 (embedding)**: Identical vectors: same word, same position, and no context yet (cosine similarity = 1.00).
 - **Layer 1**: Already diverging (cosine similarity ≈ 0.82).
 - **Layer 6**: Syntactic context continues differentiating them (cosine similarity ≈ 0.68).
-- **Layer 12**: Much further apart — prison vs biology (cosine similarity ≈ 0.50).
+- **Layer 12**: Much further apart: prison vs biology (cosine similarity ≈ 0.50).
 
 Watch it happen, layer by layer, in our [embeddings demo](https://contextlab.github.io/llm-course/demos/embeddings-comparison/#word) (choose "cells").
 
@@ -323,7 +323,7 @@ Watch it happen, layer by layer, in our [embeddings demo](https://contextlab.git
 
 <div class="note-box" data-title="Further reading">
 
-[**Ethayarajh (2019, *EMNLP*)**](https://aclanthology.org/D19-1006/) "How Contextual are Contextualized Word Representations?" — Shows that a word's vectors become more context-specific in higher layers, and that this is driven by the variety of contexts a word appears in, rather than by how many meanings it has.
+[**Ethayarajh (2019, *EMNLP*)**](https://aclanthology.org/D19-1006/) "How Contextual are Contextualized Word Representations?" shows that a word's vectors become more context-specific in higher layers, and that this is driven by the variety of contexts a word appears in, rather than by how many meanings it has.
 
 </div>
 
@@ -343,7 +343,7 @@ BERT was trained on 3.3B words of BooksCorpus + Wikipedia:
 
 <div class="tip-box" data-title="Data shapes the model">
 
-BERT "knows" what its training data contained. Its biases, gaps, and capabilities all trace back to these 3.3 billion words.
+BERT "knows" what its training data contained. Its biases, its gaps, and much of what it can do come from these 3.3 billion words.
 
 </div>
 
@@ -353,48 +353,62 @@ BERT "knows" what its training data contained. Its biases, gaps, and capabilitie
 
 <div class="note-box" data-title="Historical timeline">
 
-- **2013**: Word2Vec — static word embeddings
-- **2018 Feb**: ELMo — contextual, but RNN-based
-- **2018 Oct**: BERT — bidirectional transformers
+- **2013**: Word2Vec (static word embeddings)
+- **2018 Feb**: ELMo (contextual, but RNN-based)
+- **2018 Oct**: BERT (bidirectional transformers)
 - **2019+**: RoBERTa, ALBERT, DistilBERT, ELECTRA, DeBERTa
 
 </div>
 
-<div class="important-box" data-title="The paradigm shift">
+<div class="important-box" data-title="Pre-train, then fine-tune">
 
-BERT established the "pre-train then fine-tune" paradigm that now dominates NLP. Even ChatGPT and Claude use this approach — they just use different architectures and much more data.
+BERT made "pre-train, then fine-tune" the usual way to build language models. ChatGPT and Claude do this too, with different architectures and much more data.
 
 </div>
 
 ---
-<!-- _class: scale-65 -->
+<!-- _class: scale-85 -->
 
 # BERT and the brain
 
-<div class="definition-box" data-title="Neural parallels">
+![width:860px](figs/layers-and-brain.svg)
 
-Neuroscience studies have found striking parallels between BERT's internal representations and human brain activity during language processing.
+<div class="definition-box" data-title="Deeper layers match later brain activity">
 
-**Cognitive insights**:
-- BERT's layer progression mirrors the temporal cascade of language processing in the brain.
-- Middle BERT layers best predict fMRI activity in language regions.
-- The N400 *event related potential* (ERP) component correlates with BERT's prediction confidence. (*ERP*: brain voltage changes time-locked to specific stimuli.)
+People listened to a 30-minute story while researchers recorded from electrodes on their brains. Deeper model layers lined up with *later* brain responses, especially in language areas ([Goldstein et al., 2025](https://doi.org/10.1038/s41467-025-65518-0)).
 
 </div>
 
-<div class="tip-box" data-title="Computational solutions">
+<div class="tip-box" data-title="Think about it!">
 
-Does BERT "understand" language like we do? Probably not — but it may have discovered similar computational solutions to the same problem.
+Does BERT "understand" language like we do? Probably not. But why might two very different systems process language in a similar order?
 
 </div>
+
+---
+<!-- _class: scale-85 -->
+
+# How well do models predict brain activity?
 
 <div class="note-box" data-title="Further reading">
 
-[**Schrimpf et al. (2021, *PNAS*)**](https://doi.org/10.1073/pnas.2105646118) "The neural architecture of language" — Middle transformer layers best predict fMRI activity in language regions.
+| Study | What they found |
+|-|-|
+| [Schrimpf et al. (2021, *PNAS*)](https://doi.org/10.1073/pnas.2105646118) | Models that are better at guessing the next word are also better at predicting brain activity |
+| [Goldstein et al. (2022, *Nature Neuroscience*)](https://doi.org/10.1038/s41593-022-01026-4) | Brains guess the next word before hearing it, and respond when the guess is wrong |
+| [Michaelov et al. (2023, *IEEE TCDS*)](https://doi.org/10.1109/TCDS.2022.3176783) | Models' predictions track the N400 better than people's own guesses do |
 
-[**Goldstein et al. (2022, *Nature Neuroscience*)**](https://doi.org/10.1038/s41593-022-01026-4) "Shared computational principles for language processing in humans and deep language models" — Layer hierarchy of language models maps onto the temporal hierarchy of brain responses.
+</div>
 
-[**Michaelov et al. (2023, *IEEE TCDS*)**](https://doi.org/10.1109/TCDS.2022.3176783) "So Cloze yet so Far" — N400 amplitude is better predicted by language model surprisal than by human cloze probabilities. (*N400*: a negative brain-voltage deflection ~400 ms after an unexpected word; *cloze probability*: the proportion of people who fill in a given word when shown a sentence with a blank.)
+<div class="definition-box" data-title="What's an N400?">
+
+A dip in brain voltage about 400 ms after an unexpected word. "I take my coffee with cream and *dog*" gives you a big one!
+
+</div>
+
+<div class="warning-box" data-title="Not just BERT">
+
+Some of the best matches in these studies were GPT-style models.
 
 </div>
 
@@ -405,10 +419,10 @@ Does BERT "understand" language like we do? Probably not — but it may have dis
 <div class="example-box" data-title="Exploring BERT interactively">
 
 Check out this lecture's [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb):
-1. **Fill-in-the-blank predictions** — Probe BERT's world knowledge and uncover gender biases
-2. **Attention visualization** — See which tokens attend to which across layers and heads
-3. **Layer-by-layer embeddings** — Watch word senses diverge from surface form to semantics
-4. **Sentence similarity** — Compute and visualize a similarity matrix with sentence-transformers
+1. **Fill-in-the-blank predictions**: probe BERT's world knowledge and uncover gender biases
+2. **Attention visualization**: see which tokens attend to which across layers and heads
+3. **Layer-by-layer embeddings**: watch word senses diverge from surface form to semantics
+4. **Sentence similarity**: compute and visualize a similarity matrix with sentence-transformers
 
 </div>
 

@@ -703,7 +703,7 @@ Winter 2027</p>
 <h1 id="learning-objectives">Learning objectives</h1>
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 <ol>
-<li>Explain the ONE architectural change that makes BERT bidirectional</li>
+<li>Explain the one change that makes BERT bidirectional</li>
 <li>Analyze concrete examples where unidirectional models fail</li>
 <li>Describe what different BERT layers and attention heads learn</li>
 <li>Run BERT code to explore masked predictions and attention patterns</li>
@@ -753,7 +753,7 @@ Winter 2027</p>
 <p>In lecture 15, we built the full transformer architecture, including Q/K/V attention and causal masking.</p>
 </div>
 <div class="tip-box" data-title="Today's focus">
-<p>Today we go deeper into <em>why</em> these design choices matter and <em>what</em> BERT actually learns.</p>
+<p>Why do these choices matter? And what does BERT actually learn?</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -787,7 +787,7 @@ c5.3,-9.3,12,-14,20,-14
 H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">causal</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span></span></p><p>This forces GPT to predict the next word using only the words that came before it — just like reading left to right.</p>
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.109em;">M</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.109em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">causal</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span></span></p><p>This forces GPT to predict the next word using only the words that came before it, like reading left to right.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -795,17 +795,17 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="definition-box" data-title="Two ways to use a transformer">
 <ul>
 <li>A <strong>decoder</strong> generates text one token at a time, left to right. It uses the causal mask so each token can only attend to previous tokens. GPT is a decoder.</li>
-<li>An <strong>encoder</strong> processes the entire input at once. Every token can attend to every other token — no mask needed. BERT is an encoder.</li>
+<li>An <strong>encoder</strong> processes the entire input at once. Every token can attend to every other token, so there's no mask. BERT is an encoder.</li>
 </ul>
 </div>
 <div class="tip-box" data-title="Why chatbots use decoders">
-<p>In a conversation, future text from the user <strong>doesn't exist yet</strong> — the model must respond with only what it has seen so far. Decoders are built for exactly this: generate one token at a time, conditioning only on the past. Encoders like BERT need the <em>entire</em> input up front, which makes them great for understanding a complete document but unsuitable for open-ended generation.</p>
+<p>In a conversation, the rest of the text <strong>doesn't exist yet</strong>. Decoders are built for this: they write one token at a time, using only the past. Encoders like BERT need the <em>entire</em> input up front. That's great for understanding a finished document, but not for writing a new one.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="breaking-the-causal-mask">Breaking the causal mask</h1>
-<div class="definition-box" data-title="One line of math changes everything">
-<p>BERT simply removes the causal mask — all positions attend to all positions:</p>
+<div class="definition-box" data-title="Take out one term">
+<p>BERT removes the causal mask, so every position attends to every other position:</p>
 <p><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mtext>BERT</mtext></msub><mo>=</mo><mtext>softmax</mtext><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi>T</mi></msup></mrow><msqrt><mi>H</mi></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">A_{\text{BERT}} = \text{softmax}\left(\frac{QK^T}{\sqrt{H}}\right)V
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">A</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">BERT</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4684em;vertical-align:-0.95em;"></span><span class="mord text"><span class="mord">softmax</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5183em;"><span style="top:-2.1833em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span></span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
@@ -818,13 +818,13 @@ c5.3,-9.3,12,-14,20,-14
 H400000v40H845.2724
 s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
 c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
-M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span></span></p><p>That's it. Every token sees the full sentence, left and right, at every layer.</p>
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1133em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span></span></span></span></span></p><p>That's it! Every token sees the full sentence, left and right, at every layer.</p>
 </div>
 <div class="example-box" data-title="What does each side add?">
 <p>What goes in the blank? &quot;She opened the ___ and began to read.&quot; Our <a href="https://contextlab.github.io/llm-course/demos/bert-mlm/#sides">BERT demo</a> fills it in using only the words before the blank, only the words after it, and then both.</p>
 </div>
 <div class="warning-box" data-title="Trade-off">
-<p>Removing the mask means BERT <strong>cannot generate text</strong> autoregressively — it sees the future! But it excels at <em>understanding</em> tasks where the full input is available.</p>
+<p>Without the mask, BERT <strong>can't generate text</strong> one word at a time, because it's trained to see the future! It's best at <em>understanding</em> tasks, where the full input is available.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -832,12 +832,12 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="example-box" data-title="Contextual ambiguity">
 <p>Consider these <a href="https://en.wikipedia.org/wiki/Terry_Winograd">Winograd</a>-style examples where left-context alone is insufficient:</p>
 <ul>
-<li>&quot;The trophy didn't fit in the suitcase because <strong>it</strong> was too [big/small]&quot; — &quot;it&quot; refers to trophy or suitcase depending on the final word.</li>
-<li>&quot;The animal didn't cross the street because <strong>it</strong> was too [wide/tired]&quot; — need right context to resolve &quot;it&quot;.</li>
+<li>&quot;The trophy didn't fit in the suitcase because <strong>it</strong> was too [big/small].&quot; Does &quot;it&quot; mean the trophy or the suitcase? That depends on the last word.</li>
+<li>&quot;The animal didn't cross the street because <strong>it</strong> was too [wide/tired].&quot; Same problem!</li>
 </ul>
 </div>
 <div class="tip-box" data-title="The BERT advantage">
-<p>A left-to-right model processes &quot;it&quot; before seeing the last word — it must guess. BERT reads both directions, so the last word can change its answer. Ask it to fill in &quot;The [MASK] was too wide&quot; or &quot;...too tired,&quot; and it says &quot;street&quot; for <em>wide</em> and &quot;animal&quot; for <em>tired</em>.</p>
+<p>A left-to-right model processes &quot;it&quot; before seeing the last word, so it has to guess. BERT reads both directions, so the last word can change its answer. Ask it to fill in &quot;The [MASK] was too wide&quot; or &quot;...too tired,&quot; and it says &quot;street&quot; for <em>wide</em> and &quot;animal&quot; for <em>tired</em>.</p>
 <p>But seeing both sides isn't the same as understanding! For the trophy sentence, BERT says &quot;trophy&quot; for both <em>big</em> and <em>small</em>. Try the pairs in our <a href="https://contextlab.github.io/llm-course/demos/bert-mlm/#swap">BERT demo</a>.</p>
 </div>
 </section>
@@ -861,7 +861,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <p>Filling in blanks forces BERT to learn grammar (&quot;The [MASK] barked&quot; → dog), semantics (&quot;She [MASK] the exam&quot; → finished/took/passed/failed), and world knowledge (&quot;The capital of France is [MASK]&quot; → Paris).</p>
 </div>
 <div class="tip-box" data-title="Self-supervised curriculum">
-<p>Think of MLM as a self-supervised curriculum: every masked position is a test question, and the surrounding text is the study material.</p>
+<p>MLM is like a quiz that writes itself: every masked word is a question, and the text around it is the study material.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -904,8 +904,8 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <li><strong>Head 5-4</strong>: Coreference (pronoun → antecedent)</li>
 </ul>
 </div>
-<div class="note-box" data-title="Emergent properties">
-<p>No one programmed these specializations — they emerged from masked language modeling alone!</p>
+<div class="note-box" data-title="Where did these come from?">
+<p>Nobody programmed these in. They came from filling in blanks!</p>
 </div>
 <div class="example-box" data-title="Check it yourself">
 <p>In <a href="https://contextlab.github.io/llm-course/demos/attention/#jobs">Heads with jobs</a>, choose BERT and &quot;Object to its verb.&quot; Is head 8-10 (layer 8, head 10) on top? Now judge by one sentence at a time. Does the winner stay the same?</p>
@@ -916,13 +916,13 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="definition-box" data-title="Layer-wise processing">
 <p><a href="https://aclanthology.org/P19-1452/">Tenney et al. (2019)</a> showed BERT's layers form a processing pipeline:</p>
 <ol>
-<li><strong>Lower layers (1–4)</strong>: Surface features — POS tags, word boundaries</li>
-<li><strong>Middle layers (5–8)</strong>: Syntax — parse trees, dependency relations</li>
-<li><strong>Upper layers (9–12)</strong>: Semantics — word sense disambiguation, coreference</li>
+<li><strong>Lower layers (1–4)</strong>: Surface features (parts of speech, word boundaries)</li>
+<li><strong>Middle layers (5–8)</strong>: Syntax (parse trees, dependency relations)</li>
+<li><strong>Upper layers (9–12)</strong>: Semantics (word senses, coreference)</li>
 </ol>
 </div>
 <div class="note-box" data-title="Classical NLP">
-<p>This mirrors the classical NLP pipeline that used to require separate hand-crafted systems for each level. BERT learns it all in one model, end-to-end!</p>
+<p>This is the order of the old NLP pipeline, which needed a separate hand-built system for each step. BERT learns all of the steps in one model!</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -930,15 +930,15 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 <div class="example-box" data-title="Word sense transformation">
 <p>Consider the word &quot;cells&quot; in: &quot;The cells in the prison were cold.&quot; vs &quot;The cells in the body divide.&quot;</p>
 <ul>
-<li><strong>Layer 0 (embedding)</strong>: Identical vectors — same word, same position, and no context yet (cosine similarity = 1.00).</li>
+<li><strong>Layer 0 (embedding)</strong>: Identical vectors: same word, same position, and no context yet (cosine similarity = 1.00).</li>
 <li><strong>Layer 1</strong>: Already diverging (cosine similarity ≈ 0.82).</li>
 <li><strong>Layer 6</strong>: Syntactic context continues differentiating them (cosine similarity ≈ 0.68).</li>
-<li><strong>Layer 12</strong>: Much further apart — prison vs biology (cosine similarity ≈ 0.50).</li>
+<li><strong>Layer 12</strong>: Much further apart: prison vs biology (cosine similarity ≈ 0.50).</li>
 </ul>
 <p>Watch it happen, layer by layer, in our <a href="https://contextlab.github.io/llm-course/demos/embeddings-comparison/#word">embeddings demo</a> (choose &quot;cells&quot;).</p>
 </div>
 <div class="note-box" data-title="Further reading">
-<p><a href="https://aclanthology.org/D19-1006/"><strong>Ethayarajh (2019, <em>EMNLP</em>)</strong></a> &quot;How Contextual are Contextualized Word Representations?&quot; — Shows that a word's vectors become more context-specific in higher layers, and that this is driven by the variety of contexts a word appears in, rather than by how many meanings it has.</p>
+<p><a href="https://aclanthology.org/D19-1006/"><strong>Ethayarajh (2019, <em>EMNLP</em>)</strong></a> &quot;How Contextual are Contextualized Word Representations?&quot; shows that a word's vectors become more context-specific in higher layers, and that this is driven by the variety of contexts a word appears in, rather than by how many meanings it has.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -953,56 +953,79 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 </ul>
 </div>
 <div class="tip-box" data-title="Data shapes the model">
-<p>BERT &quot;knows&quot; what its training data contained. Its biases, gaps, and capabilities all trace back to these 3.3 billion words.</p>
+<p>BERT &quot;knows&quot; what its training data contained. Its biases, its gaps, and much of what it can do come from these 3.3 billion words.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="berts-lasting-impact">BERT's lasting impact</h1>
 <div class="note-box" data-title="Historical timeline">
 <ul>
-<li><strong>2013</strong>: Word2Vec — static word embeddings</li>
-<li><strong>2018 Feb</strong>: ELMo — contextual, but RNN-based</li>
-<li><strong>2018 Oct</strong>: BERT — bidirectional transformers</li>
+<li><strong>2013</strong>: Word2Vec (static word embeddings)</li>
+<li><strong>2018 Feb</strong>: ELMo (contextual, but RNN-based)</li>
+<li><strong>2018 Oct</strong>: BERT (bidirectional transformers)</li>
 <li><strong>2019+</strong>: RoBERTa, ALBERT, DistilBERT, ELECTRA, DeBERTa</li>
 </ul>
 </div>
-<div class="important-box" data-title="The paradigm shift">
-<p>BERT established the &quot;pre-train then fine-tune&quot; paradigm that now dominates NLP. Even ChatGPT and Claude use this approach — they just use different architectures and much more data.</p>
+<div class="important-box" data-title="Pre-train, then fine-tune">
+<p>BERT made &quot;pre-train, then fine-tune&quot; the usual way to build language models. ChatGPT and Claude do this too, with different architectures and much more data.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="bert-and-the-brain">BERT and the brain</h1>
-<div class="definition-box" data-title="Neural parallels">
-<p>Neuroscience studies have found striking parallels between BERT's internal representations and human brain activity during language processing.</p>
-<p><strong>Cognitive insights</strong>:</p>
-<ul>
-<li>BERT's layer progression mirrors the temporal cascade of language processing in the brain.</li>
-<li>Middle BERT layers best predict fMRI activity in language regions.</li>
-<li>The N400 <em>event related potential</em> (ERP) component correlates with BERT's prediction confidence. (<em>ERP</em>: brain voltage changes time-locked to specific stimuli.)</li>
-</ul>
+<p><img src="figs/layers-and-brain.svg" alt="" style="width:860px;" /></p>
+<div class="definition-box" data-title="Deeper layers match later brain activity">
+<p>People listened to a 30-minute story while researchers recorded from electrodes on their brains. Deeper model layers lined up with <em>later</em> brain responses, especially in language areas (<a href="https://doi.org/10.1038/s41467-025-65518-0">Goldstein et al., 2025</a>).</p>
 </div>
-<div class="tip-box" data-title="Computational solutions">
-<p>Does BERT &quot;understand&quot; language like we do? Probably not — but it may have discovered similar computational solutions to the same problem.</p>
-</div>
-<div class="note-box" data-title="Further reading">
-<p><a href="https://doi.org/10.1073/pnas.2105646118"><strong>Schrimpf et al. (2021, <em>PNAS</em>)</strong></a> &quot;The neural architecture of language&quot; — Middle transformer layers best predict fMRI activity in language regions.</p>
-<p><a href="https://doi.org/10.1038/s41593-022-01026-4"><strong>Goldstein et al. (2022, <em>Nature Neuroscience</em>)</strong></a> &quot;Shared computational principles for language processing in humans and deep language models&quot; — Layer hierarchy of language models maps onto the temporal hierarchy of brain responses.</p>
-<p><a href="https://doi.org/10.1109/TCDS.2022.3176783"><strong>Michaelov et al. (2023, <em>IEEE TCDS</em>)</strong></a> &quot;So Cloze yet so Far&quot; — N400 amplitude is better predicted by language model surprisal than by human cloze probabilities. (<em>N400</em>: a negative brain-voltage deflection ~400 ms after an unexpected word; <em>cloze probability</em>: the proportion of people who fill in a given word when shown a sentence with a blank.)</p>
+<div class="tip-box" data-title="Think about it!">
+<p>Does BERT &quot;understand&quot; language like we do? Probably not. But why might two very different systems process language in a similar order?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="how-well-do-models-predict-brain-activity">How well do models predict brain activity?</h1>
+<div class="note-box" data-title="Further reading">
+<table>
+<thead>
+<tr>
+<th>Study</th>
+<th>What they found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://doi.org/10.1073/pnas.2105646118">Schrimpf et al. (2021, <em>PNAS</em>)</a></td>
+<td>Models that are better at guessing the next word are also better at predicting brain activity</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1038/s41593-022-01026-4">Goldstein et al. (2022, <em>Nature Neuroscience</em>)</a></td>
+<td>Brains guess the next word before hearing it, and respond when the guess is wrong</td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.1109/TCDS.2022.3176783">Michaelov et al. (2023, <em>IEEE TCDS</em>)</a></td>
+<td>Models' predictions track the N400 better than people's own guesses do</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="definition-box" data-title="What's an N400?">
+<p>A dip in brain voltage about 400 ms after an unexpected word. &quot;I take my coffee with cream and <em>dog</em>&quot; gives you a big one!</p>
+</div>
+<div class="warning-box" data-title="Not just BERT">
+<p>Some of the best matches in these studies were GPT-style models.</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="demo-time">Demo time!</h1>
 <div class="example-box" data-title="Exploring BERT interactively">
 <p>Check out this lecture's <a href="https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_demo.ipynb">companion notebook</a>:</p>
 <ol>
-<li><strong>Fill-in-the-blank predictions</strong> — Probe BERT's world knowledge and uncover gender biases</li>
-<li><strong>Attention visualization</strong> — See which tokens attend to which across layers and heads</li>
-<li><strong>Layer-by-layer embeddings</strong> — Watch word senses diverge from surface form to semantics</li>
-<li><strong>Sentence similarity</strong> — Compute and visualize a similarity matrix with sentence-transformers</li>
+<li><strong>Fill-in-the-blank predictions</strong>: probe BERT's world knowledge and uncover gender biases</li>
+<li><strong>Attention visualization</strong>: see which tokens attend to which across layers and heads</li>
+<li><strong>Layer-by-layer embeddings</strong>: watch word senses diverge from surface form to semantics</li>
+<li><strong>Sentence similarity</strong>: compute and visualize a similarity matrix with sentence-transformers</li>
 </ol>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="questions">Questions?</h1>
 <div class="emoji-figure">
   <div class="emoji-col">
