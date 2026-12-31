@@ -95,7 +95,7 @@ The goal is to maximize the probability of the *actual* next token across the en
 
 <div class="note-box" data-title="This is self-supervised learning">
 
-No human labels needed! The "label" is simply the next word in the text. This is why we can train on virtually unlimited data from the internet.
+Nobody has to label anything! The "label" is just the next word in the text. That's why we can train on so much text from the internet.
 
 </div>
 
@@ -118,7 +118,7 @@ Each chunk becomes one training example. Leftover tokens shorter than `block_siz
 
 <div class="note-box" data-title="Why not pad individual documents?">
 
-Padding wastes compute — every `[PAD]` token is a wasted FLOP. Concatenation ensures every token in every batch is a real training signal. This is the standard approach used by Hugging Face, GPT-2/3, LLaMA, and most modern language models.
+The model can't learn anything from `[PAD]` tokens, so they waste computing time. When we concatenate, every token in every batch is real text. This is the standard approach (Hugging Face, GPT-2/3, LLaMA, and most modern language models).
 
 </div>
 
@@ -129,15 +129,15 @@ Padding wastes compute — every `[PAD]` token is a wasted FLOP. Concatenation e
 
 <div class="definition-box" data-title="How one chunk trains the whole model">
 
-Within each chunk, the **causal attention mask** (a lower-triangular matrix) ensures position $t$ can only attend to positions $1, 2, \ldots, t$. This means every position simultaneously predicts its next token — one forward pass through a chunk of length $L$ produces $L$ training signals.
+Within each chunk, the **causal attention mask** (a lower-triangular matrix) makes sure that position $t$ can only attend to positions $1, 2, \ldots, t$. So every position can predict its own next token at the same time, and one forward pass through a chunk of length $L$ gives us $L$ training signals.
 
-Labels are simply the input shifted by one position: the label for each token is the token that comes after it. The model handles this internally during the forward pass.
+The labels are just the input shifted by one position: the label for each token is the token that comes after it. The model does this for us during the forward pass.
 
 </div>
 
 <div class="tip-box" data-title="Intuition">
 
-Think of it like a classroom where every student takes the same test at the same time, but each student can only read up to their own word. Student 1 sees word 1 and predicts word 2. Student 2 sees words 1 and 2 and predicts word 3. Student $L$ sees the whole chunk and predicts the word that comes next. All $L$ students learn simultaneously from a single test.
+Picture a class where everybody takes the same test, but each student can only read up to their own word. Student 1 sees word 1 and predicts word 2. Student 2 sees words 1 and 2 and predicts word 3. Student $L$ sees the whole chunk and predicts what comes next. One test, $L$ lessons!
 
 </div>
 
@@ -190,32 +190,45 @@ Loss = -log(0.85) = 0.16  ← much lower!
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-90 -->
 
 # Perplexity
 
-<div class="definition-box" data-title="Perplexity: a more intuitive metric">
+<div class="definition-box" data-title="How surprised is the model?">
 
-**Perplexity** is the exponential of the average cross-entropy loss across a sequence:
+**Perplexity** is the exponential of the average cross-entropy loss:
 
 $$\text{PPL} = e^{\mathcal{L}} = e^{-\frac{1}{N}\sum_{t=1}^{N} \log P(x_t \mid x_{<t})}$$
 
-A perplexity of $k$ means the model is, on average, as uncertain as if it were choosing uniformly among $k$ options.
+If the perplexity is $k$, the model is about as unsure as if it were picking the next token from $k$ equally likely options. Lower is better! Here's how [two sizes of GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) did on WikiText-103:
 
 </div>
 
-<div class="note-box" data-title="Perplexity in practice">
+![width:860px](figs/perplexity-scale.svg)
 
-- **Model comparison**: Lower PPL = better model. On WikiText-103, [GPT-2 Small gets 37.5 and GPT-2 XL gets 17.5](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf)
-- **Training monitoring**: Plot PPL over training steps; it should decrease. Spikes indicate instability.
-- **Evaluation**: Standard metric on held-out test sets
-- **Try it!** How surprised is a model by *your* writing? Find out in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/)
+---
+<!-- _class: scale-95 -->
+
+# Using perplexity
+
+<div class="note-box" data-title="What is it good for?">
+
+- **Comparing models** on held-out text
+- **Watching training:** it should go down. Spikes mean that training is unstable.
 
 </div>
 
-<div class="warning-box" data-title="Limitations of perplexity">
+<div class="warning-box" data-title="What does it miss?">
 
-Only measures token-level prediction accuracy — doesn't capture fluency, coherence, or factual correctness. A model with low PPL can still hallucinate or generate toxic content. Can't compare models with different vocabularies (different PPL scales), and values are domain-dependent.
+- It doesn't tell you whether the text is coherent, true, or safe
+- You can't compare models that have different vocabularies
+- It depends on what kind of text you test with
+
+</div>
+
+<div class="tip-box" data-title="Try it!">
+
+How surprised is a model by *your* writing? Find out in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/).
 
 </div>
 
@@ -233,35 +246,47 @@ Only measures token-level prediction accuracy — doesn't capture fluency, coher
 
 $$\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}$$
 
-where $\eta$ is the **learning rate** — how big a step we take.
+where $\eta$ is the **learning rate**: how big a step we take.
 
 </div>
 
 <div class="warning-box" data-title="Scale matters">
 
-GPT-3 has 175 billion parameters. Each training step updates *all* of them. Training took ~$4.6 million in compute costs and processed ~300 billion tokens. GPT-4 likely cost over $100 million to train, and newer models are thought to cost even more (companies no longer publish these numbers). Energy consumption and environmental impact are significant concerns at this scale.
+GPT-3 has 175 billion parameters. Each training step updates *all* of them. Training took ~$4.6 million in compute costs and processed ~300 billion tokens. GPT-4 likely cost over $100 million to train, and newer models are thought to cost even more (companies no longer publish these numbers). Training at this scale also uses a lot of energy, which is a real environmental concern.
 
 </div>
 
 ---
-<!-- _class: scale-85 -->
+<!-- _class: scale-90 -->
 
-# Optimization and regularization
+# Taking good steps
 
-<div class="definition-box" data-title="Key techniques for training transformers">
+<div class="definition-box" data-title="Four tricks for training transformers">
 
-- **Stochastic gradient descent (SGD)**: Use random mini-batches instead of the entire dataset. Faster and noisier, but works well in practice.
-- **AdamW optimizer**: Gives each parameter its own adaptive learning rate based on gradient history. Adds momentum (smooths updates) and weight decay (prevents overfitting). The standard choice for transformers.
-- **Learning rate scheduling**: Start with a warmup phase (gradually increase LR), then decay with a cosine or linear schedule. Prevents instability early in training.
-- **Gradient clipping**: Cap gradient magnitude to prevent "exploding gradients" from destroying training progress. Typical max norm = 1.0.
+| Trick | What it does |
+|-|-|
+| **Mini-batches** (stochastic gradient descent) | Use a random handful of examples for each step. It's noisy, but fast. |
+| **AdamW** | Give each parameter its own step size, and smooth out the steps (momentum) |
+| **Weight decay** (part of AdamW) | Pull the weights toward 0, to reduce overfitting |
+| **Gradient clipping** | Limit the size of each step (typical max norm: 1.0) |
 
 </div>
 
 <div class="note-box" data-title="Further reading">
 
-[**Loshchilov & Hutter (2019, *ICLR*)**](https://arxiv.org/abs/1711.05101) "Decoupled Weight Decay Regularization" — The AdamW optimizer paper.
+[**Loshchilov & Hutter (2019, *ICLR*)**](https://arxiv.org/abs/1711.05101) "Decoupled Weight Decay Regularization." This is the AdamW paper.
 
-[**Vaswani et al. (2017, *NeurIPS*)**](https://arxiv.org/abs/1706.03762) "Attention Is All You Need" — Introduced warmup scheduling for transformers.
+</div>
+
+---
+
+# Learning rate schedules
+
+![width:960px](figs/lr-schedule.svg)
+
+<div class="note-box" data-title="Why not use the same rate the whole time?">
+
+Big steps at the very beginning can make training unstable, so we warm up first. Then we shrink the steps, following a cosine (shown here) or a straight line. [**Vaswani et al. (2017, *NeurIPS*)**](https://arxiv.org/abs/1706.03762) introduced warmup for transformers.
 
 </div>
 
@@ -274,10 +299,10 @@ GPT-3 has 175 billion parameters. Each training step updates *all* of them. Trai
 
 Language model performance follows predictable **power laws**: smooth, straight lines on log-log plots when you increase model size, dataset size, or compute budget.
 
-- **Kaplan et al. (2020)**: Discovered these relationships across seven orders of magnitude
-- **Hoffmann et al. (2022, "Chinchilla")**: Showed optimal training balances model size and data — a smaller model trained on more data can match a larger undertrained model (Chinchilla 70B outperformed GPT-3 175B)
+- **Kaplan et al. (2020)** found these relationships across seven orders of magnitude
+- **Hoffmann et al. (2022, "Chinchilla")** showed that you need to balance model size and data. A smaller model trained on more data can beat a bigger one (Chinchilla 70B outperformed GPT-3 175B).
 
-Key takeaway: you can predict model performance before training by running small-scale experiments first.
+So you can run small experiments first, and use them to predict how well a big model will do!
 
 </div>
 
@@ -327,44 +352,57 @@ trainer.train()
 </div>
 
 ---
-<!-- _class: scale-90 -->
 
 # From pre-training to deployment
 
-<div class="definition-box" data-title="Three stages of model development">
+![width:920px](figs/model-stages.svg)
 
-1. **Pre-training** $\rightarrow$ **Foundation model**: Train on a massive general text corpus (books, web, code). The model learns language patterns, world knowledge, and reasoning. Expensive ($millions), done once. Examples: GPT-3 base, LLaMA, Mistral.
+<div class="note-box" data-title="Which one are you talking to?">
 
-2. **Instruction tuning + RLHF** $\rightarrow$ **Instruct model**: Fine-tune the foundation model on instruction-following data and human preference feedback. The model learns to be helpful, harmless, and honest. This is what makes ChatGPT different from raw GPT-4. Examples: ChatGPT, Claude, Gemini.
-
-3. **Task-specific fine-tuning** $\rightarrow$ **Specialized model**: Further fine-tune on domain data for a specific application. Cheap, fast, and highly effective. Examples: medical diagnosis, legal analysis, code generation for a specific codebase.
+When you use ChatGPT, you're talking to an instruct model. Stage 2 is what makes it different from the raw foundation model underneath.
 
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-90 -->
 
 # Why instruction tuning matters
 
-<div class="tip-box" data-title="Foundation models are powerful but unruly">
+![width:840px](figs/before-after-tuning.svg)
 
-A foundation model has vast knowledge but no "manners" — it will complete any text prompt, including harmful or nonsensical ones. Instruction tuning teaches the model to follow instructions, answer questions helpfully, and refuse harmful requests.
+<div class="definition-box" data-title="Foundation models have no manners">
 
-**RLHF** (Reinforcement Learning from Human Feedback): Humans rank model outputs, and the model is trained to prefer higher-ranked responses. This is the key technique behind ChatGPT, Claude, and other assistants.
+A foundation model knows a lot, but all it does is continue the text, even if the text is harmful or makes no sense. Instruction tuning teaches it to follow instructions, answer questions, and refuse harmful requests.
 
 </div>
 
-<div class="example-box" data-title="Before and after">
+<div class="tip-box" data-title="Try it!">
 
-Ask the same question to a small model before and after instruction tuning in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/). Which one *answers* it?
+The example above is made up. For a real one, ask a small model the same question before and after instruction tuning in the [GPT playground](https://contextlab.github.io/llm-course/demos/gpt-playground/). Which one *answers* it?
+
+</div>
+
+---
+<!-- _class: scale-95 -->
+
+# Learning from people's preferences
+
+```flow
+[Write answers:blue] --> [People rank them:orange] --> [Learn the ranking:green]
+```
+<!-- caption: Reinforcement learning from human feedback (RLHF) -->
+
+<div class="note-box" data-title="Who uses it?">
+
+This is a key technique behind ChatGPT, Claude, and other assistants.
 
 </div>
 
 <div class="note-box" data-title="Further reading">
 
-[**Ouyang et al. (2022, *NeurIPS*)**](https://arxiv.org/abs/2203.02155) "Training language models to follow instructions with human feedback" — The InstructGPT paper that launched the instruction-tuning revolution.
+[**Ouyang et al. (2022, *NeurIPS*)**](https://arxiv.org/abs/2203.02155) "Training language models to follow instructions with human feedback." This is the InstructGPT paper.
 
-[**Bai et al. (2022, *arXiv*)**](https://arxiv.org/abs/2212.08073) "Constitutional AI: Harmlessness from AI Feedback" — An alternative to human feedback.
+[**Bai et al. (2022, *arXiv*)**](https://arxiv.org/abs/2212.08073) "Constitutional AI: Harmlessness from AI Feedback." What if an AI does the ranking?
 
 </div>
 
@@ -384,7 +422,7 @@ Take a pre-trained (or instruct-tuned) model and train it further on task-specif
 
 <div class="tip-box" data-title="Why does it work?">
 
-The pre-trained model already understands language, facts, and reasoning. Fine-tuning just teaches it the *format* and *focus* of your task — like an expert learning a new specialty. Fine-tuning on 1,000 labeled examples typically outperforms training from scratch on 100,000 examples.
+The pre-trained model already knows a lot about language and facts. Fine-tuning just teaches it the *format* and *focus* of your task, like an expert learning a new specialty. Fine-tuning on 1,000 labeled examples typically outperforms training from scratch on 100,000 examples.
 
 </div>
 
