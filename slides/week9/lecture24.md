@@ -20,27 +20,27 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Explain **chain-of-thought prompting** — why intermediate reasoning steps improve LLM performance
+1. Explain **chain-of-thought prompting**, and why writing out steps helps LLMs
 2. Describe **how reasoning models are trained** via reinforcement learning on verifiable rewards
-3. Explain the **mechanics of test-time compute scaling** — what happens inside a reasoning model at inference
-4. Analyze **why thinking works**: the relationship between token generation and computation
-5. **Evaluate the evidence**: is longer "thinking" genuine reasoning or sophisticated pattern completion?
-6. Explain **Mixture of Experts** — how sparse activation lets models store more knowledge while keeping inference costs manageable
+3. Explain **test-time compute scaling**: what happens when a reasoning model "thinks"
+4. Explain **why thinking works**: how generating tokens relates to doing computation
+5. **Evaluate the evidence**: is longer "thinking" really reasoning, or is it fancy pattern completion?
+6. Explain **Mixture of Experts**: how a model can store a lot while using only a little of it at a time
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # The home stretch
 
 <div class="important-box" data-title="The last content week">
 
-This is our final week of new material. Three (content) lectures remain:
+This is our final week of new material. Three content lectures are left:
 
-- **Today**: The thinking revolution — how and why reasoning models work
-- **Wednesday**: Agents, tools, and the agentic era
-- **Friday**: The reckoning — society, safety, and what comes next
+- **Today**: how and why reasoning models work
+- **Wednesday**: agents and tools
+- **Friday**: society, safety, and what comes next
 
 </div>
 
@@ -56,404 +56,348 @@ Everything goes in your team's GitHub repository (you don't need to upload anyth
 
 </div>
 
+---
+
+# The home stretch: getting help
+
 <div class="note-box" data-title="Optional help session">
 
-I can be available during our X-hour (**Thursday**) to help with final projects, if there is interest in this. I'll treat it as an open Q&A session; I'll plan to stay, answer questions or help on a first-come-first-served basis, until there are no more questions, and then we'll wrap up.
+I can be available during our X-hour (**Thursday**) to help with final projects, if there is interest in this. It'll be an open Q&A session: I'll answer questions (first come, first served) until there are no more questions, and then we'll wrap up.
+
+</div>
+
+<div class="tip-box" data-title="Follow along today!">
+
+Try the examples from this lecture in the [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/thinking_demo.ipynb).
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# What if we let the model think longer?
+
+<div class="definition-box" data-title="Test-time compute">
+
+So far, our models got better because we made *training* bigger: more data, more parameters, more GPUs. In late 2024, a second option took off: spend more compute **when the model answers**.
+
+</div>
+
+<div class="important-box" data-title="Small and slow can beat big and fast">
+
+On some problems, a smaller model that thinks for a while beats a much bigger one that answers right away ([Snell et al., 2024](https://arxiv.org/abs/2408.03314)).
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+You do this too. What's 7 × 8? What's 17 × 23? What changed?
 
 </div>
 
 ---
 <!-- _class: scale-90 -->
 
-# A new paradigm: test-time compute
+# Two ways to scale
 
-<div class="definition-box" data-title="A new scaling axis">
+![width:920px](figs/two-scaling-axes.svg)
 
-Every model we've studied so far (rules-based models, embeddings, autoregressive models, and diffusion models) improved primarily by making **training** bigger: more data, more parameters, more compute during training. In late 2024, a new paradigm emerged: **test-time compute scaling** — spending more compute *at inference* to improve results.
+<div class="note-box" data-title="Further reading">
 
-</div>
-
-<div class="important-box" data-title="The key insight">
-
-A smaller model that "thinks longer" can (sometimes) outperform a larger model that answers immediately. This decouples model quality from model size in a way that changes  how we build and deploy AI.
-
-</div>
-
-<div class="tip-box" data-title="Follow along!">
-
-Check out some interactive examples in the [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week9/thinking_demo.ipynb).
+**Training**: [Kaplan et al. (2020)](https://arxiv.org/abs/2001.08361) found that loss falls along a power law as models, data, and compute grow. **Test time**: [Snell et al. (2024)](https://arxiv.org/abs/2408.03314) asked the same question about compute spent on each answer.
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
-
-# Two scaling axes
-
-<div class="note-box" data-title="Training compute vs. inference compute">
-
-| | Training compute | Inference compute |
-|---|---|---|
-| **When** | Before deployment (once) | At query time (every call) |
-| **What improves** | Base knowledge, capabilities | Reasoning depth on hard problems |
-| **Scaling law** | [Kaplan et al. (2020)](https://arxiv.org/abs/2001.08361) | [Snell et al. (2024)](https://arxiv.org/abs/2408.03314) |
-
-</div>
-
-![Two scaling axes](figs/two-scaling-axes.svg)
-
-<div class="definition-box" data-title="Key terms">
-
-- **Traditional scaling**: improving models by increasing training data, parameters, and compute ([Kaplan et al., 2020](https://arxiv.org/abs/2001.08361))
-- **Test-time scaling**: improving outputs by spending more compute *at inference* ([Snell et al., 2024](https://arxiv.org/abs/2408.03314))
-- **Scaling law**: a power-law relationship between compute invested and model performance
-- **"Both axes"** (purple in chart): models like o3 that invest heavily in *both* training and inference compute
-
-</div>
-
----
-<!-- _class: scale-65 -->
+<!-- _class: scale-85 -->
 
 # Chain-of-thought prompting
 
-<div class="definition-box" data-title="Wei et al. (2022, NeurIPS)">
+![width:860px](figs/chain-of-thought.svg)
 
-[Chain-of-thought (CoT) prompting](https://arxiv.org/abs/2201.11903) showed that LLMs perform dramatically better on reasoning tasks when prompted to **generate intermediate steps** before answering. This requires no model changes — just different prompting.
+<div class="definition-box" data-title="Same model, different prompt">
 
-</div>
-
-![Chain-of-thought](figs/chain-of-thought.svg)
-
-<div class="important-box" data-title="Why does this work?">
-
-Each generated token is a **computation step**. When a model writes "2 cans × 3 = 6," it's *predicting* "6" as the most likely next token based on patterns learned during training — and that prediction then gets stored in context, where subsequent tokens can build on it. More intermediate tokens = more serial computation = harder problems become solvable.
+[Wei et al. (2022)](https://arxiv.org/abs/2201.11903) showed large models a few worked examples, and the models started working through problems step by step. Scores went way up on [GSM8K](https://arxiv.org/abs/2110.14168) (grade-school word problems that take 2&ndash;8 steps). Nobody retrained anything!
 
 </div>
 
-<div class="note-box" data-title="What is GSM8K?">
+---
+<!-- _class: scale-80 -->
 
-[GSM8K](https://arxiv.org/abs/2110.14168) (Cobbe et al., 2021) — **Grade School Math 8K**, a dataset of 8,500 grade-school math word problems requiring 2&ndash;8 reasoning steps using basic arithmetic. A standard benchmark for multi-step mathematical reasoning in LLMs.
+# Why do extra steps help?
+
+![width:840px](figs/serial-steps.svg)
+
+<div class="definition-box" data-title="Every token buys another trip through the network">
+
+A transformer does the same number of steps in a row for every token, no matter how hard the question is. Writing something down and reading it back gives it more steps.
+
+</div>
+
+<div class="note-box" data-title="Is this just a metaphor?">
+
+No, there's a proof! Some simple problems (like checking whether two nodes in a graph are connected) *can't* be solved by a transformer that answers right away. With enough extra steps, they can ([Merrill & Sabharwal, 2024](https://arxiv.org/abs/2310.07923)).
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# From prompting to training
+
+<div class="note-box" data-title="Who decides to think?">
+
+| Year | Idea | Who decides? |
+|-|-|-|
+| 2022 | [Chain of thought](https://arxiv.org/abs/2201.11903) | You (in the prompt) |
+| 2023 | [Tree of thoughts](https://arxiv.org/abs/2305.10601) | Your code |
+| 2024 | [Reasoning models](https://openai.com/index/learning-to-reason-with-llms/) (o1) | The model, after training |
+| 2026 | [Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive) | The model picks *how much* |
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+How would you train a model to think, if you don't know what good thinking looks like?
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# How reasoning models are trained
+
+![width:900px](figs/rl-loop.svg)
+
+<div class="definition-box" data-title="Grade the answer and ignore the work">
+
+This is **reinforcement learning**. Nobody writes out the reasoning. The model tries lots of things, and whatever led to a right answer becomes more likely.
+
+</div>
+
+<div class="warning-box" data-title="The catch">
+
+You need a way to check answers automatically. That's easy for math (does it match?) and code (do the tests pass?). How would you do it for an essay?
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# GRPO: how DeepSeek-R1 learns to reason
+
+![width:860px](figs/grpo-advantage.svg)
+
+<div class="definition-box" data-title="Group Relative Policy Optimization">
+
+[DeepSeek-R1](https://arxiv.org/abs/2501.12948) answers the same question many times. Answers that score above the group's average get pushed up, and the rest get pushed down. The older method (**PPO**, used in RLHF) trains a second "critic" model to say how good each answer is. GRPO just uses the average!
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# What comes out of all that training?
+
+<div class="example-box" data-title="Things nobody taught DeepSeek-R1-Zero to do">
+
+- **Check itself** and fix its own mistakes
+- **Back up** and try another approach
+- **Get excited**: "Wait, wait. Wait. That's an aha moment I can flag here."
+
+</div>
+
+<div class="note-box" data-title="Did it help?">
+
+R1-Zero never saw a single human-written solution during its fine-tuning. On [AIME](https://en.wikipedia.org/wiki/American_Invitational_Mathematics_Examination) (a hard high-school math contest), it went from **15.6%** to **77.9%** correct ([DeepSeek-AI, 2025](https://arxiv.org/abs/2501.12948)).
+
+</div>
+
+<div class="tip-box" data-title="For further consideration">
+
+Doubting yourself turns out to be useful, and the model found that out only by being graded on answers. Is that how *you* learned to check your work?
+
+</div>
+
+---
+<!-- _class: scale-80 -->
+
+# What happens when you ask a question?
+
+![width:780px](figs/reasoning-pipeline.svg)
+
+<div class="example-box" data-title="An example">
+
+```text
+[THINKING]  Assume √2 = p/q in lowest terms. Then 2q² = p²,
+            so p is even. Let p = 2k, so q is even too.
+            That's a contradiction!
+[ANSWER]    Proof: √2 is irrational by contradiction...
+```
+
+</div>
+
+<div class="note-box" data-title="Can you read the thinking?">
+
+With open-weight models like DeepSeek-R1, yes. OpenAI, Anthropic, and Google show you a [summary](https://platform.claude.com/docs/en/build-with-claude/thinking) at most.
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# s1: how little training can you get away with?
+
+<div class="definition-box" data-title="Muennighoff et al. (2025)">
+
+1. Take an ordinary model (Qwen2.5-32B)
+2. Fine-tune it on just **1,000** worked examples
+3. When it tries to stop thinking, add the word **"Wait"** and make it keep going
+
+</div>
+
+<div class="note-box" data-title="Did it work?">
+
+[s1](https://arxiv.org/abs/2501.19393) beat OpenAI's o1-preview on contest math by up to 27%. The "Wait" trick alone took it from 50% to **57%** on AIME 2024.
+
+</div>
+
+<div class="important-box" data-title="What does this tell us?">
+
+A thousand examples can't teach a model math. More likely, the big pretrained model could already do most of this, and the examples showed it *when*.
 
 </div>
 
 ---
 <!-- _class: scale-75 -->
 
-# Why do intermediate steps help?
+# Trying it yourself
 
-<div class="definition-box" data-title="Key terms: threshold circuits">
-
-- **Threshold circuit**: a Boolean circuit whose gates are *threshold functions* — a gate outputs 1 if at least $k$ of its $n$ inputs are 1. These circuits can compute addition, multiplication, and sorting.
-- **Constant-depth** ($\mathsf{TC}^0$): a threshold circuit with a *fixed* number of layers, no matter the input size. It can do a lot in parallel but has limited sequential depth.
-- **Why this matters**: a transformer with $L$ layers is essentially a constant-depth threshold circuit — it always performs exactly $L$ sequential steps per token, regardless of problem difficulty.
-
-</div>
-
-<div class="note-box" data-title="Transformers are constant-depth circuits">
-
-A transformer with $L$ layers performs $L$ sequential computation steps per token. For a 100-layer model answering in one token, you get **100 steps of computation** — regardless of problem difficulty.
-
-But if the model generates $N$ intermediate tokens first, it gets **$L \times N$ steps** — the entire model runs once per token, and each token can attend to all previous tokens.
-
-</div>
-
-<div class="important-box" data-title="The formal connection">
-
-[Merrill & Sabharwal (2024)](https://arxiv.org/abs/2310.07923) proved that constant-depth transformers are limited to problems in the complexity class $\mathsf{TC}^0$ (constant-depth threshold circuits). But with a chain-of-thought of length $T$, a transformer can simulate $T$ steps of any Turing machine — making it **[Turing-complete](https://en.wikipedia.org/wiki/Turing_completeness)**.
-
-In plain language: without CoT, transformers literally *cannot* solve certain problems no matter how large. With CoT, they can solve *anything* (given enough tokens).
-
-</div>
-
----
-
-# From prompting to training: the evolution
-
-<div class="note-box" data-title="The evolution">
-
-| Year | Technique | Key idea | Reference |
-|------|-----------|----------|-----------|
-| 2022 | Chain-of-thought prompting | Prompt the model with reasoning examples | [Wei et al.](https://arxiv.org/abs/2201.11903) |
-| 2023 | Tree-of-thought, self-consistency | Generate multiple paths, pick the best | [Yao et al.](https://arxiv.org/abs/2305.10601) |
-| 2024 | **Reasoning models** (o1) | Train the model via RL to reason on its own | [OpenAI](https://openai.com/index/learning-to-reason-with-llms/) |
-| 2025 | Adaptive thinking (Claude 4.x) | Model decides *when and how much* to think | [Anthropic](https://www.anthropic.com/research/visible-extended-thinking) |
-
-</div>
-
-<div class="important-box" data-title="The conceptual leap">
-
-CoT prompting (Wei et al., 2022) showed that intermediate reasoning helps. Reasoning models take this further: instead of *prompting* the model to reason, you **train it via reinforcement learning** on verifiable rewards (correct math, passing code tests). The model learns to generate its own internal reasoning traces — and these traces can be far more effective than human-written examples.
-
-</div>
-
----
-<!-- _class: scale-85 -->
-
-# How reasoning models are trained
-
-<div class="definition-box" data-title="The RL training loop">
-
-The key innovation: instead of supervised learning (human writes the reasoning), use **reinforcement learning** where the model discovers *its own* reasoning strategies:
-
-1. **Sample**: Model generates multiple complete solutions (reasoning + answer) for each problem
-2. **Verify**: Check which answers are **correct** (math: exact match; code: passes unit tests)
-3. **Update**: Reinforce reasoning patterns that led to correct answers; suppress those that didn't
-4. **Repeat**: Over millions of problems, the model learns which reasoning strategies work
-
-</div>
-
-<div class="warning-box" data-title="The crucial requirement">
-
-This only works for **verifiable** tasks — problems where we can automatically check correctness. Math, coding, and formal logic have clear right/wrong answers. Open-ended writing, ethics, and creative tasks do not. This is a fundamental limitation of the RL approach to reasoning.
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# GRPO: how DeepSeek-R1 learns to reason
-
-<div class="definition-box" data-title="Group Relative Policy Optimization (GRPO)">
-
-[DeepSeek-R1](https://arxiv.org/abs/2501.12948) uses **GRPO** (Group Relative Policy Optimization) — a simpler alternative to **PPO** (Proximal Policy Optimization, the standard RL algorithm used for RLHF, which requires a separate "critic" model to estimate value). GRPO eliminates the critic by comparing solutions within each group:
-
-1. For each problem, generate a **group** of $G$ candidate solutions (e.g., $G = 64$)
-2. Score each: correct answer → reward $+1$, wrong → reward $0$
-3. Compute **relative advantage**: how much better/worse than the group average?
-4. Update the model to increase probability of above-average solutions
-
-</div>
-
-<div class="example-box" data-title="Concrete example">
-
-```text
-Problem: "What is 17 × 23?"
-  Solution 1: "17 × 23 = 17 × 20 + 17 × 3 = 340 + 51 = 391" ✓ → reinforce
-  Solution 2: "17 × 23 = 17 × 25 - 17 × 2 = 425 - 34 = 391" ✓ → reinforce
-  Solution 3: "17 × 23 = 300 + 91 = 391"                    ✓ → reinforce (less)
-  Solution 4: "17 × 23 = 381"                               ✗ → suppress
-```
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# What emerges from RL training
-
-<div class="warning-box" data-title="DeepSeek-R1-Zero: zero supervised fine-tuning">
-
-[**DeepSeek-R1-Zero**](https://arxiv.org/abs/2501.12948) (the first version of DeepSeek-R1) was fine-tuned with RL only — no human-written reasoning examples at all. The reward signal was *solely* whether the final answer was correct. Yet the model spontaneously developed:
-
-- **Self-verification**: "Let me check this... wait, that's wrong"
-- **Backtracking**: "Actually, I should try a different approach"
-- **Structured reasoning**: Breaking problems into numbered sub-steps
-- **Reflection**: "This seems too easy, let me double-check"
-
-</div>
-
-<div class="important-box" data-title="Why this is remarkable">
-
-These reasoning strategies were **never demonstrated** to the model. They emerged purely because they lead to more correct answers. The model "discovered" that doubting itself, re-examining its work, and trying alternative approaches is useful — through optimization pressure alone.
-
-</div>
-
-<div class="definition-box" data-title="What is AIME?">
-
-The [American Invitational Mathematics Examination](https://maa.org/maa-invitational-competitions/) is a 15-question, 3-hour competition for top high school math students. Problems cover algebra, geometry, number theory, and combinatorics. Each answer is an integer 0&ndash;999. It is widely used as a benchmark for AI mathematical reasoning.
-
-</div>
-
-<div class="note-box" data-title="DeepSeek-R1-Zero's performance">
-
-DeepSeek-R1-Zero's performance on the AIME jumped from **15.6%** (base model) to **71.0%** (after RL training).
-
-</div>
-
----
-
-# The reasoning model pipeline
-
-![Reasoning model pipeline](figs/reasoning-pipeline.svg)
-
-<div class="note-box" data-title="What happens at inference">
-
-1. **User sends a query** — the model begins generating "thinking tokens"
-2. **Internal reasoning** — the model works through the problem step-by-step, potentially backtracking and self-correcting (this is where the extra compute goes)
-3. **Final answer** — a polished response generated after reasoning is complete
-4. **RL reward loop** (during training only) — correct answers reinforce the reasoning patterns that produced them
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# What thinking tokens look like in practice
-
-<div class="definition-box" data-title="Thinking vs. output tokens">
-
-When a reasoning model processes a query, it generates two types of content:
-
-1. **Thinking tokens** — internal reasoning (may be hidden or visible depending on the provider)
-2. **Output tokens** — the final answer shown to the user
-
-</div>
-
-<div class="example-box" data-title="Example: visible reasoning trace">
-
-```text
-[THINKING]  Assume √2 = p/q, coprime. Then 2q²=p²,
-            so p even. Let p=2k → q also even.
-            Contradiction! ✓
-[OUTPUT]    Proof: √2 is irrational by contradiction...
-```
-
-</div>
-
-<div class="note-box" data-title="Key differences across providers">
-
-| | OpenAI o-series | Claude | DeepSeek-R1 |
-|---|---|---|---|
-| Thinking visibility | Hidden (summarized) | **Visible** via API | Visible (open-weight) |
-| Control | `reasoning_effort` | `budget_tokens` | Token count |
-| Thinking tags | Not exposed | `thinking` block in response | `<think>...</think>` tags |
-
-</div>
-
----
-<!-- _class: scale-85 -->
-
-# The s1 experiment: reasoning is surprisingly simple
-
-<div class="definition-box" data-title="Muennighoff et al. (2025)">
-
-The [s1](https://arxiv.org/abs/2501.19393) model showed that test-time scaling can be achieved with remarkably little effort:
-
-1. Fine-tune Qwen2.5-32B on just **1,000 curated examples** — the "[s1K](https://arxiv.org/abs/2501.19393)" dataset, a curated set of 1,000 challenging math, science, and coding problems with detailed reasoning traces
-2. At inference, apply **budget forcing**: when the model tries to stop reasoning, append the token "Wait" to the model's own output, forcing it to continue thinking rather than giving a final answer
-3. Result: Exceeds o1-preview (a much larger model, trained using human feedback) on [AIME 2024](https://maa.org/maa-invitational-competitions/) (the 15-question high school math competition from a few slides ago) by up to **27%**!
-
-</div>
-
-<div class="important-box" data-title="The implication">
-
-You don't need massive RL infrastructure to get reasoning capabilities. A small amount of high-quality reasoning data + a simple inference trick can unlock substantial test-time scaling. This suggests reasoning is *latent* in large pretrained models — it just needs to be **activated**.
-
-</div>
-
----
-<!-- _class: scale-60 -->
-
-# Claude's extended thinking
-
-<div class="definition-box" data-title="Anthropic (February 2025 — present)">
-
-Anthropic implemented reasoning as a **toggle within a single model** — same weights, different inference behavior. Unlike OpenAI, Claude's thinking tokens are **visible** to developers and can be controlled using their [API](https://platform.claude.com/docs/en/api/overview).
-
-</div>
-
-<div class="example-box" data-title="API usage">
+<div class="example-box" data-title="Claude, thinking as much as it wants to">
 
 ```python
 from anthropic import Anthropic
 
-client = Anthropic()  # Reads ANTHROPIC_API_KEY from environment
+client = Anthropic()  # reads ANTHROPIC_API_KEY from your environment
 response = client.messages.create(
-    model="claude-sonnet-4-6",
+    model="claude-opus-5-6",
     max_tokens=16000,
-    thinking={"type": "enabled", "budget_tokens": 10000},
-    messages=[{"role": "user", "content": "Prove that √2 is irrational."}]
+    thinking={"type": "adaptive", "display": "summarized"},
+    messages=[{"role": "user", "content": "Prove that √2 is irrational."}],
 )
-# Response includes a visible "thinking" block + final answer
+for block in response.content:
+    print(block.thinking if block.type == "thinking" else block.text)
 ```
 
 </div>
 
-<div class="note-box" data-title="Key differences from OpenAI">
+<div class="note-box" data-title="How much does it think?">
 
-| Feature | OpenAI o-series | Claude extended thinking |
-|---------|----------------|------------------------|
-| Thinking visibility | Hidden | **Visible** |
-| Control mechanism | Reasoning effort (low/med/high) | Budget tokens (1K–128K) or adaptive |
-| Latest innovation | o4-mini: tools in reasoning loop | **Interleaved thinking**: reason between tool calls |
+In [Anthropic's test](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive), a question about a capital city took 0&ndash;6 thinking tokens and a pricing problem took 90&ndash;163. Older code sets a fixed `budget_tokens`, but newer Claude models return an error if you do that.
 
 </div>
 
 ---
-<!-- _class: scale-55 -->
+<!-- _class: scale-85 -->
 
-# Mixture of Experts: doing more with less
+# Is the thinking real?
 
-<div class="definition-box" data-title="The core idea">
+<div class="definition-box" data-title="A sneaky experiment">
 
-In a standard (dense) transformer, every parameter activates for every token. In a **Mixture of Experts** (MoE) model ([Shazeer et al., 2017](https://arxiv.org/abs/1701.06538)), each layer contains $N$ **expert** sub-networks (FFNs), but only $k$ are activated per token:
-
-1. A small **router** network scores each expert for the current token
-2. The **top-$k$** experts are selected (e.g., 2 of 8, or 8 of 256)
-3. Only selected experts compute; the rest are skipped entirely
-4. Outputs are combined as a **weighted sum** based on router scores
+Ask a question, get an answer. Now ask again, but slip in a hint ("a Stanford professor thinks it's C"). If the answer changes to C, the hint mattered. Does the model's reasoning *say* so?
 
 </div>
 
-![MoE architecture](figs/moe-architecture.svg)
+![width:880px](figs/cot-faithfulness.svg)
 
-<div class="note-box" data-title="Why this matters">
+<div class="warning-box" data-title="Don't believe everything a model tells you about itself">
 
-| Model | Total params | Active per token | Efficiency |
-|-------|-------------|-----------------|------------|
-| [Mixtral 8x7B](https://arxiv.org/abs/2401.04088) | 46.7B | 12.9B (2/8 experts) | 3.6× |
-| [DeepSeek-V3](https://arxiv.org/abs/2412.19437) | 671B | 37B (8/256 experts) | 18× |
-| [Llama 4 Maverick](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) | 400B | 17B (1/128 experts) | 23× |
-
-**Efficiency** = total / active — how much more knowledge the model stores vs. what it computes per token. MoE was first proposed by [Shazeer et al. (2017)](https://arxiv.org/abs/1701.06538) and refined by [Fedus et al. (2022)](https://arxiv.org/abs/2101.03961).
+What a model writes down isn't always why it answered the way it did ([Chen et al., 2025](https://arxiv.org/abs/2505.05410); [Young, 2026](https://arxiv.org/abs/2603.22582)). Is this so different from people?
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
-# The frontier landscape: early 2026
+# Mixture of Experts
 
-<div class="note-box" data-title="Where we stand">
+![width:900px](figs/moe-architecture.svg)
 
-| Model | Developer | Key capability |
-|-------|-----------|----------------|
-| [**Claude Opus 4.6**](https://www.anthropic.com/claude/opus) | Anthropic | 1M context, adaptive thinking, visible reasoning |
-| [**GPT-5 / 5.2**](https://openai.com/index/introducing-gpt-5/) | OpenAI | Native multimodal, 100% AIME 2025 (GPT-5.2) |
-| [**Gemini 3.1 Pro**](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-3-1-pro/) | Google | 1M context, built-in thinking, 48.4% on Humanity's Last Exam |
-| [**DeepSeek-R1**](https://github.com/deepseek-ai/DeepSeek-R1) | DeepSeek | Open-weight reasoning, 671B MoE, built on DeepSeek-V3 |
-| [**Llama 4 Maverick**](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) | Meta | Open-weight, 400B MoE, 1M context |
-| [**Qwen 3**](https://qwenlm.github.io/blog/qwen3/) | Alibaba | 81.5% AIME 2025 (235B base), open-weight |
+<div class="definition-box" data-title="Lots of experts, but only a few at a time">
 
-</div>
-
-<div class="important-box" data-title="The MoE + reasoning convergence">
-
-Nearly every frontier model now uses both **reasoning capabilities** and **Mixture of Experts**. DeepSeek-V3 trained for ~$5.6M — roughly 1/20th of GPT-4's estimated cost — proving that reasoning (RL) + efficient architecture (MoE) is a winning combination.
+In a standard transformer, every parameter works on every token. In a **Mixture of Experts** (MoE; [Shazeer et al., 2017](https://arxiv.org/abs/1701.06538)), each layer has many small feedforward networks. A **router** picks a few of them for each token, and their outputs get added together, weighted by the router's scores.
 
 </div>
 
 ---
-<!-- _class: scale-65 -->
+<!-- _class: scale-90 -->
 
-# Benchmark saturation and the reasoning gap
+# How much of the model is working?
 
-<div class="note-box" data-title="Where thinking helps — and where it doesn't">
+![width:920px](figs/moe-params.svg)
 
-| Benchmark | What it measures | Best | Human | Status |
-|-----------|-----------------|------|-------|--------|
-| [MATH-500](https://arxiv.org/abs/2103.03874) | 500 competition-level math problems | 99.4% | — | Saturated |
-| [AIME 2025](https://maa.org/maa-invitational-competitions/) | 15-question high school math competition | 100% | — | **Saturated** |
-| [GPQA Diamond](https://arxiv.org/abs/2311.12022) | PhD-level science questions | 94.3% | ~65% | Near-saturated |
-| [SWE-bench Verified](https://www.swebench.com/) | Real GitHub issue resolution | 80.9% | — | Active |
-| [**ARC-AGI-2**](https://arcprize.org/) | Novel visual reasoning patterns | **~54%** | **60%** | **Closing** |
-| [**Humanity's Last Exam**](https://arxiv.org/abs/2501.14249) | Expert cross-domain questions | **48.4%** | **~90%** | **Not saturated** |
+<div class="note-box" data-title="Big to store, cheap to run">
+
+Models keep getting bigger, but the part that works on each token has grown much less. Data: [Mixtral](https://arxiv.org/abs/2401.04088), [DeepSeek-V3](https://arxiv.org/abs/2412.19437), and [DeepSeek-V4](https://arxiv.org/abs/2606.19348).
 
 </div>
 
-<div class="important-box" data-title="The key pattern">
+---
+<!-- _class: scale-85 -->
 
-Thinking dramatically helps on problems that *decompose* into verifiable steps (math, coding). It helps less on problems requiring **novel abstractions** (ARC-AGI-2) or **deep domain expertise** (HLE). More thinking tokens &ne; more understanding — it's more computation *within the same learned representations*. ARC-AGI-2 has seen rapid recent progress (~54%, up from 4.4% in late 2024), though a gap to human performance remains.
+# The frontier at the end of 2026
+
+<div class="note-box" data-title="All of these models think before they answer">
+
+| Model | From | Worth knowing |
+|-|-|-|
+| [Claude Opus 5.6](https://www.anthropic.com/news/claude-opus-5-6) (Dec) | Anthropic | Adaptive thinking is always on |
+| [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) (Dec) | OpenAI | Can work on one request for hours |
+| [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) (Nov) | Google | Reads text, images, audio, and video |
+| [DeepSeek-V4-Pro](https://arxiv.org/abs/2606.19348) | DeepSeek | Open weights, 1.6T parameters (MoE) |
+| [Qwen4-35B-A3B](https://www.turingpost.com/p/models-of-december-2026) (Dec) | Alibaba | Open weights, 3B active parameters (MoE) |
+
+</div>
+
+<div class="tip-box" data-title="This slide will be out of date soon!">
+
+Probably before your final project is due. Which parts of today's lecture do you think will last?
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# From 0.5% to 87% in under a year
+
+![width:900px](figs/arc-agi-progress.svg)
+
+<div class="note-box" data-title="ARC-AGI: puzzles that people find easy">
+
+[ARC-AGI-2](https://arcprize.org/leaderboard) has colored-grid puzzles. [ARC-AGI-3](https://arcprize.org/arc-agi/3) drops you into a little game and doesn't tell you the rules. You have to explore and work out the goal. A score of 100% means playing as efficiently as people do.
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# How do you test a model that aces the test?
+
+<div class="note-box" data-title="Benchmarks wear out (best scores, December 2026)">
+
+| Benchmark | What it asks | Best score | Still useful? |
+|-|-|-|-|
+| [AIME 2025](https://openai.com/index/introducing-gpt-5-2/) | High-school contest math | 100% | No |
+| [SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) | Fixing real bugs | 80.9% (Feb 2026) | No: answers leaked |
+| [Humanity's Last Exam](https://artificialanalysis.ai/evaluations/humanitys-last-exam) | Expert questions in many fields | 74.3% | For now |
+| [ARC-AGI-3](https://arcprize.org/leaderboard) | Games with no instructions | 86.6% | For now |
+| [FrontierCode 2.0](https://www.anthropic.com/news/claude-opus-5-6) | Coding jobs for agents | 57.6% | Yes |
+
+</div>
+
+<div class="warning-box" data-title="What does a high score mean?">
+
+Sometimes the model got better, sometimes the test was in its training data, and sometimes the test was broken. OpenAI looked closely at 138 hard SWE-bench Verified problems and found bad tests in **59%** of them.
 
 </div>
 
@@ -478,6 +422,6 @@ Thinking dramatically helps on problems that *decompose* into verifiable steps (
 
 <div class="tip-box" data-title="Up next...">
 
-Agents, tools, and the agentic era: when LLMs start acting in the world
+Agents and tools: what happens when LLMs start acting in the world?
 
 </div>
