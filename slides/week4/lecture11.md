@@ -27,36 +27,26 @@ Winter 2027
 
 </div>
 
-<div class="definition-box" data-title="The Word2Vec revolution">
+<div class="definition-box" data-title="Enter Word2Vec">
 
-[Word2Vec](https://arxiv.org/abs/1301.3781) showed that neural networks can learn powerful semantic representations from raw text alone.
+[Word2Vec](https://arxiv.org/abs/1301.3781) showed that neural networks can learn what words mean from raw text alone.
 
 </div>
 
 ---
+<!-- _class: scale-95 -->
 
 # From **count-based** to **prediction-based** embeddings
 
-<div class="example-box" data-title="Count-based methods (LSA, LDA)">
+| | Count-based (LSA, LDA) | Prediction-based (Word2Vec) |
+|-|-|-|
+| **Starts with** | A term-document matrix | Raw text |
+| **Learns by** | Counting which words appear in which documents | Guessing a word from its neighbors (or the other way around) |
+| **Context** | **Global:** whole documents | **Local:** a few words on each side |
 
-- Input: term-document matrices
-- Uses term co-occurrence statistics across documents
-- Captures **global** patterns and linear relationships
+<div class="tip-box" data-title="The biggest difference">
 
-</div>
-
-<div class="note-box" data-title="Prediction-based methods (Word2Vec)">
-
-- Input: raw text sequences
-- Learn to predict context from word (and vice versa)
-- Use **local** context to learn embeddings
-- Captures non-linear relationships
-
-</div>
-
-<div class="tip-box" data-title="Core difference">
-
-Beyond the implementation details, there is an even more fundamental difference between the two classes of approaches. Whereas count-based methods learn by counting (where embeddings are the end goal), prediction-based methods like Word2Vec learn by predicting; the embeddings come "for free" as a consequence of learning to predict.
+In LSA and LDA, the embeddings are the goal. Word2Vec's goal is to make good predictions, and we get the embeddings "for free"!
 
 </div>
 
@@ -195,7 +185,7 @@ Typical $k$: 5&ndash;20 negative samples per positive example.
 
 # Negative sampling example
 
-**Training pair:** ("cat", "sat") &mdash; cat is center, sat is context
+**Training pair:** ("cat", "sat"), where "cat" is the center and "sat" is the context
 
 ```python
 # Positive sample: Does "sat" appear near "cat"? YES (label=1)
@@ -232,7 +222,7 @@ Subtracting "man" removes the "male" component; adding "woman" adds the "female"
 
 </div>
 
-<div class="important-box" data-title="Deeper insight">
+<div class="important-box" data-title="Another way to think about it">
 
 By learning embeddings that predict context, Word2Vec ends up capturing how each word relates to the contexts in which it appears. It's like each word has some "pull" on the surrounding words (and vice versa). When we do vector arithmetic, we're manipulating these "pulls" to find words that fit the same relational pattern.
 
@@ -303,36 +293,21 @@ $$\vec{w}_i^T \vec{w}_j \approx \log P(i,j)$$
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
-# FastText: leveraging *subword information*
+# FastText: words are made of pieces
+
+![width:780px](figs/fasttext-ngrams.svg)
+
+<div class="warning-box" data-title="The out-of-vocabulary (OOV) problem">
+
+Word2Vec and GloVe store one vector per word. A new word, a typo, or a rare form (like "runnable") has no vector at all! FastText can build one from the pieces, a lot like the subword tokens we saw with Byte Pair Encoding.
+
+</div>
 
 <div class="note-box" data-title="Further reading">
 
 [**Bojanowski, Grave, Joulin, and Mikolov (2017, *TACL*)**](https://aclanthology.org/Q17-1010/) Enriching word vectors with subword information.
-
-</div>
-
-<div class="definition-box" data-title="Subword information">
-
-Subword information refers to the smaller components that make up words, such as character n-grams, prefixes, suffixes, and morphemes. These components can provide valuable insights into the meaning and structure of words, especially for rare or out-of-vocabulary terms.
-
-</div>
-
-<div class="warning-box" data-title="The Out-of-Vocabulary (OOV) Problem">
-
-Word2Vec and GloVe give ONE vector per word:
-- New word? Unknown!
-- Misspelling? Unknown!
-- Rare morphological form? Unknown!
-
-But "running", "runner", "runnable" share morphology, and we can exploit that!
-
-</div>
-
-<div class="tip-box" data-title="Remember...">
-
-Remember back to when we introduced tokens made up of subword units (like Byte Pair Encoding)? FastText takes advantage of this idea by breaking words down into smaller parts, allowing it to create embeddings for words it hasn't seen before.
 
 </div>
 
@@ -418,7 +393,7 @@ Embeddings used in hiring tools, search, and recommendations can perpetuate bias
 
 <div class="note-box" data-title="What we learned">
 
-1. **Word2Vec (2013):** neural revolution &mdash; predict context from words
+1. **Word2Vec (2013):** a neural network that learns to predict context from words
    - Skip-gram most common, negative sampling for efficiency
 2. **GloVe (2014):** global co-occurrence statistics
 3. **FastText (2017):** character n-grams handle OOV
@@ -428,7 +403,7 @@ Embeddings used in hiring tools, search, and recommendations can perpetuate bias
 
 <div class="tip-box" data-title="An important limitation to think about...">
 
-Word embeddings are fundamentally **static**: each word has a single vector representation, regardless of context. This means they cannot capture the different meanings a word might have in different sentences (e.g., "bank" as a financial institution vs. "bank" as the side of a river). Contextual embeddings (like ELMo, BERT) address this limitation by generating word representations that depend on the surrounding words.
+These word embeddings are **static**: each word gets one vector, no matter the context. They can't capture the different meanings a word might have in different sentences (e.g., "bank" as a financial institution vs. "bank" as the side of a river). Contextual embeddings (like ELMo, BERT) address this limitation by generating word representations that depend on the surrounding words.
 
 </div>
 

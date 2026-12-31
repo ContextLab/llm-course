@@ -710,29 +710,40 @@ Winter 2027</p>
 <li>Recognize biases in word embeddings</li>
 </ol>
 </div>
-<div class="definition-box" data-title="The Word2Vec revolution">
-<p><a href="https://arxiv.org/abs/1301.3781">Word2Vec</a> showed that neural networks can learn powerful semantic representations from raw text alone.</p>
+<div class="definition-box" data-title="Enter Word2Vec">
+<p><a href="https://arxiv.org/abs/1301.3781">Word2Vec</a> showed that neural networks can learn what words mean from raw text alone.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-95" data-theme="cdl-theme" lang="en-US" class="scale-95" style="--class:scale-95;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="from-count-based-to-prediction-based-embeddings">From <strong>count-based</strong> to <strong>prediction-based</strong> embeddings</h1>
-<div class="example-box" data-title="Count-based methods (LSA, LDA)">
-<ul>
-<li>Input: term-document matrices</li>
-<li>Uses term co-occurrence statistics across documents</li>
-<li>Captures <strong>global</strong> patterns and linear relationships</li>
-</ul>
-</div>
-<div class="note-box" data-title="Prediction-based methods (Word2Vec)">
-<ul>
-<li>Input: raw text sequences</li>
-<li>Learn to predict context from word (and vice versa)</li>
-<li>Use <strong>local</strong> context to learn embeddings</li>
-<li>Captures non-linear relationships</li>
-</ul>
-</div>
-<div class="tip-box" data-title="Core difference">
-<p>Beyond the implementation details, there is an even more fundamental difference between the two classes of approaches. Whereas count-based methods learn by counting (where embeddings are the end goal), prediction-based methods like Word2Vec learn by predicting; the embeddings come &quot;for free&quot; as a consequence of learning to predict.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Count-based (LSA, LDA)</th>
+<th>Prediction-based (Word2Vec)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Starts with</strong></td>
+<td>A term-document matrix</td>
+<td>Raw text</td>
+</tr>
+<tr>
+<td><strong>Learns by</strong></td>
+<td>Counting which words appear in which documents</td>
+<td>Guessing a word from its neighbors (or the other way around)</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td><strong>Global:</strong> whole documents</td>
+<td><strong>Local:</strong> a few words on each side</td>
+</tr>
+</tbody>
+</table>
+<div class="tip-box" data-title="The biggest difference">
+<p>In LSA and LDA, the embeddings are the goal. Word2Vec's goal is to make good predictions, and we get the embeddings &quot;for free&quot;!</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -825,7 +836,7 @@ Winter 2027</p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="negative-sampling-example">Negative sampling example</h1>
-<p><strong>Training pair:</strong> (&quot;cat&quot;, &quot;sat&quot;) — cat is center, sat is context</p>
+<p><strong>Training pair:</strong> (&quot;cat&quot;, &quot;sat&quot;), where &quot;cat&quot; is the center and &quot;sat&quot; is the context</p>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
 <span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Positive sample: Does "sat" appear near "cat"? YES (label=1)</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">positive_pair</span> <span class="hl-o">=</span> <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"sat"</span><span class="hl-p">,</span> <span class="hl-mi">1</span><span class="hl-p">)</span>  <span class="hl-c1"># (center, context, label)</span></span></span>
@@ -950,7 +961,7 @@ Winter 2027</p>
 <div class="note-box" data-title="Why does this work?">
 <p>Subtracting &quot;man&quot; removes the &quot;male&quot; component; adding &quot;woman&quot; adds the &quot;female&quot; component. Result: &quot;female royal&quot; = queen!</p>
 </div>
-<div class="important-box" data-title="Deeper insight">
+<div class="important-box" data-title="Another way to think about it">
 <p>By learning embeddings that predict context, Word2Vec ends up capturing how each word relates to the contexts in which it appears. It's like each word has some &quot;pull&quot; on the surrounding words (and vice versa). When we do vector arithmetic, we're manipulating these &quot;pulls&quot; to find words that fit the same relational pattern.</p>
 </div>
 </section>
@@ -1036,25 +1047,14 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
 c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">)</span></span></span></span></span></p></div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="fasttext-leveraging-subword-information">FastText: leveraging <em>subword information</em></h1>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="fasttext-words-are-made-of-pieces">FastText: words are made of pieces</h1>
+<p><img src="figs/fasttext-ngrams.svg" alt="" style="width:780px;" /></p>
+<div class="warning-box" data-title="The out-of-vocabulary (OOV) problem">
+<p>Word2Vec and GloVe store one vector per word. A new word, a typo, or a rare form (like &quot;runnable&quot;) has no vector at all! FastText can build one from the pieces, a lot like the subword tokens we saw with Byte Pair Encoding.</p>
+</div>
 <div class="note-box" data-title="Further reading">
 <p><a href="https://aclanthology.org/Q17-1010/"><strong>Bojanowski, Grave, Joulin, and Mikolov (2017, <em>TACL</em>)</strong></a> Enriching word vectors with subword information.</p>
-</div>
-<div class="definition-box" data-title="Subword information">
-<p>Subword information refers to the smaller components that make up words, such as character n-grams, prefixes, suffixes, and morphemes. These components can provide valuable insights into the meaning and structure of words, especially for rare or out-of-vocabulary terms.</p>
-</div>
-<div class="warning-box" data-title="The Out-of-Vocabulary (OOV) Problem">
-<p>Word2Vec and GloVe give ONE vector per word:</p>
-<ul>
-<li>New word? Unknown!</li>
-<li>Misspelling? Unknown!</li>
-<li>Rare morphological form? Unknown!</li>
-</ul>
-<p>But &quot;running&quot;, &quot;runner&quot;, &quot;runnable&quot; share morphology, and we can exploit that!</p>
-</div>
-<div class="tip-box" data-title="Remember...">
-<p>Remember back to when we introduced tokens made up of subword units (like Byte Pair Encoding)? FastText takes advantage of this idea by breaking words down into smaller parts, allowing it to create embeddings for words it hasn't seen before.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1195,7 +1195,7 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 <h1 id="summary">Summary</h1>
 <div class="note-box" data-title="What we learned">
 <ol>
-<li><strong>Word2Vec (2013):</strong> neural revolution — predict context from words
+<li><strong>Word2Vec (2013):</strong> a neural network that learns to predict context from words
 <ul>
 <li>Skip-gram most common, negative sampling for efficiency</li>
 </ul>
@@ -1206,7 +1206,7 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 </ol>
 </div>
 <div class="tip-box" data-title="An important limitation to think about...">
-<p>Word embeddings are fundamentally <strong>static</strong>: each word has a single vector representation, regardless of context. This means they cannot capture the different meanings a word might have in different sentences (e.g., &quot;bank&quot; as a financial institution vs. &quot;bank&quot; as the side of a river). Contextual embeddings (like ELMo, BERT) address this limitation by generating word representations that depend on the surrounding words.</p>
+<p>These word embeddings are <strong>static</strong>: each word gets one vector, no matter the context. They can't capture the different meanings a word might have in different sentences (e.g., &quot;bank&quot; as a financial institution vs. &quot;bank&quot; as the side of a river). Contextual embeddings (like ELMo, BERT) address this limitation by generating word representations that depend on the surrounding words.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
