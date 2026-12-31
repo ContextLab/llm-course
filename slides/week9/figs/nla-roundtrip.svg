@@ -1524,36 +1524,9 @@ z
     </g>
    </g>
    <g id="text_9">
-    <!-- if the rebuilt activation matches, the English must have captured it -->
-    <g style="fill: #00693e" transform="translate(120.324609 22.755) scale(0.15 -0.15)">
+    <!-- a close match suggests that the English captured the activation -->
+    <g style="fill: #00693e" transform="translate(132.198047 22.755) scale(0.15 -0.15)">
      <defs>
-      <path id="AvenirNext-Bold-49" d="M 2387 4064 
-Q 2330 4083 2253 4096 
-Q 2176 4109 2099 4109 
-Q 1952 4109 1862 4057 
-Q 1773 4006 1721 3920 
-Q 1670 3834 1651 3725 
-Q 1632 3616 1632 3507 
-L 1632 3187 
-L 2342 3187 
-L 2342 2400 
-L 1632 2400 
-L 1632 0 
-L 582 0 
-L 582 2400 
-L 0 2400 
-L 0 3187 
-L 582 3187 
-L 582 3494 
-Q 582 3789 646 4054 
-Q 710 4320 867 4521 
-Q 1024 4723 1289 4841 
-Q 1555 4960 1952 4960 
-Q 2086 4960 2217 4944 
-Q 2349 4928 2458 4896 
-L 2387 4064 
-z
-" transform="scale(0.015625)"/>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 
 Q 4480 1875 4461 2000 
@@ -1591,13 +1564,6 @@ Q 5408 2662 5469 2428
 Q 5530 2195 5530 1971 
 L 5530 0 
 L 4480 0 
-z
-" transform="scale(0.015625)"/>
-      <path id="AvenirNext-Bold-f" d="M 992 -794 
-L 128 -794 
-L 608 1024 
-L 1613 1024 
-L 992 -794 
 z
 " transform="scale(0.015625)"/>
       <path id="AvenirNext-Bold-53" d="M 3955 1606 
@@ -1641,74 +1607,69 @@ Q 2938 1453 2938 1606
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#AvenirNext-Bold-4c"/>
-     <use xlink:href="#AvenirNext-Bold-49" transform="translate(29.59375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(68.40625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(93.40625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(130.609375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-48" transform="translate(192.3125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(251.90625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-55" transform="translate(276.90625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-48" transform="translate(314.703125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-45" transform="translate(374.296875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-58" transform="translate(440.203125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(501.609375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4f" transform="translate(531.203125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(561 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(598.203125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-44" transform="translate(623.203125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-46" transform="translate(679.796875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(730.09375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(767.296875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-59" transform="translate(796.890625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-44" transform="translate(853.59375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(909.1875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(946.390625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-52" transform="translate(975.984375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-51" transform="translate(1039.1875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1100.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-50" transform="translate(1125.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-44" transform="translate(1218.1875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(1273.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-46" transform="translate(1310.984375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(1361.28125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-48" transform="translate(1422.984375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-56" transform="translate(1482.578125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-f" transform="translate(1529.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1556.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(1581.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(1618.984375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-48" transform="translate(1680.6875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1740.28125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-28" transform="translate(1765.28125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-51" transform="translate(1825.984375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4a" transform="translate(1887.578125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4f" transform="translate(1953.375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(1983.171875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-56" transform="translate(2012.765625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(2059.96875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(2121.671875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-50" transform="translate(2146.671875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-58" transform="translate(2239.078125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-56" transform="translate(2300.484375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(2347.6875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(2384.890625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(2409.890625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-44" transform="translate(2471.59375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-59" transform="translate(2528.1875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-48" transform="translate(2584.890625 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(2644.484375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-46" transform="translate(2669.484375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-44" transform="translate(2719.78125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-53" transform="translate(2776.375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(2842.078125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-58" transform="translate(2879.28125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-55" transform="translate(2940.6875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-48" transform="translate(2978.484375 0)"/>
-     <use xlink:href="#AvenirNext-Bold-47" transform="translate(3038.078125 0)"/>
-     <use xlink:href="#AvenirNext-Bold-3" transform="translate(3103.875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(3128.875 0)"/>
-     <use xlink:href="#AvenirNext-Bold-57" transform="translate(3158.46875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(56.59375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-46" transform="translate(81.59375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4f" transform="translate(131.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-52" transform="translate(161.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-56" transform="translate(224.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(272.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(331.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-50" transform="translate(356.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(449.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(504.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-46" transform="translate(541.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(592.1875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(653.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-56" transform="translate(678.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-58" transform="translate(726.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4a" transform="translate(787.5 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4a" transform="translate(853.296875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(919.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-56" transform="translate(978.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(1025.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-56" transform="translate(1063.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1110.296875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(1135.296875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(1172.5 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(1234.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(1289.796875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1327 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(1352 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(1389.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(1450.90625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1510.5 0)"/>
+     <use xlink:href="#AvenirNext-Bold-28" transform="translate(1535.5 0)"/>
+     <use xlink:href="#AvenirNext-Bold-51" transform="translate(1596.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4a" transform="translate(1657.796875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4f" transform="translate(1723.59375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(1753.390625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-56" transform="translate(1782.984375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(1830.1875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(1891.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-46" transform="translate(1916.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(1967.1875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-53" transform="translate(2023.78125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(2089.484375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-58" transform="translate(2126.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-55" transform="translate(2188.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(2225.890625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-47" transform="translate(2285.484375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(2351.28125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(2376.28125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4b" transform="translate(2413.484375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(2475.1875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(2534.78125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(2559.78125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-46" transform="translate(2616.375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(2666.671875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(2703.875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-59" transform="translate(2733.46875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(2790.171875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-57" transform="translate(2845.765625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(2882.96875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-52" transform="translate(2912.5625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-51" transform="translate(2975.765625 0)"/>
     </g>
    </g>
    <g id="patch_21">

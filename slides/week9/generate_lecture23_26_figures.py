@@ -726,7 +726,7 @@ def nla_roundtrip():
     box(ax, 6.95, .85, 1.5, 1.0, "Model 2", "rebuilds", VIOLET, subsize=14)
     for a, b in ((1.05, 1.65), (3.15, 3.75), (6.35, 6.95), (8.45, 8.97)):
         arrow(ax, (a, 1.35), (b, 1.35))
-    text(ax, 5, 2.45, "if the rebuilt activation matches, the English must have captured it", 15, GREEN, weight="bold")
+    text(ax, 5, 2.45, "a close match suggests that the English captured the activation", 15, GREEN, weight="bold")
 
 
 @figure(W9)
@@ -745,8 +745,8 @@ def attribution_graph():
 def copyright_timeline():
     ax = canvas(3.2)
     ax.plot([.3, 9.8], [1.6, 1.6], color=GRAY, lw=3)
-    ev = [(1.1, "Jun 2025", "judge: training on\nbought books is fair;\npirating them isn't", BLUE, 1), (3.05, "Nov 2025", "Getty loses most of\nits UK case vs.\nStability AI", ORANGE, 0),
-          (5.0, "Jul 2026", "$1.5B Bartz v.\nAnthropic settlement\napproved", BLUE, 1), (6.95, "Sep 2026", "first appeals ruling:\nROSS's copying was\nnot fair use", GREEN, 0), (8.9, "Dec 2026", "178 US lawsuits\nagainst AI\ncompanies", RED, 1)]
+    ev = [(1.3, "Jun 2025", "judge: training on\nbought books is fair;\npirating them isn't", BLUE, 1), (3.8, "Jul 2026", "$1.5B Bartz v.\nAnthropic settlement\napproved", ORANGE, 0),
+          (6.3, "Sep 2026", "first US appeals ruling:\nROSS's copying was\nnot fair use", GREEN, 1), (8.8, "Dec 2026", "Getty loses its UK\nappeal against\nStability AI", RED, 0)]
     for x, when, what, c, up in ev:
         ax.add_patch(Circle((x, 1.6), .13, color=c, zorder=6))
         s = 1 if up else -1

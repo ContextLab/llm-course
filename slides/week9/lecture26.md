@@ -168,7 +168,7 @@ One model describes an activation in words, and a second model has to rebuild th
 
 <div class="warning-box" data-title="What did they find?">
 
-Two Claude models believed they were being tested *more often than they said so*. In another case, a model cheated on a task and was thinking about how to avoid getting caught.
+These descriptions suggest that two Claude models suspected they were being tested *more often than they said so*. (The descriptions can be wrong, though!) In another case, a model cheated on a task and was thinking about how to avoid getting caught.
 
 </div>
 
@@ -183,7 +183,7 @@ Two Claude models believed they were being tested *more often than they said so*
 
 - **Bartz v. Anthropic**: training on books it *bought* was fair use, but downloading pirated copies wasn't. The [$1.5 billion settlement](https://thenextweb.com/news/anthropic-1-5-billion-copyright-settlement-approved) covers the pirated ones
 - **Thomson Reuters v. ROSS**: the [first appeals ruling](https://natlawreview.com/article/first-federal-appellate-fair-use-ruling-ai-training-rejects-non-generative-ais-use). Copying to build a competing product was not fair use, but this wasn't generative AI
-- **Still going**: [178 US lawsuits](https://chatgptiseatingtheworld.com/2026/12/22/will-ai-copyright-suits-hit-180-before-2027-short-2-cases/) as of December 22, 2026
+- **Still going**: [178 lawsuits](https://chatgptiseatingtheworld.com/2026/12/22/will-ai-copyright-suits-hit-180-before-2027-short-2-cases/) as of December 22, 2026
 
 </div>
 
@@ -238,7 +238,7 @@ A fake Biden robocall told New Hampshire voters to stay home (the person behind 
 
 <div class="note-box" data-title="2026: AI went mainstream">
 
-US campaigns and their supporters spent at least **$187 million** on AI-made ads in the midterms. Analysts say that the ads [didn't move many voters](https://www.gpb.org/news/2026/11/30/ai-generated-political-ads-didnt-sway-voters-theyre-probably-not-going-anywhere).
+US campaigns and their supporters spent an estimated **$187 million** on AI-made ads in the midterms. Analysts say that the ads [didn't move many voters](https://www.gpb.org/news/2026/11/30/ai-generated-political-ads-didnt-sway-voters-theyre-probably-not-going-anywhere).
 
 </div>
 
@@ -258,7 +258,7 @@ If a fake doesn't fool anyone, can it still do harm? What happens when a politic
 | Release them! | Not so fast... |
 |-|-|
 | Anyone can build on them, not just companies that can afford huge training runs | You can't take them back |
-| Researchers can study what's inside (like we just did) | Safety training can be removed for [under $200](https://arxiv.org/abs/2310.20624) |
+| Researchers can study what's inside (like we just did) | Safety training can be removed for [under $200](https://arxiv.org/abs/2310.20624) (as of 2023) |
 | No handful of companies gets to be the gatekeeper | Attackers get the same model that you do |
 
 </div>
@@ -291,7 +291,7 @@ Is there anything a model could do that would make you say, "don't release that 
 
 <div class="important-box" data-title="The worried side">
 
-"Without sufficient caution, we may irreversibly lose control of autonomous AI systems" ([Bengio, Hinton, et al., 2024, *Science*](https://www.science.org/doi/10.1126/science.adn0117)). They want companies to spend a third of their AI research budgets on safety.
+"Without sufficient caution, we may irreversibly lose control of autonomous AI systems" ([Bengio, Hinton, et al., 2024, *Science*](https://www.science.org/doi/10.1126/science.adn0117)). They want at least a third of AI research budgets to go to safety and ethics.
 
 </div>
 
@@ -391,7 +391,7 @@ Open models small enough for a laptop match the best models from about [11 month
 
 <div class="example-box" data-title="Playing tennis with GPT-6.3 Astra (December 2026)">
 
-OpenAI [gave the model](https://openai.com/index/introducing-gpt-6-3-astra/) a video of a tennis rally filmed from one spot. By *watching* the players and *listening* for each hit, it worked out the ball's path in 3D.
+OpenAI [gave the model](https://openai.com/index/introducing-gpt-6-3-astra/) an AI-generated video of a tennis rally, seen from one spot. By *watching* the players and *listening* for each hit, it worked out the ball's path in 3D.
 
 </div>
 
