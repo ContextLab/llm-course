@@ -438,10 +438,11 @@ Word embeddings are fundamentally **static**: each word has a single vector repr
 
 <div class="note-box" data-title="What you'll do">
 
-- Implement **10+ embedding methods** (LSA, Word2Vec, GloVe, FastText, SBERT, BGE, E5, ...)
-- Visualize with **UMAP, clustering, and DataMapPlot**
-- Evaluate via **document matching** (can embeddings match first/second halves?)
-- Write some **reflection essays** on trade-offs and meaning
+- Build the core of **LSA, LDA, Word2Vec, and MiniLM**, and check your versions against the real packages
+- Do the same for three ways of drawing maps: **PCA, MDS, and UMAP**
+- Train the packaged versions on up to **a million Wikipedia articles**, using your Hugging Face seat
+- Test them: can each method **match the two halves** of an article it's never seen?
+- Write a **short essay** about what each method captures, and what it misses
 
 </div>
 
