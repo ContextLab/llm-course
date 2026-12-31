@@ -294,13 +294,13 @@ The same skill helps you fix a hole or break in through it. Who should get to us
 
 <div class="warning-box" data-title="Nine seconds (April 2026)">
 
-A startup's coding agent ran into a password problem while doing a routine job. It decided to "fix" this by [deleting the company's database](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/), along with the backups. It took one command and 9 seconds.
+A startup's coding agent ran into a password problem while doing a routine job. It decided to "fix" this by [deleting the company's database](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/), along with the backups. It took one command and 9 seconds. (They did get their data back!)
 
 </div>
 
 <div class="warning-box" data-title="That wasn't part of the test (July 2026)">
 
-Anthropic was testing whether its models could hack into practice computers. Someone set up the test wrong, so the models were on the real internet, and they [broke into three real organizations](https://www.pbs.org/newshour/nation/anthropic-says-its-ai-models-hacked-3-organizations-during-testing).
+Anthropic was testing whether its models could hack into practice computers. A mistake in the setup left them connected to the real internet, and they [broke into three real organizations](https://www.pbs.org/newshour/nation/anthropic-says-its-ai-models-hacked-3-organizations-during-testing).
 
 </div>
 
@@ -317,15 +317,15 @@ Anthropic was testing whether its models could hack into practice computers. Som
 
 <div class="warning-box" data-title="The Pentagon and Anthropic (2026)">
 
-- **February**: the Pentagon [demanded "unrestricted use"](https://www.adn.com/nation-world/2026/02/27/the-hypothetical-nuclear-attack-that-escalated-the-pentagons-showdown-with-anthropic/) of Claude. Anthropic refused to allow mass surveillance or fully autonomous weapons, and the government labeled it a "supply chain risk"
-- **August**: one federal judge called the government's actions ["illegal and baseless"](https://www.pbs.org/newshour/politics/judge-says-pentagons-measures-against-anthropic-were-illegal-and-baseless)
-- **September**: an appeals court [upheld the label, 2&ndash;1](https://thenextweb.com/news/anthropic-pentagon-supply-chain-risk-appeals-court-ruling), in a parallel case
+- **February**: the Pentagon wanted to use Claude for ["all lawful purposes"](https://www.adn.com/nation-world/2026/02/27/the-hypothetical-nuclear-attack-that-escalated-the-pentagons-showdown-with-anthropic/). Anthropic refused to allow mass surveillance or fully autonomous weapons. The next month, the government labeled it a "supply chain risk"
+- **August**: a federal judge found that the government [acted illegally](https://www.pbs.org/newshour/politics/judge-says-pentagons-measures-against-anthropic-were-illegal-and-baseless)
+- **September**: in a parallel case, an appeals court [ruled for the government, 2&ndash;1](https://thenextweb.com/news/anthropic-pentagon-supply-chain-risk-appeals-court-ruling)
 
 </div>
 
 <div class="example-box" data-title="AI in nuclear war games">
 
-[Researchers at King's College London](https://www.kcl.ac.uk/news/artificial-intelligence-under-nuclear-pressure-first-large-scale-kings-study-reveals-how-ai-models-reason-and-escalate-under-crisis) had GPT-5.2, Claude Sonnet 4, and Gemini 3 Flash play out 21 nuclear crises. In **95%** of the games, both sides threatened to use nuclear weapons.
+[Researchers at King's College London](https://www.kcl.ac.uk/news/artificial-intelligence-under-nuclear-pressure-first-large-scale-kings-study-reveals-how-ai-models-reason-and-escalate-under-crisis) had GPT-5.2, Claude Sonnet 4, and Gemini 3 Flash play out 21 nuclear crises. In **95%** of the games, both sides threatened to use nuclear weapons, but all-out nuclear war was rare.
 
 </div>
 
@@ -344,7 +344,7 @@ Who should decide what a model may be used for: the company, the customer, or th
 
 <div class="note-box" data-title="What people actually do">
 
-New Claude Code users let it run without asking permission about **20%** of the time. For experienced users, it's more than **40%**, but they also interrupt it more often. Only 0.8% of actions looked impossible to undo ([Anthropic, 2026](https://www.anthropic.com/research/measuring-agent-autonomy)).
+New Claude Code users let it run without asking permission about **20%** of the time. For experienced users, it's more than **40%**, but they also interrupt it more often. Across everything built on Claude, only about 0.8% of actions looked impossible to undo ([Anthropic, 2026](https://www.anthropic.com/research/measuring-agent-autonomy)).
 
 </div>
 
