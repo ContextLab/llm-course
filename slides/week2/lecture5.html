@@ -805,41 +805,30 @@ Winter 2027</p>
 </div>
 <div class="diagram-caption">A typical data cleaning pipeline</div>
 <div class="warning-box" data-title="Important">
-<p>Pipeline varies by task— not all steps are always needed...and sometimes you'll need <em>additional</em> steps!</p>
+<p>The pipeline varies by task. You won't always need every step...and sometimes you'll need <em>additional</em> steps!</p>
 </div>
 <div class="tip-box" data-title="Rule of thumb">
 <p>Think about: what are you trying to <em>get</em> out of your dataset? If something in your dataset is <strong>informative</strong>, keep it; otherwise normalize or remove it to cut down on how much explanatory power is eaten up by the stuff you don't think matters.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="regular-expressions-are-often-useful-for-cleaning">Regular expressions are often useful for cleaning</h1>
-<div style="display: flex; gap: 0.5em;">
-<div style="flex: 1;">
-<ol>
-<li>Remove HTML tags</li>
-<li>Remove URLs/emails</li>
-<li>Normalize whitespace</li>
-</ol>
-<div class="tip-box" data-title="Test it!">
-<p>Check your patterns against example inputs (you can make them up or use a package like <a href="https://faker.readthedocs.io/en/master/">Faker</a>). Make sure you've covered weird edge cases in addition to common patterns.</p>
-</div>
-<div class="warning-box" data-title="Be careful...">
-<p>When you normalize, remove, or simplify text, it introduces a potentially tricky-to-debug condition: text that <em>starts out</em> different may end up being the <em>same</em> after &quot;cleaning.&quot;</p>
-</div>
-</div>
-<div style="flex: 1;">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
 <span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">re</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">raw</span> <span class="hl-o">=</span> <span class="hl-s2">"&lt;p&gt;I LOVE this!!! https://ex.com a@b.com&lt;/p&gt;"</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'&lt;.*?&gt;'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">raw</span><span class="hl-p">)</span>   <span class="hl-c1"># HTML tags</span></span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'http\S+'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># URLs</span></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'\S+@\S+'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># ← Emails ↓ Whitespace</span></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s1">' '</span><span class="hl-o">.</span><span class="hl-n">join</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">())</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'&lt;.*?&gt;'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">raw</span><span class="hl-p">)</span>     <span class="hl-c1"># Remove HTML tags</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'http\S+'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># Remove URLs</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-n">re</span><span class="hl-o">.</span><span class="hl-n">sub</span><span class="hl-p">(</span><span class="hl-sa">r</span><span class="hl-s1">'\S+@\S+'</span><span class="hl-p">,</span> <span class="hl-s1">''</span><span class="hl-p">,</span> <span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># Remove emails</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">text</span> <span class="hl-o">=</span> <span class="hl-s1">' '</span><span class="hl-o">.</span><span class="hl-n">join</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">split</span><span class="hl-p">())</span>        <span class="hl-c1"># Normalize whitespace</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span> <span class="hl-c1"># "I LOVE this!!!"</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)</span>  <span class="hl-c1"># "I LOVE this!!!"</span></span></span>
 </code></pre>
+<div class="tip-box" data-title="Test it!">
+<p>Try your patterns on some example inputs, including weird ones. You can make them up, or use a package like <a href="https://faker.readthedocs.io/en/master/">Faker</a>.</p>
 </div>
+<div class="warning-box" data-title="Be careful...">
+<p>Text that <em>starts out</em> different can end up the <em>same</em> after you clean it. That can be tricky to debug!</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1184,33 +1173,43 @@ Winter 2027</p>
 <p>Use spaCy for most tasks! It's faster, more accurate, and easier to use in production.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-class="scale-75" data-theme="cdl-theme" lang="en-US" class="scale-75" style="--class:scale-75;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="stop-words-common-words-with-little-semantic-value">Stop words: common words with little semantic value</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<p><strong>When to remove:</strong></p>
-<ul>
-<li>Topic modeling*</li>
-<li>Text classification</li>
-<li>Search engines</li>
-<li>Information retrieval</li>
-</ul>
+<div class="example-box" data-title="Take out the stop words, and...">
+<p>&quot;The movie was good&quot; → &quot;movie good&quot;<br />
+&quot;The movie was <strong>not</strong> good&quot; → &quot;movie good&quot; (uh oh!)</p>
 </div>
-<div style="flex: 1;">
-<p><strong>When to keep:</strong></p>
-<ul>
-<li>Sentiment (&quot;not good&quot; ≠ &quot;good&quot;)</li>
-<li>Machine translation</li>
-<li>Text generation</li>
-<li>Neural models (they learn!)</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>Usually take them out</th>
+<th>Usually leave them in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Topic modeling</td>
+<td>Sentiment analysis (&quot;not good&quot; ≠ &quot;good&quot;)</td>
+</tr>
+<tr>
+<td>Text classification</td>
+<td>Machine translation</td>
+</tr>
+<tr>
+<td>Search engines</td>
+<td>Text generation</td>
+</tr>
+<tr>
+<td>Information retrieval</td>
+<td>Neural models (they learn what to ignore!)</td>
+</tr>
+</tbody>
+</table>
+<div class="definition-box" data-title="There's that term again!">
+<p><strong>Topic modeling</strong> finds groups of words that often appear together across lots of documents. Stop words are in nearly <em>every</em> document, so they don't help tell topics apart.</p>
 </div>
-</div>
-<div class="tip-box" data-title="Examples">
-<p>&quot;the&quot;, &quot;a&quot;, &quot;is&quot;, &quot;in&quot;, &quot;and&quot;, &quot;or&quot; — language-specific lists available in NLTK, spaCy, and scikit-learn (among others).</p>
-</div>
-<div class="definition-box" data-title="Topic modeling">
-<p>*There's that term again! <strong>Topic modeling</strong> is an unsupervised learning technique that identifies topics in a collection of documents by analyzing word co-occurrence patterns (i.e., &quot;groups of words that often appear together&quot;). Stop words are so common that they appear in nearly every document, so they aren't helpful for <em>distinguishing</em> topics.</p>
+<div class="tip-box" data-title="Where do I get a list?">
+<p>NLTK, spaCy, and scikit-learn (among others) have them: &quot;the&quot;, &quot;a&quot;, &quot;is&quot;, &quot;in&quot;, &quot;and&quot;, &quot;or&quot;... Each language needs its own.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1265,12 +1264,12 @@ Winter 2027</p>
 <h1 id="practical-tips-for-data-cleaning">Practical tips for data cleaning</h1>
 <div class="tip-box" data-title="Best practices">
 <ol>
-<li><strong>Inspect your data first!</strong> — Look at samples before deciding on preprocessing</li>
-<li><strong>Keep raw data separate</strong> — Never overwrite originals; you might need them!</li>
-<li><strong>Document your pipeline</strong> — Track what preprocessing you applied and why</li>
-<li><strong>Experiment!</strong> — Try different approaches, measure impact on task</li>
-<li><strong>Validate incrementally</strong> — Check results after each preprocessing step</li>
-<li><strong>Consider automation</strong> — Use libraries: spaCy, NLTK, Hugging Face tokenizers</li>
+<li><strong>Inspect your data first!</strong> Look at samples before deciding on preprocessing</li>
+<li><strong>Keep raw data separate:</strong> never overwrite the originals. You might need them!</li>
+<li><strong>Document your pipeline:</strong> track what preprocessing you applied and why</li>
+<li><strong>Experiment!</strong> Try a few approaches, and measure which one helps</li>
+<li><strong>Validate as you go:</strong> check the results after each step</li>
+<li><strong>Consider automation:</strong> use libraries like spaCy, NLTK, Hugging Face tokenizers</li>
 </ol>
 </div>
 </section>
@@ -1375,7 +1374,7 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="key-takeaways">Key takeaways</h1>
 <ol>
-<li><strong>Preprocessing is crucial</strong> but task-dependent: no universal pipeline</li>
+<li><strong>Preprocessing matters</strong>, but it depends on the task: there's no universal pipeline</li>
 <li><strong>Balance cleaning vs. information loss</strong>: more preprocessing does not always mean better</li>
 <li><strong>Stemming vs. lemmatization</strong>: the correct answer is &quot;lemmatization&quot;</li>
 <li><strong>Big datasets and complex models</strong> can handle messy text better than older models fit to small datasets</li>
@@ -1386,9 +1385,9 @@ Winter 2027</p>
 <h1 id="whats-next">What's next?</h1>
 <div class="note-box" data-title="Coming up next week (no class on Monday: MLK Day)">
 <ul>
-<li><strong>Wednesday</strong>: tokenization— carving text into useful pieces</li>
-<li><strong>Thursday (X-hour)</strong>: text classification— automatically labeling text data</li>
-<li><strong>Friday</strong>: POS tagging and sentiment analysis— understanding word roles and emotions</li>
+<li><strong>Wednesday</strong>: tokenization (carving text into useful pieces)</li>
+<li><strong>Thursday (X-hour)</strong>: text classification (automatically labeling text data)</li>
+<li><strong>Friday</strong>: POS tagging and sentiment analysis (working out word roles and emotions)</li>
 </ul>
 </div> 
 </section>
