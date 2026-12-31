@@ -340,11 +340,11 @@ Who should decide what a model may be used for: the company, the customer, or th
 
 # How much rope do you give it?
 
-![width:900px](figs/agent-spectrum.svg)
+![width:760px](figs/agent-spectrum.svg)
 
 <div class="note-box" data-title="What people actually do">
 
-New Claude Code users let it run without asking permission about **20%** of the time. For experienced users, it's more than **40%**, but they also interrupt it more often. Across everything built on Claude, only about 0.8% of actions looked impossible to undo ([Anthropic, 2026](https://www.anthropic.com/research/measuring-agent-autonomy)).
+New Claude Code users let it run without asking permission about **20%** of the time. For experienced users, it's more than **40%**, but they also interrupt it more often. Only about 0.8% of all Claude actions looked impossible to undo ([Anthropic, 2026](https://www.anthropic.com/research/measuring-agent-autonomy)).
 
 </div>
 
