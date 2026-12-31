@@ -166,7 +166,7 @@ The complete syllabus including course policies, grading breakdown, and detailed
 
 **Scale:** A (93-100), A- (90-92), B+ (87-89), B (83-86), B- (80-82), C+ (77-79), C (73-76), C- (70-72), D (60-69), E (0-59)
 
-**GenAI Policy:** You can (and are expected to) use AI, except where an assignment says not to. You must (1) include an *AI disclaimer statement* with each submission, indicating what you did versus what AI did (when in doubt, disclose); (2) take responsibility for everything you submit, no matter who (or what) generated it; (3) look over everything before you turn it in; and (4) understand what you submit. See the syllabus for the full policy.
+**GenAI Policy:** You can (and are expected to) use AI to help you with your code. However, on *every* assignment, you must write your own explanations, analyses, and reflections, without using AI. Some assignments also list other parts to do without AI. You must (1) include an *AI disclaimer statement* with each submission, indicating what you did versus what AI did (when in doubt, disclose); (2) take responsibility for everything you submit, no matter who (or what) generated it; (3) look over everything before you turn it in; and (4) understand what you submit. See the syllabus for the full policy.
 
 **Academic Honor:** Collaboration is encouraged, but each student must submit their own work and acknowledge collaborators.
 

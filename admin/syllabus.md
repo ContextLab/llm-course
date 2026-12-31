@@ -139,7 +139,7 @@ This is a course about the technologies behind modern AI, so you can (and are ex
 - **You are responsible for what you submit**, no matter who (or what) generated it.
 - **You must look over everything you submit *before* you turn it in.**
 - **You must understand what you submit.** If you turn in content that you don't understand and can't walk through in class or in my office hours, you are in violation of this policy.
-- **Some parts are yours alone.** Where an assignment says not to use AI (for example, the written reflection in Assignment 1), that instruction takes precedence.
+- **The writing is yours alone.** On *every* assignment (including the final project), you must write your own explanations, analyses, and reflections, without using AI. Some assignments also list other parts that you need to do without AI (for example, coming up with the conversations in Assignment 1).
 
 At my discretion, violating this policy may result in points off or a zero on the assignment, and/or referral to the Committee on Standards.
 
