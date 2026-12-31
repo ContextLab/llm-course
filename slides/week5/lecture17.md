@@ -19,7 +19,7 @@ Winter 2027
 
 <div class="note-box" data-title="Assignment 4 due Monday">
 
-[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/) — build a context-aware chatbot using retrieval and generation techniques.
+[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/): build a context-aware chatbot using retrieval and generation techniques.
 
 Due: **Monday, February 15 at 11:59 PM EST**.
 
@@ -52,9 +52,9 @@ Due: **Monday, February 15 at 11:59 PM EST**.
 
 <div class="warning-box" data-title="Why parametric knowledge falls short">
 
-1. **Hallucination**: the model confidently generates plausible-sounding but incorrect information
-2. **Stale data**: knowledge is frozen at training time — the model doesn't know about recent events
-3. **No citations**: the model can't tell you *where* it learned something, making claims hard to verify
+1. **Hallucination**: the model can confidently say things that sound right but aren't
+2. **Stale data**: the model stops learning when training ends, so it doesn't know about recent events
+3. **No citations**: the model can't tell you *where* it learned something, so it's hard to check
 
 </div>
 
@@ -68,9 +68,9 @@ Due: **Monday, February 15 at 11:59 PM EST**.
 
 </div>
 
-<div class="note-box" data-title="Key insight">
+<div class="note-box" data-title="An open-book exam">
 
-Instead of trying to store all knowledge in the model's parameters, we let the model *look things up* in a knowledge base at inference time. This separates *what the model knows how to do* (reasoning, language) from *what facts it has access to* (documents, data).
+We don't need to store every fact in the model's parameters. We can let the model *look things up* when we ask it something. The model handles the language and reasoning, and the documents supply the facts.
 
 </div>
 
@@ -97,7 +97,7 @@ where $q$ is the query and $\mathcal{D}$ is the document collection.
 
 <div class="note-box" data-title="Connecting to lectures 11-12">
 
-You already know that embeddings map text to vectors where **semantic similarity corresponds to geometric proximity**. RAG exploits this: embed the query and documents into the same vector space, then find the documents closest to the query using cosine similarity.
+You already know that embeddings map text to vectors, and that **texts with similar meanings end up near each other**. For RAG, we embed the query and the documents into the same space. Then we find the documents that are closest to the query (using cosine similarity).
 
 </div>
 
@@ -110,27 +110,33 @@ For RAG, we use **sentence** or **document** embedding models (not word-level) t
 </div>
 
 ---
+<!-- _class: scale-95 -->
 
 # Document chunking
 
 <div class="definition-box" data-title="Breaking documents into pieces">
 
-Real documents are long. We can't embed an entire book as a single vector (too much information is lost). Instead, we split documents into smaller **chunks** and embed each chunk separately.
+If we squeeze a whole book into one vector, we lose too much information. So we split documents into **chunks**, and embed each chunk separately. Here's one document, split four ways (each color is a chunk):
 
 </div>
 
-<div class="example-box" data-title="Chunking strategies">
+![width:980px](figs/chunking-strategies.svg)
 
-- **Fixed-size**: split every $n$ characters/tokens (simple but may cut mid-sentence)
-- **Sentence-based** or **paragraph-based**: split on sentence or paragraph boundaries (preserves meaning better; leverages *author* intuitions about conceptual units)
-- **Semantic**: use topic shifts to determine chunk boundaries (best quality but most complex)
-- **Recursive**: split on paragraphs first, then sentences if chunks are still too long
+---
+
+# How big should a chunk be?
+
+<div class="note-box" data-title="Size tradeoffs">
+
+| Too small | Too big |
+|-|-|
+| Each chunk loses its context | The useful part gets watered down |
 
 </div>
 
-<div class="tip-box" data-title="Size tradeoffs">
+<div class="tip-box" data-title="A good place to start">
 
-Too small = lost context. Too large = diluted relevance. In practice, it often works well to use **256-512 tokens** per chunk with **50-100 token overlap** between adjacent chunks. Check your embedding model's limit, too: [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) ignores everything after the first 256 tokens!
+Try **256-512 tokens** per chunk, with **50-100 tokens** of overlap between neighboring chunks. Check your embedding model's limit, too: [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) ignores everything after the first 256 tokens!
 
 </div>
 
@@ -210,13 +216,13 @@ Try `google/flan-t5-large` (slower without a GPU). To show sources, print the do
 
 <div class="definition-box" data-title="Specialized storage for embeddings">
 
-A **vector database** stores embedding vectors and provides fast **approximate nearest neighbor** (ANN) search. Instead of comparing a query to every document (slow for millions of documents), vector databases use indexing structures to find the most similar vectors in milliseconds.
+A **vector database** stores embedding vectors and provides fast **approximate nearest neighbor** (ANN) search. Comparing a query to every document is slow if you have millions of them. A vector database builds an index, so it can find the most similar vectors in milliseconds.
 
 </div>
 
 <div class="note-box" data-title="Why not just use a list?">
 
-Brute-force search over $n$ vectors takes $O(n)$ time. For 10 million chunks, that's 10 million cosine similarity computations per query. Vector databases use techniques like HNSW (Hierarchical Navigable Small World graphs) to reduce this to roughly $O(\log n)$.
+Brute-force search over $n$ vectors takes $O(n)$ time. For 10 million chunks, that's 10 million cosine similarity computations per query. Techniques like HNSW (Hierarchical Navigable Small World graphs) cut this to roughly $O(\log n)$.
 
 </div>
 
@@ -263,18 +269,19 @@ print(generate(prompt))
 </div>
 
 ---
+<!-- _class: scale-80 -->
 
 # RAG vs fine-tuning
 
 <div class="tip-box" data-title="When to use which">
 
 | | RAG | Fine-tuning |
-|---|---|---|
-| **Knowledge updates** | Easy — just update the documents | Hard — requires retraining |
-| **Cost** | Cheap (no training needed) | Expensive (GPU time, data prep) |
-| **Citations** | Natural — you know which docs were retrieved | Not possible |
-| **Hallucination** | Reduced (grounded in retrieved text) | Can still hallucinate |
-| **Domain adaptation** | Good for factual Q&A | Better for style/behavior changes |
+|-|-|-|
+| **Knowledge updates** | Easy: update the documents | Hard: you need to retrain |
+| **Cost** | Cheap (no training needed) | Expensive (GPUs, data prep) |
+| **Citations** | Easy: you know what it read | Not possible |
+| **Hallucination** | Less of it (but not zero) | Can still hallucinate |
+| **Domain adaptation** | Good for factual Q&A | Good for style and behavior |
 | **Latency** | Higher (retrieval + generation) | Lower (just generation) |
 | **Analogy** | Like using a search engine | Like learning a new skill |
 
@@ -287,23 +294,31 @@ Many production systems use *both*: fine-tune the model for the domain's style a
 </div>
 
 ---
-<!-- _class: scale-85 -->
+<!-- _class: scale-90 -->
 
 # Beyond basic RAG
 
-<div class="note-box" data-title="Advanced techniques">
+![width:960px](figs/advanced-rag.svg)
 
-1. **Re-ranking**: after initial retrieval, use a cross-encoder model to re-score and re-order results for better precision (cross-encoders jointly embed pairs of queries and documents)
-2. **Hybrid search**: combine vector similarity (semantic) with keyword matching (e.g., [BM25](https://en.wikipedia.org/wiki/Okapi_BM25)) for more robust retrieval. Try searching for "shipwreck" in our [semantic search demo](https://contextlab.github.io/llm-course/demos/semantic-search/): which of the three methods find anything?
-3. **Query expansion**: rewrite or expand the user's query using an LLM before retrieval to improve recall
+<div class="note-box" data-title="Three upgrades">
+
+1. **Query expansion**: rewrite the question first, so that the search finds more
+2. **Hybrid search**: search by meaning *and* by keyword (e.g., [BM25](https://en.wikipedia.org/wiki/Okapi_BM25)). Try "shipwreck" in our [semantic search demo](https://contextlab.github.io/llm-course/demos/semantic-search/): which of the three methods find anything?
+3. **Re-ranking**: use a *cross-encoder*, which reads the question and a document together, to put the best documents first
 
 </div>
 
+---
+
+# What can go wrong?
+
 <div class="warning-box" data-title="Limitations to keep in mind">
 
-1. **Retrieval quality**: if the retriever fails to find relevant documents, the generator can't produce a good answer — garbage in, garbage out
-2. **Context window limits**: there's a limit to how much retrieved text fits in the prompt, requiring aggressive chunking or summarization
-3. **Multi-source reasoning**: RAG is great for finding a specific fact, but struggles when answers require synthesizing information across many documents
+| Problem | What happens |
+|-|-|
+| **Bad retrieval** | If the right document isn't found, the model can't give a good answer |
+| **Limited space** | Only so much text fits in the prompt, so you need to chunk or summarize |
+| **Scattered answers** | RAG is great for finding one fact, but struggles to combine many documents |
 
 </div>
 
@@ -314,7 +329,7 @@ Many production systems use *both*: fine-tune the model for the domain's style a
 <div class="tip-box" data-title="Making RAG work well">
 
 1. **Chunk wisely**: experiment with chunk sizes (256-512 tokens is a good start, if your embedding model can read that many). Use overlap between chunks.
-2. **Choose the right embedding model**: test multiple models on your specific domain. General-purpose models may not capture domain-specific semantics.
+2. **Choose the right embedding model**: test multiple models on your specific domain. General-purpose models may miss the special vocabulary in your field.
 3. **Evaluate retrieval separately**: before blaming the LLM, check if the retriever is finding the right documents.
 4. **Include metadata**: store source, date, and section info with chunks so the LLM can cite sources.
 5. **Handle "I don't know"**: instruct the model to say when the context doesn't contain the answer rather than hallucinating.
@@ -336,7 +351,7 @@ Explore our interactive [RAG demo](https://contextlab.github.io/llm-course/demos
 
 <div class="tip-box" data-title="Assignment 4 connection">
 
-Assignment 4 (due Monday) asks you to build a **Customer Service Chatbot** that uses retrieval and generation techniques. The RAG concepts from today's lecture are directly applicable!
+Assignment 4 (due Monday) asks you to build a **Customer Service Chatbot** that uses retrieval and generation techniques. You can use everything from today's lecture!
 
 </div>
 
@@ -359,13 +374,13 @@ Assignment 4 (due Monday) asks you to build a **Customer Service Chatbot** that 
 
 <div class="note-box" data-title="Further reading">
 
-[**Lewis et al. (2020, *NeurIPS*)**](https://arxiv.org/abs/2005.11401) "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" — The original RAG paper.
+[**Lewis et al. (2020, *NeurIPS*)**](https://arxiv.org/abs/2005.11401) "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks." The original RAG paper.
 
-[**Borgeaud et al. (2022, *ICML*)**](https://arxiv.org/abs/2112.04426) "Improving Language Models by Retrieving from Trillions of Tokens" — RETRO: scaling retrieval to massive corpora.
+[**Borgeaud et al. (2022, *ICML*)**](https://arxiv.org/abs/2112.04426) "Improving Language Models by Retrieving from Trillions of Tokens." RETRO: what if you retrieve from a *huge* collection?
 
-[**Gao et al. (2024, *arXiv*)**](https://arxiv.org/abs/2312.10997) "Retrieval-Augmented Generation for Large Language Models: A Survey" — Comprehensive survey of RAG techniques.
+[**Gao et al. (2024, *arXiv*)**](https://arxiv.org/abs/2312.10997) "Retrieval-Augmented Generation for Large Language Models: A Survey." An overview of RAG techniques.
 
-[**ChromaDB Documentation**](https://docs.trychroma.com/) — Getting started with vector databases for RAG.
+[**ChromaDB Documentation**](https://docs.trychroma.com/): how to get started with a vector database.
 
 </div>
 
@@ -390,6 +405,6 @@ Assignment 4 (due Monday) asks you to build a **Customer Service Chatbot** that 
 
 <div class="tip-box" data-title="Up next...">
 
-Next week: BERT deep dive — bidirectional attention, masked language modeling, and the pre-train/fine-tune paradigm!
+Next week: BERT! We'll cover bidirectional attention, masked language modeling, and pre-training followed by fine-tuning.
 
 </div>
