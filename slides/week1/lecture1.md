@@ -122,27 +122,20 @@ We will explore how machines can understand and generate human language:
 ---
 
 # Course structure
-<!-- _class: scale-80 -->
+<!-- _class: scale-90 -->
 
-<div style="display: flex; gap: 1.5em">
-<div class="note-box" data-title="Grading" style="flex: 1;">
+![width:980px](figs/grading.svg)
 
-- Problem sets (5): 75%
-  - Notebook (50 points)
-  - Live presentation in the X-hour (50 points)
-- Final project: 25%
-  - Groups of 2-3 students (typically)
-- See [syllabus](https://context-lab.com/llm-course/syllabus/) for additional details
+<div class="note-box" data-title="Want the details?">
+
+They're all in the [syllabus](https://context-lab.com/llm-course/syllabus/).
 
 </div>
-<div class="tip-box" data-title="Tools" style="flex: 1;">
 
-- Google Colaboratory
-- Hugging Face
-- GitHub / Discord
-- GenAI (Claude, ChatGPT, Gemini)
+<div class="tip-box" data-title="Tools we'll use">
 
-</div>
+Google Colaboratory, Hugging Face, GitHub, Discord, and GenAI (Claude, ChatGPT, Gemini)
+
 </div>
 
 ---
@@ -156,7 +149,7 @@ We will explore how machines can understand and generate human language:
 
 <div class="note-box">
 
-These are not just "fluff" questions: they are at the heart of cognitive science, philosophy, psychology, and neuroscience!
+These aren't "fluff" questions! They're at the heart of cognitive science, philosophy, psychology, and neuroscience!
 
 </div>
 
@@ -186,7 +179,7 @@ What are the implications for:
 <div class="definitions-examples-layout">
 <div class="definitions-col">
 <ul>
-<li><strong>Phenomenal:</strong> Subjective experience&mdash;the "what it is like" quality of sensations and emotions</li>
+<li><strong>Phenomenal:</strong> Subjective experience (the "what it is like" quality of sensations and emotions)</li>
 <li><strong>Access:</strong> Information available for reasoning, reporting, and guiding voluntary behavior</li>
 <li><strong>Self-awareness:</strong> Knowledge of one's own mental states, including recognizing oneself as a distinct entity</li>
 </ul>
@@ -214,32 +207,24 @@ If ChatGPT says "I feel happy," does it actually *feel* anything?
 </div>
 
 ---
-<!-- _class: scale-78 -->
+<!-- _class: scale-90 -->
 
 # The hard problem
 
-<div style="display: flex; gap: 2em;">
-<div>
+<div class="note-box" data-title="How do you know that somebody else is conscious?">
 
-**Humans**
-- Share similar biology
-- Have our own conscious experiences
-- Behave consistently with having experiences (e.g., of being human, living in the world, etc.)
-
-</div>
-<div>
-
-**AI**
-- Completely different "biology" (silicon vs. neurons)
-- No shared evolutionary history
-- Can produce human-like behavior without themselves being human
+| | Another person | An AI model |
+|-|-|-|
+| **What it's made of** | Neurons, like you | Silicon |
+| **How it got here** | The same evolution as you | Trained by people |
+| **How it acts** | Like someone having experiences | Can sound human without being human |
+| **Is it conscious?** | You *are*, so they probably are too | ? |
 
 </div>
-</div>
 
-<div class="note-box" data-title="Why is it difficult to know if AI is conscious?">
+<div class="important-box" data-title="Why is this so hard?">
 
-We cannot directly observe consciousness &mdash; even in other humans!
+We can't directly observe consciousness, even in other humans!
 
 </div>
 
@@ -296,7 +281,7 @@ You matched symbols without knowing:
 </div>
 </div>
 
-<div class="warning-box" data-title="The key insight">
+<div class="warning-box" data-title="Searle's point">
 
 Syntax (symbol manipulation) is not sufficient for semantics (meaning).
 
@@ -448,7 +433,7 @@ Having words for things affects how we *see* them:
 <div class="note-box" data-title="Key finding">
 
 English speakers are slower to distinguish shades of blue than Russian speakers:
-language categories affect *perception*, not just description!
+the words we have for colors affect how we *see* them!
 
 </div>
 
@@ -514,38 +499,14 @@ How do symbols (words) get their meaning?
   - No direct connection with the external world
 
 ---
-<!-- _class: scale-70 -->
-# The grounding problem example: what is "coffee"
+<!-- _class: scale-90 -->
+# Grounding example: what is "coffee"?
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-
-**Humans** learn about coffee through experience:
-  - Bitter taste
-  - Rich aroma
-  - Warm ceramic mug
-  - Morning ritual feeling
-  - Caffeine effect on body
-
-These experiences **ground** the word.
-</div>
-<div style="flex: 1;">
-
-**LLMs** learn about coffee through statistics:
-  - Often appears with "morning"
-  - Frequently near "cup", "drink"
-  - Associated with "caffeine"
-  - Patterns: "I need my ___"
-  - Context: restaurants, breakfast
-
-This is pure pattern matching, not experience-based.
-
-</div>
-</div>
+![width:860px](figs/coffee.svg)
 
 <div class="note-box" data-title="What do you think?">
 
-Can statistical patterns **ever** capture what it *feels like* to drink coffee? Does human learning *not* amount to statistics? Is it about the style of learning per se, or about the kinds of data we are learning from?
+Can statistics **ever** capture what it *feels like* to drink coffee? Is human learning also "just" statistics? Does it matter *how* we learn, or only *what* we learn from?
 
 </div>
 
@@ -735,7 +696,7 @@ Please don't send me your passwords! Check your spelling, too: I'll use these na
 
 <div class="tip-box">
 
-Start with Weizenbaum&mdash; it will help you understand the fundamentals and give you important historical context!
+Start with Weizenbaum! It will help you understand the fundamentals and give you important historical context!
 
 </div>
 
