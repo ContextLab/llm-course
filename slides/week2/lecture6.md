@@ -263,39 +263,23 @@ Iteratively merge the most frequent pair of characters/subwords.
 
 ---
 
-<!-- _class: scale-65 -->
+<!-- _class: scale-85 -->
 
-# BPE example: Step by step
+# BPE example: step by step
 
-**Training data:** "low" (5 times), "lower" (2 times), "newest" (6 times), "widest" (3 times)
+![width:780px](figs/bpe-merges.svg)
 
-**Initial tokens (characters):** `l, o, w, e, r, n, s, t, i, d`
+<div class="note-box" data-title="What about ties?">
 
-<div class="example-box" data-title="Iteration 1">
-
-Most frequent pair = `e, s` (appears 9 times; tied with `s, t`, so we take the first one we saw)
-- Merge &rarr; new token: `es`
-- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es`
+In step 1, "s + t" also appears 9 times. We take whichever pair we saw first.
 
 </div>
 
-<div class="example-box" data-title="Iteration 2">
+<div class="tip-box" data-title="Keep going!">
 
-Most frequent = `es, t` (appears 9 times)
-- Merge &rarr; new token: `est`
-- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es, est`
+Stop when you hit your target vocabulary size (e.g., 30,000) or run out of merges. [Step through it in the demo](https://contextlab.github.io/llm-course/demos/tokenization/#bpe): how does it cut "lowest", a word it has never seen?
 
 </div>
-
-<div class="example-box" data-title="Iteration 3">
-
-Most frequent = `l, o` (appears 7 times; tied with `o, w`)
-- Merge &rarr; new token: `lo`
-- Vocabulary: `l, o, w, e, r, n, s, t, i, d, es, est, lo`
-
-</div>
-
-...continue until we hit the target vocabulary size (e.g., 30,000) or run out of merges. [Step through it in the demo](https://contextlab.github.io/llm-course/demos/tokenization/#bpe): how does it cut "lowest", a word it has never seen?
 
 ---
 <!-- _class: scale-75 -->
@@ -532,7 +516,7 @@ print("Without special:", clean_decode)  # "hello world"
 
 
 1. **Tokenizer-model mismatch:** Always use the tokenizer that matches your model! GPT-2 tokenizer &ne; BERT tokenizer
-2. **Maximum sequence length:** BERT: 512 tokens | GPT-2: 1024 | GPT-3: 2048 &mdash; Text gets truncated if too long!
+2. **Maximum sequence length:** BERT: 512 tokens | GPT-2: 1024 | GPT-3: 2048. Text gets truncated if too long!
 3. **Case sensitivity:** `bert-base-uncased` lowercases everything; `bert-base-cased` preserves case
 4. **Rare words &rarr; many tokens:** "antidisestablishmentarianism" &rarr; 5 (GPT-2) to 9 (T5) tokens; can hit sequence limit faster than expected!
 5. **Special characters:** Emoji, Unicode, accents may be split unexpectedly
@@ -597,7 +581,7 @@ print("Without special:", clean_decode)  # "hello world"
 # Key takeaways
 
 
-1. **Tokenization is fundamental:** turns raw text into model-ready input
+1. **Tokenization comes first:** it turns raw text into model-ready input
 2. **Word-level has major limitations:** OOV problem, vocabulary explosion, language-dependent
 3. **Subword tokenization is the sweet spot:** Balanced vocabulary size and sequence length
 4. **Different methods, similar principles:** BPE: frequency-based | WordPiece: likelihood | SentencePiece: language-agnostic
@@ -646,6 +630,6 @@ print("Without special:", clean_decode)  # "hello world"
 
 <div class="tip-box" data-title="Pro tip">
 
-Remember that the ELIZA assignment is due on **Monday, January 25 at 11:59 PM** &mdash; reach out if you have any questions or need help!
+Remember that the ELIZA assignment is due on **Monday, January 25 at 11:59 PM**. Reach out if you have any questions or need help!
 
 </div>
