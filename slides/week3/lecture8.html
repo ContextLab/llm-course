@@ -723,7 +723,7 @@ Winter 2027</p>
 <ul>
 <li>Assigning grammatical category to each word</li>
 <li>Categories: noun, verb, adjective, adverb, pronoun, preposition, etc.</li>
-<li>A fundamental NLP task</li>
+<li>One of the oldest NLP tasks</li>
 </ul>
 </div>
 <div class="example-box" data-title="Example">
@@ -740,28 +740,14 @@ Winter 2027</p>
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="pos-tagsets-universal-vs-fine-grained">POS tagsets: universal vs. fine-grained</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<p><strong>Universal POS (17 tags):</strong></p>
-<ul>
-<li>ADJ, ADV, ADP, AUX</li>
-<li>CCONJ, DET, NOUN, NUM</li>
-<li>PRON, PROPN, VERB, ...</li>
-</ul>
+<p><img src="figs/tagsets.svg" alt="" style="width:820px;" /></p>
+<div class="note-box" data-title="Universal POS: 17 tags">
+<p>ADJ, ADV, ADP, AUX, CCONJ, DET, NOUN, NUM, PRON, PROPN, VERB, and a few more. The same tags work for many languages.</p>
 </div>
-<div style="flex: 1;">
-<p><strong>Penn Treebank (45+ tags):</strong></p>
-<ul>
-<li>NN/NNS/NNP/NNPS (nouns)</li>
-<li>VB/VBD/VBG/VBN/VBP/VBZ (verbs)</li>
-<li>Much finer distinctions!</li>
-</ul>
-</div>
-</div>
-<div class="tip-box" data-title="Trade-off">
-<p>Simplicity vs. linguistic detail</p>
+<div class="tip-box" data-title="Penn Treebank: 45+ tags">
+<p>These tell you more (was it <em>one</em> dog? did she <em>already</em> eat?), but there are more of them to learn and get wrong.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -844,33 +830,43 @@ Winter 2027</p>
 <p>Examples: <code>&quot;to book&quot;</code> vs <code>&quot;a book&quot;</code>.  Preceding words tell us whether <code>&quot;book&quot;</code> is a verb or noun.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="what-methods-are-used-for-pos-tagging">What methods are used for POS tagging?</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<p><strong>Traditional approaches (pre-neural network)</strong></p>
-<ul>
-<li>Rule-based: hand-crafted grammar rules</li>
-<li>Hidden Markov Models (HMMs): probabilistic sequences</li>
-<li>Conditional Random Fields (CRFs): structured prediction</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How it picks a tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rules</strong></td>
+<td>People write down grammar rules by hand</td>
+</tr>
+<tr>
+<td><strong>Hidden Markov Models (HMMs)</strong></td>
+<td>Which tag is likely to come after the last one?</td>
+</tr>
+<tr>
+<td><strong>Conditional Random Fields (CRFs)</strong></td>
+<td>Which <em>sequence</em> of tags fits the whole sentence best?</td>
+</tr>
+<tr>
+<td><strong>Recurrent networks (RNNs, LSTMs)</strong></td>
+<td>Reads one word at a time and remembers what came before</td>
+</tr>
+<tr>
+<td><strong>Transformers (BERT, etc.)</strong></td>
+<td>Looks at the words on both sides, all at once</td>
+</tr>
+</tbody>
+</table>
+<div class="note-box" data-title="Why neural networks took over">
+<p>They learn from data, so nobody has to write the rules. They can also connect words that are far apart, and use context to sort out ambiguous words. The best ones get more than 97% of English tags right!</p>
 </div>
-<div style="flex: 1;">
-<p><strong>Modern neural network approaches</strong></p>
-<ul>
-<li>Recurrent Neural Networks (RNNs/LSTMs): process sequences</li>
-<li>Transformers (BERT, etc.): bidirectional context</li>
-<li>Fine-tune pre-trained models on POS data</li>
-</ul>
-</div>
-</div>
-<div class="note-box" data-title="Advantages of neural network approaches">
-<ul>
-<li>Learn patterns from data (no hand-crafted rules)</li>
-<li>Capture long-range dependencies</li>
-<li>Handle ambiguity through context</li>
-<li>State-of-the-art accuracy (&gt;97% on English!)</li>
-</ul>
+<div class="tip-box" data-title="Do it yourself">
+<p>Start with a pre-trained model, and fine-tune it on sentences that already have POS tags.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -953,7 +949,7 @@ Winter 2027</p>
 </ul>
 </div>
 <div style="flex: 1;">
-<p><strong>Linguistic insights</strong></p>
+<p><strong>Studying language</strong></p>
 <ul>
 <li>Study grammatical structure</li>
 <li>Analyze language acquisition</li>
@@ -1018,50 +1014,49 @@ Winter 2027</p>
 </div>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-100" data-theme="cdl-theme" lang="en-US" class="scale-100" style="--class:scale-100;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="sentiment-analysis-challenges">Sentiment analysis challenges</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<div class="example-box" data-title="Sarcasm and irony">
-<ul>
-<li>&quot;Oh great, another meeting&quot; (negative, despite &quot;great&quot;)</li>
-<li>&quot;This is the best movie I've ever fallen asleep to&quot; (negative!)</li>
-</ul>
-</div>
-<div class="example-box" data-title="Context-dependent sentiment">
-<ul>
-<li>&quot;This movie is sick!&quot; (positive in slang, negative literally)</li>
-<li>&quot;The book was long&quot; (neutral? negative?)</li>
-</ul>
-</div>
-<div class="example-box" data-title="Mixed sentiment">
-<ul>
-<li>&quot;Great food but terrible service&quot; (both positive and negative)</li>
-<li>Aspect-based sentiment: food=positive, service=negative</li>
-</ul>
-</div>
-</div>
-<div style="flex: 1;">
-<div class="example-box" data-title="Negation">
-<ul>
-<li>&quot;not good&quot; vs. &quot;good&quot;</li>
-<li>&quot;I don't dislike it&quot; (double negative = positive?)</li>
-</ul>
-</div>
-<div class="example-box" data-title="Domain specificity">
-<ul>
-<li>&quot;Explosive growth&quot; (positive in business, negative in safety)</li>
-<li>Different domains have different sentiment patterns</li>
-</ul>
-</div>
-<div class="example-box" data-title="Subtlety and ambiguity">
-<ul>
-<li>&quot;It's okay, I guess&quot; (neutral or slightly negative?)</li>
-<li>Subjective interpretations vary</li>
-</ul>
-</div>
-</div>
-</div>
+<table>
+<thead>
+<tr>
+<th>Challenge</th>
+<th>Example</th>
+<th>What's the problem?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sarcasm</strong></td>
+<td>&quot;This is the best movie I've ever fallen asleep to&quot;</td>
+<td>&quot;Best&quot; is not a compliment here</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td>&quot;This movie is sick!&quot;</td>
+<td>Good (slang) or bad (literally)?</td>
+</tr>
+<tr>
+<td><strong>Mixed feelings</strong></td>
+<td>&quot;Great food but terrible service&quot;</td>
+<td>Food: positive. Service: negative</td>
+</tr>
+<tr>
+<td><strong>Negation</strong></td>
+<td>&quot;I don't dislike it&quot;</td>
+<td>Do two negatives make a positive?</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>&quot;Explosive growth&quot;</td>
+<td>Great for a business, bad for a safety report</td>
+</tr>
+<tr>
+<td><strong>Subtlety</strong></td>
+<td>&quot;It's okay, I guess&quot;</td>
+<td>Neutral, or a little negative? People disagree</td>
+</tr>
+</tbody>
+</table>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="sentiment-analysis-with-hugging-face">Sentiment analysis with Hugging Face</h1>
@@ -1214,7 +1209,7 @@ Winter 2027</p>
 <li><strong>Cultural and linguistic variation:</strong>
 <ul>
 <li>Sentiment expressions vary across cultures</li>
-<li>Can models capture these nuances?</li>
+<li>Can models pick up on these differences?</li>
 </ul>
 </li>
 <li><strong>Ethical considerations:</strong>
@@ -1283,7 +1278,7 @@ Winter 2027</p>
 <li>Intuitively, what makes spam different from legitimate emails? Can you codify these differences?</li>
 <li>How does preprocessing affect accuracy?</li>
 <li>Can you compute new features that improve performance?</li>
-<li>Can you leverage POS patterns? (e.g., does spam tend to have more imperative verbs?)</li>
+<li>Can you use POS patterns? (e.g., does spam tend to have more imperative verbs?)</li>
 <li>Which model architectures work best for this task?</li>
 </ul>
 </div>

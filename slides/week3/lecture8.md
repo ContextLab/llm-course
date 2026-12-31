@@ -42,7 +42,7 @@ Winter 2027
 
 - Assigning grammatical category to each word
 - Categories: noun, verb, adjective, adverb, pronoun, preposition, etc.
-- A fundamental NLP task
+- One of the oldest NLP tasks
 
 </div>
 
@@ -64,32 +64,21 @@ DET   NOUN  VERB  ADP  DET   NOUN
 </div>
 
 ---
-<!-- _class: scale-90 -->
+<!-- _class: scale-85 -->
 
 # POS tagsets: universal vs. fine-grained
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
+![width:820px](figs/tagsets.svg)
 
-**Universal POS (17 tags):**
-- ADJ, ADV, ADP, AUX
-- CCONJ, DET, NOUN, NUM
-- PRON, PROPN, VERB, ...
+<div class="note-box" data-title="Universal POS: 17 tags">
+
+ADJ, ADV, ADP, AUX, CCONJ, DET, NOUN, NUM, PRON, PROPN, VERB, and a few more. The same tags work for many languages.
 
 </div>
-<div style="flex: 1;">
 
-**Penn Treebank (45+ tags):**
-- NN/NNS/NNP/NNPS (nouns)
-- VB/VBD/VBG/VBN/VBP/VBZ (verbs)
-- Much finer distinctions!
+<div class="tip-box" data-title="Penn Treebank: 45+ tags">
 
-</div>
-</div>
-
-<div class="tip-box" data-title="Trade-off">
-
-Simplicity vs. linguistic detail
+These tell you more (was it *one* dog? did she *already* eat?), but there are more of them to learn and get wrong.
 
 </div>
 
@@ -148,35 +137,27 @@ Examples: `"to book"` vs `"a book"`.  Preceding words tell us whether `"book"` i
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # What methods are used for POS tagging?
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
+| Method | How it picks a tag |
+|-|-|
+| **Rules** | People write down grammar rules by hand |
+| **Hidden Markov Models (HMMs)** | Which tag is likely to come after the last one? |
+| **Conditional Random Fields (CRFs)** | Which *sequence* of tags fits the whole sentence best? |
+| **Recurrent networks (RNNs, LSTMs)** | Reads one word at a time and remembers what came before |
+| **Transformers (BERT, etc.)** | Looks at the words on both sides, all at once |
 
-**Traditional approaches (pre-neural network)**
-- Rule-based: hand-crafted grammar rules
-- Hidden Markov Models (HMMs): probabilistic sequences
-- Conditional Random Fields (CRFs): structured prediction
+<div class="note-box" data-title="Why neural networks took over">
 
-</div>
-<div style="flex: 1;">
-
-**Modern neural network approaches**
-- Recurrent Neural Networks (RNNs/LSTMs): process sequences
-- Transformers (BERT, etc.): bidirectional context
-- Fine-tune pre-trained models on POS data
+They learn from data, so nobody has to write the rules. They can also connect words that are far apart, and use context to sort out ambiguous words. The best ones get more than 97% of English tags right!
 
 </div>
-</div>
 
-<div class="note-box" data-title="Advantages of neural network approaches">
+<div class="tip-box" data-title="Do it yourself">
 
-- Learn patterns from data (no hand-crafted rules)
-- Capture long-range dependencies
-- Handle ambiguity through context
-- State-of-the-art accuracy (>97% on English!)
+Start with a pre-trained model, and fine-tune it on sentences that already have POS tags.
 
 </div>
 
@@ -253,7 +234,7 @@ for result in results:
 </div>
 <div style="flex: 1;">
 
-**Linguistic insights**
+**Studying language**
 - Study grammatical structure
 - Analyze language acquisition
 - Explore cross-linguistic patterns
@@ -335,60 +316,18 @@ Sentiment is often linked to adjectives/adverbs (e.g., "great", "terrible"). POS
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-100 -->
 
 # Sentiment analysis challenges
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-
-<div class="example-box" data-title="Sarcasm and irony">
-
-- "Oh great, another meeting" (negative, despite "great")
-- "This is the best movie I've ever fallen asleep to" (negative!)
-
-</div>
-
-<div class="example-box" data-title="Context-dependent sentiment">
-
-- "This movie is sick!" (positive in slang, negative literally)
-- "The book was long" (neutral? negative?)
-
-</div>
-
-<div class="example-box" data-title="Mixed sentiment">
-
-- "Great food but terrible service" (both positive and negative)
-- Aspect-based sentiment: food=positive, service=negative
-
-</div>
-
-</div>
-<div style="flex: 1;">
-
-<div class="example-box" data-title="Negation">
-
-- "not good" vs. "good"
-- "I don't dislike it" (double negative = positive?)
-
-</div>
-
-<div class="example-box" data-title="Domain specificity">
-
-- "Explosive growth" (positive in business, negative in safety)
-- Different domains have different sentiment patterns
-
-</div>
-
-<div class="example-box" data-title="Subtlety and ambiguity">
-
-- "It's okay, I guess" (neutral or slightly negative?)
-- Subjective interpretations vary
-
-</div>
-
-</div>
-</div>
+| Challenge | Example | What's the problem? |
+|-|-|-|
+| **Sarcasm** | "This is the best movie I've ever fallen asleep to" | "Best" is not a compliment here |
+| **Context** | "This movie is sick!" | Good (slang) or bad (literally)? |
+| **Mixed feelings** | "Great food but terrible service" | Food: positive. Service: negative |
+| **Negation** | "I don't dislike it" | Do two negatives make a positive? |
+| **Domain** | "Explosive growth" | Great for a business, bad for a safety report |
+| **Subtlety** | "It's okay, I guess" | Neutral, or a little negative? People disagree |
 
 ---
 <!-- _class: scale-65 -->
@@ -519,7 +458,7 @@ The pre-trained model learns general language patterns, and the classification h
    - How do models handle ambiguity?
 3. **Cultural and linguistic variation:**
    - Sentiment expressions vary across cultures
-   - Can models capture these nuances?
+   - Can models pick up on these differences?
 4. **Ethical considerations:**
    - Automated sentiment analysis in hiring, lending...
    - Risks of bias and discrimination
@@ -563,7 +502,7 @@ The pre-trained model learns general language patterns, and the classification h
 - Intuitively, what makes spam different from legitimate emails? Can you codify these differences?
 - How does preprocessing affect accuracy?
 - Can you compute new features that improve performance?
-- Can you leverage POS patterns? (e.g., does spam tend to have more imperative verbs?)
+- Can you use POS patterns? (e.g., does spam tend to have more imperative verbs?)
 - Which model architectures work best for this task?
 
 </div>
