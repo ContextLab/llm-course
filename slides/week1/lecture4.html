@@ -702,7 +702,7 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="assignment-1-q--a">Assignment 1: Q &amp; A</h1>
 <div class="note-box" data-title="Questions welcome">
-<p>Let's take some time to address any questions about Assignment 1:</p>
+<p><a href="../../assignments/assignment-1/index.html">Assignment 1</a> is out! Please read the instructions before you start. Let's take some time to address any questions about it:</p>
 <ul>
 <li>Implementation challenges</li>
 <li>Pattern matching strategies</li>
@@ -942,17 +942,17 @@ Winter 2027</p>
 <p>When a trigger pattern matches, PARRY adjusts its emotional variables. These values persist across the conversation.</p>
 </div>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">class Parry:</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    def __init__(self):</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">        self.anger = 5       # 0-20 scale</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">        self.fear = 8        # 0-20 scale</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">        self.mistrust = 10   # 0-15 scale</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">class</span><span class="hl-w"> </span><span class="hl-nc">Parry</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-fm">__init__</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">anger</span> <span class="hl-o">=</span> <span class="hl-mi">5</span>       <span class="hl-c1"># 0-20 scale</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fear</span> <span class="hl-o">=</span> <span class="hl-mi">8</span>        <span class="hl-c1"># 0-20 scale</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">mistrust</span> <span class="hl-o">=</span> <span class="hl-mi">10</span>   <span class="hl-c1"># 0-15 scale</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    def process_trigger(self, topic):</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">        if topic == &quot;mafia&quot;:</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">            self.fear += 4</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">            self.mistrust += 5</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">            self.anger += 2</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">process_trigger</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">,</span> <span class="hl-n">topic</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">        <span class="hl-k">if</span> <span class="hl-n">topic</span> <span class="hl-o">==</span> <span class="hl-s2">"mafia"</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">            <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fear</span> <span class="hl-o">+=</span> <span class="hl-mi">4</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">            <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">mistrust</span> <span class="hl-o">+=</span> <span class="hl-mi">5</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code">            <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">anger</span> <span class="hl-o">+=</span> <span class="hl-mi">2</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1213,15 +1213,15 @@ Winter 2027</p>
 <p>A.L.I.C.E. matches inputs to 40,000+ ranked patterns. Patterns use wildcards (<code>*</code>) to capture variable text.</p>
 </div>
 <pre><code class="language-xml has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">  &lt;pattern&gt;MY NAME IS *&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">  &lt;template&gt;Nice to meet you, &lt;star/&gt;.&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>MY<span class="hl-w"> </span>NAME<span class="hl-w"> </span>IS<span class="hl-w"> </span>*<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;</span>Nice<span class="hl-w"> </span>to<span class="hl-w"> </span>meet<span class="hl-w"> </span>you,<span class="hl-w"> </span><span class="hl-nt">&lt;star/&gt;</span>.<span class="hl-nt">&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">  &lt;pattern&gt;I AM FEELING *&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">  &lt;template&gt;Why are you feeling &lt;star/&gt;?&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>I<span class="hl-w"> </span>AM<span class="hl-w"> </span>FEELING<span class="hl-w"> </span>*<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;</span>Why<span class="hl-w"> </span>are<span class="hl-w"> </span>you<span class="hl-w"> </span>feeling<span class="hl-w"> </span><span class="hl-nt">&lt;star/&gt;</span>?<span class="hl-nt">&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code">...</span></span>
 </code></pre>
 <div class="tip-box" data-title="Sound familiar?">
@@ -1272,21 +1272,21 @@ Winter 2027</p>
 <p>The <code>&lt;srai&gt;</code> tag redirects processing to another pattern. This allows many input variations to map to a single response. It works like <code>goto</code> statements in ELIZA.</p>
 </div>
 <pre><code class="language-xml has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">&lt;!-- These all redirect to the same base pattern --&gt;</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">  &lt;pattern&gt;HI THERE&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">  &lt;template&gt;&lt;srai&gt;HELLO&lt;/srai&gt;&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-cm">&lt;!-- These all redirect to the same base pattern --&gt;</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>HI<span class="hl-w"> </span>THERE<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;&lt;srai&gt;</span>HELLO<span class="hl-nt">&lt;/srai&gt;&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">  &lt;pattern&gt;HOWDY&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">  &lt;template&gt;&lt;srai&gt;HELLO&lt;/srai&gt;&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>HOWDY<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;&lt;srai&gt;</span>HELLO<span class="hl-nt">&lt;/srai&gt;&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">  &lt;pattern&gt;HELLO&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">  &lt;template&gt;Hello! How can I help you today?&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>HELLO<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;</span>Hello!<span class="hl-w"> </span>How<span class="hl-w"> </span>can<span class="hl-w"> </span>I<span class="hl-w"> </span>help<span class="hl-w"> </span>you<span class="hl-w"> </span>today?<span class="hl-nt">&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">16</span><span class="line-code">...</span></span>
 </code></pre>
 </section>

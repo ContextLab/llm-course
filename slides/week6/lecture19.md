@@ -29,7 +29,7 @@ Winter 2027
 
 <div class="tip-box" data-title="Try it out!">
 
-Play around with different BERT variants in our [companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_variants_demo.ipynb)!
+Play around with different BERT variants in our [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_variants_demo.ipynb)! There's also a [second notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/encoder_applications_demo.ipynb), where you can use encoder models to classify text, find names, and answer questions.
 
 </div>
 

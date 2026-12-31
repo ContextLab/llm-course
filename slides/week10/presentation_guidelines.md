@@ -8,7 +8,9 @@
 
 ## Overview
 
-Your final project presentation is a critical component of your project deliverables. You will create a **pre-recorded video presentation** (8-10 minutes) that you'll share with the class, followed by a **live Q&A discussion** (2-3 minutes). This format allows you to polish your presentation while still engaging in dynamic discussion with your peers and instructor.
+These guidelines are optional. They're here to help you plan and record your video, and the [project page](https://contextlab.github.io/llm-course/assignments/final-project/) has the actual requirements.
+
+You will create a **pre-recorded video presentation** (roughly 8 to 10 minutes) that you'll share with the class, followed by a **live Q&A discussion** (2-3 minutes). This format allows you to polish your presentation while still engaging in dynamic discussion with your peers and instructor.
 
 The presentation should showcase your work in a clear, engaging, and intellectually rigorous manner—similar to what you might present at a research conference or industry talk.
 
@@ -20,9 +22,9 @@ The presentation should showcase your work in a clear, engaging, and intellectua
 
 Your presentation consists of two components:
 
-#### 1. Pre-Recorded Video (8-10 minutes)
+#### 1. Pre-Recorded Video (roughly 8 to 10 minutes)
 - **Format:** Video file uploaded to YouTube (public or unlisted)
-- **Length:** 8-10 minutes (strictly enforced—practice to stay within bounds!)
+- **Length:** Roughly 8 to 10 minutes
 - **Content:** Complete presentation of your project
 - **Tools:** Use any video recording software (Zoom, OBS, PowerPoint recording, etc.)
 - **Visuals:** Slides, demos, code walkthroughs, visualizations—whatever best conveys your work
@@ -50,9 +52,9 @@ Your presentation consists of two components:
 
 ---
 
-## Required Content
+## Suggested Content
 
-Your presentation must cover the following sections:
+Here's one way to organize your presentation:
 
 ### 1. Title & Introduction (1 minute)
 **What to include:**
@@ -273,7 +275,7 @@ Your presentation is worth **15% of your final project grade**. I'll score it as
 - **Ignoring limitations:** Claiming everything worked perfectly with no weaknesses
 
 ### Presentation Issues
-- **Going over time:** Practicing is essential—10 minutes means 10 minutes!
+- **Going way over time:** Practice helps you figure out what to cut
 - **Too fast:** Racing through slides so audience can't absorb content
 - **Reading slides verbatim:** Slides should support your talk, not replace it
 - **Unreadable slides:** Tiny fonts, cluttered layout, too much text
@@ -293,7 +295,7 @@ Your presentation is worth **15% of your final project grade**. I'll score it as
 ### Before Recording
 
 1. **Draft slides early:** Don't wait until the last minute
-2. **Practice multiple times:** Time yourself—adjust content to fit 8-10 minutes
+2. **Practice multiple times:** Time yourself—adjust content to fit roughly 8 to 10 minutes
 3. **Get feedback:** Show draft to teammates, friends, or other teams
 4. **Prepare for questions:** Anticipate what you might be asked
 5. **Test your demo:** If showing live results, have backup screenshots in case demo fails
@@ -312,7 +314,7 @@ Your presentation is worth **15% of your final project grade**. I'll score it as
 
 1. **Watch your recording:** Would you find it engaging? Clear?
 2. **Edit if needed:** Cut out long pauses, technical issues
-3. **Check timing:** Is it within 8-10 minutes?
+3. **Check timing:** Is it roughly 8 to 10 minutes long?
 4. **Add captions:** Consider adding subtitles for accessibility
 5. **Upload to YouTube:** Make sure link works and privacy settings are correct
 6. **Submit link:** Add it to the "Video" line at the top of your notebook and to your writeup, and double-check that it's accessible
@@ -410,7 +412,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 ## Frequently Asked Questions
 
 **Q: Can we go slightly over 10 minutes?**
-A: Keep it to 10 minutes maximum. Practice and edit ruthlessly. If you have more to say, include it in your writeup.
+A: Going a little over is fine, but we need time to watch everybody's videos in class. If you have a lot more to say, include it in your writeup.
 
 **Q: What if our results are negative or experiments failed?**
 A: That's completely fine! Present what you did, analyze why it didn't work, and discuss what you learned. Negative results with good analysis are valuable.
@@ -480,7 +482,7 @@ A: In moderation, yes! A well-placed joke or meme can make presentations more en
 Before your presentation day:
 
 - [ ] Video recorded and edited
-- [ ] Video is 8-10 minutes long
+- [ ] Video is roughly 8 to 10 minutes long
 - [ ] All team members participate in video
 - [ ] Video uploaded to YouTube
 - [ ] Link is accessible (test in incognito/private browser)

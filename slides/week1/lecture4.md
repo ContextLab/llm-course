@@ -19,7 +19,7 @@ Winter 2027
 
 <div class="note-box" data-title="Questions welcome">
 
-Let's take some time to address any questions about Assignment 1:
+[Assignment 1](../../assignments/assignment-1/index.html) is out! Please read the instructions before you start. Let's take some time to address any questions about it:
 - Implementation challenges
 - Pattern matching strategies
 - Configuration file format

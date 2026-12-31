@@ -474,4 +474,6 @@ Word embeddings are fundamentally **static**: each word has a single vector repr
 
 Contextual embeddings (ELMo, BERT)! These models construct embeddings based on the entire sentence, allowing for context-sensitive representations.
 
+Would you like to try out what we've covered so far? Check out the [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week3/xhour_embeddings_demo.ipynb) for Lectures 10 and 11.
+
 </div>

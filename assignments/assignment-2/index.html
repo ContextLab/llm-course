@@ -269,7 +269,8 @@ Much of the ham was sent or received by people at Enron (a large energy company)
 <li>There aren't any headers other than the subject line, so you can't tell who sent an email or which servers it passed through. (Some of the emails do have forwarded messages in them, though.)</li>
 <li>1,848 of the emails are exact copies of other emails in the dataset. Remove the duplicates <em>before</em> you split up your data. Otherwise some of your test emails will also be in your training data, and your scores will look better than they should.</li>
 </ul>
-You may split the data however you like (e.g., train/validation/test), but always test on emails that you didn't use for training. Consider using stratified splits, so that each set has about the same proportion of spam. You may also add emails from other spam datasets, as long as you cite your sources. If you do, check whether the classes are still balanced, and handle any imbalance appropriately.
+There's also a second file, <a href="../spam-classifier-llm-course/unseen_emails.zip"><code>unseen_emails.zip</code></a>, with 2,000 emails that don't have labels. You'll <a href="#classifying-the-unseen-emails">classify those</a> once your classifiers are working.
+<p>You may split the data however you like (e.g., train/validation/test), but always test on emails that you didn't use for training. Consider using stratified splits, so that each set has about the same proportion of spam. You may also add emails from other spam datasets, as long as you cite your sources. If you do, check whether the classes are still balanced, and handle any imbalance appropriately.</p>
 <h2 id="required-components">Required Components</h2>
 <h3 id="part-1-multiple-classifier-implementations-40-points">Part 1: Multiple Classifier Implementations (40 points)</h3>
 <p>You'll train three classifiers (two traditional and one neural), and then build an ensemble that combines them.</p>
@@ -328,6 +329,10 @@ Describe your strategy. Then run the ensemble and each of the individual models 
 <li><strong>Confusion Matrix</strong>: A figure showing the true positives, false positives, true negatives, and false negatives</li>
 </ul>
 Put all of the metrics for all of your classifiers into <strong>one comparison table</strong>. Also include a figure with their ROC curves.
+<h4 id="classifying-the-unseen-emails">Classifying the Unseen Emails</h4>
+<p>I've held back 2,000 emails, so that we can see how your best classifier does on emails that neither of us used to build it. They're in <a href="../spam-classifier-llm-course/unseen_emails.zip"><code>unseen_emails.zip</code></a>, and none of them are in <code>training.zip</code>. I haven't told you which ones are spam!</p>
+<p>Choose the classifier that you think is best (based on your own tests), and use it to give each unseen email a score. Higher scores should mean that the email is more likely to be spam. Then pass your scores to the <code>print_unseen_ranks</code> function in your notebook. It prints a long line of numbers, which I'll use to work out your AUC. Please leave that line in your saved notebook.</p>
+<p>You'll see your AUC when you get your grade back. Before then, tell me how well you expect to do, and why.</p>
 <h4 id="computational-efficiency-5-points">Computational Efficiency (5 points)</h4>
 <ul>
 <li><strong>Training time</strong>: How long did it take to train on your full training set?</li>
@@ -522,51 +527,13 @@ If your notebook is late, or if you can't make it to the session, you'll present
 For one of these to count, it has to work, and you need to explain it. The maximum score is 105/100.
 <h2 id="evaluation-metrics">Evaluation Metrics</h2>
 <p>I won't re-run your code for this assignment. Instead, I'll use the results and figures that are saved in your notebook, so please make sure that your outputs are there when you turn it in!</p>
-I'll look at the best AUC you got on your own test set. Here's roughly what the numbers mean:
+I'll also use the ranks that you print for the <a href="#classifying-the-unseen-emails">unseen emails</a> to work out your best classifier's AUC. Here's roughly what the numbers mean:
 <ul>
 <li><strong>Minimum acceptable</strong>: AUC > 0.85</li>
 <li><strong>Good performance</strong>: AUC > 0.92</li>
 <li><strong>Excellent performance</strong>: AUC > 0.96</li>
 </ul>
-If your best AUC is below 0.85, none of the three pieces of Part 1 can earn a "B" (even if everything else is there). At some point I'd like to test your classifiers on emails that you haven't seen. That test isn't ready yet, so for now I'll go by your own test set.
-<h3 id="checking-your-work-on-other-emails-optional">Checking Your Work on Other Emails (Optional)</h3>
-<p>If you'd like to see how well one of your classifiers does on emails from somewhere else, you can use the function below. You'll need a zip file with "spam" and "ham" folders in it (e.g., made from one of the <a href="#datasets-optional-augmentation">other datasets</a>). Don't use <code>training.zip</code> for this, since your classifier was trained on some of those emails. Some of the same emails might show up in the other datasets too, so check for those and take them out first. You'll also need to write a function called <code>classify_email</code> that takes the text of one email, and returns the probability that it's spam. (It can return 1 for spam and 0 for ham instead, but then the AUC won't be comparable to the one in your table.)</p>
-<pre><code class="language-python">import zipfile
-import tempfile
-from pathlib import Path
-from sklearn.metrics import roc_auc_score
-
-def evaluate_on_zip(zip_path, classify_email_fn):
-    """
-    Compute a classifier's AUC on a zip archive with "spam" and "ham" folders.
-
-    Parameters:
-    zip_path (str): Path to the zip archive.
-    classify_email_fn (function): Takes the text of one email, and returns the
-        probability that it's spam (or 1 for spam and 0 for ham).
-
-    Returns:
-    float: The AUC (Area Under the Curve) of the classifier.
-    """
-    labels, scores = [], []
-    with tempfile.TemporaryDirectory() as folder:
-        with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-            zip_ref.extractall(folder)
-
-        # The spam and ham folders may sit inside another folder in the archive
-        data_root = next(Path(folder).rglob("spam")).parent
-
-        for name, label in [("spam", 1), ("ham", 0)]:
-            for file_path in (data_root / name).iterdir():
-                if file_path.is_file():
-                    text = file_path.read_text(encoding='utf-8', errors='ignore')
-                    scores.append(classify_email_fn(text))
-                    labels.append(label)
-
-    return roc_auc_score(labels, scores)
-
-auc_score = evaluate_on_zip('other_emails.zip', classify_email)
-print(f"AUC: {auc_score:.4f}")</code></pre>
+If your AUC on the unseen emails is below 0.85, none of the three pieces of Part 1 can earn a "B" (even if everything else is there). The same is true if your ranks are missing.
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="suggested-schedule">Suggested Schedule</h3>
 <p>Here's one way to break up the work:</p>
@@ -631,10 +598,9 @@ print(f"AUC: {auc_score:.4f}")</code></pre>
 <h3 id="datasets-optional-augmentation">Datasets (Optional Augmentation)</h3>
 <ul>
 <li><a href="https://spamassassin.apache.org/old/publiccorpus/" target="_blank">SpamAssassin Public Corpus</a></li>
-<li><a href="https://www.cs.cmu.edu/~enron/" target="_blank">Enron Email Dataset</a></li>
 <li><a href="https://www.kaggle.com/datasets/uciml/sms-spam-collection-dataset" target="_blank">SMS Spam Collection</a></li>
 </ul>
-If you use any of these, please cite them in your notebook.
+If you use any of these, please cite them in your notebook. Please don't use any datasets with emails from Enron, since they might include some of the unseen emails.
 <h2 id="submission">Submission</h2>
 <h3 id="getting-your-repository">Getting Your Repository</h3>
 <p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
@@ -667,6 +633,7 @@ git push</code></pre>
 <ul>
 <li>Runs from top to bottom without errors in a fresh Colab session, and has its random seeds set</li>
 <li>Has three classifiers and an ensemble, with every metric reported for each of them</li>
+<li>Has the line of ranks for the unseen emails</li>
 <li>Has the error analysis (with at least 20 mistakes, or all of them if your models made fewer) and both kinds of adversarial tests</li>
 <li>Shows all of your results and figures</li>
 <li>Explains what you did and why, and cites any outside resources that you used</li>

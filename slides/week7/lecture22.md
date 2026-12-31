@@ -27,6 +27,12 @@ Winter 2027
 
 </div>
 
+<div class="tip-box" data-title="Try it out!">
+
+Watch a diffusion model turn noise into images in our [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/diffusion_demo.ipynb)!
+
+</div>
+
 ---
 
 # From text to images
@@ -465,5 +471,7 @@ Every concept from this lecture is working together in those 5 lines of code.
 <div class="tip-box" data-title="Up next...">
 
 More diffusion applications (text-to-video, text-to-audio) and ethics of multimodal generative models
+
+Now that Assignment 5 is done, you can compare your GPT with [another one built from scratch](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/gpt_from_scratch_demo.ipynb).
 
 </div>
