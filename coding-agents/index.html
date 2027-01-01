@@ -276,6 +276,8 @@
 <pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash</code></pre>
 <p>On Windows:</p>
 <pre><code class="language-powershell">irm https://claude.ai/install.ps1 | iex</code></pre>
+<p>Then run this too, so that Windows can find Claude Code, and open a new PowerShell window:</p>
+<pre><code class="language-powershell">[Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")</code></pre>
 <p><strong>2. Start it</strong> from your project's folder:</p>
 <pre><code class="language-bash">claude</code></pre>
 <p>If your Mac says "command not found", <a href="#command-not-found">fix your path</a> and try again.</p>

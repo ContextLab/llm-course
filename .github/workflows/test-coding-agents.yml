@@ -59,10 +59,13 @@ jobs:
       - name: The page has these commands
         run: |
           $page = Get-Content admin/coding-agents.md
-          foreach ($c in 'irm https://claude.ai/install.ps1 | iex', 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"', 'irm https://antigravity.google/cli/install.ps1 | iex', 'npm install -g opencode-ai') {
+          foreach ($c in 'irm https://claude.ai/install.ps1 | iex', '[Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")', 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"', 'irm https://antigravity.google/cli/install.ps1 | iex', 'npm install -g opencode-ai') {
             if ($page -notcontains $c) { throw "The page no longer says: $c" }
           }
       - run: irm https://claude.ai/install.ps1 | iex
+      - name: Add Claude Code to the path, the way the page says to
+        run: |
+          [Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
       - run: powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
       - run: irm https://antigravity.google/cli/install.ps1 | iex
       - run: npm install -g opencode-ai

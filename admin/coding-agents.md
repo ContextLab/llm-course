@@ -46,6 +46,12 @@ On Windows:
 irm https://claude.ai/install.ps1 | iex
 ```
 
+Then run this too, so that Windows can find Claude Code, and open a new PowerShell window:
+
+```powershell
+[Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+```
+
 **2. Start it** from your project's folder:
 
 ```bash
