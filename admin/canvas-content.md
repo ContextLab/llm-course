@@ -51,6 +51,8 @@ I'll make a private repository for you for each assignment, and GitHub will emai
 
 I'll grade the last version you pushed before the deadline. There isn't anything to turn in on Canvas.
 
+**Presentations:** Your notebook is worth half of your score for each problem set (50 of the 100 points), and a live presentation is worth the other half. You'll present during the X-hour (12:15 to 1:05 PM) on January 28, February 4, February 11, February 18, and February 25. You'll run a short demo from your notebook, walk us through a part of your code that I'll choose at random, and answer a few questions. If your notebook is late, you'll present to me during an office hour within 1 week of the X-hour instead.
+
 **Late Policy:** Problem sets lose 10 points (out of 100) for each week late, rounded up. Final project must be on time.
 
 **Grading:** Each assignment has its own rubric. If you meet all of the requirements, you'll earn a solid "B."
@@ -91,12 +93,13 @@ You'll build several spam classifiers (two traditional, one neural, and an ensem
 
 **Due: February 10, 11:59 PM EST | Weight: 15%**
 
-You'll turn a few thousand Wikipedia articles into vectors using at least 10 different methods. Then you'll make maps of the articles, and see which methods do the best job of capturing what the articles are about.
+How can a computer represent what a document is *about*? You'll build the core of four answers to that question (LSA, LDA, Word2Vec, and MiniLM), and three ways of turning them into maps (PCA, MDS, and UMAP). Then you'll train the packaged versions on up to a million Wikipedia articles, and see how well each one can match up the two halves of an article it's never seen before.
 
 **Learning Objectives:**
-- Understand classic and modern embedding approaches
-- Apply dimensionality reduction for visualization
-- Evaluate embedding quality quantitatively
+- Build the core of classic and modern embedding methods, and check your versions against the packages
+- Understand what different kinds of maps keep, and what they lose
+- Run a big job on somebody else's computers
+- Measure how embeddings change as you train on more data
 
 [View Assignment Instructions](https://context-lab.com/llm-course/assignments/assignment-3/)
 
@@ -161,7 +164,7 @@ The complete syllabus including course policies, grading breakdown, and detailed
 ### Key Policies
 
 **Grading:**
-- Problem Sets: 75% (5 assignments, 15% each). Each problem set is worth 100 points: 60 for the notebook, and 40 for a live presentation in the X-hour after it's due.
+- Problem Sets: 75% (5 assignments, 15% each). Each problem set is worth 100 points: 50 for the notebook, and 50 for a live presentation in the X-hour after it's due.
 - Final Project: 25%
 
 **Scale:** A (93-100), A- (90-92), B+ (87-89), B (83-86), B- (80-82), C+ (77-79), C (73-76), C- (70-72), D (60-69), E (0-59)
