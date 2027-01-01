@@ -375,7 +375,7 @@ Chatbot: That will be $200.</code></pre>
 <ul>
 <li><strong>No hard-coded responses</strong>: Every message, rule, and pattern should be read in from the rules file when you start up a new chatbot. Your code should also work with other files that follow the same format, even if they have different words, or a different number of rules. I'll test your chatbot using a rules file that it hasn't seen before.</li>
 <li><strong>Code quality</strong>: Organize your code into functions or classes, and add comments. Use markdown cells to explain how your approach works. You don't need to organize your code in the same way as the template.</li>
-<li><strong>No waiting for typing</strong>: When I choose "Run all", a call to <code>input()</code> will make the notebook stop and wait for somebody to type something. Please leave <code>chat(rules)</code> commented out in the notebook you turn in, and show a scripted conversation instead (the template has a cell for this). It should include your chatbot's greeting and its goodbye.</li>
+<li><strong>No waiting for typing</strong>: When I choose "Run all", a call to <code>input()</code> will make the notebook stop and wait for somebody to type something. Please show a scripted conversation instead (the template has a cell for this). It should include your chatbot's greeting and its goodbye. The one exception is the "Live demo" section at the end, which is supposed to wait for somebody to type. (I skip that section when I run your notebook.)</li>
 </ul>
 <h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
 <ul>
@@ -558,7 +558,7 @@ git push</code></pre>
 <p>Any figures should be saved as ordinary pictures in the notebook (e.g., using matplotlib). Interactive figures (e.g., from plotly) won't show up when I look at your work.</p>
 <h3 id="before-you-submit">Before You Submit</h3>
 <ul>
-<li><input type="checkbox" class="task-checkbox"> The notebook runs from start to finish without errors in a fresh Colab session, with all of its imports and installations included, and without waiting for anybody to type</li>
+<li><input type="checkbox" class="task-checkbox"> The notebook runs from start to finish without errors in a fresh Colab session, with all of its imports and installations included, and without waiting for anybody to type (until it gets to the "Live demo" section)</li>
 <li><input type="checkbox" class="task-checkbox"> It loads <code>instructions.txt</code> (the template already has code for this)</li>
 <li><input type="checkbox" class="task-checkbox"> It has all five conversations, all three analyses, and your reflection</li>
 <li><input type="checkbox" class="task-checkbox"> The outputs of your code are saved (I'll be looking at the saved results and figures)</li>
@@ -571,18 +571,15 @@ git push</code></pre>
 <p>You'll present this assignment during the X-hour on <strong>Thursday, January 28 (12:15–1:05)</strong>. You'll have about 10 minutes:</p>
 <ol>
 <li><strong>Run your chatbot live</strong> (about 3 minutes, 10 points). Show us a conversation, using the "Live demo" section of your notebook. Please also share a link, so that the whole class can chat with your ELIZA.</li>
-<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your full notebook open and already run before class starts (the copy that you share for the demo won't have everything in it).</li>
+<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
 <li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
 </ol>
 The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!
 <h3 id="sharing-your-demo">Sharing Your Demo</h3>
-<p>Your repository is private, so your classmates can't open it. To make a link that they can use:</p>
+<p>You'll share the same notebook that you turn in, so you don't need to make a separate version. (My grading tools skip the "Live demo" section, so it's fine for the last line to wait for somebody to type.)</p>
 <ol>
-<li>In Colab, choose <strong>File > Save a copy in Drive</strong>.</li>
-<li>In the copy, delete everything except the setup, your code from Part 1, and the "Live demo" section. (Nobody else needs to see your analysis or your reflection.)</li>
-<li>Uncomment the last line of the demo, so that people can type to your chatbot.</li>
-<li>Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
-<li>Open the link in a private browser window to make sure that it opens. Then run the whole copy in a fresh session. It should take less than 2 minutes to get to the first greeting.</li>
+<li>Open your copy of the notebook in Colab (the one in your Google Drive). Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
+<li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Choose <strong>Runtime > Run all</strong>. It should take less than 2 minutes to get to the first greeting.</li>
 <li>Post your link on Discord on the day of the session, before 12:15.</li>
 </ol>
 If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.
