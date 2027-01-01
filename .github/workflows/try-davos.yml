@@ -1,0 +1,33 @@
+name: Try davos
+
+# Installs the packages for Assignments 2 and 3 with davos, and with pip for comparison.
+on:
+  push:
+    branches: [davos-trial]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    name: ${{ matrix.os }} ${{ matrix.assignment }} ${{ matrix.how }}
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        assignment: [a2, a3]
+        how: [davos, call, pip]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q nbclient nbformat ipykernel
+      - run: python scripts/try-davos.py ${{ matrix.assignment }} ${{ matrix.how }} "${{ runner.temp }}/davos files é"
+        shell: bash
