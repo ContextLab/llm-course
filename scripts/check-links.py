@@ -148,7 +148,7 @@ def collect() -> dict[str, list]:
 
 
 def template(target: str) -> bool:
-    return bool(re.search(r"[${}]|' ?\+|^\+|%s|\.\.\.|…|YOUR_USERNAME|course-team-01|course-team-NN|/resolve/main/$|assignment-X|^(url|path|href)$", target))
+    return bool(re.search(r"[${}]|' ?\+|^\+|%s|\.\.\.|…|YOUR_USERNAME|course-team-01|course-team-NN|/resolve/main/$|assignment-X|^(url|path|href)$|^\\\d$", target))
 
 
 def local_problem(target: str, name: str) -> str | None:
