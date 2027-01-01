@@ -29,7 +29,7 @@ I'll grade the last version you pushed before the deadline. There isn't anything
 | 5 | [Build GPT](./assignment-5/) | Week 6 (Feb 8) | **Feb 22, 11:59 PM EST** | Feb 25 | 15% |
 | Final | [Research Project](./final-project/) | Week 7 (Feb 15) | **Mar 8, 11:59 PM EST** | Mar 8 (in class) | 25% |
 
-Each problem set is worth 100 points: 60 for the notebook, and 40 for a live presentation in the X-hour after it's due. The [syllabus](https://context-lab.com/llm-course/syllabus/) explains how the presentations work.
+Each problem set is worth 100 points: 50 for the notebook, and 50 for a live presentation in the X-hour after it's due. The [syllabus](https://context-lab.com/llm-course/syllabus/) explains how the presentations work.
 
 ## Late Policy
 
