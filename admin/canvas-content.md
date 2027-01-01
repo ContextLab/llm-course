@@ -164,7 +164,7 @@ The complete syllabus including course policies, grading breakdown, and detailed
 ### Key Policies
 
 **Grading:**
-- Problem Sets: 75% (5 assignments, 15% each). Each problem set is worth 100 points: 60 for the notebook, and 40 for a live presentation in the X-hour after it's due.
+- Problem Sets: 75% (5 assignments, 15% each). Each problem set is worth 100 points: 50 for the notebook, and 50 for a live presentation in the X-hour after it's due.
 - Final Project: 25%
 
 **Scale:** A (93-100), A- (90-92), B+ (87-89), B (83-86), B- (80-82), C+ (77-79), C (73-76), C- (70-72), D (60-69), E (0-59)
