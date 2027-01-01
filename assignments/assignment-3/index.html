@@ -236,282 +236,296 @@
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 10, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-3-exploring-document-embeddings">Assignment 3: Exploring Document Embeddings</h1>
-<p><strong>Timeline: 1 Week</strong></p>
 <h2 id="overview">Overview</h2>
 <p><strong>"You shall know a word by the company it keeps."</strong> - J.R. Firth, 1957</p>
-<p>In this assignment, you will explore how machines represent the meaning of documents. Working with Wikipedia articles, you will implement and compare embedding methods spanning five decades of computational linguistics—from classical statistical techniques to modern transformer-based models.</p>
-You will:
-<ul>
-<li>Implement ~10 different embedding approaches</li>
-<li>Create beautiful visualizations using UMAP, clustering, and DataMapPlot</li>
-<li>Evaluate embeddings through a document matching task</li>
-<li>Reflect critically on what different methods capture about meaning</li>
-</ul>
-This is a <strong>1-week assignment</strong> designed to be achievable with GenAI assistance. Focus on understanding the trade-offs between methods rather than exhaustive implementation details.
+<p>How can a computer represent what a document is <em>about</em>? In this assignment you'll build the core of four answers to that question, from methods that count words (Deerwester et al., 1990) to a modern transformer. You'll also build three ways of turning those representations into maps. Each time, you'll compare your version with the package that people actually use, and work out how you can tell whether they match.</p>
+<p>Then you'll put the packages to work. You'll train them on up to a million Wikipedia articles, using Hugging Face's computers, and see how often each method can match up the two halves of an article that it's never seen before.</p>
+<p>I designed this to be about a week of work, and you'll have two weeks to do it (January 27 to February 10). That assumes you're using AI tools to help with the code. The notebook has a lot of code already written, so that you can spend your time on the parts that do the interesting work.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
-By completing this assignment, you will:
+<p>By the end of this assignment, you will be able to:</p>
 <ul>
-<li>Understand the evolution of semantic representation from classical to modern NLP</li>
-<li>Implement and compare diverse embedding methods</li>
-<li>Create publication-quality visualizations of high-dimensional spaces</li>
-<li>Evaluate embeddings quantitatively through a document matching task</li>
-<li>Think critically about what different methods capture (and miss) about meaning</li>
+<li>Explain how LSA, LDA, Word2Vec, and transformers turn text into numbers, and build the core of each one</li>
+<li>Explain what PCA, MDS, and UMAP each keep (and lose) when they draw a map</li>
+<li>Check your own code against a trusted version, even when the two aren't supposed to match exactly</li>
+<li>Test embeddings on articles that they weren't trained on</li>
+<li>Stream a dataset that's too big to download, and run code on somebody else's computer when yours isn't enough</li>
 </ul>
 <hr>
 <h2 id="dataset">Dataset</h2>
-<p>We provide a curated dataset of 250,000 Wikipedia articles. The following code downloads and loads the dataset:</p>
-<pre><code class="language-python">import os
-import urllib.request
-import pickle
+<p>We'll use the <a href="https://huggingface.co/datasets/wikimedia/wikipedia" target="_blank">English Wikipedia</a> (6.4 million articles, from November 2023). The whole thing takes up about 11.6 GB. Instead of downloading it, you'll <em>stream</em> it, which means that you ask for one article at a time and only download what you use:</p>
+<pre><code class="language-python">from datasets import load_dataset
 
-# Download the dataset if it doesn't exist
-dataset_url = 'https://www.dropbox.com/s/v4juxkc5v2rd0xr/wikipedia.pkl?dl=1'
-dataset_path = 'wikipedia.pkl'
-
-if not os.path.exists(dataset_path):
-    print("Downloading dataset (~750MB)...")
-    urllib.request.urlretrieve(dataset_url, dataset_path)
-    print("Download complete.")
-
-# Load the dataset
-with open(dataset_path, 'rb') as f:
-    wikipedia = pickle.load(f)
-
-print(f"Loaded {len(wikipedia)} articles")</code></pre>
-Each article is a dictionary with:
-<ul>
-<li><code>'title'</code>: Article title (string)</li>
-<li><code>'text'</code>: Full article text (string)</li>
-<li><code>'id'</code>: Unique identifier (string)</li>
-<li><code>'url'</code>: Wikipedia URL (string)</li>
-</ul>
-<strong>Important</strong>: For development and testing, start with a small subset (e.g., 5,000-10,000 articles). Scale up for final results as time permits.
+stream = load_dataset("wikimedia/wikipedia", "20231101.en", split="train", streaming=True)
+for article in stream:
+    print(article["title"])
+    break</code></pre>
+<p>Each article is a dictionary with a <code>'title'</code>, <code>'text'</code>, <code>'id'</code>, and <code>'url'</code> (all strings).</p>
+<p>For Parts 1 and 2, you'll use a small set of 1,500 articles, so that everything runs quickly on the free version of Colab. For Part 3, you'll use many more.</p>
 <hr>
-<h2 id="part-1-implement-embedding-methods-40-points">Part 1: Implement Embedding Methods (40 points)</h2>
-<p>Implement <strong>at least 10</strong> of the following embedding approaches. For each method, create document-level embeddings for your Wikipedia subset.</p>
-<h3 id="classical-methods">Classical Methods</h3>
-<strong>1. Latent Semantic Analysis (LSA)</strong>
-<ul>
-<li>Use <code>CountVectorizer</code> to create a term-document matrix (raw counts, as in Deerwester et al., 1990)</li>
-<li>Apply <code>TruncatedSVD</code> for dimensionality reduction (e.g., 300 dimensions)</li>
-<li>Implementation: <code>sklearn.feature_extraction.text.CountVectorizer</code> + <code>sklearn.decomposition.TruncatedSVD</code></li>
-</ul>
-<strong>2. TF-IDF + SVD</strong>
-<ul>
-<li>Variant of LSA using TF-IDF weighting instead of raw counts</li>
-<li>Implementation: <code>sklearn.feature_extraction.text.TfidfVectorizer</code> + <code>sklearn.decomposition.TruncatedSVD</code></li>
-</ul>
-<h3 id="static-word-embeddings-aggregate-to-document-level">Static Word Embeddings (aggregate to document level)</h3>
-<strong>3. Word2Vec</strong>
-<ul>
-<li>Use pre-trained <code>word2vec-google-news-300</code> from <code>gensim</code></li>
-<li>Aggregate word vectors via mean pooling</li>
-<li>Implementation: <code>gensim.downloader</code></li>
-</ul>
-<strong>4. GloVe</strong>
-<ul>
-<li>Use pre-trained <code>glove-wiki-gigaword-300</code> from <code>gensim</code></li>
-<li>Aggregate via mean pooling</li>
-<li>Implementation: <code>gensim.downloader</code></li>
-</ul>
-<strong>5. FastText</strong>
-<ul>
-<li>Use pre-trained <code>fasttext-wiki-news-subwords-300</code> from <code>gensim</code></li>
-<li>Handles out-of-vocabulary words via subword embeddings</li>
-<li>Implementation: <code>gensim.downloader</code></li>
-</ul>
-<h3 id="transformer-based-embeddings">Transformer-Based Embeddings</h3>
-<strong>6. Sentence-BERT (all-MiniLM-L6-v2)</strong>
-<ul>
-<li>Lightweight, fast sentence transformer</li>
-<li>Implementation: <code>sentence-transformers</code></li>
-</ul>
-<strong>7. Sentence-BERT (all-mpnet-base-v2)</strong>
-<ul>
-<li>Higher quality, slower than MiniLM</li>
-<li>Implementation: <code>sentence-transformers</code></li>
-</ul>
-<strong>8. BGE (BAAI General Embedding)</strong>
-<ul>
-<li>State-of-the-art on MTEB benchmark</li>
-<li>Try <code>BAAI/bge-small-en-v1.5</code> or <code>BAAI/bge-base-en-v1.5</code></li>
-<li>Implementation: <code>sentence-transformers</code></li>
-</ul>
-<strong>9. E5</strong>
-<ul>
-<li>Strong retrieval-focused embeddings</li>
-<li>Try <code>intfloat/e5-small-v2</code> or <code>intfloat/e5-base-v2</code></li>
-<li>Note: Requires prefix <code>"passage: "</code> for documents</li>
-<li>Implementation: <code>sentence-transformers</code></li>
-</ul>
-<strong>10. Nomic Embed</strong>
-<ul>
-<li>Open-weights, long-context model</li>
-<li>Try <code>nomic-ai/nomic-embed-text-v1.5</code></li>
-<li>Implementation: <code>sentence-transformers</code></li>
-</ul>
-<h3 id="additional-options-pick-any-to-reach-10">Additional Options (pick any to reach 10+)</h3>
-<ul>
-<li><strong>Doc2Vec</strong>: <code>gensim.models.Doc2Vec</code> (train on your corpus)</li>
-<li><strong>Universal Sentence Encoder</strong>: TensorFlow Hub</li>
-<li><strong>OpenAI Embeddings</strong>: <code>text-embedding-3-small</code> (requires API key)</li>
-<li><strong>Instructor Embeddings</strong>: Task-specific prompting</li>
-<li><strong>GTR</strong>: Google's Text Representations</li>
-</ul>
+<h2 id="part-1-embeddings-40-points">Part 1: Embeddings (40 points)</h2>
+<p>For each method, I've written the code around the edges, and you'll write the part that does the real work. The notebook gives you the math for each step and explains what it does, and you'll turn that into code.</p>
+<table>
+<thead><tr>
+<th>Method</th>
+<th>What you'll write</th>
+<th>What you'll compare it with</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>LSA</strong></td>
+<td>Find the directions that best summarize the word counts</td>
+<td><code>TruncatedSVD</code> (scikit-learn)</td>
+</tr>
+<tr>
+<td><strong>LDA</strong></td>
+<td>The two steps that work out the topics in each article, and the words in each topic</td>
+<td><code>LatentDirichletAllocation</code> (scikit-learn)</td>
+</tr>
+<tr>
+<td><strong>Word2Vec</strong></td>
+<td>The step that learns from each batch of word pairs</td>
+<td><code>Word2Vec</code> (gensim)</td>
+</tr>
+<tr>
+<td><strong>MiniLM</strong></td>
+<td>Attention, and the step that combines the tokens into one vector</td>
+<td><code>SentenceTransformer</code> (sentence-transformers)</td>
+</tr>
+</tbody>
+</table>
+<p>You won't train MiniLM yourself. Instead, you'll use the weights that its authors shared, and rebuild the calculations that use them. (You'll build and train your own transformer in Assignment 5.)</p>
+<p>"Do they match?" means something different for each method. Some of your versions should give exactly the same numbers as the package. Others start from random numbers, so even the package won't match itself if you run it twice! For those, ask whether your version is as close to the package as the package is to itself.</p>
 <h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
 <ul>
-<li>Working code for each embedding method</li>
-<li>Brief documentation of hyperparameters chosen</li>
-<li>Embeddings stored in a consistent format (numpy arrays)</li>
+<li>Working code for the core of all four methods, compared with the packaged versions</li>
+<li>Your answers to the questions after each method (they're in the notebook)</li>
+<li>A table that compares what the four methods do, along with your settings and your reasons for the main ones</li>
 </ul>
 <hr>
-<h2 id="part-2-visualization-25-points">Part 2: Visualization (25 points)</h2>
-<p>Create visualizations to understand the structure of your embedding spaces.</p>
-<h3 id="21-dimensionality-reduction-with-umap">2.1 Dimensionality Reduction with UMAP</h3>
-For each embedding method:
+<h2 id="part-2-maps-25-points">Part 2: Maps (25 points)</h2>
+<p>MiniLM represents each article using 384 numbers. To draw a map, we need to squeeze those down to two, and that means giving something up.</p>
+<table>
+<thead><tr>
+<th>Method</th>
+<th>What you'll write</th>
+<th>What you'll compare it with</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>PCA</strong></td>
+<td>All of it</td>
+<td><code>PCA</code> (scikit-learn)</td>
+</tr>
+<tr>
+<td><strong>MDS</strong></td>
+<td>The step that moves the points toward the right distances</td>
+<td><code>smacof</code> (scikit-learn)</td>
+</tr>
+<tr>
+<td><strong>UMAP</strong></td>
+<td>How strongly neighbors are connected, and the forces that pull points together and push them apart</td>
+<td><code>UMAP</code> (umap-learn)</td>
+</tr>
+</tbody>
+</table>
+<p>Then you'll look into what each one is good and bad at:</p>
 <ol>
-<li>Apply UMAP to reduce to 2D: <code>umap.UMAP(n_neighbors=15, min_dist=0.1, metric='cosine')</code></li>
-<li>Store the 2D coordinates for visualization</li>
+<li>Measure how well each map keeps an article's <em>neighbors</em>, and how well it keeps the <em>distances</em> between articles.</li>
+<li>Change something about at least two of the methods (e.g., the number of neighbors in UMAP), and see what happens.</li>
+<li>Use <a href="https://hypertools.readthedocs.io/" target="_blank">HyperTools</a> to line up your UMAP map with the packaged one, and plot them together. Then shuffle the articles in one of the maps and try it again, so that you know what a bad match looks like.</li>
+<li>Choose the map that you'd show to somebody else, and label it using <a href="https://datamapplot.readthedocs.io/" target="_blank">DataMapPlot</a>. Give your groups meaningful names. "Topic 7" doesn't tell me anything!</li>
 </ol>
-<h3 id="22-clustering">2.2 Clustering</h3>
-<p>Apply clustering to discover document groups:</p>
-<strong>K-Means</strong>
-<ul>
-<li>Experiment with different k values (e.g., 10, 20, 50)</li>
-<li>Use silhouette score to evaluate cluster quality</li>
-<li>Implementation: <code>sklearn.cluster.KMeans</code></li>
-</ul>
-<strong>HDBSCAN</strong>
-<ul>
-<li>Density-based clustering that automatically determines cluster count</li>
-<li>Handles noise/outliers gracefully</li>
-<li>Implementation: <code>hdbscan.HDBSCAN</code></li>
-</ul>
-<h3 id="23-datamapplot-visualizations">2.3 DataMapPlot Visualizations</h3>
-<p>Create publication-quality visualizations using DataMapPlot:</p>
-<pre><code class="language-python">import datamapplot
-
-# Create labeled visualization
-fig, ax = datamapplot.create_plot(
-    umap_coords,           # (n_samples, 2) array
-    cluster_labels,        # Label for each point
-    title="Wikipedia Embeddings",
-    sub_title="Method: Sentence-BERT",
-    label_wrap_width=20,
-    darkmode=False
-)</code></pre>
-<strong>Required visualizations:</strong>
-<ol>
-<li>At least <strong>3 different embedding methods</strong> visualized with DataMapPlot</li>
-<li>Compare K-Means vs HDBSCAN clustering on the same embeddings</li>
-<li>Include cluster labels that are meaningful (e.g., use article titles or LLM-generated descriptions)</li>
-</ol>
-<h3 id="24-comparison-visualizations">2.4 Comparison Visualizations</h3>
-Create at least one visualization that directly compares methods:
-<ul>
-<li>Side-by-side DataMapPlots of different embedding methods</li>
-<li>Or overlay showing how the same articles cluster differently</li>
-</ul>
 <h3 id="deliverables-for-part-2">Deliverables for Part 2</h3>
 <ul>
-<li>UMAP coordinates for all embedding methods</li>
-<li>Cluster assignments (K-Means and HDBSCAN)</li>
-<li>At least 5 high-quality DataMapPlot visualizations</li>
-<li>Brief analysis of what you observe</li>
+<li>Working code for all three methods, compared with the packaged versions</li>
+<li>One figure and one table that compare all of the maps, and your experiments with the settings</li>
+<li>The HyperTools figure, and a labeled DataMapPlot</li>
+<li>A written explanation of what each method keeps and gives up. Walk me through an example, by following one article (or a small group of them) from map to map.</li>
 </ul>
 <hr>
-<h2 id="part-3-document-matching-evaluation-20-points">Part 3: Document Matching Evaluation (20 points)</h2>
-<p>Evaluate embedding quality through a document matching task.</p>
-<h3 id="the-task">The Task</h3>
-For each document:
+<h2 id="part-3-matching-20-points">Part 3: Matching (20 points)</h2>
+<p>If an embedding captures what an article is about, then the two halves of the same article should end up close together. That's what we'll test here.</p>
+<p>I've written (and explained) the code that streams the articles, sets some of them aside for testing, and splits each test article into an early half and a late half. You'll write the code that:</p>
 <ol>
-<li>Split it into two halves (first half and second half of the text)</li>
-<li>Embed each half separately</li>
-<li>For the first half, find the most similar embedding among all second halves</li>
-<li>A "match" is correct if the retrieved second half belongs to the same original document</li>
+<li><strong>Fits</strong> LSA, LDA, and Word2Vec to the training articles, using the packaged versions</li>
+<li><strong>Embeds</strong> the early and late halves separately, using the models you trained</li>
+<li><strong>Matches</strong> each early half with the most similar late half (using cosine similarity), and reports how often it's the right one</li>
 </ol>
-This tests whether embeddings capture document-level semantics consistently.
-<h3 id="implementation">Implementation</h3>
-<pre><code class="language-python">def evaluate_document_matching(embeddings_first_half, embeddings_second_half):
-    """
-    Compute matching accuracy.
-    
-    For each first-half embedding, find the nearest second-half embedding.
-    Return the fraction where the nearest neighbor is the correct match.
-    """
-    # Your implementation here
-    pass</code></pre>
-<h3 id="metrics-to-report">Metrics to Report</h3>
-For each embedding method, report:
+For your accuracy, report:
+<ul>
+<li><strong>Accuracy@1</strong>: how often the correct late half is the best match</li>
+<li><strong>Accuracy@5</strong>: how often the correct late half is one of the five best matches</li>
+</ul>
+<p>Why don't we test on the training articles? Because then we couldn't tell whether a method has learned something about language in general, or only about those articles.</p>
+<h3 id="running-it-on-hugging-face">Running It on Hugging Face</h3>
+<p>Get everything working on a few thousand articles in Colab first. After that, you'll run the same code on up to a million articles, using one of Hugging Face's computers. You have a seat in our course's group, which pays for this.</p>
+<h4 id="what-is-clustrix">What Is clustrix?</h4>
+<p><a href="https://clustrix.readthedocs.io/en/latest/" target="_blank">clustrix</a> is a Python package written by the <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a>. It lets you run a function on somebody else's computer, without changing how you write (or call) the function. You tell clustrix which computer to use, and then add one line above your function (called a <em>decorator</em>):</p>
+<pre><code class="language-python">@cluster(async_submit=True)
+def add(a, b):
+    return a + b
+
+job = add(2, 3)     # starts running on Hugging Face's computer
+job.get_result()    # waits for it to finish, and then gives you 5</code></pre>
+<p>When you call <code>add</code>, clustrix packs up the function and its inputs, sends them to a computer at Hugging Face, runs the function there, and sends back whatever it returns. We call this a <em>job</em>. The <code>async_submit=True</code> part lets you keep using your notebook while the job runs.</p>
+<p>The other computer starts out empty. It doesn't have your files, so your function needs to get its data through its inputs (or download it).</p>
+<h4 id="choosing-your-settings">Choosing Your Settings</h4>
+<p>There are two ways to tell clustrix which computer to use. They do the same thing, so pick whichever one you like better.</p>
+<p><strong>Option 1: Use the widget.</strong> Run this cell, and a form will appear in your notebook. I've saved the settings for this assignment <a href="https://github.com/ContextLab/llm-course/blob/main/assignments/assignment-3/assignment-3.yml" target="_blank">here</a>, so the form will already be filled in:</p>
+<pre><code class="language-python">import clustrix
+
+clustrix.configurator(
+    url="https://raw.githubusercontent.com/ContextLab/llm-course/main/assignments/assignment-3/assignment-3.yml",
+    sha256="4ac4cfde7072c38a7cd18f9d05deabc1691d049d52a9acfe0668068f32586742",
+)</code></pre>
+<p>(The <code>sha256</code> part is a fingerprint of the file. If the file isn't exactly the one that I wrote, clustrix won't use it.)</p>
+<p>Look over the settings, and click <strong>Apply</strong>. The top of the form should now say that <code>@cluster</code> runs on <strong>Hugging Face (contextlab)</strong>. Leave <strong>Token</strong> blank, since you'll log in separately (below).</p>
+<p><img src="https://contextlab.github.io/llm-course/assignments/assignment-3/clustrix-widget.png" alt="The clustrix widget, set up for this assignment" style="max-width: 100%; border-radius: 8px;"></p>
+<p><strong>Option 2: Use code.</strong> This does the same thing without the form:</p>
+<pre><code class="language-python">import clustrix
+
+clustrix.configure(
+    cluster_type="huggingface",
+    hf_namespace="contextlab",
+    hf_resource_group_id="auto",
+    hf_flavor="cpu-upgrade",
+    hf_job_timeout="3h",
+    cluster_packages=["datasets", "gensim", "scikit-learn", "sentence-transformers"],
+)</code></pre>
+<p>Here's what the settings mean:</p>
+<table>
+<thead><tr>
+<th>Widget</th>
+<th>Code</th>
+<th>What it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td><code>hf_namespace</code></td>
+<td>The organization that your group belongs to</td>
+</tr>
+<tr>
+<td>Resource group ID</td>
+<td><code>hf_resource_group_id</code></td>
+<td>The group that pays for your jobs. <code>auto</code> finds yours for you.</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td><code>hf_flavor</code></td>
+<td>The kind of computer to use. <code>cpu-upgrade</code> costs about 3 cents per hour.</td>
+</tr>
+<tr>
+<td>Time limit per job</td>
+<td><code>hf_job_timeout</code></td>
+<td>Stops the job if something goes wrong, so please don't leave it out</td>
+</tr>
+<tr>
+<td>Packages to install for the job (under <strong>Advanced settings</strong>)</td>
+<td><code>cluster_packages</code></td>
+<td>The Python packages that your job needs</td>
+</tr>
+</tbody>
+</table>
+<h4 id="running-your-job">Running Your Job</h4>
 <ol>
-<li><strong>Accuracy@1</strong>: Fraction where the correct second half is the top match</li>
-<li><strong>Accuracy@5</strong>: Fraction where the correct second half is in the top 5 matches</li>
-<li><strong>Mean Reciprocal Rank (MRR)</strong>: Average of 1/rank for the correct match</li>
+<li>Accept your invitation to join <code>contextlab</code> first, if you haven't already. Then open <a href="https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=llm-course&orgs=contextlab&orgPermissions=job.write&orgPermissions=repo.write" target="_blank">this link</a>, which fills in the form for you. Make sure that <code>contextlab</code> is listed under <strong>Org permissions</strong>, and click <strong>Create token</strong>. Your token lets you run jobs and store their results. Hugging Face only shows it once, so copy it before you close the page. (If you lose it, you can make a new one the same way.)</li>
+<li>Run the login cell in your notebook, and paste your token into the box that appears. (The box won't show what you paste.) The cell should print your own Hugging Face username. Never put your token in a cell! Anybody who can see your notebook could use it.</li>
+<li>Try the small <code>add</code> example first, to make sure that you're connected.</li>
+<li>Start a job with 10,000 articles, to make sure that your code works there too. Then start one with 1,000,000.</li>
 </ol>
-<h3 id="visualization">Visualization</h3>
-<p>Create a <strong>bar plot with error bars</strong> (or another appropriate visualization) comparing all embedding methods. Use bootstrap resampling to compute confidence intervals for your metrics.</p>
+<p>One full run usually takes between 25 minutes and an hour, and costs less than 5 cents. Some of these computers are slower than others, so yours might take longer. Your job will stop after 3 hours, which would cost about 9 cents. You can spend up to 50 cents in total on this assignment. To check your limit and what you've spent so far, run the cell in the notebook that calls <code>clustrix.huggingface_spending()</code>. (Your limit is part of your group's name.) If you reach your limit, Hugging Face will stop your jobs and won't start new ones. If that happens, please let me know. Your job keeps going even if Colab disconnects, and the notebook shows you how to get your results afterward.</p>
 <h3 id="deliverables-for-part-3">Deliverables for Part 3</h3>
 <ul>
-<li>Implementation of the document matching evaluation</li>
-<li>Bar plot visualization comparing all embedding methods (with error bars)</li>
-<li>Brief analysis: Which methods perform best? Why might that be?</li>
+<li>Your code, and the results from your Hugging Face job, for LSA, LDA, and Word2Vec (with at least three different numbers of training articles), plus MiniLM</li>
+<li>A figure that shows how each method's accuracy changes with the number of training articles. Include what you'd get by guessing at random.</li>
+<li>An explanation: which methods got better with more articles, which ones didn't, and why?</li>
 </ul>
 <hr>
-<h2 id="part-4-reflection-essays-15-points">Part 4: Reflection Essays (15 points)</h2>
-<p>Write <strong>1-2 short essays</strong> (each 300-500 words) reflecting on your findings.</p>
-<h3 id="essay-1-trade-offs-between-methods-required">Essay 1: Trade-offs Between Methods (Required)</h3>
-Discuss the trade-offs you observed:
+<h2 id="part-4-essay-15-points">Part 4: Essay (15 points)</h2>
+<p>Write <strong>one short essay</strong> (300-500 words) about what each of the four embedding methods captures about meaning, what it misses, and when you'd use it. Cover all of these, and use your own results to back up what you say:</p>
 <ul>
-<li><strong>Speed vs. Quality</strong>: Which methods are fast but lower quality? Which are slow but excellent?</li>
-<li><strong>Interpretability</strong>: Can you understand what LSA dimensions or clusters represent? How about transformer embeddings?</li>
-<li><strong>What each method captures</strong>: Do some methods capture topical similarity while others capture stylistic similarity?</li>
-<li><strong>Practical recommendations</strong>: When would you use each method in a real application?</li>
-</ul>
-<h3 id="essay-2-what-is-meaning-choose-this-or-your-own-topic">Essay 2: What Is Meaning? (Choose this OR your own topic)</h3>
-Reflect on the deeper questions:
-<ul>
-<li>What does it mean for a machine to "understand" meaning?</li>
-<li>Do embeddings truly capture semantics, or just statistical patterns?</li>
-<li>What aspects of human understanding are missing from these representations?</li>
-<li>How do the limitations you observed connect to broader questions about AI and language?</li>
-</ul>
-<strong>Alternative</strong>: Write about a topic of your choice related to embeddings, visualization, or semantic representation. Clear it with the instructor if unsure.
-<h3 id="deliverables-for-part-4">Deliverables for Part 4</h3>
-<ul>
-<li>1-2 essays in markdown cells in your notebook</li>
-<li>Thoughtful engagement with the material (not surface-level observations)</li>
+<li><strong>Speed and data</strong>: How long does each method take, and how much text does it need?</li>
+<li><strong>Interpretability</strong>: Can you tell what its dimensions mean?</li>
+<li><strong>What it captures</strong>: What does each method notice about a text, and what does it ignore?</li>
+<li><strong>Recommendations</strong>: When would you use each one in a real application?</li>
 </ul>
 <hr>
 <h2 id="submission-guidelines">Submission Guidelines</h2>
 <h3 id="getting-your-repository">Getting Your Repository</h3>
 <p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
+<p>Your repository will be called <code>ContextLab/embeddings-llm-course-YOUR_USERNAME</code>, and it starts out as a copy of <a href="https://github.com/ContextLab/embeddings-llm-course" target="_blank">this template</a>.</p>
+<h3 id="turning-in-your-notebook">Turning In Your Notebook</h3>
+<p>Your repository already has a notebook in it, called <code>Assignment3_Wikipedia_Embeddings.ipynb</code>. That's the file you'll fill in and turn in. Please keep its name (and turn in just the one notebook), so that I know which file to grade!</p>
+<p><strong>If you're working in Google Colab</strong> (this is what I'd recommend):</p>
 <ol>
-<li><strong>Accept the invitation</strong>: Use the link in the email from GitHub</li>
-<li><strong>Clone your repository</strong></li>
-<li><strong>Complete your work</strong> in Google Colab</li>
-<li><strong>Push your notebook</strong> to the repository before the deadline</li>
+<li>Go to your repository on GitHub and click on <code>Assignment3_Wikipedia_Embeddings.ipynb</code>. Then click the "Open in Colab" badge at the top.</li>
+<li>Click <strong>Copy to Drive</strong> (at the top of the page). The badge opens the class template, which you can't save changes to, so do this <em>before</em> you start working.</li>
+<li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
+<li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment3_Wikipedia_Embeddings.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
+<p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
+<p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
+<pre><code class="language-bash">git clone https://github.com/ContextLab/embeddings-llm-course-YOUR_USERNAME.git
+cd embeddings-llm-course-YOUR_USERNAME
+# ...work on Assignment3_Wikipedia_Embeddings.ipynb, and save it with its outputs...
+git add Assignment3_Wikipedia_Embeddings.ipynb
+git commit -m "Complete Assignment 3"
+git push</code></pre>
+<p>If any of this is new to you, my <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md" target="_blank">GitHub tutorial</a> goes through each step.</p>
+<p><strong>However you turned it in, please check that it worked.</strong> Open your repository on <a href="https://github.com" target="_blank">github.com</a> and click on your notebook. You should see your finished work there, including the outputs of your code. If you can't see it, then I can't either! You don't need to turn in anything on Canvas.</p>
+<h3 id="deadline">Deadline</h3>
+<p>This assignment is due on <strong>February 10, 2027 at 11:59 PM EST</strong>. I'll grade the last version you pushed before the deadline. Problem sets lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details. Once you get your grade back, you can also revise your work and <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md#asking-for-a-regrade" target="_blank">ask for a regrade</a> (once per problem set).</p>
+<h3 id="ai-disclaimer-statement">AI Disclaimer Statement</h3>
+<p>Please fill in the "AI disclaimer" section at the end of your notebook. In a few sentences, tell me what you did versus what AI did. For example: <em>"I designed the experiments and wrote the discussion. Claude wrote the plotting code, which I tested and edited. I have reviewed everything in this submission."</em> If you didn't use AI, just say so. If you worked with anybody else, please list their names here too.</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
-Your notebook should:
+<p>Your notebook should run from start to finish in Google Colab with a GPU runtime. That includes the code for downloading the data and installing any libraries you need. Use markdown headings that match the parts of the assignment.</p>
+<p>I won't re-run your code for this one. Instead, the AI graders and I will look at whatever is saved in your notebook, so <strong>please make sure that all of your outputs are there when you submit</strong>. Figures need to be saved as ordinary pictures (e.g., from matplotlib, or DataMapPlot's static plots). An interactive figure (e.g., from plotly) won't show up unless you also save a static copy.</p>
+<h3 id="before-you-submit">Before You Submit</h3>
 <ul>
-<li>Run completely in Google Colab with GPU runtime</li>
-<li>Include all code to download data and install dependencies</li>
-<li>Have clear markdown sections matching the assignment parts</li>
-<li>Show all visualizations inline</li>
-<li>Include your reflection essays as markdown cells</li>
+<li><input type="checkbox" class="task-checkbox"> The notebook runs from start to finish without errors, and all of its outputs (including the figures) are saved</li>
+<li><input type="checkbox" class="task-checkbox"> You've built the core of all four embedding methods and all three kinds of maps, and compared each one with a packaged version</li>
+<li><input type="checkbox" class="task-checkbox"> You've answered the questions in the notebook, and explained your settings</li>
+<li><input type="checkbox" class="task-checkbox"> There's a figure and a table that compare the maps, a HyperTools figure, and a labeled DataMapPlot</li>
+<li><input type="checkbox" class="task-checkbox"> Part 3 has results from a Hugging Face job, a figure, and an explanation</li>
+<li><input type="checkbox" class="task-checkbox"> Your essay is written (300-500 words)</li>
+<li><input type="checkbox" class="task-checkbox"> Your Hugging Face token isn't anywhere in your notebook</li>
+<li><input type="checkbox" class="task-checkbox"> The code is commented and organized</li>
+<li><input type="checkbox" class="task-checkbox"> The "Live demo" section works by itself, in a fresh session</li>
+<li><input type="checkbox" class="task-checkbox"> The AI disclaimer is filled in</li>
 </ul>
-<h3 id="before-submitting">Before Submitting</h3>
-<ul>
-<li><input type="checkbox" class="task-checkbox"> Notebook runs from start to finish without errors</li>
-<li><input type="checkbox" class="task-checkbox"> All 10+ embedding methods implemented</li>
-<li><input type="checkbox" class="task-checkbox"> At least 5 DataMapPlot visualizations included</li>
-<li><input type="checkbox" class="task-checkbox"> Document matching evaluation complete with bar plot (including error bars)</li>
-<li><input type="checkbox" class="task-checkbox"> 1-2 reflection essays written</li>
-<li><input type="checkbox" class="task-checkbox"> Code is reasonably commented and organized</li>
-</ul>
+<hr>
+<h2 id="presenting-your-work-50-points">Presenting Your Work (50 points)</h2>
+<p>You'll present this assignment during the X-hour on <strong>Thursday, February 11 (12:15–1:05)</strong>. That's the day after this assignment is due, so please set up your demo before then. You'll have about 10 minutes:</p>
+<ol>
+<li><strong>Run your embeddings live</strong> (about 3 minutes, 10 points). Type in a few words, and show us which articles are closest, using the "Live demo" section of your notebook. Please also share a link, so that the whole class can try their own searches.</li>
+<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
+<li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
+</ol>
+<p>The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!</p>
+<h3 id="sharing-your-demo">Sharing Your Demo</h3>
+<p>You'll share the same notebook that you turn in, so you don't need to make a separate version. Your classmates will only run the "Live demo" section, since the rest takes too long to run in class. That section loads the titles and embeddings of your articles from a file, which you'll put on Google Drive.</p>
+<p><strong>Before you turn in your notebook, upload your file:</strong></p>
+<ol>
+<li>Run your notebook through the end of Part 2. The last cell there makes a file called <code>demo.npz</code>.</li>
+<li>In Colab, click the folder icon on the left side of the page. Find <code>demo.npz</code>, click the three dots next to it, and choose <strong>Download</strong>.</li>
+<li>Go to <a href="https://drive.google.com" target="_blank">drive.google.com</a>, choose <strong>New > File upload</strong>, and pick the file you just downloaded.</li>
+<li>In Google Drive, right-click <code>demo.npz</code> and choose <strong>Share > Share</strong>. Under <strong>General access</strong>, change "Restricted" to "Anyone with the link". (If you only see the name of your school or organization there, upload the file to a personal Google account instead.)</li>
+<li>Click <strong>Copy link</strong>. You'll get something like <code>https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing</code>. The ID is the part between <code>/d/</code> and <code>/view</code>. Here, that's <code>1AbCdEfGhIjKlMnOp</code>.</li>
+<li>In the "Live demo" section of your notebook, paste the ID between the quotation marks: <code>DEMO_FILE_ID = "1AbCdEfGhIjKlMnOp"</code>.</li>
+</ol>
+<p>If you change your articles or embeddings later, you'll need to do this again with the new file.</p>
+<p><strong>Then share your notebook:</strong></p>
+<ol>
+<li>Open your copy of the notebook in Colab (the one in your Google Drive). Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
+<li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Click on the first cell in the "Live demo" section, and choose <strong>Runtime > Run cell and below</strong>. It should be ready to use in less than 2 minutes.</li>
+<li>Post your link on Discord on the day of the session, before 12:15.</li>
+</ol>
+<p>If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.</p>
 <hr>
 <h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
 <p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
+<p>Your notebook is scored out of 100 points, using the categories below. That score counts for 50 of the 100 points for this assignment, and your presentation is worth the other 50. For example, if you earn 90 points for your notebook and 43 for your presentation, your grade would be 0.5 × 90 + 43 = 88. Bonus points only count if you earn at least 20 of the 25 walkthrough points.</p>
 <table>
 <thead><tr>
 <th>Component</th>
@@ -522,44 +536,43 @@ Your notebook should:
 <tr>
 <td><strong>Part 1: Embeddings</strong></td>
 <td>40</td>
-<td>10+ methods implemented correctly, reasonable hyperparameters</td>
+<td>The core of all four methods, compared with the packaged versions; clear answers and settings</td>
 </tr>
 <tr>
-<td><strong>Part 2: Visualization</strong></td>
+<td><strong>Part 2: Maps</strong></td>
 <td>25</td>
-<td>UMAP + clustering + 5+ quality DataMapPlot visualizations</td>
+<td>The core of all three methods; what each one keeps and gives up; readable figures</td>
 </tr>
 <tr>
-<td><strong>Part 3: Evaluation</strong></td>
+<td><strong>Part 3: Matching</strong></td>
 <td>20</td>
-<td>Document matching implemented, bar plot with error bars, analysis</td>
+<td>Fitting, embedding, and matching; results from a Hugging Face job; an explanation of what more data does</td>
 </tr>
 <tr>
-<td><strong>Part 4: Essays</strong></td>
+<td><strong>Part 4: Essay</strong></td>
 <td>15</td>
-<td>Thoughtful, substantive reflection (300-500 words each)</td>
+<td>A thoughtful essay (300-500 words) that draws on your results</td>
 </tr>
 </tbody>
 </table>
-<strong>Bonus opportunities (+1 point each; bonus points are capped at +5 on every problem set):</strong>
+<strong>Bonus opportunities (+1 point each):</strong>
 <ul>
 <li>Exceptionally insightful analysis</li>
-<li>Creative additional visualizations</li>
-<li>Thorough comparison of clustering methods</li>
+<li>Creative additional figures (e.g., an animation, using HyperTools, of how a model changes as it trains)</li>
+<li>Another method, built from scratch and compared with a packaged version (e.g., GloVe or t-SNE)</li>
+<li>A harder matching test (e.g., more test articles, or halves that come from similar articles)</li>
 </ul>
+<p>Bonus points are capped at +5 on every problem set, but since there are only four options here, the most you can earn on this one is +4.</p>
 <hr>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="start-small">Start Small</h3>
+<p>Try each function on something tiny, where you can work out the answer by hand. (For example, what should <code>matching_accuracy</code> return if every late half is an exact copy of its early half?) Then run it on the real articles.</p>
+<h3 id="when-your-version-doesnt-match">When Your Version Doesn't Match</h3>
 <ul>
-<li>Begin with 1,000-5,000 articles for development</li>
-<li>Get your full pipeline working before scaling up</li>
-<li>Cache embeddings to avoid recomputation</li>
-</ul>
-<h3 id="computational-efficiency">Computational Efficiency</h3>
-<ul>
-<li>Use GPU runtime in Colab for transformer models</li>
-<li>Process documents in batches</li>
-<li>For large models, consider <code>float16</code> precision</li>
+<li>Print the shapes. Most mistakes show up there.</li>
+<li>Compare one step at a time with a version that you work out by hand, using two or three articles.</li>
+<li>Check the sign, the order of the dimensions, and whether you subtracted the mean.</li>
+<li>For Word2Vec and UMAP, remember that you're not looking for a perfect match.</li>
 </ul>
 <h3 id="recommended-timeline">Recommended Timeline</h3>
 <table>
@@ -570,27 +583,29 @@ Your notebook should:
 <tbody>
 <tr>
 <td>1-2</td>
-<td>Set up environment, implement 5+ embedding methods</td>
+<td>Read through the notebook, and build LSA, LDA, and PCA</td>
 </tr>
 <tr>
 <td>3-4</td>
-<td>Complete remaining embeddings, create visualizations</td>
+<td>Build Word2Vec, MiniLM, MDS, and UMAP</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Implement document matching evaluation</td>
+<td>Finish your figures, and get the matching test working in Colab</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Run final experiments, write essays</td>
+<td>Run your Hugging Face job, and write your explanations and essay</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Polish, verify reproducibility, submit</td>
+<td>Clean up, check that everything runs, submit</td>
 </tr>
 </tbody>
 </table>
-<h3 id="using-genai-effectively">Using GenAI Effectively</h3>
+<p>We won't talk about transformers in class until Lecture 15 (February 8), so the notebook explains what you need for MiniLM. Please don't wait for that lecture to get started! It's only two days before the assignment is due.</p>
+<hr>
+<h2 id="using-ai">Using AI</h2>
 You're encouraged to use ChatGPT, Claude, or Copilot to:
 <ul>
 <li>Debug errors and understand library APIs</li>
@@ -599,36 +614,36 @@ You're encouraged to use ChatGPT, Claude, or Copilot to:
 </ul>
 You must:
 <ul>
-<li>Understand all code you submit</li>
-<li>Write your own analysis and essays</li>
-<li>Document significant AI assistance used</li>
+<li>Understand all of the code you submit</li>
+<li>Write your own explanations, analyses, and essay, in your own words and without using AI</li>
+<li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
+<p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.</p>
 <hr>
 <h2 id="resources">Resources</h2>
 <h3 id="key-libraries">Key Libraries</h3>
 <ul>
 <li><a href="https://www.sbert.net/" target="_blank">Sentence Transformers</a></li>
 <li><a href="https://umap-learn.readthedocs.io/" target="_blank">UMAP</a></li>
-<li><a href="https://hdbscan.readthedocs.io/" target="_blank">HDBSCAN</a></li>
-<li><a href="https://github.com/TutteInstitute/datamapplot" target="_blank">DataMapPlot</a></li>
+<li><a href="https://hypertools.readthedocs.io/" target="_blank">HyperTools</a></li>
+<li><a href="https://datamapplot.readthedocs.io/" target="_blank">DataMapPlot</a></li>
 <li><a href="https://radimrehurek.com/gensim/" target="_blank">Gensim</a></li>
 <li><a href="https://scikit-learn.org/" target="_blank">Scikit-learn</a></li>
+<li><a href="https://huggingface.co/docs/datasets/stream" target="_blank">Datasets</a> (how streaming works)</li>
+<li><a href="https://clustrix.readthedocs.io/en/latest/" target="_blank">clustrix</a></li>
+<li><a href="https://huggingface.co/docs/huggingface_hub/guides/jobs" target="_blank">Jobs</a> (how to run code on Hugging Face)</li>
 </ul>
 <h3 id="papers">Papers</h3>
 <ul>
 <li>Deerwester et al. (1990). <a href="http://wordvec.colorado.edu/papers/Deerwester_1990.pdf" target="_blank">Indexing by Latent Semantic Analysis</a></li>
+<li>Blei, Ng, & Jordan (2003). <a href="https://www.jmlr.org/papers/v3/blei03a.html" target="_blank">Latent Dirichlet Allocation</a></li>
 <li>Mikolov et al. (2013). <a href="https://arxiv.org/abs/1301.3781" target="_blank">Word2Vec</a></li>
 <li>Reimers & Gurevych (2019). <a href="https://arxiv.org/abs/1908.10084" target="_blank">Sentence-BERT</a></li>
 <li>McInnes et al. (2018). <a href="https://arxiv.org/abs/1802.03426" target="_blank">UMAP</a></li>
 </ul>
 <hr>
 <h2 id="questions">Questions?</h2>
-<ul>
-<li>Post on the course forum</li>
-<li>Attend office hours</li>
-<li>Email the instructor</li>
-</ul>
-Good luck exploring the semantic space!
+<p>Ask on our course Discord, come to office hours, or send me an email. If you get stuck, please don't wait until the last day to reach out!</p>
     </main>
 
     <footer>

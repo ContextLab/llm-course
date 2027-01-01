@@ -723,7 +723,7 @@ Winter 2027</p>
 <ul>
 <li>Assigning grammatical category to each word</li>
 <li>Categories: noun, verb, adjective, adverb, pronoun, preposition, etc.</li>
-<li>A fundamental NLP task</li>
+<li>One of the oldest NLP tasks</li>
 </ul>
 </div>
 <div class="example-box" data-title="Example">
@@ -740,28 +740,14 @@ Winter 2027</p>
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="pos-tagsets-universal-vs-fine-grained">POS tagsets: universal vs. fine-grained</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<p><strong>Universal POS (17 tags):</strong></p>
-<ul>
-<li>ADJ, ADV, ADP, AUX</li>
-<li>CONJ, DET, NOUN, NUM</li>
-<li>PRON, PROPN, VERB, ...</li>
-</ul>
+<p><img src="figs/tagsets.svg" alt="" style="width:820px;" /></p>
+<div class="note-box" data-title="Universal POS: 17 tags">
+<p>ADJ, ADV, ADP, AUX, CCONJ, DET, NOUN, NUM, PRON, PROPN, VERB, and a few more. The same tags work for many languages.</p>
 </div>
-<div style="flex: 1;">
-<p><strong>Penn Treebank (45+ tags):</strong></p>
-<ul>
-<li>NN/NNS/NNP/NNPS (nouns)</li>
-<li>VB/VBD/VBG/VBN/VBP/VBZ (verbs)</li>
-<li>Much finer distinctions!</li>
-</ul>
-</div>
-</div>
-<div class="tip-box" data-title="Trade-off">
-<p>Simplicity vs. linguistic detail</p>
+<div class="tip-box" data-title="Penn Treebank: 45+ tags">
+<p>These tell you more (was it <em>one</em> dog? did she <em>already</em> eat?), but there are more of them to learn and get wrong.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -822,55 +808,65 @@ Winter 2027</p>
 <h1 id="spacy-resolves-ambiguity-using-context">spaCy resolves ambiguity using context</h1>
 <div class="example-box" data-title="Code example">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import spacy</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">nlp = spacy.load(&quot;en_core_web_sm&quot;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">spacy</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">nlp</span> <span class="hl-o">=</span> <span class="hl-n">spacy</span><span class="hl-o">.</span><span class="hl-n">load</span><span class="hl-p">(</span><span class="hl-s2">"en_core_web_sm"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">sentences = [</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    &quot;I need to book a flight&quot;,      # book = VERB</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    &quot;I&#x27;m reading a great book&quot;,     # book = NOUN</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    &quot;The record was broken&quot;,        # record = NOUN</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    &quot;Please record the meeting&quot;,    # record = VERB</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">sentences</span> <span class="hl-o">=</span> <span class="hl-p">[</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-s2">"I need to book a flight"</span><span class="hl-p">,</span>      <span class="hl-c1"># book = VERB</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-s2">"I'm reading a great book"</span><span class="hl-p">,</span>     <span class="hl-c1"># book = NOUN</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-s2">"The record was broken"</span><span class="hl-p">,</span>        <span class="hl-c1"># record = NOUN</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-s2">"Please record the meeting"</span><span class="hl-p">,</span>    <span class="hl-c1"># record = VERB</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">for sent in sentences:</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">    doc = nlp(sent)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    for token in doc:</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">        if token.text.lower() in [&quot;book&quot;, &quot;record&quot;]:</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">            print(f&#x27;&quot;{sent}&quot;&#x27;)</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">            print(f&#x27;  &quot;{token.text}&quot; -&gt; {token.pos_} ({spacy.explain(token.pos_)})\n&#x27;)</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">sent</span> <span class="hl-ow">in</span> <span class="hl-n">sentences</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">    <span class="hl-n">doc</span> <span class="hl-o">=</span> <span class="hl-n">nlp</span><span class="hl-p">(</span><span class="hl-n">sent</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-k">for</span> <span class="hl-n">token</span> <span class="hl-ow">in</span> <span class="hl-n">doc</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">        <span class="hl-k">if</span> <span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">text</span><span class="hl-o">.</span><span class="hl-n">lower</span><span class="hl-p">()</span> <span class="hl-ow">in</span> <span class="hl-p">[</span><span class="hl-s2">"book"</span><span class="hl-p">,</span> <span class="hl-s2">"record"</span><span class="hl-p">]:</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code">            <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s1">'"</span><span class="hl-si">{</span><span class="hl-n">sent</span><span class="hl-si">}</span><span class="hl-s1">"'</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code">            <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s1">'  "</span><span class="hl-si">{</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">text</span><span class="hl-si">}</span><span class="hl-s1">" -&gt; </span><span class="hl-si">{</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">pos_</span><span class="hl-si">}</span><span class="hl-s1"> (</span><span class="hl-si">{</span><span class="hl-n">spacy</span><span class="hl-o">.</span><span class="hl-n">explain</span><span class="hl-p">(</span><span class="hl-n">token</span><span class="hl-o">.</span><span class="hl-n">pos_</span><span class="hl-p">)</span><span class="hl-si">}</span><span class="hl-s1">)</span><span class="hl-se">\n</span><span class="hl-s1">'</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </div>
 <div class="note-box" data-title="Context helps to disambiguate parts of speech">
 <p>Examples: <code>&quot;to book&quot;</code> vs <code>&quot;a book&quot;</code>.  Preceding words tell us whether <code>&quot;book&quot;</code> is a verb or noun.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="what-methods-are-used-for-pos-tagging">What methods are used for POS tagging?</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<p><strong>Traditional approaches (pre-neural network)</strong></p>
-<ul>
-<li>Rule-based: hand-crafted grammar rules</li>
-<li>Hidden Markov Models (HMMs): probabilistic sequences</li>
-<li>Conditional Random Fields (CRFs): structured prediction</li>
-</ul>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How it picks a tag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rules</strong></td>
+<td>People write down grammar rules by hand</td>
+</tr>
+<tr>
+<td><strong>Hidden Markov Models (HMMs)</strong></td>
+<td>Which tag is likely to come after the last one?</td>
+</tr>
+<tr>
+<td><strong>Conditional Random Fields (CRFs)</strong></td>
+<td>Which <em>sequence</em> of tags fits the whole sentence best?</td>
+</tr>
+<tr>
+<td><strong>Recurrent networks (RNNs, LSTMs)</strong></td>
+<td>Reads one word at a time and remembers what came before</td>
+</tr>
+<tr>
+<td><strong>Transformers (BERT, etc.)</strong></td>
+<td>Looks at the words on both sides, all at once</td>
+</tr>
+</tbody>
+</table>
+<div class="note-box" data-title="Why neural networks took over">
+<p>They learn from data, so nobody has to write the rules. They can also connect words that are far apart, and use context to sort out ambiguous words. The best ones get more than 97% of English tags right!</p>
 </div>
-<div style="flex: 1;">
-<p><strong>Modern neural network approaches</strong></p>
-<ul>
-<li>Recurrent Neural Networks (RNNs/LSTMs): process sequences</li>
-<li>Transformers (BERT, etc.): bidirectional context</li>
-<li>Fine-tune pre-trained models on POS data</li>
-</ul>
-</div>
-</div>
-<div class="note-box" data-title="Advantages of neural network approaches">
-<ul>
-<li>Learn patterns from data (no hand-crafted rules)</li>
-<li>Capture long-range dependencies</li>
-<li>Handle ambiguity through context</li>
-<li>State-of-the-art accuracy (&gt;97% on English!)</li>
-</ul>
+<div class="tip-box" data-title="Do it yourself">
+<p>Start with a pre-trained model, and fine-tune it on sentences that already have POS tags.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -917,25 +913,26 @@ Winter 2027</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="token-classification-with-huggingface">Token classification with HuggingFace</h1>
+<h1 id="token-classification-with-hugging-face">Token classification with Hugging Face</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import pipeline</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">pos_tagger = pipeline(&quot;token-classification&quot;,</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">    model=&quot;vblagoje/bert-english-uncased-finetuned-pos&quot;,</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    aggregation_strategy=&quot;simple&quot;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">pipeline</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">pos_tagger</span> <span class="hl-o">=</span> <span class="hl-n">pipeline</span><span class="hl-p">(</span><span class="hl-s2">"token-classification"</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">    <span class="hl-n">model</span><span class="hl-o">=</span><span class="hl-s2">"vblagoje/bert-english-uncased-finetuned-pos"</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-n">aggregation_strategy</span><span class="hl-o">=</span><span class="hl-s2">"simple"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">sentence = &quot;Apple Inc. is looking at buying a UK startup&quot;</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">results = pos_tagger(sentence)</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-n">sentence</span> <span class="hl-o">=</span> <span class="hl-s2">"Apple Inc. is looking at buying a UK startup"</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">results</span> <span class="hl-o">=</span> <span class="hl-n">pos_tagger</span><span class="hl-p">(</span><span class="hl-n">sentence</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">for result in results:</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">    print(f&quot;{result[&#x27;word&#x27;]:&lt;15} {result[&#x27;entity_group&#x27;]:&lt;8} ({result[&#x27;score&#x27;]:.3f})&quot;)</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Apple           PROPN    (0.998)</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Inc.            PROPN    (0.995)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># is              AUX      (0.999)</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code"># looking         VERB     (0.997)</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">result</span> <span class="hl-ow">in</span> <span class="hl-n">results</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"</span><span class="hl-si">{</span><span class="hl-n">result</span><span class="hl-p">[</span><span class="hl-s1">'word'</span><span class="hl-p">]</span><span class="hl-si">:</span><span class="hl-s2">&lt;15</span><span class="hl-si">}</span><span class="hl-s2"> </span><span class="hl-si">{</span><span class="hl-n">result</span><span class="hl-p">[</span><span class="hl-s1">'entity_group'</span><span class="hl-p">]</span><span class="hl-si">:</span><span class="hl-s2">&lt;8</span><span class="hl-si">}</span><span class="hl-s2"> (</span><span class="hl-si">{</span><span class="hl-n">result</span><span class="hl-p">[</span><span class="hl-s1">'score'</span><span class="hl-p">]</span><span class="hl-si">:</span><span class="hl-s2">.3f</span><span class="hl-si">}</span><span class="hl-s2">)"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># apple inc       PROPN    (0.998)</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># .               PUNCT    (1.000)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># is              AUX      (0.994)</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-c1"># looking         VERB     (1.000)</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-c1"># ...</span></span></span>
 </code></pre>
 <div class="note-box" data-title="Further reading">
-<p><a href="https://huggingface.co/learn/nlp-course/chapter7/2">HuggingFace Chapter 7.2: Token Classification</a></p>
+<p><a href="https://huggingface.co/learn/nlp-course/chapter7/2">Hugging Face Chapter 7.2: Token Classification</a></p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -952,7 +949,7 @@ Winter 2027</p>
 </ul>
 </div>
 <div style="flex: 1;">
-<p><strong>Linguistic insights</strong></p>
+<p><strong>Studying language</strong></p>
 <ul>
 <li>Study grammatical structure</li>
 <li>Analyze language acquisition</li>
@@ -980,9 +977,9 @@ Winter 2027</p>
 </div>
 <div class="example-box" data-title="Example">
 <pre><code class="has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">&quot;I love this product!&quot;           → Positive</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">&quot;This is the worst experience.&quot;  → Negative</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">&quot;It&#x27;s okay, nothing special.&quot;    → Neutral</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code">"I love this product!"           → Positive</span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">"This is the worst experience."  → Negative</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">"It's okay, nothing special."    → Neutral</span></span>
 </code></pre>
 </div>
 <div class="note-box" data-title="Use of POS tagging">
@@ -1017,76 +1014,75 @@ Winter 2027</p>
 </div>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-100" data-theme="cdl-theme" lang="en-US" class="scale-100" style="--class:scale-100;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="sentiment-analysis-challenges">Sentiment analysis challenges</h1>
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-<div class="example-box" data-title="Sarcasm and irony">
-<ul>
-<li>&quot;Oh great, another meeting&quot; (negative, despite &quot;great&quot;)</li>
-<li>&quot;This is the best movie I've ever fallen asleep to&quot; (negative!)</li>
-</ul>
-</div>
-<div class="example-box" data-title="Context-dependent sentiment">
-<ul>
-<li>&quot;This movie is sick!&quot; (positive in slang, negative literally)</li>
-<li>&quot;The book was long&quot; (neutral? negative?)</li>
-</ul>
-</div>
-<div class="example-box" data-title="Mixed sentiment">
-<ul>
-<li>&quot;Great food but terrible service&quot; (both positive and negative)</li>
-<li>Aspect-based sentiment: food=positive, service=negative</li>
-</ul>
-</div>
-</div>
-<div style="flex: 1;">
-<div class="example-box" data-title="Negation">
-<ul>
-<li>&quot;not good&quot; vs. &quot;good&quot;</li>
-<li>&quot;I don't dislike it&quot; (double negative = positive?)</li>
-</ul>
-</div>
-<div class="example-box" data-title="Domain specificity">
-<ul>
-<li>&quot;Explosive growth&quot; (positive in business, negative in safety)</li>
-<li>Different domains have different sentiment patterns</li>
-</ul>
-</div>
-<div class="example-box" data-title="Subtlety and ambiguity">
-<ul>
-<li>&quot;It's okay, I guess&quot; (neutral or slightly negative?)</li>
-<li>Subjective interpretations vary</li>
-</ul>
-</div>
-</div>
-</div>
+<table>
+<thead>
+<tr>
+<th>Challenge</th>
+<th>Example</th>
+<th>What's the problem?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sarcasm</strong></td>
+<td>&quot;This is the best movie I've ever fallen asleep to&quot;</td>
+<td>&quot;Best&quot; is not a compliment here</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td>&quot;This movie is sick!&quot;</td>
+<td>Good (slang) or bad (literally)?</td>
+</tr>
+<tr>
+<td><strong>Mixed feelings</strong></td>
+<td>&quot;Great food but terrible service&quot;</td>
+<td>Food: positive. Service: negative</td>
+</tr>
+<tr>
+<td><strong>Negation</strong></td>
+<td>&quot;I don't dislike it&quot;</td>
+<td>Do two negatives make a positive?</td>
+</tr>
+<tr>
+<td><strong>Domain</strong></td>
+<td>&quot;Explosive growth&quot;</td>
+<td>Great for a business, bad for a safety report</td>
+</tr>
+<tr>
+<td><strong>Subtlety</strong></td>
+<td>&quot;It's okay, I guess&quot;</td>
+<td>Neutral, or a little negative? People disagree</td>
+</tr>
+</tbody>
+</table>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="sentiment-analysis-with-huggingface">Sentiment analysis with HuggingFace</h1>
+<h1 id="sentiment-analysis-with-hugging-face">Sentiment analysis with Hugging Face</h1>
 <div class="example-box" data-title="Testing how models handle tricky cases">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from transformers import pipeline</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">sentiment = pipeline(&quot;sentiment-analysis&quot;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">transformers</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">pipeline</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">sentiment</span> <span class="hl-o">=</span> <span class="hl-n">pipeline</span><span class="hl-p">(</span><span class="hl-s2">"sentiment-analysis"</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">tricky_cases = [</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    (&quot;Oh great, another Monday meeting&quot;, &quot;NEGATIVE&quot;),    # Sarcasm</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    (&quot;This movie is not bad at all&quot;, &quot;POSITIVE&quot;),        # Negation</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    (&quot;I don&#x27;t dislike this product&quot;, &quot;POSITIVE&quot;),        # Double negative</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    (&quot;Great camera but terrible battery life&quot;, &quot;MIXED&quot;), # Mixed sentiment</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">tricky_cases</span> <span class="hl-o">=</span> <span class="hl-p">[</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"Oh great, another Monday meeting"</span><span class="hl-p">,</span> <span class="hl-s2">"NEGATIVE"</span><span class="hl-p">),</span>    <span class="hl-c1"># Sarcasm</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"This movie is not bad at all"</span><span class="hl-p">,</span> <span class="hl-s2">"POSITIVE"</span><span class="hl-p">),</span>        <span class="hl-c1"># Negation</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"I don't dislike this product"</span><span class="hl-p">,</span> <span class="hl-s2">"POSITIVE"</span><span class="hl-p">),</span>        <span class="hl-c1"># Double negative</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"Great camera but terrible battery life"</span><span class="hl-p">,</span> <span class="hl-s2">"MIXED"</span><span class="hl-p">),</span> <span class="hl-c1"># Mixed sentiment</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">for text, expected in tricky_cases:</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">    result = sentiment(text)[0]</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    print(f&quot;{text}&quot;)</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">    print(f&quot;  Model: {result[&#x27;label&#x27;]} ({result[&#x27;score&#x27;]:.3f}) | Expected: {expected}\n&quot;)</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">text</span><span class="hl-p">,</span> <span class="hl-n">expected</span> <span class="hl-ow">in</span> <span class="hl-n">tricky_cases</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">    <span class="hl-n">result</span> <span class="hl-o">=</span> <span class="hl-n">sentiment</span><span class="hl-p">(</span><span class="hl-n">text</span><span class="hl-p">)[</span><span class="hl-mi">0</span><span class="hl-p">]</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"</span><span class="hl-si">{</span><span class="hl-n">text</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"  Model: </span><span class="hl-si">{</span><span class="hl-n">result</span><span class="hl-p">[</span><span class="hl-s1">'label'</span><span class="hl-p">]</span><span class="hl-si">}</span><span class="hl-s2"> (</span><span class="hl-si">{</span><span class="hl-n">result</span><span class="hl-p">[</span><span class="hl-s1">'score'</span><span class="hl-p">]</span><span class="hl-si">:</span><span class="hl-s2">.3f</span><span class="hl-si">}</span><span class="hl-s2">) | Expected: </span><span class="hl-si">{</span><span class="hl-n">expected</span><span class="hl-si">}</span><span class="hl-se">\n</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </div>
 <div class="warning-box" data-title="An unsolved problem...">
 <p>Even modern models still struggle with sarcasm and complex negation!</p>
 </div>
 <div class="note-box" data-title="Further reading">
-<p><a href="https://huggingface.co/learn/nlp-course/chapter1/2">Hugging Face Chapter 1.2: NLP Tasks with Pipeline</a></p>
+<p><a href="https://huggingface.co/learn/nlp-course/chapter1/3">Hugging Face Chapter 1.3: Transformers, what can they do?</a></p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1213,7 +1209,7 @@ Winter 2027</p>
 <li><strong>Cultural and linguistic variation:</strong>
 <ul>
 <li>Sentiment expressions vary across cultures</li>
-<li>Can models capture these nuances?</li>
+<li>Can models pick up on these differences?</li>
 </ul>
 </li>
 <li><strong>Ethical considerations:</strong>
@@ -1282,7 +1278,7 @@ Winter 2027</p>
 <li>Intuitively, what makes spam different from legitimate emails? Can you codify these differences?</li>
 <li>How does preprocessing affect accuracy?</li>
 <li>Can you compute new features that improve performance?</li>
-<li>Can you leverage POS patterns? (e.g., does spam tend to have more imperative verbs?)</li>
+<li>Can you use POS patterns? (e.g., does spam tend to have more imperative verbs?)</li>
 <li>Which model architectures work best for this task?</li>
 </ul>
 </div>

@@ -169,6 +169,11 @@ def convert_links(html):
         else:
             return f'<a href="{url}">{text}</a>'
 
+    html = re.sub(
+        r"!\[([^\]]*)\]\(([^()\s]+)\)",
+        r'<img src="\2" alt="\1" style="max-width: 100%; border-radius: 8px;">',
+        html,
+    )
     return re.sub(  # an address may itself hold parentheses, as some DOIs do
         r"\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)", replace_link, html
     )
@@ -371,6 +376,8 @@ def convert_horizontal_rules(html):
 
 def wrap_paragraphs(html):
     """Wrap plain text blocks in paragraph tags."""
+    # Text that comes right after a list or table is its own paragraph
+    html = re.sub(r"(</(?:ul|ol|table)>)\n(?!\s*</?(?:li|ul|ol)\b)", r"\1\n\n", html)
     paragraphs = re.split(r"\n\n+", html)
     formatted = []
 

@@ -19,11 +19,17 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Explain how **latent diffusion** compresses computation via a VAE to enable high-resolution image generation
+1. Explain how **latent diffusion** uses a VAE to make high-resolution image generation affordable
 2. Describe how **CLIP** creates a shared embedding space for text and images
-3. Explain how **cross-attention** and **classifier-free guidance** enable text-controlled image generation
+3. Explain how **cross-attention** and **classifier-free guidance** let text control an image
 4. Compare the **U-Net** and **Transformer (DiT)** backbones for diffusion models
-5. Generate images from text prompts using the HuggingFace `diffusers` library
+5. Generate images from text prompts using the Hugging Face `diffusers` library
+
+</div>
+
+<div class="tip-box" data-title="Try it out!">
+
+Watch a diffusion model turn noise into images in our [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/diffusion_demo.ipynb)!
 
 </div>
 
@@ -33,7 +39,7 @@ Winter 2027
 
 <div class="definition-box" data-title="Bridging Lecture 21 and today">
 
-In Lecture 21, we saw how diffusion models generate **text** by iteratively unmasking tokens (discrete diffusion). Today we turn to the domain where diffusion was born — **images** — and ask: how do we generate high-resolution images from text prompts?
+In Lecture 21, diffusion models wrote **text** by filling in masked tokens. Today we'll go back to where diffusion started: **images**. How do you turn a prompt into a picture?
 
 </div>
 
@@ -41,249 +47,221 @@ In Lecture 21, we saw how diffusion models generate **text** by iteratively unma
 
 | Challenge | Solution (this lecture) |
 |-----------|----------------------|
-| Images are huge (786K+ values) | **Latent diffusion** — compress first, diffuse in latent space |
-| Text must control generation | **CLIP** + **cross-attention** — bind words to spatial regions |
-| Output must match the prompt | **Classifier-free guidance** — amplify text alignment |
-| Architecture must scale | **U-Net** or **DiT** — backbones for the denoising network |
+| Images are huge (786K+ values) | **Latent diffusion**: compress first |
+| Text must control generation | **CLIP** and **cross-attention**: link words to parts of the image |
+| Output must match the prompt | **Classifier-free guidance**: turn up the prompt |
+| Architecture must scale | **U-Net** or **DiT**: networks that remove noise |
 
 </div>
 
 ---
+<!-- _class: scale-90 -->
 
 # The pixel problem
 
-<div class="warning-box" data-title="Why pixel-space diffusion is expensive">
+![width:860px](figs/pixels-and-latents.svg)
 
-The DDPM framework (Lecture 21) can be applied to images by adding Gaussian noise to pixels and learning to reverse the process. But for a 512×512 RGB image, the denoising network must process $512 \times 512 \times 3 = 786{,}432$ values at every step — far too expensive for high-resolution generation.
+<div class="warning-box" data-title="Images are huge">
 
-</div>
-
-<div class="definition-box" data-title="U-Net (brief preview)">
-
-The **U-Net** ([Ronneberger et al., 2015](https://arxiv.org/abs/1505.04597)) is an encoder-decoder neural network with skip connections, originally designed for image segmentation. It became the default backbone for diffusion models — we'll cover it in detail later this lecture.
+We could add noise straight to the pixels (Lecture 21). But a 512×512 color image has $512 \times 512 \times 3 = 786{,}432$ numbers, and the network has to process all of them at *every* step.
 
 </div>
 
-<div class="note-box" data-title="The numbers">
+<div class="tip-box" data-title="So don't work with pixels!">
 
-| Resolution | Pixels | Memory | Time per image |
-|-----------|--------|--------|----------------|
-| 64 × 64 | 12,288 | ~2 GB | ~30 seconds |
-| 256 × 256 | 196,608 | ~8 GB | ~5 minutes |
-| 512 × 512 | 786,432 | ~32 GB | ~20 minutes |
-
-The solution: don't run diffusion in pixel space. Run it in a **compressed latent space**.
+Squeeze the image down first, and run diffusion on the small version (the orange bar).
 
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-90 -->
 
 # Latent diffusion
 
-<div class="definition-box" data-title="Compressing before diffusing">
+![width:900px](figs/latent-diffusion-pipeline.svg)
 
-[Latent diffusion](https://arxiv.org/abs/2112.10752) separates image generation into two stages:
+<div class="definition-box" data-title="Compress first, then diffuse">
 
-1. **Compression**: A pretrained **variational autoencoder** (VAE) encodes images into a compact latent space (typically 8× spatial compression)
-2. **Generation**: The diffusion process operates entirely in the latent space before decoding back to pixels
-
-The VAE is described on the next slide.
+A pretrained **variational autoencoder** (VAE) squeezes each image into a small **latent**. All of the diffusion happens there. At the end, the decoder turns the latent back into pixels.
 
 </div>
 
-![Latent diffusion pipeline](figs/latent-diffusion-pipeline.svg)
-
 <div class="note-box" data-title="Further reading">
 
-[**Rombach et al. (2022, *CVPR*)**](https://arxiv.org/abs/2112.10752) "High-resolution image synthesis with latent diffusion models" — The paper that introduced latent diffusion and enabled Stable Diffusion.
+[Rombach et al. (2022, *CVPR*)](https://arxiv.org/abs/2112.10752) introduced latent diffusion, which led to Stable Diffusion.
 
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-85 -->
 
 # Variational autoencoder (VAE)
 
-<div class="definition-box" data-title="Compressing images to a latent space">
+![width:860px](figs/vae-architecture.svg)
 
-A **VAE** learns to compress images into a low-dimensional latent representation and reconstruct them:
+<div class="definition-box" data-title="Squeeze, sample, rebuild">
 
-1. **Encoder**: Maps image $\mathbf{x} \in \mathbb{R}^{512 \times 512 \times 3}$ to mean $\boldsymbol{\mu}$ and standard deviation $\boldsymbol{\sigma}$ of a latent distribution
-  - $\boldsymbol{\mu}$ represents the "average" latent representation for the image
-  - $\boldsymbol{\sigma}$ captures uncertainty — how much the latent can vary while still reconstructing the image
-2. **Sampling**: Draw $\mathbf{z} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$ — a latent vector in $\mathbb{R}^{64 \times 64 \times 4}$
-3. **Decoder**: Reconstructs the image from $\mathbf{z}$
+1. The **encoder** turns an image into an average $\boldsymbol{\mu}$ and a spread $\boldsymbol{\sigma}$
+2. We **draw** a latent $\mathbf{z} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\sigma}^2)$, with $64 \times 64 \times 4$ numbers
+3. The **decoder** rebuilds the image from $\mathbf{z}$
 
 </div>
 
-![VAE architecture](figs/vae-architecture.svg)
+<div class="tip-box" data-title="Think about it!">
 
-<div class="note-box" data-title="Why this works">
-
-The VAE learns to preserve perceptually important information while discarding redundant detail. Diffusion in latent space is **~50× cheaper** than in pixel space, with negligible quality loss. This single insight enabled [Stable Diffusion](https://arxiv.org/abs/2112.10752) — the first open-source, consumer-GPU image generator.
+Why draw at random? The decoder has to handle *nearby* latents too, so small changes to $\mathbf{z}$ still give you a sensible picture.
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # How convolutions compress images
 
-<div class="definition-box" data-title="Convolution: the key building block">
+![width:860px](figs/convolution-downsampling.svg)
 
-A **convolution** slides a small filter (kernel) across an image, computing a weighted sum at each position. With **stride 2**, the filter moves 2 pixels at a time, halving the spatial dimensions:
+<div class="definition-box" data-title="Convolution">
 
-- **8×8** input → 3×3 conv, stride 2 → **4×4** output (4× fewer values)
-- **4×4** → 3×3 conv, stride 2 → **2×2** (4× fewer again)
-
-Stacking convolution layers creates a hierarchy: pixels → edges → textures → objects.
+Slide a small filter (a **kernel**) across the image and take a weighted sum at each stop. If you move by 2 pixels each time (**stride 2**), you end up with a quarter as many numbers.
 
 </div>
 
-![Convolution downsampling](figs/convolution-downsampling.svg)
+<div class="note-box" data-title="What should the weights be?">
 
-<div class="tip-box" data-title="The intuition">
-
-In practice, kernels are **learned**, not fixed. Early layers detect **edges** and gradients; deeper layers compose these into **textures** and **shapes**. The averaging kernel above is simplified — real networks learn *what* to compress. This hierarchy (pixels → edges → textures → objects) is exactly what the VAE encoder learns.
+The network learns them! Early layers tend to find edges. Later layers combine those into textures, and then objects.
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-90 -->
 
-# The VAE bottleneck
+# How do you train a VAE?
 
-<div class="tip-box" data-title="Stable Diffusion's VAE in numbers">
+<div class="note-box" data-title="Four goals at once">
 
-| Property | Value |
-|----------|-------|
-| Input resolution | 512 × 512 × 3 |
-| Latent resolution | 64 × 64 × 4 |
-| Compression ratio | 48× (786K → 16K values) |
-| Reconstruction quality | Near-lossless for natural images |
-
-The VAE is trained once and frozen. The diffusion model only ever sees latent representations — it never touches pixels during training or sampling.
+| Loss | What it asks |
+|-|-|
+| **Reconstruction** | Does the rebuilt image match the original? |
+| **Perceptual** | Does it *look* the same to another network (e.g., VGG)? |
+| **Adversarial** | Can a second network tell it's a fake? |
+| **KL divergence** | Are the latents spread out smoothly? |
 
 </div>
 
-<div class="note-box" data-title="How the VAE is trained">
+<div class="important-box" data-title="Then freeze it">
 
-- **Reconstruction loss**: Ensure decoded image matches the original
-- **KL divergence**: Regularize the latent space so it's smooth and continuous
-- **Perceptual loss**: Compare *features* extracted by a pretrained network (e.g., VGG), not raw pixels — so the model prioritizes visual similarity over pixel-exact matching
-- **Adversarial loss**: A discriminator network tries to distinguish real from reconstructed images, pushing the decoder toward photorealistic outputs
+Once the VAE is trained, it never changes. The diffusion model only ever sees latents.
 
 </div>
 
-<div class="definition-box" data-title="KL divergence">
+---
+<!-- _class: scale-95 -->
 
-The **Kullback-Leibler (KL) divergence** measures how one probability distribution $Q$ diverges from a reference distribution $P$:
+# What is KL divergence?
+
+<div class="definition-box" data-title="How different are two distributions?">
+
+The **Kullback-Leibler (KL) divergence** measures how much you lose by using $P$ to stand in for $Q$:
 
 $$D_{KL}(Q \| P) = \int Q(z) \log \frac{Q(z)}{P(z)} dz$$
 
-Intuitively, it quantifies how much information is lost when $Q$ is used to approximate $P$. In VAEs, we want the learned latent distribution to be close to a simple prior (e.g., standard normal) to ensure smoothness and generalization.
+It's 0 when they match, and it grows as they get more different.
+
+</div>
+
+<div class="note-box" data-title="Why a VAE needs it">
+
+$Q$ is where the encoder puts its latents, and $P$ is a standard normal distribution. Keeping them close stops the encoder from scattering images all over the place, with nothing sensible in between.
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # CLIP: connecting text and images
 
-<div class="definition-box" data-title="Contrastive language-image pre-training (CLIP)">
+![width:780px](figs/clip-matching.svg)
 
-[CLIP](https://arxiv.org/abs/2103.00020) learns a **shared embedding space** for text and images. It was trained on 400 million image-text pairs from the internet:
+<div class="definition-box" data-title="Contrastive language-image pre-training">
 
-1. **Image encoder** (Vision Transformer): Maps an image to a vector
-2. **Text encoder** (Transformer): Maps a caption to a vector
-3. **Contrastive training**: Matching pairs are pulled close; non-matching pairs are pushed apart
+[CLIP](https://arxiv.org/abs/2103.00020) has one encoder for images and one for text. It trained on 400 million pairs from the internet: matching pairs get pulled together, and everything else gets pushed apart ([Radford et al., 2021, *ICML*](https://arxiv.org/abs/2103.00020)).
 
 </div>
 
-<div class="important-box" data-title="Why CLIP matters for diffusion">
+<div class="note-box" data-title="Have we seen this before?">
 
-CLIP provides the "language understanding" for text-to-image systems. When you type "a cat wearing a hat," CLIP's text encoder converts it into an embedding that captures the **visual meaning** — not just the linguistic meaning. This embedding then guides diffusion via cross-attention.
-
-</div>
-
-<div class="note-box" data-title="Further reading">
-
-[**Radford et al. (2021, *ICML*)**](https://arxiv.org/abs/2103.00020) "Learning transferable visual models from natural language supervision" — Connection to Lecture 11: CLIP extends the idea of **learned embeddings** (Word2Vec, GloVe) to a *joint* text-image space.
+Word2Vec and GloVe (Lecture 11) put *words* in a space. CLIP puts words and pictures in the *same* space, so a prompt can steer an image.
 
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-85 -->
 
 # Text conditioning with cross-attention
 
-<div class="note-box" data-title="How text controls image generation">
+![width:860px](figs/cross-attention.svg)
 
-To generate images from text, the denoising backbone adds **cross-attention** layers (recall attention from Lecture 15). At each layer:
+<div class="definition-box" data-title="The image asks, and the text answers">
 
-1. The text prompt is encoded by CLIP into a sequence of token embeddings
-2. The image features at that layer serve as **queries** (Q)
-3. The text embeddings serve as **keys** (K) and **values** (V)
-4. Cross-attention allows each spatial location in the image to attend to relevant words
+This is attention from Lecture 15, except that the **queries** (Q) come from the image, and the **keys** (K) and **values** (V) come from CLIP's encoding of the prompt. It happens over and over, throughout the network.
 
 </div>
 
-![Cross-attention mechanism](figs/cross-attention.svg)
+<div class="note-box" data-title="Who told it where the hat goes?">
 
-<div class="example-box" data-title="How 'a cat wearing a hat' becomes an image">
-
-The word "cat" activates high attention weights in the spatial region where the cat is generated. The word "hat" activates weights near the top of the cat region. This spatial-linguistic binding is learned entirely from image-caption pairs.
+Nobody! It learned that from pictures with captions.
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-90 -->
 
 # Classifier-free guidance
 
-<div class="definition-box" data-title="Controlling generation quality">
+![width:840px](figs/guidance-arrow.svg)
 
-[Classifier-free guidance (CFG)](https://arxiv.org/abs/2207.12598) improves alignment between text and generated images. During training, the text condition is randomly dropped some fraction of the time. At inference:
+<div class="definition-box" data-title="Make two guesses and exaggerate the difference">
 
-$$\tilde{\boldsymbol{\epsilon}} = \underbrace{\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, \varnothing)}_{\text{unconditional}} + w \cdot \Big(\underbrace{\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, c)}_{\text{conditional}} - \underbrace{\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, \varnothing)}_{\text{unconditional}}\Big)$$
+1. Guess the noise *without* the prompt, and then *with* it
+2. The difference is what the prompt adds
+3. Multiply that by $w$ (the **guidance scale**, usually 7–15)
 
-- $\boldsymbol{\epsilon}_\theta$ — the **denoising network** (U-Net or DiT), parameterized by $\theta$
-- $\mathbf{x}_t$ — the **noisy latent** at timestep $t$
-- $c$ — the **text condition** (CLIP embedding of the prompt)
-- $\varnothing$ — **no text** (empty prompt, i.e., unconditional)
-- **Unconditional** $\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, \varnothing)$ — what the model predicts *without* any text guidance
-- **Conditional** $\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, c)$ — what it predicts *guided by* the prompt
-- $w$ — the **guidance scale** (typically 7–15): how much to amplify the text signal
-
-</div>
-
-<div class="tip-box" data-title="The intuition">
-
-Think of CFG as asking: "What's *different* about images that match this prompt versus random images?" Then amplifying that difference. The model learns both what a "dog on a beach" looks like *and* what a random image looks like — guidance amplifies the gap. See the next slide for examples.
-
-</div>
-
-<div class="note-box" data-title="Further reading">
-
-[**Ho & Salimans (2022)**](https://arxiv.org/abs/2207.12598) "Classifier-free diffusion guidance" — Used in virtually all modern text-to-image systems.
+To make this work, we hide the prompt some of the time during training ([Ho & Salimans, 2022](https://arxiv.org/abs/2207.12598)).
 
 </div>
 
 ---
-<!-- _class: scale-65 -->
+<!-- _class: scale-95 -->
 
-# The guidance scale tradeoff
+# Classifier-free guidance as an equation
 
-<div class="note-box" data-title="What different guidance scales produce">
+<div class="definition-box" data-title="The same idea, with symbols">
 
-![Classifier-free guidance spectrum](figs/cfg-spectrum.svg)
+$$\tilde{\boldsymbol{\epsilon}} = \underbrace{\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, \varnothing)}_{\text{no prompt}} + w \cdot \Big(\underbrace{\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, c)}_{\text{with prompt}} - \underbrace{\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, \varnothing)}_{\text{no prompt}}\Big)$$
 
 </div>
 
+<div class="note-box" data-title="What's what">
+
+| Symbol | Meaning |
+|-|-|
+| $\boldsymbol{\epsilon}_\theta$ | The denoising network (a U-Net or DiT) |
+| $\mathbf{x}_t$ | The noisy latent at step $t$ |
+| $c$ | The prompt, encoded by CLIP |
+| $\varnothing$ | An empty prompt |
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# How hard should you push?
+
+![width:940px](figs/cfg-spectrum.svg)
+
 <div class="important-box" data-title="In practice">
 
-Nearly every text-to-image system uses CFG. Stable Diffusion defaults to $w = 7.5$; DALL-E 2 uses $w \approx 4$. The range of 7–10 balances prompt fidelity against visual quality — pushing higher creates oversaturated, artifact-prone images.
+Stable Diffusion uses $w = 7.5$ unless you change it. If you push much harder, the colors get too strong and strange things start to show up.
 
 </div>
 
@@ -299,7 +277,8 @@ from diffusers import StableDiffusionPipeline
 import torch
 
 pipe = StableDiffusionPipeline.from_pretrained(
-    "runwayml/stable-diffusion-v1-5", torch_dtype=torch.float16
+    "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    torch_dtype=torch.float16
 ).to("cuda")
 
 for scale in [1.0, 7.5, 20.0]:
@@ -311,94 +290,81 @@ for scale in [1.0, 7.5, 20.0]:
 
 <div class="tip-box" data-title="What to expect">
 
-- **scale = 1.0**: Effectively no guidance — diverse but often off-prompt
-- **scale = 7.5**: Default sweet spot — faithful to prompt with natural variation
-- **scale = 20.0**: Over-guided — saturated colors, sharp artifacts, but very literal
+- **scale = 1.0**: no extra push, so you get variety but it often misses the prompt
+- **scale = 7.5**: the default, which follows the prompt and still looks natural
+- **scale = 20.0**: very literal, with colors that are too strong
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # U-Net: the original diffusion backbone
 
-<div class="definition-box" data-title="An encoder-decoder with skip connections">
+![width:820px](figs/unet-architecture.svg)
 
-The [U-Net](https://arxiv.org/abs/1505.04597) is the default backbone for diffusion models from DDPM through Stable Diffusion 1–2. Its U-shaped design provides **multi-scale reasoning**:
+<div class="definition-box" data-title="Down, across, and back up">
 
-1. **Encoder** (downsampling): Reduces spatial resolution while increasing channels — captures global context
-2. **Bottleneck**: Lowest resolution, largest receptive field — reasons about overall composition
-3. **Decoder** (upsampling): Restores spatial resolution — generates fine details
-4. **Skip connections**: Concatenate encoder features directly to the matching decoder layer — without these, the decoder must reconstruct spatial detail from the bottleneck alone, losing fine texture and edges
+Shrinking the image helps the network plan the whole picture, but it loses fine details. **Skip connections** bring them back.
 
 </div>
 
-![U-Net architecture](figs/unet-architecture.svg)
-
 <div class="note-box" data-title="Further reading">
 
-[**Ronneberger et al. (2015, *MICCAI*)**](https://arxiv.org/abs/1505.04597) "U-Net: convolutional networks for biomedical image segmentation" — Originally for medical imaging, now the workhorse of diffusion.
+[Ronneberger et al. (2015, *MICCAI*)](https://arxiv.org/abs/1505.04597) designed the U-Net to find cells in microscope images. Stable Diffusion 1 and 2 use it to clean up noise.
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# Diffusion Transformer (DiT)
+
+![width:900px](figs/dit-pipeline.svg)
+
+<div class="definition-box" data-title="Treat a picture like a sentence">
+
+The [Diffusion Transformer](https://arxiv.org/abs/2212.09748) cuts the noisy latent into small patches (e.g., 2×2) and treats each one like a word. There are no convolutions. This is the same idea as a **Vision Transformer** (ViT).
+
+</div>
+
+<div class="note-box" data-title="What comes out?">
+
+A guess about the noise. Subtract it, and you have a slightly cleaner latent. Then do it again!
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# DiT: why replace U-Net?
+
+<div class="note-box" data-title="Two kinds of backbone">
+
+| | U-Net | DiT |
+|-|-|-|
+| Built from | Convolutions | Attention |
+| Assumes | Nearby pixels go together | Very little |
+| Works best when | The model is small | The model is big |
+
+Built-in assumptions like these are called **inductive biases**.
+
+</div>
+
+<div class="important-box" data-title="Bigger keeps getting better">
+
+The more compute a DiT used, the better its images got. The largest one (675M parameters) set a record on ImageNet, with an FID of 2.27 ([Peebles & Xie, 2023, *ICCV*](https://arxiv.org/abs/2212.09748)).
+
+</div>
+
+<div class="definition-box" data-title="FID (Fréchet Inception Distance)">
+
+How different are the fake images from real ones, on average? Lower is better ([Heusel et al., 2017](https://arxiv.org/abs/1706.08500)).
 
 </div>
 
 ---
 <!-- _class: scale-70 -->
-
-# Diffusion Transformer (DiT)
-
-<div class="definition-box" data-title="Replacing U-Net with a Transformer">
-
-The [Diffusion Transformer (DiT)](https://arxiv.org/abs/2212.09748) replaces the U-Net with a standard Vision Transformer:
-
-1. **Patchify**: Divide the noisy latent into non-overlapping patches (e.g., 2×2)
-2. **Flatten**: Treat patches as a sequence of tokens (just like ViT treats image patches — Lecture 15)
-3. **Process**: Apply standard Transformer blocks with self-attention
-4. **Unpatchify**: Reshape back to spatial dimensions to get the predicted noise
-
-</div>
-
-![DiT pipeline](figs/dit-pipeline.svg)
-
-<div class="definition-box" data-title="Key terms">
-
-- **Vision Transformer (ViT)**: A Transformer that treats an image as a sequence of patches (like tokens in text) — no convolutions needed
-- **Noisy latent**: The VAE-compressed image with Gaussian noise added at timestep $t$ — this is the input the denoising network must "clean up"
-- **Predicted noise**: The network's estimate of what noise was added — subtract it from the noisy latent to get a cleaner image
-
-</div>
-
----
-<!-- _class: scale-65 -->
-
-# DiT: why replace U-Net?
-
-<div class="important-box" data-title="Transformers scale better">
-
-DiT-XL/2 (675M parameters) achieves state-of-the-art [FID](https://arxiv.org/abs/1706.08500) of 2.27 on ImageNet, beating all previous diffusion models. More importantly, DiT shows **clean scaling behavior** — larger models consistently produce better results, with no architectural bottlenecks.
-
-</div>
-
-<div class="definition-box" data-title="Key terms">
-
-- **[Fréchet Inception Distance (FID)](https://arxiv.org/abs/1706.08500)** ([Heusel et al., 2017](https://arxiv.org/abs/1706.08500)) measures the distance between real and generated image distributions using features from a pretrained Inception network. Lower FID = more realistic.
-- **Inductive biases** are assumptions built into the architecture — e.g., convolutions assume local spatial structure; Transformers make fewer such assumptions and let the model learn structure from data.
-
-</div>
-
-<div class="tip-box" data-title="The intuition">
-
-U-Nets have strong inductive biases for spatial data (locality, hierarchy). These help with small models but become constraints at scale. Transformers make fewer assumptions — the same lesson we saw with language models (Lectures 15–16).
-
-</div>
-
-<div class="note-box" data-title="Further reading">
-
-[**Peebles & Xie (2023, *ICCV*)**](https://arxiv.org/abs/2212.09748) "Scalable diffusion models with Transformers" — DiT showed that Transformers can replace U-Nets in diffusion, and the result scales better.
-
-</div>
-
----
-<!-- _class: scale-75 -->
 
 # Try it: generate an image
 
@@ -409,7 +375,8 @@ from diffusers import StableDiffusionPipeline
 import torch
 
 pipe = StableDiffusionPipeline.from_pretrained(
-    "runwayml/stable-diffusion-v1-5", torch_dtype=torch.float16
+    "stable-diffusion-v1-5/stable-diffusion-v1-5",
+    torch_dtype=torch.float16
 ).to("cuda")
 
 image = pipe("a photo of an astronaut riding a horse on mars").images[0]
@@ -418,28 +385,35 @@ image.save("astronaut.png")
 
 </div>
 
-<div class="tip-box" data-title="What's happening under the hood">
+<div class="tip-box" data-title="What just happened?">
 
 1. CLIP encodes your text prompt into embeddings
-2. The U-Net iteratively denoises a random latent, guided by those embeddings via cross-attention
-3. CFG amplifies the text signal at each step (default `guidance_scale=7.5`)
+2. The U-Net cleans up a random latent, one step at a time, using cross-attention to look at your prompt
+3. Guidance turns up the prompt at each step (default `guidance_scale=7.5`)
 4. The VAE decoder converts the final latent back to a 512×512 pixel image
 
-Every concept from this lecture is working together in those 5 lines of code.
+That's everything from this lecture, in a few lines of code!
 
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-90 -->
 
 # Take-home messages
 
 <div class="note-box" data-title="Key ideas from today">
 
-- The key bottleneck in high-resolution generation wasn't the diffusion process itself — it was **where** you run it. Compressing to latent space via a VAE made consumer-GPU generation possible.
-- Text-to-image generation requires a **bridge between modalities**: CLIP creates a shared embedding space (extending the idea of word embeddings from Lecture 11), and cross-attention lets the diffusion model "listen" to text at every spatial location (using the same mechanism as encoder-decoder attention from Lecture 15).
-- Classifier-free guidance shows that **controlling** generation is as important as generation itself — the trick is surprisingly simple: learn what conditional and unconditional outputs look like, then amplify the difference.
-- The field evolves by **composing** innovations (VAE + CLIP + CFG + U-Net/DiT), not replacing them. Each addresses one specific limitation.
+- **VAE**: shrink the image first, and diffusion gets cheap enough for one GPU
+- **CLIP**: put words and pictures in the same space (like the word embeddings from Lecture 11)
+- **Cross-attention**: let each part of the image look at the words (like Lecture 15, with keys and values from the text)
+- **Guidance**: guess with and without the prompt, and then exaggerate the difference
+- **U-Net or DiT**: the network that does the cleaning up
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+Each piece fixes one problem, and you can swap them out. Which one would you try to improve next?
 
 </div>
 
@@ -465,5 +439,7 @@ Every concept from this lecture is working together in those 5 lines of code.
 <div class="tip-box" data-title="Up next...">
 
 More diffusion applications (text-to-video, text-to-audio) and ethics of multimodal generative models
+
+Now that Assignment 5 is done, you can compare your GPT with [another one built from scratch](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/gpt_from_scratch_demo.ipynb).
 
 </div>

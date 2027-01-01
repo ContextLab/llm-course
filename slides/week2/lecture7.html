@@ -704,7 +704,7 @@ Winter 2027</p>
 <div class="note-box" data-title="By the end of this session, you will">
 <ol>
 <li>Build text classifiers from scratch using scikit-learn</li>
-<li>Understand different text representation methods (BoW, TF-IDF, embeddings)</li>
+<li>Understand different text representation methods (BoW and TF-IDF)</li>
 <li>Compare Naive Bayes, Logistic Regression, and Neural Network classifiers</li>
 <li>Evaluate classifier performance using appropriate metrics</li>
 <li>Debug common issues in text classification pipelines</li>
@@ -756,24 +756,24 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="loading-the-data">Loading the Data</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from sklearn.datasets import fetch_20newsgroups</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">sklearn.datasets</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">fetch_20newsgroups</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">categories = [</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    &#x27;sci.space&#x27;,</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    &#x27;rec.sport.hockey&#x27;,</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    &#x27;misc.forsale&#x27;,</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    &#x27;comp.graphics&#x27;</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">]</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">categories</span> <span class="hl-o">=</span> <span class="hl-p">[</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-s1">'sci.space'</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-s1">'rec.sport.hockey'</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-s1">'misc.forsale'</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-s1">'comp.graphics'</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">9</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">train_data = fetch_20newsgroups(</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">    subset=&#x27;train&#x27;,</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">    categories=categories,</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">    shuffle=True,</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">    random_state=42,</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">    remove=(&#x27;headers&#x27;, &#x27;footers&#x27;, &#x27;quotes&#x27;)  # Remove metadata</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">)</span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">train_data</span> <span class="hl-o">=</span> <span class="hl-n">fetch_20newsgroups</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code">    <span class="hl-n">subset</span><span class="hl-o">=</span><span class="hl-s1">'train'</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code">    <span class="hl-n">categories</span><span class="hl-o">=</span><span class="hl-n">categories</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code">    <span class="hl-n">shuffle</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code">    <span class="hl-n">random_state</span><span class="hl-o">=</span><span class="hl-mi">42</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code">    <span class="hl-n">remove</span><span class="hl-o">=</span><span class="hl-p">(</span><span class="hl-s1">'headers'</span><span class="hl-p">,</span> <span class="hl-s1">'footers'</span><span class="hl-p">,</span> <span class="hl-s1">'quotes'</span><span class="hl-p">)</span>  <span class="hl-c1"># Remove metadata</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">17</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">18</span><span class="line-code">print(f&quot;Loaded {len(train_data.data)} training documents&quot;)</span></span>
+<span class="line"><span class="line-num">18</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"Loaded </span><span class="hl-si">{</span><span class="hl-nb">len</span><span class="hl-p">(</span><span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">data</span><span class="hl-p">)</span><span class="hl-si">}</span><span class="hl-s2"> training documents"</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -790,16 +790,16 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="exploring-the-data-document-counts-and-samples">Exploring the data: document counts and samples</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"># Check class distribution</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">print(&quot;Documents per category:&quot;)</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">for i, name in enumerate(train_data.target_names):</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    count = (train_data.target == i).sum()</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    print(f&quot;  {name}: {count}&quot;)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># sci.space: 593, misc.forsale: 585, comp.graphics: 584, rec.sport.hockey: 600</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Check class distribution</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-s2">"Documents per category:"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-k">for</span> <span class="hl-n">i</span><span class="hl-p">,</span> <span class="hl-n">name</span> <span class="hl-ow">in</span> <span class="hl-nb">enumerate</span><span class="hl-p">(</span><span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">target_names</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-n">count</span> <span class="hl-o">=</span> <span class="hl-p">(</span><span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">target</span> <span class="hl-o">==</span> <span class="hl-n">i</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">sum</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-sa">f</span><span class="hl-s2">"  </span><span class="hl-si">{</span><span class="hl-n">name</span><span class="hl-si">}</span><span class="hl-s2">: </span><span class="hl-si">{</span><span class="hl-n">count</span><span class="hl-si">}</span><span class="hl-s2">"</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># sci.space: 593, misc.forsale: 585, comp.graphics: 584, rec.sport.hockey: 600</span></span></span>
 <span class="line"><span class="line-num">7</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code"># Look at a sample document</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">print(train_data.data[1].strip())</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code"># Didn&#x27;t one of the early jet fighters have these?...</span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-c1"># Look at a sample document</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nb">print</span><span class="hl-p">(</span><span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">data</span><span class="hl-p">[</span><span class="hl-mi">1</span><span class="hl-p">]</span><span class="hl-o">.</span><span class="hl-n">strip</span><span class="hl-p">())</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-c1"># Didn't one of the early jet fighters have these?...</span></span></span>
 </code></pre>
 <div class="note-box" data-title="Think about it...">
 <p>In our example dataset, the classes are roughly balanced (~600 documents each). Why is this good for training classifiers?  What challenges might arise if one class had 10,000 documents and another only 100?</p>
@@ -820,17 +820,17 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="bag-of-words-count-how-many-times-each-word-appears-in-each-document">Bag of Words: count how many times each word appears in each document</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from sklearn.feature_extraction.text import CountVectorizer</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">sklearn.feature_extraction.text</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">CountVectorizer</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">bow_vectorizer = CountVectorizer(</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    max_features=5000,   # Keep only top 5000 words</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    min_df=2,            # Word must appear in at least 2 docs</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    max_df=0.8,          # Word must appear in &lt;80% of docs</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    stop_words=&#x27;english&#x27; # Remove common words</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">bow_vectorizer</span> <span class="hl-o">=</span> <span class="hl-n">CountVectorizer</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-n">max_features</span><span class="hl-o">=</span><span class="hl-mi">5000</span><span class="hl-p">,</span>   <span class="hl-c1"># Keep only top 5000 words</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-n">min_df</span><span class="hl-o">=</span><span class="hl-mi">2</span><span class="hl-p">,</span>            <span class="hl-c1"># Word must appear in at least 2 docs</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-n">max_df</span><span class="hl-o">=</span><span class="hl-mf">0.8</span><span class="hl-p">,</span>          <span class="hl-c1"># Word must appear in &lt;80% of docs</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-n">stop_words</span><span class="hl-o">=</span><span class="hl-s1">'english'</span> <span class="hl-c1"># Remove common words</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">9</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">X_train_bow = bow_vectorizer.fit_transform(train_data.data)</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Result: Sparse matrix of word counts</span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">X_train_bow</span> <span class="hl-o">=</span> <span class="hl-n">bow_vectorizer</span><span class="hl-o">.</span><span class="hl-n">fit_transform</span><span class="hl-p">(</span><span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">data</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Result: Sparse matrix of word counts</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -864,19 +864,19 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="tf-idf-in-practice">TF-IDF in practice</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from sklearn.feature_extraction.text import TfidfVectorizer</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">sklearn.feature_extraction.text</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">TfidfVectorizer</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">tfidf_vectorizer = TfidfVectorizer(</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    max_features=5000,</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">    min_df=2,</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    max_df=0.8,</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    stop_words=&#x27;english&#x27;,</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    use_idf=True,</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">    sublinear_tf=True  # Use log scaling for term frequency</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">tfidf_vectorizer</span> <span class="hl-o">=</span> <span class="hl-n">TfidfVectorizer</span><span class="hl-p">(</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-n">max_features</span><span class="hl-o">=</span><span class="hl-mi">5000</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">    <span class="hl-n">min_df</span><span class="hl-o">=</span><span class="hl-mi">2</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-n">max_df</span><span class="hl-o">=</span><span class="hl-mf">0.8</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-n">stop_words</span><span class="hl-o">=</span><span class="hl-s1">'english'</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-n">use_idf</span><span class="hl-o">=</span><span class="hl-kc">True</span><span class="hl-p">,</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">    <span class="hl-n">sublinear_tf</span><span class="hl-o">=</span><span class="hl-kc">True</span>  <span class="hl-c1"># Use log scaling for term frequency</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">X_train_tfidf = tfidf_vectorizer.fit_transform(train_data.data)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># Result: Sparse matrix of TF-IDF scores</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">X_train_tfidf</span> <span class="hl-o">=</span> <span class="hl-n">tfidf_vectorizer</span><span class="hl-o">.</span><span class="hl-n">fit_transform</span><span class="hl-p">(</span><span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">data</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># Result: Sparse matrix of TF-IDF scores</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -902,10 +902,10 @@ Winter 2027</p>
 <li><strong>Why does it work?</strong> Despite the wrong assumption, it often performs well for text.</li>
 </ul>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from sklearn.naive_bayes import MultinomialNB</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">sklearn.naive_bayes</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">MultinomialNB</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">nb = MultinomialNB()</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">nb.fit(X_train_tfidf, train_data.target)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">nb</span> <span class="hl-o">=</span> <span class="hl-n">MultinomialNB</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">nb</span><span class="hl-o">.</span><span class="hl-n">fit</span><span class="hl-p">(</span><span class="hl-n">X_train_tfidf</span><span class="hl-p">,</span> <span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">target</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -925,10 +925,10 @@ Winter 2027</p>
 </ul>
 </div>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from sklearn.linear_model import LogisticRegression</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">sklearn.linear_model</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">LogisticRegression</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">lr = LogisticRegression(max_iter=1000, C=1.0)</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">lr.fit(X_train_tfidf, train_data.target)</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-n">lr</span> <span class="hl-o">=</span> <span class="hl-n">LogisticRegression</span><span class="hl-p">(</span><span class="hl-n">max_iter</span><span class="hl-o">=</span><span class="hl-mi">1000</span><span class="hl-p">,</span> <span class="hl-n">C</span><span class="hl-o">=</span><span class="hl-mf">1.0</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">lr</span><span class="hl-o">.</span><span class="hl-n">fit</span><span class="hl-p">(</span><span class="hl-n">X_train_tfidf</span><span class="hl-p">,</span> <span class="hl-n">train_data</span><span class="hl-o">.</span><span class="hl-n">target</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -963,18 +963,18 @@ Winter 2027</p>
 </div>
 <div class="diagram-caption">A (simple) feedforward architecture</div>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import torch.nn as nn</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">torch.nn</span><span class="hl-w"> </span><span class="hl-k">as</span><span class="hl-w"> </span><span class="hl-nn">nn</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">class TextClassifier(nn.Module):</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">    def __init__(self, input_dim, hidden_dim, output_dim):</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">        super().__init__()</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">        self.fc1 = nn.Linear(input_dim, hidden_dim)</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">        self.fc2 = nn.Linear(hidden_dim, hidden_dim // 2)</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">        self.fc3 = nn.Linear(hidden_dim // 2, output_dim)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">        self.dropout = nn.Dropout(0.3)</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">        self.relu = nn.ReLU()</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-k">class</span><span class="hl-w"> </span><span class="hl-nc">TextClassifier</span><span class="hl-p">(</span><span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Module</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-fm">__init__</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">,</span> <span class="hl-n">input_dim</span><span class="hl-p">,</span> <span class="hl-n">hidden_dim</span><span class="hl-p">,</span> <span class="hl-n">output_dim</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">        <span class="hl-nb">super</span><span class="hl-p">()</span><span class="hl-o">.</span><span class="hl-fm">__init__</span><span class="hl-p">()</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fc1</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Linear</span><span class="hl-p">(</span><span class="hl-n">input_dim</span><span class="hl-p">,</span> <span class="hl-n">hidden_dim</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fc2</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Linear</span><span class="hl-p">(</span><span class="hl-n">hidden_dim</span><span class="hl-p">,</span> <span class="hl-n">hidden_dim</span> <span class="hl-o">//</span> <span class="hl-mi">2</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fc3</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Linear</span><span class="hl-p">(</span><span class="hl-n">hidden_dim</span> <span class="hl-o">//</span> <span class="hl-mi">2</span><span class="hl-p">,</span> <span class="hl-n">output_dim</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">dropout</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">Dropout</span><span class="hl-p">(</span><span class="hl-mf">0.3</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">relu</span> <span class="hl-o">=</span> <span class="hl-n">nn</span><span class="hl-o">.</span><span class="hl-n">ReLU</span><span class="hl-p">()</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">nn_model = TextClassifier(input_dim=X_train_tfidf.shape[1], hidden_dim=256, output_dim=4)</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">nn_model</span> <span class="hl-o">=</span> <span class="hl-n">TextClassifier</span><span class="hl-p">(</span><span class="hl-n">input_dim</span><span class="hl-o">=</span><span class="hl-n">X_train_tfidf</span><span class="hl-o">.</span><span class="hl-n">shape</span><span class="hl-p">[</span><span class="hl-mi">1</span><span class="hl-p">],</span> <span class="hl-n">hidden_dim</span><span class="hl-o">=</span><span class="hl-mi">256</span><span class="hl-p">,</span> <span class="hl-n">output_dim</span><span class="hl-o">=</span><span class="hl-mi">4</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">

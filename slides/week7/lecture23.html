@@ -703,10 +703,10 @@ Winter 2027</p>
 <h1 id="learning-objectives">Learning objectives</h1>
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 <ol>
-<li>Explain how <strong>Sora</strong> extends diffusion to video via <strong>spacetime patches</strong></li>
+<li>Explain how models like <strong>Sora</strong> extend diffusion to video using <strong>spacetime patches</strong></li>
 <li>Describe how text-to-audio systems generate sound using <strong>spectrogram-based diffusion</strong></li>
-<li>Compare open-source text-to-video models and their architectural choices</li>
-<li>Evaluate ethical implications of multimodal generative AI: <strong>deepfakes</strong>, consent, bias, and regulation</li>
+<li>Compare today's text-to-video models, including the open-weight ones</li>
+<li>Evaluate the ethics of multimodal generative AI: <strong>deepfakes</strong>, consent, bias, copyright, and regulation</li>
 </ol>
 </div>
 </section>
@@ -716,279 +716,233 @@ Winter 2027</p>
 <p>Your <strong>final project</strong> is due <strong>Monday, March 8 at 11:59 PM EST</strong>.</p>
 </div>
 <div class="tip-box" data-title="Companion notebook">
-<p><img class="emoji" draggable="false" alt="📓" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f4d3.svg" data-marp-twemoji=""/> <a href="https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/video_audio_diffusion_demo.ipynb">Companion Notebook</a> — generate video from text, create audio with AudioLDM 2, and visualize spectrograms.</p>
+<p><img class="emoji" draggable="false" alt="📓" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@17.0.3/assets/svg/1f4d3.svg" data-marp-twemoji=""/> <a href="https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week7/video_audio_diffusion_demo.ipynb">Companion Notebook</a>: generate video from text, create audio with AudioLDM 2, and visualize spectrograms.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="the-sora-pipeline">The Sora pipeline</h1>
-<div class="definition-box" data-title="From text to video in four stages">
-<p><a href="https://openai.com/research/video-generation-models-as-world-simulators">Sora</a> (OpenAI, 2024) extends the DiT architecture (Lecture 22) from 2D image patches to 3D <strong>spacetime patches</strong>:</p>
-<ol>
-<li><strong>Patchify</strong>: Divide the 3D latent volume into spacetime cubes → a token sequence</li>
-<li><strong>Denoise</strong>: A DiT transformer processes the tokens, conditioned on text via cross-attention</li>
-<li><strong>Unpatchify</strong>: Reassemble tokens back into a 3D latent volume</li>
-<li><strong>Decode</strong>: The video VAE decoder reconstructs pixel-space video frames</li>
-</ol>
+<div class="definition-box" data-title="Diffusion transformers, now with time">
+<p><a href="https://openai.com/research/video-generation-models-as-world-simulators">Sora</a> (OpenAI, 2024) starts from the <strong>DiT</strong> (Lecture 22). Instead of flat image patches, its tokens are <strong>spacetime patches</strong>: little cubes of video.</p>
 </div>
-<p><img src="figs/sora-full-pipeline.svg" alt="Sora full pipeline" /></p>
-<div class="note-box" data-title="Further reading">
-<p><a href="https://openai.com/research/video-generation-models-as-world-simulators"><strong>OpenAI (2024)</strong></a> &quot;Video generation models as world simulators&quot; — Sora treats video generation as spacetime denoising.</p>
+<p><img src="figs/sora-full-pipeline.svg" alt="" style="width:900px;" /></p>
+<div class="tip-box" data-title="What happened to Sora?">
+<p>OpenAI <a href="https://www.deeplearning.ai/the-batch/openai-announced-it-would-shut-down-sora-its-once-state-of-the-art-video-model">shut it down</a> in 2026 (the app in April and the API in September). Newer video models still build on the same idea.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="the-video-vae">The video VAE</h1>
-<div class="definition-box" data-title="Compressing video in space AND time">
-<p>Like the image VAE from Lecture 22, a <strong>video VAE</strong> compresses input into a lower-dimensional latent space. The key difference: it uses <strong>3D convolutions</strong> that compress along the temporal dimension as well as spatial dimensions.</p>
-<ul>
-<li><strong>Encoder</strong>: Raw video (T × H × W × 3) → 3D latent (t × h × w × C) with t ≪ T, h ≪ H, w ≪ W</li>
-<li><strong>Decoder</strong>: 3D latent → reconstructed video at original resolution</li>
-<li>This compression makes diffusion tractable — denoising operates in the small latent space, not on raw pixels</li>
-</ul>
+<div class="definition-box" data-title="Squeeze space AND time">
+<p>The image VAE from Lecture 22 shrinks height and width. A <strong>video VAE</strong> uses <strong>3D convolutions</strong>, so it shrinks time too. Neighboring frames are nearly identical, so there's a lot to squeeze out!</p>
 </div>
-<p><img src="figs/video-vae.svg" alt="Video VAE architecture" /></p>
+<p><img src="figs/video-vae.svg" alt="" style="width:980px;" /></p>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="3d-spacetime-patchify">3D spacetime patchify</h1>
-<div class="definition-box" data-title="From volumes to tokens">
-<p>After the video VAE compresses video into a 3D latent, <strong>patchify</strong> converts it into a sequence of tokens — just like ViT (Lecture 22) does for images:</p>
-<ol>
-<li><strong>Divide</strong> the 3D latent volume into small cubes (e.g., 2 × 2 × 2 in height × width × time)</li>
-<li><strong>Flatten</strong> each cube into a vector</li>
-<li><strong>Project</strong> each vector into the transformer's embedding dimension via a linear layer</li>
-</ol>
+<div class="definition-box" data-title="From a block of video to a list of tokens">
+<p>Cut the latent into small cubes, flatten each cube into a vector, and project it to the transformer's embedding size. ViT (Lecture 22) does the same thing with flat squares.</p>
 </div>
-<p><img src="figs/spacetime-patchify.svg" alt="Spacetime patchify" /></p>
-<div class="tip-box" data-title="Why this matters">
-<p>Because patches are resolution-agnostic, Sora can handle <strong>any resolution, aspect ratio, or duration</strong> — the token sequence simply gets longer or shorter. This is a major advantage over fixed-resolution architectures.</p>
-</div>
+<p><img src="figs/spacetime-patchify.svg" alt="" style="width:980px;" /></p>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="sora-emergent-capabilities">Sora: emergent capabilities</h1>
-<div class="important-box" data-title="More than pixel generation">
-<p>Sora exhibits surprising behaviors not explicitly trained:</p>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-100" data-theme="cdl-theme" lang="en-US" class="scale-100" style="--class:scale-100;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="does-sora-understand-physics">Does Sora understand physics?</h1>
+<div class="example-box" data-title="Things nobody explicitly trained Sora to do">
 <ul>
-<li><strong>3D consistency</strong>: Objects maintain shape as the camera moves</li>
-<li><strong>Long-range coherence</strong>: Characters persist across scene changes</li>
-<li><strong>Physics simulation</strong>: Water flows, reflections update, objects interact plausibly</li>
-<li><strong>Variable format</strong>: Handles different resolutions, aspect ratios, and durations — because spacetime patches are resolution-agnostic</li>
+<li>Objects keep their shape as the camera moves</li>
+<li>Characters who leave the frame can come back looking the same</li>
+<li>Paint strokes stay on the canvas, and a bitten burger has a bite mark</li>
 </ul>
 </div>
-<div class="tip-box" data-title="The world simulator question">
-<p>OpenAI describes Sora as a &quot;world simulator.&quot; Does a model that generates plausible physics <em>understand</em> physics, or is it pattern-matching at a scale we find convincing? This connects to our discussion of language and understanding (Lecture 20) — predicting the next token (or the next frame) may be more powerful than it appears.</p>
+<div class="warning-box" data-title="But...">
+<p>OpenAI called Sora a &quot;world simulator.&quot; When <a href="https://arxiv.org/abs/2610.08791">Gao et al. (2026)</a> <em>measured</em> the physics in 1,280 videos from eight newer models, the best model scored <strong>58 out of 100</strong>.</p>
+</div>
+<div class="tip-box" data-title="Think about it!">
+<p>We asked whether predicting the next <em>word</em> requires understanding (Lecture 20). Does predicting the next <em>frame</em>?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="the-text-to-video-landscape">The text-to-video landscape</h1>
-<div class="definition-box" data-title="Open-source models are catching up">
-<p>All major text-to-video models share Sora's core recipe — <strong>video VAE + DiT + text conditioning</strong> — but vary in scale, training data, and architectural details.</p>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="text-to-video-at-the-end-of-2026">Text-to-video at the end of 2026</h1>
+<div class="note-box" data-title="Which video do people like better?">
+<p>People watch two videos made from the same prompt and vote, without knowing which model made which. The votes become an Elo rating (like in chess).</p>
 </div>
-<p><img src="figs/text-to-video-landscape.svg" alt="Text-to-video model comparison" /></p>
-<div class="note-box" data-title="Further reading">
-<p><a href="https://arxiv.org/abs/2408.06072"><strong>Yang et al. (2024)</strong></a> &quot;CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer&quot; — 3D causal VAE + expert adaptive LayerNorm.</p>
-<p><a href="https://github.com/Wan-Video/Wan2.1"><strong>Wan Video Team (2025)</strong></a> &quot;Wan 2.1&quot; — Top <a href="https://vchitect.github.io/VBench-project/">VBench</a> scores; 1.3B model runs on consumer GPUs (~8 GB VRAM).</p>
-</div>
-</section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="from-waveforms-to-spectrograms">From waveforms to spectrograms</h1>
-<div class="definition-box" data-title="Applying diffusion to audio">
-<p>Audio generation applies diffusion to <strong>spectrograms</strong> — visual representations of sound frequencies over time:</p>
-<ol>
-<li><strong>Convert</strong>: Transform audio into a <a href="https://en.wikipedia.org/wiki/Mel-frequency_cepstrum">mel spectrogram</a> (frequency bands × time steps, weighted to match human hearing)</li>
-<li><strong>Compress</strong>: A VAE encodes the spectrogram into a latent space (just like image latent diffusion)</li>
-<li><strong>Denoise</strong>: Latent diffusion generates a clean spectrogram conditioned on text</li>
-<li><strong>Reconstruct</strong>: A <strong><a href="https://en.wikipedia.org/wiki/Vocoder">vocoder</a></strong> (e.g., HiFi-GAN) converts the spectrogram back to an audio waveform</li>
-</ol>
-</div>
-<p><img src="figs/audio-diffusion-v2.svg" alt="Audio diffusion pipeline" /></p>
-<div class="note-box" data-title="Same pipeline as image diffusion">
-<p>By converting audio to a spectrogram, we turn a 1D temporal signal into a 2D image — and the entire image diffusion toolkit (VAE, latent diffusion, text conditioning) transfers directly.</p>
+<p><img src="figs/video-elo.svg" alt="" style="width:820px;" /></p>
+<div class="note-box" data-title="Data and further reading">
+<p><a href="https://artificialanalysis.ai/video/leaderboard/text-to-video">Artificial Analysis video leaderboard</a> (December 2026; six models shown). For an open model you can read about in detail, see <a href="https://arxiv.org/abs/2408.06072"><strong>Yang et al. (2024)</strong></a> &quot;CogVideoX.&quot;</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="diffusion-for-sound">Diffusion for sound</h1>
+<div class="definition-box" data-title="Turn the sound into a picture first">
+<p>We already know how to generate pictures. So: draw the sound as a picture (a <a href="https://en.wikipedia.org/wiki/Mel-frequency_cepstrum">mel spectrogram</a>), generate <em>that</em> with latent diffusion, and then turn the picture back into sound using a <a href="https://en.wikipedia.org/wiki/Vocoder">vocoder</a>.</p>
+</div>
+<p><img src="figs/audio-diffusion-v2.svg" alt="" style="width:980px;" /></p>
+<div class="tip-box" data-title="Why bother?">
+<p>We get to reuse everything from Lecture 22: the VAE, latent diffusion, and text conditioning.</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="mel-spectrograms-turning-sound-into-images">Mel spectrograms: turning sound into images</h1>
-<div class="definition-box" data-title="The representation that makes audio diffusion possible">
-<p>A <strong>mel spectrogram</strong> is a 2D image representing sound. It is computed by:</p>
+<p><img src="figs/mel-spectrogram.svg" alt="" style="width:920px;" /></p>
+<div class="definition-box" data-title="How to make one">
 <ol>
-<li><strong><a href="https://en.wikipedia.org/wiki/Short-time_Fourier_transform">Short-time Fourier transform (STFT)</a></strong>: Slice the audio into overlapping windows and compute the frequency content of each</li>
-<li><strong><a href="https://en.wikipedia.org/wiki/Mel-frequency_cepstrum">Mel filter bank</a></strong>: Re-weight frequency bins onto the <strong>mel scale</strong>, which spaces low frequencies widely and high frequencies narrowly — matching how humans perceive pitch</li>
-<li><strong><a href="https://en.wikipedia.org/wiki/Decibel">Log scaling</a></strong>: Convert power to decibels for better dynamic range</li>
+<li><strong><a href="https://en.wikipedia.org/wiki/Short-time_Fourier_transform">Short-time Fourier transform</a></strong>: slice the sound into short, overlapping windows and ask which frequencies are in each one</li>
+<li><strong><a href="https://en.wikipedia.org/wiki/Mel_scale">Mel scale</a></strong>: space the frequencies the way we hear them (lots of detail for low pitches, less for high ones)</li>
+<li><strong><a href="https://en.wikipedia.org/wiki/Decibel">Decibels</a></strong>: take the log, since our ears hear loudness that way too</li>
 </ol>
-<p>The result: a 2D image (frequency × time) that diffusion models can process using the same architectures designed for photographs.</p>
+<p>This example is two notes followed by a rising whistle. Can you find all three in both plots?</p>
 </div>
-<p><img src="figs/mel-spectrogram.svg" alt="Mel spectrogram" /></p>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="text-conditioning-in-audioldm-2">Text conditioning in AudioLDM 2</h1>
-<div class="definition-box" data-title="How text controls audio generation">
-<p><a href="https://arxiv.org/abs/2308.05734">AudioLDM 2</a> uses <strong>dual cross-attention</strong> to condition the UNet on text — similar to text-to-image diffusion (Lecture 22), but with two embedding sources:</p>
-<ol>
-<li><strong><a href="https://arxiv.org/abs/2211.06687">CLAP</a> + <a href="https://arxiv.org/abs/2210.11416">Flan-T5</a></strong> encode the text prompt into embeddings</li>
-<li><strong><a href="https://en.wikipedia.org/wiki/GPT-2">GPT-2</a></strong> auto-regressively generates audio-space embeddings from the text embeddings</li>
-<li>The UNet receives <strong>two cross-attention inputs</strong>: Flan-T5 embeddings AND GPT-2 output embeddings</li>
-</ol>
+<div class="definition-box" data-title="Two encoders are better than one">
+<p><a href="https://arxiv.org/abs/2308.05734">AudioLDM 2</a> reads your prompt with <strong><a href="https://arxiv.org/abs/2211.06687">CLAP</a></strong> (like CLIP, but for sound) <em>and</em> <strong><a href="https://arxiv.org/abs/2210.11416">Flan-T5</a></strong> (a language model). <strong><a href="https://en.wikipedia.org/wiki/GPT-2">GPT-2</a></strong> turns both into a &quot;language of audio.&quot;</p>
 </div>
+<p><img src="figs/audioldm2-conditioning.svg" alt="" style="width:860px;" /></p>
 <div class="tip-box" data-title="Cross-attention recap (Lecture 22)">
-<p>Cross-attention works the same way here as in text-to-image: the <strong>queries</strong> come from the audio latent features, and the <strong>keys/values</strong> come from the text embeddings. This lets the denoising network &quot;look up&quot; which parts of the text are relevant at each spatial/frequency location.</p>
-</div>
-<div class="note-box" data-title="Why dual encoders?">
-<p>CLAP captures audio-text alignment (like CLIP for images), while Flan-T5 provides rich semantic understanding. The GPT-2 bridge translates between text and audio embedding spaces — producing the <a href="https://arxiv.org/abs/2308.05734">&quot;language of audio&quot; (LOA)</a>.</p>
+<p><strong>Queries</strong> come from the audio latent. <strong>Keys and values</strong> come from the text. Each patch of sound looks up the words that matter to it.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="text-to-audio-systems">Text-to-audio systems</h1>
-<div class="note-box" data-title="The current landscape">
+<div class="note-box" data-title="Two families: diffusion and autoregressive">
 <table>
 <thead>
 <tr>
 <th>System</th>
-<th>Modality</th>
+<th>Makes</th>
 <th>Approach</th>
-<th>Key feature</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://arxiv.org/abs/2308.05734">AudioLDM 2</a></td>
-<td>Music + speech + effects</td>
-<td>Latent diffusion</td>
-<td>CLAP text encoder</td>
+<td><a href="https://arxiv.org/abs/2308.05734">AudioLDM 2</a> (2023)</td>
+<td>Music, speech, effects</td>
+<td>Diffusion (spectrograms)</td>
 </tr>
 <tr>
-<td><a href="https://arxiv.org/abs/2404.10301">Stable Audio</a> (Stability AI)</td>
-<td>Music + effects</td>
-<td>Latent diffusion + timing</td>
-<td>Controllable duration</td>
-</tr>
-<tr>
-<td><a href="https://arxiv.org/abs/2306.05284">MusicGen</a> (Meta)</td>
+<td><a href="https://arxiv.org/abs/2306.05284">MusicGen</a> (Meta, 2023)</td>
 <td>Music</td>
-<td>Autoregressive (not diffusion)</td>
-<td>Single-stage, no vocoder</td>
+<td>Autoregressive</td>
 </tr>
 <tr>
-<td><a href="https://github.com/suno-ai/bark">Bark</a> (Suno)</td>
+<td><a href="https://github.com/suno-ai/bark">Bark</a> (Suno, 2023)</td>
 <td>Speech</td>
-<td>Autoregressive + diffusion</td>
-<td>Multilingual, emotion control</td>
+<td>Autoregressive</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2605.17991">Stable Audio 3</a> (2026)</td>
+<td>Music, effects</td>
+<td>Diffusion (learned latents)</td>
 </tr>
 </tbody>
 </table>
-<p>Diffusion and autoregressive approaches are <strong>converging</strong> — many systems use hybrid architectures.</p>
 </div>
-<div class="definition-box" data-title="Key terms">
-<ul>
-<li><strong><a href="https://arxiv.org/abs/2211.06687">CLAP</a></strong> (Contrastive Language-Audio Pretraining): The audio equivalent of CLIP — learns a shared embedding space for text and audio, enabling text-conditioned generation</li>
-<li><strong><a href="https://en.wikipedia.org/wiki/Vocoder">Vocoder</a></strong>: A neural network (e.g., <a href="https://arxiv.org/abs/2010.05646">HiFi-GAN</a>) that reconstructs audio waveforms from spectrograms</li>
-</ul>
+<div class="tip-box" data-title="What's new?">
+<p>Stable Audio 3 replaces the spectrogram with an autoencoder that learns its own way to squeeze sound. It can make several <em>minutes</em> of audio, the smaller versions run on a laptop, and it was trained on licensed and Creative Commons recordings.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="the-vocoder-from-spectrograms-to-sound">The vocoder: from spectrograms to sound</h1>
-<div class="definition-box" data-title="Why this step is non-trivial">
-<p>Converting a mel spectrogram back to audio is <strong>not</strong> a simple inverse transform. Spectrograms discard <strong>phase information</strong> — the timing relationships between frequency components. Recovering natural-sounding audio requires a <strong>learned neural network</strong>.</p>
+<div class="definition-box" data-title="Why not just run the Fourier transform backwards?">
+<p>A spectrogram says how <em>loud</em> each frequency is, but it throws away <strong>phase</strong>: where each wave is in its cycle. Something has to guess the missing part, so we train a network to do it.</p>
 </div>
-<p><img src="figs/vocoder.svg" alt="Vocoder pipeline" /></p>
-<div class="tip-box" data-title="How HiFi-GAN works">
-<p><a href="https://arxiv.org/abs/2010.05646">HiFi-GAN</a> (Kong et al., 2020) is a GAN-based vocoder: a <strong>generator</strong> uses transposed convolutions to progressively upsample the spectrogram to waveform resolution, while <strong>multi-scale discriminators</strong> judge audio quality at different time scales. It produces 22 kHz audio at 168× real-time speed.</p>
+<p><img src="figs/vocoder.svg" alt="" style="width:900px;" /></p>
+<div class="note-box" data-title="Example: HiFi-GAN">
+<p>In <a href="https://arxiv.org/abs/2010.05646">HiFi-GAN</a> (Kong et al., 2020), a generator makes the waveform and <strong>discriminators</strong> try to catch the fakes. On a GPU, it runs 168× faster than real time.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="ethics-deepfakes-and-consent">Ethics: deepfakes and consent</h1>
-<div class="warning-box" data-title="The dark side of realistic generation">
-<p>Diffusion models can generate photorealistic images of people who never consented to being depicted. This has led to:</p>
-<ul>
-<li><strong>Non-consensual intimate imagery</strong>: Deepfake tools targeting individuals (predominantly women), with devastating personal consequences</li>
-<li><strong>Political disinformation</strong>: Fabricated images of public figures in compromising situations, weaponized during elections</li>
-<li><strong>Identity fraud</strong>: Generated faces used for fake accounts, scam operations, and social engineering</li>
-</ul>
+<p><img src="figs/deepfake-timeline.svg" alt="" style="width:860px;" /></p>
+<div class="warning-box" data-title="Who gets hurt?">
+<p>Mostly women and girls. In January 2026, X's chatbot Grok made an estimated <strong>3 million sexualized images in 11 days</strong>. About 23,000 of them appeared to show children (<a href="https://counterhate.com/research/grok-floods-x-with-sexualized-images/">CCDH, 2026</a>).</p>
 </div>
-<div class="important-box" data-title="Scale of the problem">
-<p>A <a href="https://www.technologyreview.com/2019/10/07/132735/deepfake-porn-deeptrace-legislation-california-election-disinformation/">2019 Sensity AI (Deeptrace) report</a> found that <strong>96% of deepfake videos online are non-consensual intimate imagery</strong>, and the number of deepfake videos almost doubled in just 7 months. By 2023, <a href="https://sumsub.com/newsroom/sumsub-research-global-deepfake-incidents-surge-tenfold-from-2022-to-2023/">Sumsub reported</a> a 10× increase in detected deepfakes year-over-year. The democratization of generation tools has far outpaced legal and technical protections.</p>
+<div class="note-box" data-title="What are we doing about it?">
+<p>US platforms now have to <a href="https://www.commerce.senate.gov/press/rep/release/cruz-klobuchar-mark-one-year-of-take-it-down-act-as-ftc-enforcement-begins/">remove these images within 48 hours</a> of a request. The EU <a href="https://www.europarl.europa.eu/news/en/press-room/20260611IPR45207/ai-act-ep-approves-simplification-measures-and-nudifier-app-ban">banned the apps</a>.</p>
+<p>Timeline: <a href="https://www.technologyreview.com/2019/10/07/132735/deepfake-porn-deeptrace-legislation-california-election-disinformation/">Deeptrace (2019)</a>, <a href="https://sumsub.com/newsroom/sumsub-research-global-deepfake-incidents-surge-tenfold-from-2022-to-2023/">Sumsub (2023)</a> and the links above.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="ethics-bias-in-generated-content">Ethics: bias in generated content</h1>
-<div class="warning-box" data-title="What diffusion models learn from training data">
-<p>Diffusion models trained on internet-scale datasets inherit (and sometimes amplify) societal biases:</p>
+<p><img src="figs/bias-loop.svg" alt="" style="width:900px;" /></p>
+<div class="warning-box" data-title="What comes out">
 <ul>
-<li><strong>Gender stereotypes</strong>: &quot;CEO&quot; generates predominantly white male faces; &quot;nurse&quot; generates predominantly female faces</li>
-<li><strong>Racial bias</strong>: Prompts for &quot;beautiful person&quot; over-represent light-skinned individuals</li>
-<li><strong>Cultural erasure</strong>: Non-Western artistic styles, architectural traditions, and cultural contexts are underrepresented</li>
-<li><strong>Homogenization</strong>: Generated images converge toward a narrow aesthetic — the &quot;AI look&quot; — reducing visual diversity</li>
+<li>Prompts for <strong>jobs</strong> exaggerate real race and gender gaps (<a href="https://arxiv.org/abs/2211.03759">Bianchi et al., 2023</a>)</li>
+<li>Prompts for <strong>traits</strong> reinforce whiteness as the ideal</li>
+<li>Prompts for <strong>objects</strong> default to American versions</li>
 </ul>
 </div>
-<div class="note-box" data-title="Why this is hard to fix">
-<p>Bias exists at every level: in the training data (internet images skew Western/male/young), in the text encoder (CLIP's training data has similar biases), and in the evaluation metrics (FID scores reward realism of common scenes over diverse representation).</p>
+<div class="tip-box" data-title="Think about it!">
+<p>Asking for something different in the prompt didn't fix the problem, and neither did the companies' guardrails. Where in this loop would <em>you</em> step in?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-78" data-theme="cdl-theme" lang="en-US" class="scale-78" style="--class:scale-78;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="ethics-copyright-and-training-data">Ethics: copyright and training data</h1>
-<div class="note-box" data-title="The legal landscape">
+<div class="note-box" data-title="Where the big cases stand (December 2026)">
 <table>
 <thead>
 <tr>
 <th>Case</th>
+<th>Trained on</th>
 <th>Status</th>
-<th>Key issue</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://www.bakerlaw.com/getty-images-v-stability-ai/">Getty Images v. Stability AI</a></td>
-<td>UK: copyright claims rejected (Nov 2025); US: ongoing</td>
-<td>Training on copyrighted stock photos</td>
+<td><a href="https://thenextweb.com/news/getty-images-stability-ai-uk-appeal-stable-diffusion">Getty v. Stability AI</a></td>
+<td>Stock photos</td>
+<td>Getty lost its UK appeal (Dec 2026)</td>
 </tr>
 <tr>
-<td><a href="https://jipel.law.nyu.edu/andersen-v-stability-ai-the-landmark-case-unpacking-the-copyright-risks-of-ai-image-generators/">Andersen v. Stability AI</a></td>
-<td>Class action (2023 –); trial Sept 2026</td>
-<td>Artists' styles replicated without consent</td>
+<td><a href="https://chatgptiseatingtheworld.com/2026/02/03/sarah-andersens-copyright-lawsuit-the-1st-filed-v-ai-companies-gets-pushed-back-again-at-her-request/">Andersen v. Stability AI</a></td>
+<td>Artists' work</td>
+<td>Hearing in Feb 2027, trial later that year</td>
 </tr>
 <tr>
-<td><a href="https://www.npr.org/2025/03/26/nx-s1-5288157/new-york-times-openai-copyright-case-goes-forward">NYT v. OpenAI</a></td>
-<td>Filed Dec 2023; copyright claims survive (Mar 2025)</td>
-<td>Verbatim reproduction of articles</td>
+<td><a href="https://chatgptiseatingtheworld.com/2026/12/29/new-york-times-openai-battle-over-experts-dr-emily-wenger-dr-tom-goldstein-declarations/">NYT v. OpenAI</a></td>
+<td>News articles</td>
+<td>Still in front of a judge (Dec 2026)</td>
 </tr>
 <tr>
-<td><a href="https://perkinscoie.com/insights/update/fair-use-defense-failed-in-thomson-reuters-v-ross-jury-still-out-for-generative-ai">Thomson Reuters v. Ross</a></td>
-<td>Ruled Feb 2025 — fair use defense failed</td>
-<td>Training on proprietary legal database</td>
+<td><a href="https://natlawreview.com/article/first-federal-appellate-fair-use-ruling-ai-training-rejects-non-generative-ais-use">Thomson Reuters v. ROSS</a></td>
+<td>Legal summaries</td>
+<td>Appeals court: <strong>not</strong> fair use (Sept 2026)</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="important-box" data-title="The core tension">
-<p>Training data is scraped from the internet without explicit consent. Artists argue this constitutes copyright infringement — their styles are being replicated without compensation. Companies argue this is &quot;fair use&quot; and transformative. Courts are still deciding, but the outcome will shape the future of all generative AI, not just diffusion models.</p>
+<div class="important-box" data-title="What are they fighting about?">
+<p>Artists and writers say that companies copied their work without asking or paying. Companies say that training is &quot;fair use.&quot; The ROSS case is the first appeals ruling, but ROSS's system wasn't <em>generative</em>, so the big question is still open.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="ethics-regulation-and-provenance">Ethics: regulation and provenance</h1>
-<div class="definition-box" data-title="Emerging regulatory frameworks">
+<p><img src="figs/provenance-chain.svg" alt="" style="width:900px;" /></p>
+<div class="definition-box" data-title="Don't spot the fake. Label the original!">
+<p>Fake detectors are in an arms race with generators. <strong>Provenance</strong> works the other way around: <a href="https://c2pa.org/">C2PA</a> attaches a signed history to each file, like a nutrition label.</p>
+</div>
+<div class="note-box" data-title="What do the rules say?">
 <ul>
-<li><strong><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act</a> (2024)</strong>: Requires labeling of AI-generated content, transparency about training data, risk classification for generative systems</li>
-<li><strong><a href="https://c2pa.org/">C2PA</a> (Coalition for Content Provenance and Authenticity)</strong>: Technical standard for embedding provenance metadata in images and videos — &quot;nutrition labels&quot; for digital content</li>
-<li><strong><a href="https://www.federalregister.gov/documents/2023/11/01/2023-24283/safe-secure-and-trustworthy-development-and-use-of-artificial-intelligence">US Executive Order 14110</a> (Oct 2023)</strong>: Asked for federal guidance on labeling and watermarking AI-generated content (<a href="https://www.whitehouse.gov/presidential-actions/2025/01/removing-barriers-to-american-leadership-in-artificial-intelligence/">revoked in January 2025</a>)</li>
-<li><strong><a href="https://www.chinalawtranslate.com/en/deep-synthesis/">China's deep synthesis regulations</a> (2023)</strong>: Mandatory labeling and registration of deepfake services</li>
+<li><strong>EU</strong>: AI-made content has to be <a href="https://www.gibsondunn.com/eu-ai-act-omnibus-agreement-postponed-high-risk-deadlines-and-other-key-changes/">machine-detectable</a> (since August 2026 for new systems)</li>
+<li><strong>China</strong>: <a href="https://www.chinalawtranslate.com/en/deep-synthesis/">labels are mandatory</a> for deepfake services (since 2023)</li>
+<li><strong>US</strong>: the federal order on watermarking was <a href="https://www.whitehouse.gov/presidential-actions/2025/01/removing-barriers-to-american-leadership-in-artificial-intelligence/">revoked in January 2025</a></li>
 </ul>
 </div>
-<div class="tip-box" data-title="Technical vs legal solutions">
-<p>Regulation works when enforced. But technical solutions (watermarking, detection models) face an arms race: as detectors improve, generators adapt. The most promising approach may be <strong>provenance</strong> — embedding an unforgeable record of how content was created, rather than trying to detect fakes after the fact.</p>
-</div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="18" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="discussion">Discussion</h1>
 <div class="tip-box" data-title="Think about it!">
 <ol>
 <li>
-<p><strong>The world simulator question</strong>: Sora generates videos with plausible physics. Does this mean it has learned a model of the physical world, or is it pattern-matching at a scale we find convincing? How would we tell the difference?</p>
+<p><strong>World simulators</strong>: how could you tell whether a video model has learned physics, or has just seen a lot of videos?</p>
 </li>
 <li>
-<p><strong>The spectrogram trick</strong>: Converting audio to spectrograms lets us reuse image diffusion tools for sound. What other modalities could be &quot;converted to images&quot; and generated this way? What are the limits of this approach?</p>
+<p><strong>The spectrogram trick</strong>: what else could we turn into an image and then generate? Where would that break?</p>
 </li>
 <li>
-<p><strong>Regulation tradeoffs</strong>: Strict regulation of generative AI could slow harmful applications but also impede beneficial research. How should society balance these? Is open-source part of the problem or part of the solution?</p>
+<p><strong>Regulation</strong>: strict rules could slow down harmful uses, but also useful research. How should we balance these? Do open weights help or hurt?</p>
 </li>
 <li>
-<p><strong>The compression connection</strong>: Language compresses thought (Lecture 20). VAEs compress images. Spectrograms compress audio. Diffusion generates by decompressing noise. Is there a deep connection between communication, compression, and generation?</p>
+<p><strong>Compression</strong>: language compresses thought (Lecture 20), VAEs compress images, and spectrograms compress sound. Is there a deep connection between compression and communication?</p>
 </li>
 </ol>
 </div>
@@ -997,20 +951,21 @@ Winter 2027</p>
 <h1 id="take-home-messages">Take-home messages</h1>
 <div class="note-box" data-title="Recap">
 <ul>
-<li>The same diffusion framework scales across modalities — images (Lecture 22), video (Sora), and audio (AudioLDM) — suggesting <strong>iterative refinement from noise</strong> is a general-purpose generation principle.</li>
-<li>The <strong>spectrogram trick</strong> illustrates a powerful pattern: convert your data into a format where existing tools work, then convert back. Turning audio into &quot;images&quot; unlocks the entire latent diffusion pipeline.</li>
-<li>Sora's emergent physics simulation raises the question: is <strong>predicting the next frame</strong> enough to learn a world model? The same question we asked about language (Lecture 20) now applies to vision.</li>
-<li>The ethics of generative AI are not optional add-ons — <strong>consent</strong>, <strong>bias</strong>, <strong>copyright</strong>, and <strong>provenance</strong> are central design challenges, not afterthoughts.</li>
+<li>The same trick (start from noise, clean it up a little at a time) works for images, video, and sound.</li>
+<li>If you can turn your data into a format that existing tools understand, you get those tools for free. Spectrograms turn sound into images.</li>
+<li>Video models can look right and still get the physics wrong.</li>
+<li>Consent, bias, copyright, and provenance are part of building these systems. They're hard to bolt on afterwards!</li>
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="further-reading">Further reading</h1>
 <div class="note-box" data-title="Further reading">
-<p><a href="https://openai.com/research/video-generation-models-as-world-simulators"><strong>OpenAI (2024)</strong></a> &quot;Video Generation Models as World Simulators&quot; — Sora: spacetime patches and emergent physics.</p>
-<p><a href="https://arxiv.org/abs/2308.05734"><strong>Liu et al. (2023, <em>IEEE/ACM TASLP</em>)</strong></a> &quot;AudioLDM 2: Learning Holistic Audio Generation with Self-supervised Pretraining&quot; — Latent diffusion for audio with CLAP conditioning.</p>
-<p><a href="https://arxiv.org/abs/2408.06072"><strong>Yang et al. (2024)</strong></a> &quot;CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer&quot; — Open-source text-to-video with 3D causal VAE.</p>
-<p><a href="https://arxiv.org/abs/2209.00796"><strong>Yang et al. (2024, <em>ACM Computing Surveys</em>)</strong></a> &quot;Diffusion Models: A Comprehensive Survey of Methods and Applications&quot; — Broad overview of diffusion across modalities.</p>
+<p><a href="https://openai.com/research/video-generation-models-as-world-simulators"><strong>OpenAI (2024)</strong></a> &quot;Video generation models as world simulators.&quot; The Sora report.</p>
+<p><a href="https://arxiv.org/abs/2408.06072"><strong>Yang et al. (2024)</strong></a> &quot;CogVideoX: Text-to-Video Diffusion Models with An Expert Transformer.&quot; An open model with a 3D causal VAE.</p>
+<p><a href="https://arxiv.org/abs/2308.05734"><strong>Liu et al. (2023, <em>IEEE/ACM TASLP</em>)</strong></a> &quot;AudioLDM 2: Learning Holistic Audio Generation with Self-supervised Pretraining.&quot;</p>
+<p><a href="https://arxiv.org/abs/2209.00796"><strong>Yang et al. (2024, <em>ACM Computing Surveys</em>)</strong></a> &quot;Diffusion Models: A Comprehensive Survey of Methods and Applications.&quot;</p>
+<p><a href="https://arxiv.org/abs/2610.08791"><strong>Gao et al. (2026)</strong></a> &quot;World Models' Last Exam in Physics.&quot;</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1030,7 +985,7 @@ Winter 2027</p>
   </div>
 </div>
 <div class="tip-box" data-title="Up next...">
-<p>Next week: reasoning models, mixture-of-experts models, and agents and tool use — giving language models the ability to act in the world</p>
+<p>Next week: reasoning models, mixture-of-experts models, and agents and tool use. What happens when language models can act in the world?</p>
 </div>
 </section>
 <script>!function(){"use strict";const t={h1:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"1"},style:"display: block; font-size: 2em; margin-block-start: 0.67em; margin-block-end: 0.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h2:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"2"},style:"display: block; font-size: 1.5em; margin-block-start: 0.83em; margin-block-end: 0.83em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h3:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"3"},style:"display: block; font-size: 1.17em; margin-block-start: 1em; margin-block-end: 1em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h4:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"4"},style:"display: block; margin-block-start: 1.33em; margin-block-end: 1.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h5:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"5"},style:"display: block; font-size: 0.83em; margin-block-start: 1.67em; margin-block-end: 1.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h6:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"6"},style:"display: block; font-size: 0.67em; margin-block-start: 2.33em; margin-block-end: 2.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},span:{proto:()=>HTMLSpanElement},pre:{proto:()=>HTMLElement,style:"display: block; font-family: monospace; white-space: pre; margin: 1em 0; --marp-auto-scaling-white-space: pre;"}},e="data-marp-auto-scaling-wrapper",i="data-marp-auto-scaling-svg",n="data-marp-auto-scaling-container";class s extends HTMLElement{container;containerSize;containerObserver;svg;svgComputedStyle;svgPreserveAspectRatio="xMinYMid meet";wrapper;wrapperSize;wrapperObserver;constructor(){super();const t=t=>([e])=>{const{width:i,height:n}=e.contentRect;this[t]={width:i,height:n},this.updateSVGRect()};this.attachShadow({mode:"open"}),this.containerObserver=new ResizeObserver(t("containerSize")),this.wrapperObserver=new ResizeObserver((...e)=>{t("wrapperSize")(...e),this.flushSvgDisplay()})}static get observedAttributes(){return["data-downscale-only"]}connectedCallback(){this.shadowRoot.innerHTML=`\n<style>\n  svg[${i}] { display: block; width: 100%; height: auto; vertical-align: top; }\n  span[${n}] { display: table; white-space: var(--marp-auto-scaling-white-space, nowrap); width: max-content; }\n</style>\n<div ${e}>\n  <svg part="svg" ${i}>\n    <foreignObject><span ${n}><slot></slot></span></foreignObject>\n  </svg>\n</div>\n    `.split(/\n\s*/).join(""),this.wrapper=this.shadowRoot.querySelector(`div[${e}]`)??void 0;const t=this.svg;this.svg=this.wrapper?.querySelector(`svg[${i}]`)??void 0,this.svg!==t&&(this.svgComputedStyle=this.svg?window.getComputedStyle(this.svg):void 0),this.container=this.svg?.querySelector(`span[${n}]`)??void 0,this.observe()}disconnectedCallback(){this.svg=void 0,this.svgComputedStyle=void 0,this.wrapper=void 0,this.container=void 0,this.observe()}attributeChangedCallback(){this.observe()}flushSvgDisplay(){const{svg:t}=this;t&&(t.style.display="inline",requestAnimationFrame(()=>{t.style.display=""}))}observe(){this.containerObserver.disconnect(),this.wrapperObserver.disconnect(),this.wrapper&&this.wrapperObserver.observe(this.wrapper),this.container&&this.containerObserver.observe(this.container),this.svgComputedStyle&&this.observeSVGStyle(this.svgComputedStyle)}observeSVGStyle(t){const e=()=>{const i=(()=>{const e=t.getPropertyValue("--preserve-aspect-ratio");if(e)return e.trim();return`x${(({textAlign:t,direction:e})=>{if(t.endsWith("left"))return"Min";if(t.endsWith("right"))return"Max";if("start"===t||"end"===t){let i="rtl"===e;return"end"===t&&(i=!i),i?"Max":"Min"}return"Mid"})(t)}YMid meet`})();i!==this.svgPreserveAspectRatio&&(this.svgPreserveAspectRatio=i,this.updateSVGRect()),t===this.svgComputedStyle&&requestAnimationFrame(e)};e()}updateSVGRect(){let t=Math.ceil(this.containerSize?.width??0);const e=Math.ceil(this.containerSize?.height??0);void 0!==this.dataset.downscaleOnly&&(t=Math.max(t,this.wrapperSize?.width??0));const i=this.svg?.querySelector(":scope > foreignObject");if(i?.setAttribute("width",`${t}`),i?.setAttribute("height",`${e}`),this.svg&&(this.svg.setAttribute("viewBox",`0 0 ${t} ${e}`),this.svg.setAttribute("preserveAspectRatio",this.svgPreserveAspectRatio),this.svg.style.height=t<=0||e<=0?"0":""),this.container){const t=this.svgPreserveAspectRatio.toLowerCase();this.container.style.marginLeft=t.startsWith("xmid")||t.startsWith("xmax")?"auto":"0",this.container.style.marginRight=t.startsWith("xmi")?"auto":"0"}}}const r=(t,{attrs:e={},style:i})=>class extends t{constructor(...t){super(...t);for(const[t,i]of Object.entries(e))this.hasAttribute(t)||this.setAttribute(t,i);this._shadow()}static get observedAttributes(){return["data-auto-scaling"]}connectedCallback(){this._update()}attributeChangedCallback(){this._update()}_shadow(){if(!this.shadowRoot)try{this.attachShadow({mode:"open"})}catch(t){if(!(t instanceof Error&&"NotSupportedError"===t.name))throw t}return this.shadowRoot}_update(){const t=this._shadow();if(t){const e=i?`<style>:host { ${i} }</style>`:"";let n="<slot></slot>";const{autoScaling:s}=this.dataset;if(void 0!==s){n=`<marp-auto-scaling exportparts="svg:auto-scaling" ${"downscale-only"===s?"data-downscale-only":""}>${n}</marp-auto-scaling>`}t.innerHTML=e+n}}};let o;const a=()=>o??(o=!!document.createElement("div",{is:"marp-auto-scaling"}).outerHTML.startsWith("<div is"),o),l=Symbol();let c;const d="marpitSVGPolyfill:setZoomFactor,",h=Symbol(),g=Symbol();const p=()=>{const t="Apple Computer, Inc."===navigator.vendor,e=t?[v]:[],i={then:e=>(t?(async()=>{if(void 0===c){const t=document.createElement("canvas");t.width=10,t.height=10;const e=t.getContext("2d"),i=new Image(10,10),n=new Promise(t=>{i.addEventListener("load",()=>t())});i.crossOrigin="anonymous",i.src="data:image/svg+xml;charset=utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%20viewBox%3D%220%200%201%201%22%3E%3CforeignObject%20width%3D%221%22%20height%3D%221%22%20requiredExtensions%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%3E%3Cdiv%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%20style%3D%22width%3A%201px%3B%20height%3A%201px%3B%20background%3A%20red%3B%20position%3A%20relative%22%3E%3C%2Fdiv%3E%3C%2FforeignObject%3E%3C%2Fsvg%3E",await n,e.drawImage(i,0,0),c=e.getImageData(5,5,1,1).data[3]<128}return c})().then(t=>{null==e||e(t?[v]:[])}):null==e||e([]),i)};return Object.assign(e,i)};let m,u;function v(t){const e="object"==typeof t&&t.target||document,i="object"==typeof t?t.zoom:t;window[g]||(Object.defineProperty(window,g,{configurable:!0,value:!0}),document.body.style.zoom=1.0001,document.body.offsetHeight,document.body.style.zoom=1,window.addEventListener("message",({data:t,origin:e})=>{if(e===window.origin)try{if(t&&"string"==typeof t&&t.startsWith(d)){const[,e]=t.split(","),i=Number.parseFloat(e);Number.isNaN(i)||(u=i)}}catch(t){console.error(t)}}));let n=!1;Array.from(e.querySelectorAll("svg[data-marpit-svg]"),t=>{var e,s,r,o;t.style.transform||(t.style.transform="translateZ(0)");const a=i||u||t.currentScale||1;m!==a&&(m=a,n=a);const l=t.getBoundingClientRect(),{length:c}=t.children;for(let i=0;i<c;i+=1){const n=t.children[i];if(n.getScreenCTM){const t=n.getScreenCTM();if(t){const i=null!==(s=null===(e=n.x)||void 0===e?void 0:e.baseVal.value)&&void 0!==s?s:0,c=null!==(o=null===(r=n.y)||void 0===r?void 0:r.baseVal.value)&&void 0!==o?o:0,d=n.children.length;for(let e=0;e<d;e+=1){const s=n.children[e];if("SECTION"===s.tagName){const{style:e}=s;e.transformOrigin||(e.transformOrigin=`${-i}px ${-c}px`),e.transform=`scale(${a}) matrix(${t.a}, ${t.b}, ${t.c}, ${t.d}, ${t.e-l.left}, ${t.f-l.top}) translateZ(0.0001px)`;break}}}}}}),!1!==n&&Array.from(e.querySelectorAll("iframe"),({contentWindow:t})=>{null==t||t.postMessage(`${d}${n}`,"null"===window.origin?"*":window.origin)})}function w({once:t=!1,target:e=document}={}){const i=function(t=document){if(t[h])return t[h];let e=!0;const i=()=>{e=!1,delete t[h]};Object.defineProperty(t,h,{configurable:!0,value:i});let n=[],s=!1;(async()=>{try{n=await p()}finally{s=!0}})();const r=()=>{for(const e of n)e({target:t});s&&0===n.length||e&&window.requestAnimationFrame(r)};return r(),i}(e);return t?(i(),()=>{}):i}m=1,u=void 0;const b=Symbol(),y=(e=document)=>{if("undefined"==typeof window)throw new Error("Marp Core's browser script is valid only in browser context.");if(((e=document)=>{const i=window[l];i||customElements.define("marp-auto-scaling",s);for(const n of Object.keys(t)){const s=`marp-${n}`,o=t[n].proto();a()&&o!==HTMLElement?i||customElements.define(s,r(o,{style:t[n].style}),{extends:n}):(i||customElements.define(s,r(HTMLElement,t[n])),e.querySelectorAll(`${n}[is="${s}"]`).forEach(t=>{t.outerHTML=t.outerHTML.replace(new RegExp(`^<${n}`,"i"),`<${s}`).replace(new RegExp(`</${n}>$`,"i"),`</${s}>`)}))}window[l]=!0})(e),e[b])return e[b];const i=w({target:e}),n=()=>{i(),delete e[b]},o=Object.assign(n,{cleanup:n,update:()=>y(e)});return Object.defineProperty(e,b,{configurable:!0,value:o}),o},f=document.currentScript;y(f?f.getRootNode():document)}();

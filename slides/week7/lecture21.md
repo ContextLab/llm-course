@@ -19,11 +19,11 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Explain how **diffusion models** generate content by iteratively refining noise into signal
+1. Explain how **diffusion models** generate content by turning noise into signal, one step at a time
 2. Describe the **forward** and **reverse** processes in continuous diffusion (foundation for Lectures 22–23)
 3. Explain how **discrete diffusion** adapts the framework for text by replacing Gaussian noise with **masking**
-4. Compare **autoregressive** and **diffusion-based** text generation and articulate their tradeoffs
-5. Build intuition for why iterative refinement is a powerful paradigm for language generation
+4. Compare **autoregressive** and **diffusion-based** text generation, and explain their trade-offs
+5. Explain why fixing something a little at a time is a good way to generate language
 
 </div>
 
@@ -49,19 +49,19 @@ Winter 2027
 
 <div class="definition-box" data-title="A different approach to generation">
 
-Every language model we've studied so far — from ELIZA to GPT — generates text **one token at a time**, left to right. Diffusion models take a fundamentally different approach: start with **pure noise** and iteratively refine it into a coherent output, generating **all positions simultaneously**.
+GPT writes text **one token at a time**, left to right. Diffusion models do something different: they start with **pure noise** and clean it up a little at a time, working on **every position at once**.
 
 </div>
 
 <div class="tip-box" data-title="The core analogy">
 
-Imagine writing an essay by first typing random letters into every position, then making many editing passes — each pass fixing more of the text until a polished essay emerges. That's diffusion. It sounds absurd, but it works remarkably well — and for some tasks, it's **better** than left-to-right generation.
+Imagine writing an essay by filling the page with random letters, and then editing it over and over until it makes sense. That's diffusion! It sounds absurd, but it works, and for some jobs it's **better** than going left to right.
 
 </div>
 
 ---
 
-# Two paradigms for generation
+# Two ways to generate text
 
 <div class="note-box" data-title="Autoregressive vs diffusion">
 
@@ -70,13 +70,13 @@ Imagine writing an essay by first typing random letters into every position, the
 | **Generation order** | Left to right, one token at a time | All positions at once, refined iteratively |
 | **Analogy** | Speaking a sentence word by word | Editing a rough draft into a polished one |
 | **Key strength** | Simple, proven at scale | Bidirectional context, flexible editing |
-| **Key weakness** | Can't "go back" — early errors propagate | Requires many refinement steps |
+| **Key weakness** | Can't "go back," so early mistakes stick around | Requires many refinement steps |
 
 </div>
 
 <div class="important-box" data-title="Why this matters for language">
 
-When you write, you don't commit to each word in sequence. You draft, revise, restructure. Diffusion models formalize this **iterative refinement** process — and recent results show they can match autoregressive models at the scale of billions of parameters ([LLaDA; Nie et al., 2025](https://arxiv.org/abs/2502.09992)).
+When you write, you draft, revise, and move things around. Diffusion models work a bit like that, and they can keep up with autoregressive models that have billions of parameters ([LLaDA; Nie et al., 2025](https://arxiv.org/abs/2502.09992)).
 
 </div>
 
@@ -91,7 +91,7 @@ Every diffusion model has two processes:
 1. **Forward process** (corruption): Gradually destroy information in the data until nothing remains but noise
 2. **Reverse process** (generation): Learn to undo the corruption, step by step, recovering the original data from noise
 
-The key insight from [Sohl-Dickstein et al. (2015)](https://arxiv.org/abs/1503.03585): if each corruption step is **small enough**, then each reversal step can be learned by a neural network.
+The big idea from [Sohl-Dickstein et al. (2015)](https://arxiv.org/abs/1503.03585): if each corruption step is **small enough**, then each reversal step can be learned by a neural network.
 
 </div>
 
@@ -110,7 +110,7 @@ The key insight from [Sohl-Dickstein et al. (2015)](https://arxiv.org/abs/1503.0
 
 <div class="note-box" data-title="The visual origin">
 
-Diffusion models were originally developed for **image generation** ([Sohl-Dickstein et al., 2015](https://arxiv.org/abs/1503.03585); [Ho et al., 2020](https://arxiv.org/abs/2006.11239)). The idea is intuitive with images: start with a clean picture and gradually corrupt it by adding random noise until the image is unrecognizable. Then train a neural network to reverse the process.
+Diffusion models were originally developed for **image generation** ([Sohl-Dickstein et al., 2015](https://arxiv.org/abs/1503.03585); [Ho et al., 2020](https://arxiv.org/abs/2006.11239)). Start with a clean picture and add random noise until you can't recognize it. Then train a neural network to undo it.
 
 </div>
 
@@ -118,7 +118,7 @@ Diffusion models were originally developed for **image generation** ([Sohl-Dicks
 
 <div class="tip-box" data-title="From images to text">
 
-This visual intuition made diffusion wildly successful for image generation (DALL-E, Stable Diffusion, Midjourney — covered in Lectures 22–23). But how do we extend this to **text**, where "adding a little noise to a word" is meaningless? We'll answer this after establishing the mathematical framework.
+This is how image generators like DALL-E, Stable Diffusion, and Midjourney work (Lectures 22–23). But what would it mean to add "a little noise" to a **word**? We'll get there after a bit of math.
 
 </div>
 
@@ -132,7 +132,7 @@ For continuous data (images, audio, embeddings), the forward process adds Gaussi
 
 $$\mathbf{x}_t \sim \mathcal{N}\!\left(\sqrt{1 - \beta_t}\;\mathbf{x}_{t-1},\;\; \beta_t\,\mathbf{I}\right)$$
 
-where $\beta_t$ is a small noise amount at step $t$. After $T \approx 1000$ steps, the original signal is completely destroyed — $\mathbf{x}_T$ is indistinguishable from pure Gaussian noise.
+where $\beta_t$ is a small noise amount at step $t$. After $T \approx 1000$ steps, the original signal is gone: $\mathbf{x}_T$ looks just like pure Gaussian noise.
 
 </div>
 
@@ -142,7 +142,7 @@ We can jump directly to any timestep. Define $\bar\alpha_t = \prod_{s=1}^{t}(1 -
 
 $$\mathbf{x}_t = \sqrt{\bar\alpha_t}\;\mathbf{x}_0 + \sqrt{1 - \bar\alpha_t}\;\boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$$
 
-This is essential for efficient training — no need to iterate through all $t$ steps.
+This makes training much faster, because we never have to run through all $t$ steps.
 
 </div>
 
@@ -162,7 +162,7 @@ To generate, start from pure noise $\mathbf{x}_T \sim \mathcal{N}(\mathbf{0}, \m
 
 <div class="tip-box" data-title="Why we're covering this...">
 
-Lectures 22 and 23 build on this continuous framework (latent diffusion, classifier-free guidance, DiT, Stable Diffusion, Sora). Understanding Gaussian diffusion provides the conceptual foundation — but **text is not continuous**. Tokens are discrete symbols. So how do we adapt diffusion for language?
+Lectures 22 and 23 build on this continuous framework (latent diffusion, classifier-free guidance, DiT, Stable Diffusion, Sora). But **text isn't continuous**. Tokens are discrete symbols. So how can we use diffusion for language?
 
 </div>
 
@@ -175,18 +175,18 @@ Lectures 22 and 23 build on this continuous framework (latent diffusion, classif
 
 Adding Gaussian noise to a sentence doesn't work:
 
-- Pixel values are continuous numbers (0–255) — small perturbations are meaningful
-- Token IDs are discrete symbols — "adding 0.1 to the token 'cat'" is meaningless
-- There's no natural metric space where "cat" is close to "car" but far from "democracy"
+- Pixel values are numbers (0–255), so a small change means something
+- Token IDs are just labels, so "add 0.1 to the token 'cat'" doesn't mean anything
+- Token 5000 isn't "close" to token 5001
 
 </div>
 
 <div class="definition-box" data-title="Two solutions emerged">
 
 1. **Continuous embedding approach** ([Diffusion-LM; Li et al., 2022](https://arxiv.org/abs/2205.14217)): Map tokens to continuous embeddings, run Gaussian diffusion there, then round back to tokens
-2. **Discrete diffusion** ([D3PM; Austin et al., 2021](https://arxiv.org/abs/2107.03006)): Replace Gaussian noise with **discrete corruption** — randomly changing tokens to other tokens or to `[MASK]`
+2. **Discrete diffusion** ([D3PM; Austin et al., 2021](https://arxiv.org/abs/2107.03006)): Replace Gaussian noise with **discrete corruption**: randomly changing tokens to other tokens or to `[MASK]`
 
-The discrete approach turns out to be simpler, more effective, and connects beautifully to something you already know.
+The second one is simpler, and you've already seen something a lot like it.
 
 </div>
 
@@ -201,7 +201,7 @@ Instead of adding Gaussian noise, the forward process **randomly masks tokens**:
 
 - At each step, each unmasked token has a small probability of being replaced with `[MASK]`
 - As $t$ increases, more tokens become masked
-- At $t = T$: **every token is masked** — the sequence is pure noise (all `[MASK]`)
+- At $t = T$: **every token is masked** (this is our "pure noise")
 - At $t = 0$: the original clean text
 
 </div>
@@ -212,7 +212,7 @@ Instead of adding Gaussian noise, the forward process **randomly masks tokens**:
 
 <div class="tip-box" data-title="Why 'absorbing state'?">
 
-Once a token becomes `[MASK]`, it stays masked. The `[MASK]` state **absorbs** tokens — they can't escape. This is the simplest discrete corruption: there's only one type of noise, and...you've seen it before!
+Once a token becomes `[MASK]`, it stays masked. The `[MASK]` state **absorbs** tokens, and they can't escape. There's only one kind of noise, and...you've seen it before!
 
 </div>
 
@@ -222,7 +222,7 @@ Once a token becomes `[MASK]`, it stays masked. The `[MASK]` state **absorbs** t
 
 <div class="note-box" data-title="BERT is (almost) a diffusion model!">
 
-Recall from Lecture 18: BERT trains by masking 15% of tokens and predicting the originals. Discrete diffusion does the **same thing** — but with a key generalization:
+Recall from Lecture 18: BERT trains by masking 15% of tokens and predicting the originals. Discrete diffusion does almost the **same thing**:
 
 | | BERT (Lecture 18) | Discrete diffusion |
 |---|---|---|
@@ -233,36 +233,39 @@ Recall from Lecture 18: BERT trains by masking 15% of tokens and predicting the 
 
 </div>
 
-<div class="tip-box" data-title="The insight">
+<div class="tip-box" data-title="BERT is a special case">
 
-Discrete diffusion **generalizes** masked language modeling into a generation framework. BERT is a special case — a single-step diffusion model at a fixed noise level.
+BERT is like a diffusion model that takes a single step, at one fixed noise level.
 
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-85 -->
 
 # MDLM: masked diffusion language models
 
-<div class="note-box" data-title="Sahoo et al. (2024, NeurIPS)">
+![width:860px](figs/mask-rates.svg)
 
-[MDLM](https://arxiv.org/abs/2406.07524) formalizes the connection between masked language modeling and diffusion. The key ingredients:
+<div class="definition-box" data-title="BERT, but at every mask rate">
 
-1. **Forward process**: A continuous-time masking schedule $\gamma(t)$ that specifies the probability a token is masked at time $t \in [0, 1]$. At $t = 0$, nothing is masked; at $t = 1$, everything is.
-2. **Reverse process**: A transformer predicts the identity of each masked token, conditioned on all visible tokens and the current noise level $t$.
-3. **Training**: Sample a random time $t$, mask tokens according to $\gamma(t)$, and train the model to predict the masked tokens — exactly like BERT, but at every mask rate.
+[MDLM](https://arxiv.org/abs/2406.07524) (Sahoo et al., 2024, *NeurIPS*) picks a random time $t$ between 0 and 1, hides a fraction $\gamma(t)$ of the tokens, and trains a transformer to guess what's missing.
 
 </div>
 
-<div class="definition-box" data-title="Rao-Blackwellization">
+---
+<!-- _class: scale-100 -->
 
-[Rao-Blackwellization](https://en.wikipedia.org/wiki/Rao%E2%80%93Blackwell_theorem) is a statistical technique: when estimating something, if you can **compute part of the answer exactly** instead of approximating it, your overall estimate becomes more precise. In diffusion training, this means replacing some approximation steps with exact calculations — leading to less noisy gradients and faster learning.
+# Why does MDLM work so well?
+
+<div class="definition-box" data-title="Don't estimate what you can calculate">
+
+If you can work out part of an answer *exactly*, don't guess it from random samples. This is called [Rao-Blackwellization](https://en.wikipedia.org/wiki/Rao%E2%80%93Blackwell_theorem). MDLM uses this trick, so its training signal is less noisy.
 
 </div>
 
-<div class="tip-box" data-title="Why MDLM works so well">
+<div class="note-box" data-title="Did it work?">
 
-MDLM uses a **Rao-Blackwellized** training objective that reduces variance compared to naïve discrete diffusion. In practice, this means the model trains efficiently with the same architecture as BERT — no special modifications needed. On text benchmarks, MDLM matches autoregressive models of the same size.
+MDLM beat earlier text diffusion models, and it came close to autoregressive models. The loss is simple, too: it's a weighted mix of BERT-style losses at different mask rates.
 
 </div>
 
@@ -288,7 +291,7 @@ To generate text with MDLM, we reverse the masking:
 
 <div class="important-box" data-title="Bidirectional context at every step">
 
-Unlike GPT, which can only see tokens to the **left**, the diffusion model sees **all unmasked tokens** when predicting each mask — regardless of position. This means the model can use "mat" to help predict "cat" and vice versa. The generation order is not fixed — the model decides what to fill in first.
+Unlike GPT, which can only see tokens to the **left**, the diffusion model sees **all unmasked tokens** on *both* sides. It can use "mat" to help predict "cat," or the other way around. It can also fill in the words in any order.
 
 </div>
 
@@ -308,45 +311,36 @@ BERT was never trained to generate text. Hide 100% of the words in our [BERT dem
 
 # What does the model learn to do first?
 
-<div class="note-box" data-title="Emergence of generation order">
+<div class="note-box" data-title="Which blanks get filled in first?">
 
-When generating text via iterative unmasking, models don't unmask uniformly. They develop preferences:
+The model can fill in the blanks in any order. If it goes with whatever it's most sure of:
 
-- **High-confidence tokens first**: Function words ("the", "is", "of") and predictable tokens tend to be unmasked early
-- **Content words later**: Nouns, verbs, and less predictable tokens come after the "scaffolding" is in place
-- **Context-dependent tokens last**: Words that depend heavily on surrounding context wait until that context is available
+- **Early**: function words ("the," "is," "of") and other easy guesses
+- **Later**: nouns, verbs, and other words that are harder to guess
+- **Last**: words that depend on what the rest of the sentence turned out to say
 
 </div>
 
-<div class="tip-box" data-title="A linguistic insight">
+<div class="tip-box" data-title="Think about it!">
 
-This mirrors how humans plan sentences — we often have the **gist** (content words) and **structure** (function words) before the exact phrasing. Diffusion models discover a similar strategy: build the scaffolding first, then fill in the details. This is fundamentally different from GPT's strict left-to-right constraint.
+When *you* start a sentence, do you know how it will end? GPT has to go left to right. Do you?
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-# D3PM: the general framework
+# D3PM: three kinds of noise for text
+
+![width:820px](figs/noise-types.svg)
 
 <div class="definition-box" data-title="Austin et al. (2021, NeurIPS)">
 
-[D3PM (Discrete Denoising Diffusion Probabilistic Models)](https://arxiv.org/abs/2107.03006) provides the theoretical foundation for all discrete diffusion. Instead of Gaussian noise, D3PM uses **transition matrices** $\mathbf{Q}_t$ that define how tokens corrupt at each step:
+[D3PM](https://arxiv.org/abs/2107.03006) covers all of these with one equation. A **transition matrix** $\mathbf{Q}_t$ says how likely each token is to turn into each other token at step $t$:
 
 $$q(\mathbf{x}_t \mid \mathbf{x}_{t-1}) = \text{Cat}(\mathbf{x}_t;\; \mathbf{x}_{t-1} \mathbf{Q}_t)$$
 
-where $\text{Cat}$ is the categorical distribution and $\mathbf{Q}_t$ specifies the probability of each token transitioning to any other token.
-
-</div>
-
-<div class="note-box" data-title="Three types of discrete noise">
-
-| Noise type | How it works | Intuition |
-|-----------|-------------|-----------|
-| **Uniform** | Any token → any random token | Like replacing letters with random ones |
-| **Absorbing** | Any token → `[MASK]` only | Like erasing letters one by one |
-| **Token similarity** | Token → similar token | Like introducing typos |
-
-MDLM uses **absorbing** noise because it's the simplest and most effective for text.
+($\text{Cat}$ is the categorical distribution.) MDLM uses **absorbing** noise, which is the simplest.
 
 </div>
 
@@ -360,111 +354,116 @@ MDLM uses **absorbing** noise because it's the simplest and most effective for t
 [LLaDA](https://arxiv.org/abs/2502.09992) asks: can discrete diffusion compete with autoregressive models **at scale**? They trained an 8 billion parameter masked diffusion model on 2.3 trillion tokens and found:
 
 - On [**MMLU**](https://arxiv.org/abs/2009.03300), LLaDA-8B (65.9) matches LLaMA 3-8B (65.4)
-- On [**GSM8K**](https://arxiv.org/abs/2110.14168) (math reasoning), LLaDA-8B (70.3) substantially outperforms LLaMA 3-8B (48.7)
+- On [**GSM8K**](https://arxiv.org/abs/2110.14168) (math reasoning), LLaDA-8B (70.3) beats LLaMA 3-8B (48.7)
 - LLaDA handles instruction following, reasoning, and long-form generation
-- It naturally solves the **reversal curse** — since it doesn't generate left-to-right, it can answer "Who is A's mother?" even when trained on "B is the mother of A"
+- It mostly avoids the **reversal curse** ([Berglund et al., 2023](https://arxiv.org/abs/2309.12288)): models trained on "A is B" often can't tell you "B is A." Asked for the *previous* line of a poem, LLaDA beat GPT-4o (45.6 vs 34.3)
 
 </div>
 
 <div class="important-box" data-title="Why this matters">
 
-For years, the assumption was that autoregressive generation was the only way to build competitive language models. LLaDA disproves this. Diffusion-based LLMs are a viable alternative paradigm — not just a research curiosity, but a practical one at the 8B parameter scale.
-
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# The Diffusion-LM approach: embeddings as a bridge
-
-<div class="definition-box" data-title="Li et al. (2022, NeurIPS)">
-
-Before discrete diffusion matured, [Diffusion-LM](https://arxiv.org/abs/2205.14217) tried a different approach: run Gaussian diffusion in **continuous embedding space**:
-
-1. Map each token to its embedding vector (e.g., 768-dim)
-2. Run standard Gaussian diffusion on these embeddings
-3. At generation time, round each denoised embedding back to the **nearest vocabulary token**
-
-</div>
-
-<div class="note-box" data-title="Tradeoffs">
-
-| | Diffusion-LM (continuous) | MDLM / D3PM (discrete) |
-|---|---|---|
-| Noise type | Gaussian in embedding space | Masking or token swaps |
-| Rounding step | Required (introduces errors) | Not needed |
-| Controllability | Excellent — gradient-based guidance | Good — conditional masking |
-| Scalability | Limited by rounding artifacts | Scales to 8B+ parameters |
-
-Discrete methods have won out for pure text generation, but continuous approaches remain valuable for **controllable generation** — e.g., guiding text toward specific sentiment, topics, or structural constraints.
+Going left to right isn't the only way to build a good language model. That said, these scores are for the base models. After fine-tuning, LLaMA 3 was ahead on GSM8K (78.3 vs 69.4).
 
 </div>
 
 ---
 <!-- _class: scale-90 -->
 
-# Intuition: why does iterative refinement work?
+# Diffusion-LM: add noise to the embeddings
 
-<div class="definition-box" data-title="Three intuitions for text diffusion">
+![width:880px](figs/rounding-embeddings.svg)
 
-**1. The editing analogy**: A first draft with blanks is easier to improve than starting from scratch. Each unmasking step gives the model more context, making the remaining predictions easier.
+<div class="definition-box" data-title="Li et al. (2022, NeurIPS)">
 
-**2. The jigsaw puzzle analogy**: In a jigsaw puzzle, each piece you place constrains where other pieces go. Similarly, each unmasked token constrains the remaining tokens — the problem gets easier as you go.
-
-**3. The ensemble effect**: At each step, the model makes predictions using **bidirectional context** from all visible tokens. Early steps leverage global structure; later steps leverage local details. This multi-scale reasoning is hard for autoregressive models.
-
-</div>
-
-<div class="tip-box" data-title="The deep insight">
-
-Diffusion works because it **factorizes a hard problem** (generating a full sequence from nothing) into a sequence of **easier problems** (predicting a few tokens given most of the context). Each step is essentially a fill-in-the-blank task — something neural networks are very good at.
+[Diffusion-LM](https://arxiv.org/abs/2205.14217) gets around the problem with text by turning each token into a vector. Vectors *can* be a little noisy! At the end, each one gets rounded to the closest word.
 
 </div>
 
 ---
+<!-- _class: scale-95 -->
 
-# Practical advantages of text diffusion
+# Vectors or masks?
 
-<div class="note-box" data-title="What diffusion can do that autoregressive models can't (easily)">
+<div class="note-box" data-title="Trade-offs">
 
-| Capability | Autoregressive | Text diffusion |
-|-----------|---------------|----------------|
-| **Infilling**: Fill in a gap mid-sentence | Requires special fine-tuning | Native — just mask the gap |
-| **Iterative editing**: Refine parts of generated text | Must regenerate from the edit point | Re-mask and re-denoise locally |
-| **Length control**: Generate exactly $N$ tokens | Hard — models tend to over/under-generate | Natural — initialize $N$ masks |
-| **Parallel decoding**: Generate multiple tokens simultaneously | Sequential by definition | Unmask multiple positions per step |
-| **Bidirectional coherence**: Ensure beginning matches end | Can't look ahead | Sees all unmasked positions |
+| | Diffusion-LM (vectors) | MDLM and D3PM (tokens) |
+|-|-|-|
+| Noise | Gaussian, added to embeddings | Masks or swapped tokens |
+| Rounding | Needed, and it adds mistakes | Not needed |
+| Steering the output | Very good (uses gradients) | Good (choose what to mask) |
+| Size so far | Small models | 8 billion parameters and up |
 
 </div>
 
-<div class="important-box" data-title="The tradeoff">
+<div class="tip-box" data-title="Which one won?">
 
-Text diffusion typically requires 10–100 refinement steps, each involving a full forward pass. Autoregressive generation requires $N$ steps (one per token) but each step is faster. For short sequences, autoregressive wins on speed. For tasks requiring bidirectional coherence or editing, diffusion wins on quality.
+Masking, for most text. Vectors are still handy when you want tight control, like asking for a certain sentence structure.
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-90 -->
 
-# Current limitations
+# Why does fixing it a little at a time work?
 
-<div class="warning-box" data-title="Where text diffusion still falls short">
+![width:860px](figs/easier-and-easier.svg)
 
-1. **Long-range coherence**: Autoregressive models maintain a running context that naturally ensures consistency. Diffusion models must learn long-range dependencies through the iterative process, which can fail for very long documents.
+<div class="definition-box" data-title="One hard problem becomes several easier ones">
 
-2. **Sampling speed**: Even with optimized schedules, generating text with diffusion is slower than autoregressive generation with KV-caching for most practical sequence lengths.
-
-3. **Ecosystem maturity**: Autoregressive models have years of tooling — RLHF, DPO, KV-caching, speculative decoding. Diffusion-based LLMs are catching up but lack this infrastructure.
-
-4. **Evaluation**: Perplexity (the standard LM metric) doesn't directly apply to diffusion models, making fair comparison difficult.
+It's like a jigsaw puzzle: every piece you place tells you something about the pieces that are left. Each step is a fill-in-the-blank question, and neural networks are very good at those. (The bars are a cartoon, not real data.)
 
 </div>
 
-<div class="definition-box" data-title="Definitions">
+---
+<!-- _class: scale-90 -->
 
-- **RLHF** (Lecture 16): Reinforcement Learning from Human Feedback — humans rank model outputs, and the model is trained to prefer higher-ranked responses
-- **DPO** (Direct Preference Optimization): A simpler alternative to RLHF that skips the reward model and directly optimizes the language model on human preference pairs
-- **KV-caching**: During autoregressive generation, previously computed key/value vectors are stored and reused so each new token only requires one forward pass through the new position — not the entire sequence
+# What is text diffusion good for?
+
+<div class="note-box" data-title="Things that are awkward if you can only go left to right">
+
+| Job | Autoregressive | Text diffusion |
+|-|-|-|
+| Fill a gap mid-sentence | Needs special training | Mask the gap |
+| Fix one part | Redo everything after it | Mask it and try again |
+| Write exactly $N$ tokens | Hard to control | Start with $N$ masks |
+| Make the ending fit the beginning | Can't look ahead | Sees both |
+
+</div>
+
+<div class="important-box" data-title="Is it faster?">
+
+It depends on the number of steps. GPT needs one step per token. Diffusion fills in many tokens per step, but each step runs the model on the *whole* text.
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# What's still hard?
+
+<div class="warning-box" data-title="Where text diffusion falls short">
+
+| Problem | Why |
+|-|-|
+| Long documents | It's harder to keep everything consistent |
+| Speed | KV-caching makes GPT-style models cheap to run. Diffusion has to work to keep up (some [newer models](https://arxiv.org/abs/2506.17298) are very fast) |
+| Fewer tools | Autoregressive models have a head start of several years |
+| Fair comparisons | The usual score (perplexity) can't be computed exactly |
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# Some terms you'll run into
+
+<div class="definition-box" data-title="Tools built for autoregressive models">
+
+| Term | What it means |
+|-|-|
+| **RLHF** (Lecture 16) | People rank the model's answers, and training rewards the kinds that they like |
+| **DPO** (Direct Preference Optimization) | The same goal, but it skips the separate reward model |
+| **KV-caching** | Save the keys and values from earlier tokens, so that each new token is cheap |
 
 </div>
 
@@ -475,9 +474,9 @@ Text diffusion typically requires 10–100 refinement steps, each involving a fu
 
 <div class="note-box" data-title="Think about it...">
 
-- BERT's masked prediction training (Lecture 18) — which seemed like just a pretraining trick — turns out to be the **foundation of an entire generation paradigm**.
-- The idea of **iterative refinement** from noise is a powerful principle that extends beyond text to images, audio, and video.
-- Because the same diffusion framework applies to both **continuous** data (images, audio, video) and **discrete** data (text), it provides a natural foundation for **multimodal models** that generate across modalities — as we'll see in Lectures 22–23.
+- Filling in blanks (how BERT was trained in Lecture 18) turns out to be a way to **generate** text, too.
+- Starting from noise and fixing it **a little at a time** also works for images, audio, and video.
+- The same idea works for **continuous** data (images, audio, video) and **discrete** data (text). Next up: Lectures 22–23.
 
 </div>
 
@@ -488,19 +487,19 @@ Text diffusion typically requires 10–100 refinement steps, each involving a fu
 
 <div class="note-box" data-title="Further reading">
 
-[**Sohl-Dickstein et al. (2015, *ICML*)**](https://arxiv.org/abs/1503.03585) "Deep Unsupervised Learning using Nonequilibrium Thermodynamics" — The original diffusion model paper, grounded in statistical physics.
+[**Sohl-Dickstein et al. (2015, *ICML*)**](https://arxiv.org/abs/1503.03585) "Deep Unsupervised Learning using Nonequilibrium Thermodynamics": the original diffusion model paper, grounded in statistical physics.
 
-[**Ho, Jain & Abbeel (2020, *NeurIPS*)**](https://arxiv.org/abs/2006.11239) "Denoising Diffusion Probabilistic Models" — Made diffusion practical with the simplified noise-prediction objective.
+[**Ho, Jain & Abbeel (2020, *NeurIPS*)**](https://arxiv.org/abs/2006.11239) "Denoising Diffusion Probabilistic Models": made diffusion practical with the simplified noise-prediction objective.
 
-[**Austin et al. (2021, *NeurIPS*)**](https://arxiv.org/abs/2107.03006) "Structured Denoising Diffusion Models in Discrete State-Spaces" — D3PM: the theoretical foundation for all discrete diffusion.
+[**Austin et al. (2021, *NeurIPS*)**](https://arxiv.org/abs/2107.03006) "Structured Denoising Diffusion Models in Discrete State-Spaces": D3PM, a general recipe for discrete diffusion.
 
-[**Li et al. (2022, *NeurIPS*)**](https://arxiv.org/abs/2205.14217) "Diffusion-LM Improves Controllable Text Generation" — Continuous embedding approach to text diffusion with gradient-based control.
+[**Li et al. (2022, *NeurIPS*)**](https://arxiv.org/abs/2205.14217) "Diffusion-LM Improves Controllable Text Generation": the continuous embedding approach to text diffusion with gradient-based control.
 
-[**Lou et al. (2024, *ICML*)**](https://arxiv.org/abs/2310.16834) "Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution" — SEDD: score matching for discrete spaces (Best Paper).
+[**Lou et al. (2024, *ICML*)**](https://arxiv.org/abs/2310.16834) "Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution": SEDD, score matching for discrete spaces (Best Paper).
 
-[**Sahoo et al. (2024, *NeurIPS*)**](https://arxiv.org/abs/2406.07524) "Simple and Effective Masked Diffusion Language Models" — MDLM: connecting BERT-style masking to diffusion.
+[**Sahoo et al. (2024, *NeurIPS*)**](https://arxiv.org/abs/2406.07524) "Simple and Effective Masked Diffusion Language Models": MDLM, connecting BERT-style masking to diffusion.
 
-[**Nie et al. (2025, *arXiv*)**](https://arxiv.org/abs/2502.09992) "Large Language Diffusion Models" — LLaDA: 8B-parameter diffusion LLM competitive with LLaMA 3.
+[**Nie et al. (2025, *arXiv*)**](https://arxiv.org/abs/2502.09992) "Large Language Diffusion Models": LLaDA, an 8B-parameter diffusion LLM that's competitive with LLaMA 3.
 
 </div>
 

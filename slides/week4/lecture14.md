@@ -19,7 +19,7 @@ Winter 2027
 
 <div class="note-box" data-title="Assignment 4 released">
 
-[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/): build a context-aware chatbot using retrieval and generation techniques.
+[**Customer Service Chatbot**](https://contextlab.github.io/llm-course/assignments/assignment-4/): build a chatbot that answers customers' questions by searching a company's FAQ.
 
 Due: **Monday, February 15 at 11:59 PM EST**. We cover retrieval augmented generation in Lecture 17 (Friday, February 12). You already know what you need to start on the embedding and similarity search parts.
 
@@ -36,9 +36,9 @@ Most AI discussions ask: *can machines think like us?*
 Today we flip the question: **what do machines reveal about how *we* think?**
 
 1. Computational models as cognitive mirrors
-2. The surprising alignment between brains and algorithms
-3. What this tells us about the architecture of human meaning
-4. The boundaries of human understanding
+2. Why do brains and algorithms line up?
+3. What does this tell us about how people represent meaning?
+4. What *can't* people understand?
 
 </div>
 
@@ -48,13 +48,13 @@ Today we flip the question: **what do machines reveal about how *we* think?**
 
 <div class="definition-box" data-title="Models as scientific instruments">
 
-When a simple algorithm (Word2Vec, BERT) captures aspects of human behavior or brain activity, this tells us something profound: **the pattern being captured was already there in human cognition.** Models don't create structure—they *reveal* structure that exists in language and thought!
+Suppose that a simple algorithm (Word2Vec, BERT) captures some aspect of human behavior or brain activity. Then **the pattern was already there in human cognition.** The model found structure that exists in language and thought.
 
 </div>
 
 <div class="example-box" data-title="The implication">
 
-If statistical co-occurrence predicts how humans judge similarity, perhaps human similarity judgments are *themselves* largely statistical. **We may be less "deep" than we imagine.**
+If word co-occurrence predicts how people judge similarity, then maybe our similarity judgments are *also* mostly statistical. **We might not be as "deep" as we think!**
 
 </div>
 
@@ -79,7 +79,7 @@ Word2Vec predicts human relatedness judgments with ρ ≈ 0.70–0.75 on benchma
 <div class="tip-box" data-title="Two interpretations">
 
 **Optimistic:** language encodes deep world knowledge; models extract it.
-**Unsettling:** human "understanding" may be shallower than we think&mdash; more like pattern matching dressed up as insight.
+**Unsettling:** maybe human "understanding" is shallower than we think, and a lot of it is pattern matching.
 
 </div>
 
@@ -89,7 +89,7 @@ Word2Vec predicts human relatedness judgments with ρ ≈ 0.70–0.75 on benchma
 
 <div class="definition-box" data-title="The standard framing">
 
-**Symbol grounding problem:** how can symbols acquire meaning without sensory experience? We usually think about this in terms of machines&mdash; how can an AI "understand" words without a body or sensory input?
+**Symbol grounding problem:** how can symbols acquire meaning without sensory experience? We usually ask this about machines: how can an AI "understand" words without a body or senses?
 
 </div>
 
@@ -97,15 +97,15 @@ Word2Vec predicts human relatedness judgments with ρ ≈ 0.70–0.75 on benchma
 
 **How much of YOUR semantic knowledge is actually grounded?**
 
-You've never touched a quark. Never experienced the Cretaceous period. Never visited Alpha Centauri. Yet you have "concepts" of these things.
+You've never touched a quark, lived through the Cretaceous period, or visited Alpha Centauri. Yet you have "concepts" of these things.
 
-Your knowledge of most concepts is *linguistically mediated*&mdash; learned from text, speech, and symbols, not direct experience.
+You learned about most concepts through *language* (text, speech, symbols) and not through direct experience.
 
 </div>
 
 <div class="warning-box" data-title="The implication">
 
-Perhaps humans and LLMs differ less in *kind* than in *degree*. We're both symbol manipulators; we just have more sensors.
+Maybe the difference between people and LLMs is a matter of *degree*. We both manipulate symbols; we just have more sensors.
 
 </div>
 
@@ -131,7 +131,7 @@ Meaning arises from bodily experience. Reading the word "kick" activates motor c
 
 <div class="example-box" data-title="The deeper question">
 
-What is the *minimum* grounding required for genuine understanding? Is there a threshold, or is meaning a continuum?
+What's the *least* grounding you'd need to really understand something? Is there a threshold, or is it a matter of degree?
 
 </div>
 
@@ -214,7 +214,7 @@ Trained model to predict fMRI patterns from word co-occurrence with 25 sensory-m
 
 The brain organizes semantic information in ways that parallel statistical structure in language.
 
-This isn't evidence that the brain *is* a statistical model, but it suggests the brain's solution and statistical solutions share deep structural properties.
+This doesn't mean that the brain *is* a statistical model. But it does suggest that the two have some structure in common.
 
 </div>
 
@@ -233,7 +233,7 @@ Built encoding models from word embeddings to predict brain activity during natu
 ![height:500px](figures/huth_et_al_2016.png)
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-95 -->
 
 # Huth et al. (2016)
 
@@ -245,13 +245,13 @@ Built encoding models from word embeddings to predict brain activity during natu
 
 <div class="example-box" data-title="The semantic atlas">
 
-Meaning is distributed across the *entire* cortex—not localized to "language areas." Every patch of cortex encodes semantic categories: people, places, numbers, social concepts, visual properties...
+Meaning is spread across the *entire* cortex, well beyond the "language areas." Different patches respond to different categories: people, places, numbers, social concepts, visual properties...
 
 </div>
 
 <div class="note-box" data-title="The implication">
 
-Human semantic representation is massively parallel and distributed...strikingly similar to how neural networks represent meaning!
+People represent meaning in a parallel and distributed way. Does that remind you of how neural networks do it?
 
 </div>
 
@@ -262,11 +262,11 @@ Human semantic representation is massively parallel and distributed...strikingly
 
 <div class="note-box" data-title="For consideration...">
 
-1. If someone had never seen the Mitchell and Huth results, they might assume "embodied meaning" requires fundamentally different representations than statistical learning produces. The data suggests otherwise. What does this tell us about the nature of human understanding?
+1. Before seeing the Mitchell and Huth results, you might have guessed that "embodied meaning" can't be learned from text statistics. The data suggest otherwise. What does this tell us about human understanding?
 
-2. We tend to feel that our understanding is "deep" whereas models are "shallow." But what if the brain's depth comes from *scale and integration* rather than a fundamentally different algorithm?
+2. It feels like our understanding is "deep" and that models are "shallow." But what if the brain's depth comes from *scale and integration*, and the algorithm isn't so different?
 
-3. Could studying language models help us identify which aspects of human cognition are *unique* versus *universal properties of any system that processes language*?
+3. Could language models help us figure out which parts of human cognition are *unique* to us, and which ones *any* system that processes language would have?
 
 </div>
 
@@ -287,19 +287,19 @@ We easily criticize LLMs for lacking "true" understanding. But what are the limi
 - **Exponential growth:** we systematically underestimate it (disease spread, compound interest)
 - **Deep time:** 4.5 billion years is a number, not a felt quantity
 - **Consciousness itself:** we experience it but cannot explain it...or even understand it!
+
 </div>
 
 <div class="tip-box" data-title="The pattern">
 
-Humans seem to have a "cognitive horizon" of concepts we can manipulate symbolically but cannot truly grasp.
+We seem to have a "cognitive horizon." Past it, we can still push the symbols around, but we don't really get what they mean.
 
 </div>
 
 ---
+<!-- _class: scale-95 -->
 
 # Are humans just "stochastic parrots"?
-
-<!-- _class: scale-75 -->
 
 <div class="note-box" data-title="Further reading">
 
@@ -309,22 +309,29 @@ Humans seem to have a "cognitive horizon" of concepts we can manipulate symbolic
 
 <div class="definition-box" data-title="The Bender et al. critique">
 
-Bender et al. (2021) claim that LLMs are like "stochastic parrots" that produce fluent language by reflecting statistical patterns without true understanding.
-
-</div>
-
-<div class="warning-box" data-title="On the other hand, consider these human phenomena">
-
-- **Confabulation:** Patients with split brains invent plausible explanations for behaviors they don't understand
-- **Motivated reasoning:** We generate arguments for conclusions we've already reached
-- **Expertise illusion:** We think we understand things (zippers, toilets, politics) until asked to explain them
-- **Social learning:** Much of what we "know" is repeated from others, never verified
+LLMs are like "stochastic parrots." They repeat statistical patterns from their training data, so they *sound* fluent, but they don't understand what they're saying.
 
 </div>
 
 <div class="important-box" data-title="The question">
 
-What percentage of your beliefs and utterances reflect genuine understanding versus sophisticated pattern matching and repetition?
+How much of what *you* say comes from real understanding? How much of it is just repeating patterns?
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# People parrot, too
+
+<div class="warning-box" data-title="Does any of this sound familiar?">
+
+| | What we do |
+|-|-|
+| **Confabulation** | Patients with split brains make up explanations for things they did but don't understand |
+| **Motivated reasoning** | We pick the conclusion first and the arguments second |
+| **Expertise illusion** | We think we understand zippers, toilets, and politics...until somebody asks us to explain them |
+| **Social learning** | We repeat a lot of what we "know" from other people and never check it |
 
 </div>
 
@@ -352,7 +359,7 @@ What percentage of your beliefs and utterances reflect genuine understanding ver
 - We confuse *ability to use* with *ability to explain*
 - We confuse *recognition* with *knowledge*
 
-These are exactly the sorts of "failures" we attribute to LLMs.
+Aren't these the same things we complain about in LLMs?
 
 </div>
 
@@ -369,7 +376,7 @@ These are exactly the sorts of "failures" we attribute to LLMs.
 
 <div class="definition-box" data-title="The cognitive closure hypothesis">
 
-Just as dogs cannot understand calculus (not because they're stupid, but because they lack the cognitive architecture), humans may be *constitutionally incapable* of understanding certain truths.
+Dogs can't understand calculus, because their brains aren't built for it. There may also be truths that *our* brains aren't built to understand.
 
 </div>
 
@@ -389,13 +396,13 @@ Just as dogs cannot understand calculus (not because they're stupid, but because
 
 <div class="note-box" data-title="For consideration...">
 
-1. **Personal limits:** is there a concept *you've* tried to understand but suspect you fundamentally *cannot*? What makes it feel unreachable? Complexity, or something deeper?
+1. **Personal limits:** is there something *you've* tried to understand, but suspect you never will? What makes it feel out of reach?
 
-2. **Species limits:** if humans have a "cognitive horizon," how would we know? Can a system recognize its own limitations, or is that itself beyond the limitation?
+2. **Species limits:** if we have a "cognitive horizon," how would we know? Can a system recognize its own limits?
 
-3. **The comparison:** we use "understanding" as a binary (LLMs don't, humans do). But what if understanding is a *spectrum*, and humans are simply further along than current models, not categorically different? What evidence would change your mind?
+3. **The comparison:** we talk as though people understand and LLMs don't. What if understanding is a *spectrum*, and we're just further along? What evidence would change your mind?
 
-4. **The pragmatic view:** does it *matter* whether understanding is "genuine"? If a doctor, lawyer, or teacher produces correct outputs, do we care about their inner experience?
+4. **The practical view:** does it *matter* whether understanding is "genuine"? If a doctor, lawyer, or teacher gets the right answers, do we care about their inner experience?
 
 </div>
 
@@ -405,17 +412,17 @@ Just as dogs cannot understand calculus (not because they're stupid, but because
 
 <div class="note-box" data-title="What we explored today">
 
-1. **The mirror:** language models reveal structure in human cognition we didn't know was there
-2. **The alignment:** brain-model correlations suggest shared computational principles
-3. **The inversion:** many critiques of LLM understanding apply to humans too
-4. **The horizon:** humans have cognitive limits—concepts we can name but not truly grasp
-5. **The spectrum:** "understanding" may be continuous, not binary
+1. **The mirror:** language models can show us structure in how people think
+2. **The alignment:** text statistics predict brain activity, so the two may have something in common
+3. **The inversion:** many critiques of LLMs apply to people, too
+4. **The horizon:** there are concepts that we can name but can't really grasp
+5. **The spectrum:** "understanding" may be a matter of degree
 
 </div>
 
 <div class="tip-box" data-title="The takeaway">
 
-Studying how machines fail to understand helps us see how *we* might fail to understand—and what understanding even means.
+When we study how machines fail to understand, we also learn how *we* might fail to understand. What does "understanding" even mean?
 
 </div>
 
@@ -440,6 +447,6 @@ Studying how machines fail to understand helps us see how *we* might fail to und
 
 <div class="tip-box" data-title="Up next...">
 
-Next week we'll cover attention mechanisms and the transformer revolution!
+Next week we'll cover attention and transformers!
 
 </div>

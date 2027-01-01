@@ -20,11 +20,11 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Define what an **LLM agent** is and explain the **ReAct** reasoning-action loop
-2. Describe **function calling** and the **Model Context Protocol (MCP)** — the universal standard for tool integration
-3. Evaluate how **coding agents** (Claude Code, Cursor, Devin) are reshaping software development
-4. Explain **computer use** and **deep research** — agents that see your screen and browse the web autonomously
-5. Assess the **safety implications** of giving LLMs increasing autonomy to act in the world
+1. Define what an **LLM agent** is and explain the **ReAct** loop (reason, act, repeat)
+2. Describe **function calling** and the **Model Context Protocol (MCP)**
+3. Evaluate how **coding agents** (Claude Code, Codex, Cursor) are changing how people write software
+4. Explain **computer use** and **deep research**: agents that click around your screen and browse the web
+5. Assess the **safety implications** of letting LLMs act in the world on their own
 
 </div>
 
@@ -34,14 +34,12 @@ Winter 2027
 
 <div class="definition-box" data-title="What is an LLM agent?">
 
-An **agent** is a system where a language model can:
+A chatbot *talks*. An agent *does things*. An **agent** is a language model in a loop that can:
 
-1. **Reason** about a task (plan steps, reflect on progress)
-2. **Act** by calling external tools (search, code execution, APIs)
-3. **Observe** the results of those actions
-4. **Iterate** until the task is complete
-
-A chatbot *responds to prompts*. An agent *takes actions in the world*.
+1. **Reason** about a task
+2. **Act** by calling tools (search, run code, send an email...)
+3. **Observe** what happened
+4. **Repeat** until the task is finished
 
 </div>
 
@@ -53,78 +51,57 @@ Follow along in Colaboratory using this lecture's [companion notebook](https://c
 
 ---
 
-# Why tools matter
+# Why bother with tools?
 
-<div class="note-box" data-title="LLMs are powerful but limited">
+<div class="note-box" data-title="What a language model is missing">
 
-Language models trained on text alone cannot:
-
-- **Access current information** (training data has a cutoff date)
-- **Perform precise computation** (arithmetic, symbolic math)
-- **Interact with external systems** (databases, APIs, file systems)
-- **Verify their own claims** (no ground truth access)
+| On its own, it can't... | So we give it... |
+|-|-|
+| Know what happened this morning | Web search |
+| Do long arithmetic reliably | A Python interpreter |
+| See your files or your calendar | Access to your files or calendar |
+| Check whether it's right | Tests to run, sources to read |
 
 </div>
 
-<div class="important-box" data-title="Tools compensate for LLM weaknesses">
+<div class="important-box" data-title="Who does what?">
 
-By connecting an LLM to external tools, we combine the model's **language understanding and reasoning** with tools that provide **accuracy, recency, and real-world interaction**. The LLM decides *what* to do; the tools *do* it.
+The language model decides *what* to do. The tools do it.
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-75 -->
 
-# The [ReAct](https://arxiv.org/abs/2210.03629) framework
+# The ReAct loop
 
-![ReAct loop](figs/react-loop.svg)
+![width:780px](figs/react-loop.svg)
 
 <div class="example-box" data-title="ReAct in action">
 
 ```text
-Question: "What is the elevation of the city where Dartmouth is located?"
-
-Thought 1: I need to find which city Dartmouth College is in.
-Action 1:  search("Dartmouth College location")
-Obs 1:     Dartmouth College is in Hanover, New Hampshire.
-
-Thought 2: Now I need the elevation of Hanover, NH.
-Action 2:  search("Hanover New Hampshire elevation")
-Obs 2:     Hanover, NH has an elevation of 531 feet (162 m).
-
-Thought 3: I have the answer.
-Action 3:  finish("531 feet (162 meters)")
+Question:    How high up is the town that Dartmouth is in?
+Thought 1:   First, which town is it in?
+Action 1:    search("Dartmouth College location")
+Observation: Dartmouth College is in Hanover, New Hampshire.
+Thought 2:   Now I need the elevation of Hanover.
+Action 2:    search("Hanover New Hampshire elevation")
+Observation: 531 feet (162 m)
+Action 3:    finish("531 feet")
 ```
 
 </div>
 
 ---
-<!-- _class: scale-65 -->
+<!-- _class: scale-90 -->
 
 # Function calling
 
-<div class="definition-box" data-title="How LLMs use tools">
+![width:900px](figs/function-calling.svg)
 
-**Function calling** is a mechanism where the LLM outputs a structured JSON request to invoke an external function. The system executes the function and feeds the result back to the LLM.
+<div class="definition-box" data-title="It's still just predicting tokens!">
 
-</div>
-
-<div class="example-box" data-title="The three-step dance">
-
-```python
-# Step 1: LLM generates a function call (not free text)
-response = {"function_call": {"name": "get_weather",
-    "arguments": '{"location": "Hanover, NH"}'}}
-# Step 2: System executes the function
-result = get_weather(location="Hanover, NH")  # → {"temp": 28, "condition": "snowy"}
-# Step 3: Result fed back → LLM generates: "It's 28°F and snowy in Hanover."
-```
-
-</div>
-
-<div class="note-box" data-title="Key insight">
-
-The LLM never *executes* code itself — it generates a **structured request** that the system dispatches. This separation of reasoning from execution is fundamental to agent safety.
+The model never runs anything. It writes a request in a fixed format (usually JSON), and *your* program decides whether to run it. That gap is a good place to put safety checks.
 
 </div>
 
@@ -132,106 +109,89 @@ The LLM never *executes* code itself — it generates a **structured request** t
 
 # Model Context Protocol (MCP)
 
-<div class="definition-box" data-title="USB-C for AI — Anthropic (November 2024)">
+![width:860px](figs/mcp-hub.svg)
 
-[MCP](https://modelcontextprotocol.io) is an open protocol that standardizes how LLMs connect to external tools and data sources. Any MCP-compatible tool works with any MCP-compatible model.
+<div class="definition-box" data-title="USB-C for AI">
 
-</div>
-
-<div class="note-box" data-title="Adoption explosion">
-
-| Metric | Nov 2024 (launch) | Apr 2025 | Feb 2026 |
-|--------|-------------------|----------|----------|
-| MCP servers | ~10 | 5,800+ | Growing rapidly |
-| MCP clients | ~3 | 300+ | All major platforms |
-| SDK downloads/month | 100K | 8M | **97M** |
-| Supported by | Anthropic | + OpenAI, Google | + Microsoft, all major IDEs |
-
-</div>
-
-<div class="important-box" data-title="Why MCP won">
-
-Within 14 months, MCP became the de facto universal standard. In December 2025, Anthropic donated MCP to the Linux Foundation's Agentic AI Foundation — making it a true open standard, not controlled by any single company.
+Before [MCP](https://modelcontextprotocol.io), every app needed its own code for every tool. Now a tool only needs to be written once, and any app that speaks MCP can use it. Anthropic released it in November 2024.
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-# Coding agents: SWE-bench in 18 months
+# Everybody uses it now
 
-<div class="note-box" data-title="From 14% to 81% in less than two years">
+![width:900px](figs/mcp-downloads.svg)
 
-[**SWE-bench Verified**](https://www.swebench.com/) tests whether an agent can fix real GitHub issues — read the codebase, understand the bug, write a fix, and pass the test suite.
+<div class="note-box" data-title="What are we counting?">
 
-| Date | Agent | SWE-bench Verified |
-|------|-------|-------------------|
-| Mar 2024 | Devin (first "AI software engineer") | 13.9% (original SWE-bench) |
-| Oct 2024 | Claude 3.5 Sonnet | 49.0% |
-| Feb 2025 | Claude 3.7 Sonnet | 62.3% |
-| Aug 2025 | GPT-5 | 74.9% |
-| Nov 2025 | **Claude Opus 4.5** | **80.9%** (first to break 80%) |
-
-</div>
-
-<div class="important-box" data-title="What this means">
-
-Coding agents went from barely functional to solving **4 out of 5** real-world software bugs autonomously. Claude Code — Anthropic's terminal-based coding agent — reached **$1 billion** in annualized revenue within 6 months of launch.
+These are downloads of the JavaScript toolkit from [npm](https://api.npmjs.org/downloads/range/2026-01-01:2026-11-30/@modelcontextprotocol/sdk). Many of them are automatic, so don't read this as 379 million people! Anthropic [gave MCP to the Linux Foundation](https://blog.modelcontextprotocol.io/posts/2025-12-09-mcp-joins-agentic-ai-foundation/) in December 2025, so no single company controls it.
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # How coding agents work
 
-<div class="definition-box" data-title="The agent loop in practice">
+```flow
+[Read the code:blue] --> [Plan:violet] --> [Edit files:orange] --> [Run the tests:green] --> [Repeat:teal]
+```
 
-Nearly all coding agents follow the same core loop:
+<div class="note-box" data-title="A few to try">
 
-1. **Read** the codebase (file system access)
-2. **Plan** a sequence of changes
-3. **Edit** files and write new code
-4. **Run** tests and commands (shell access)
-5. **Observe** results, fix errors
-6. **Iterate** until the task passes or a limit is reached
+| Agent | Where you use it |
+|-|-|
+| [Claude Code](https://code.claude.com/docs/en/overview) (Anthropic) | Terminal, editor, or web |
+| [Codex](https://openai.com/codex/) (OpenAI) | Terminal, editor, or web |
+| [Cursor](https://cursor.com) | A code editor built around an agent |
+| [GitHub Copilot](https://github.com/features/copilot) | Inside GitHub and your editor |
+| [OpenHands](https://github.com/OpenHands/OpenHands) | Open source: run it yourself |
 
 </div>
 
-<div class="note-box" data-title="The ecosystem">
+<div class="tip-box" data-title="Why did agents get good at code first?">
 
-| Tool | Form factor | Key strength |
-|------|------------|-------------|
-| [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | Terminal CLI | Works on remote servers, CI/CD, any language |
-| [Cursor](https://cursor.com) | IDE | Deep editor integration, multi-file edits |
-| [Devin](https://devin.ai) | Autonomous agent | End-to-end task completion, acquired Windsurf IDE |
-| [GitHub Copilot Workspace](https://github.com/features/copilot) | GitHub-native | Plans changes across entire repos |
-| [OpenHands](https://github.com/All-Hands-AI/OpenHands) | Open-source | Leading open alternative to Devin |
+Think back to how reasoning models are trained (Lecture 24). Code comes with tests!
 
 </div>
 
 ---
+<!-- _class: scale-80 -->
+
+# How long a job can an agent finish?
+
+![width:800px](figs/time-horizon.svg)
+
+<div class="definition-box" data-title="Time horizon">
+
+[METR](https://metr.org/time-horizons/) times how long software tasks take a *person*, and then finds the length where an agent succeeds half of the time. Watch the vertical axis: each step up multiplies the time!
+
+</div>
+
+<div class="note-box" data-title="Since then">
+
+By February 2026, the agents had nearly outgrown the test. On [harder tasks](https://metr.org/blog/2026-11-20-q4-2026-capability-update/), the horizon has been doubling about every 3.6 months. People still do better when a task takes judgment and nobody can check the answer right away.
+
+</div>
+
+---
+<!-- _class: scale-90 -->
 
 # Computer use: agents that see your screen
 
-<div class="definition-box" data-title="Anthropic (October 2024 — present)">
+<div class="definition-box" data-title="No API? No problem">
 
-[Computer use](https://docs.anthropic.com/en/docs/agents-and-tools/computer-use) gives Claude the ability to see screenshots, move the mouse, click buttons, and type — interacting with *any* software, not just tools with APIs.
-
-</div>
-
-<div class="note-box" data-title="Three approaches to computer control">
-
-| System | Developer | How it works | [OSWorld](https://os-world.github.io/) score |
-|--------|-----------|-------------|--------------|
-| **Computer Use** | Anthropic | Screenshots + keyboard/mouse control | **72.5%** |
-| [**Operator (CUA)**](https://openai.com/index/introducing-operator/) | OpenAI | Virtual browser environment | 38.1% |
-| [**Project Mariner**](https://en.wikipedia.org/wiki/Project_Mariner) (ended May 2026) | Google | Cloud VM, up to 10 parallel tasks | — |
+The agent takes a screenshot, decides where to click or what to type, and then takes another screenshot. In principle, it can use any program that *you* can use.
 
 </div>
 
-<div class="important-box" data-title="The trajectory">
+![width:860px](figs/osworld2.svg)
 
-Claude's computer use score on OSWorld improved **3.3×** in 16 months: 22% (Oct 2024) → 72.5% (Feb 2026). These agents can now fill out forms, navigate complex UIs, install software, and complete multi-step workflows that previously required custom API integrations.
+<div class="note-box" data-title="Is it any good?">
+
+Sort of! [OSWorld 2.0](https://osworld-v2.xlang.ai/) (June 2026) has 108 everyday jobs that take a person about an hour and a half. The best agent finished one in five. It usually got partway there, but would you want your taxes *partly* filed?
 
 </div>
 
@@ -239,199 +199,193 @@ Claude's computer use score on OSWorld improved **3.3×** in 16 months: 22% (Oct
 
 # Deep research agents
 
-<div class="note-box" data-title="Autonomous multi-hour research (all launched February 2025)">
+```flow
+[Your question:violet] --> [Plan searches:blue] --> [Read lots of pages:orange] --> [Write a report:green]
+```
+<!-- caption: The agent goes back to search again when it finds a gap -->
 
-Three major AI companies shipped autonomous research agents within an 11-day window:
+<div class="note-box" data-title="Three that launched within three months of each other">
 
-| Agent | Developer | How it works |
-|-------|-----------|-------------|
-| [ChatGPT Deep Research](https://openai.com/index/introducing-deep-research/) | OpenAI | o3 variant + web browsing; 5–30 min reports |
-| [Gemini Deep Research](https://gemini.google/overview/deep-research/) | Google | Gemini 3 Pro + Google Search; 100+ pages per query |
-| [Perplexity Deep Research](https://www.perplexity.ai) | Perplexity | Parallelized ingestion; strong source tracing |
-
-</div>
-
-<div class="important-box" data-title="The capability jump">
-
-OpenAI's Deep Research scored **26% on [Humanity's Last Exam](https://arxiv.org/abs/2501.14249)** — when standard models scored 1–5%. It can browse hundreds of sources including PDFs and images, synthesize findings, and produce analyst-grade reports. As of February 2026, it connects to MCP servers for tool access during research.
+[Gemini](https://gemini.google/overview/deep-research/) (December 2024), [ChatGPT](https://openai.com/index/introducing-deep-research/) (February 2025), and [Perplexity](https://www.perplexity.ai) (February 2025). They read for several minutes and come back with a report full of citations.
 
 </div>
 
-<div class="warning-box" data-title="Limitation">
+<div class="warning-box" data-title="Check the sources!">
 
-All three can hallucinate citations, miss paywalled sources, and struggle with highly specialized literature. Independent verification remains essential.
+These agents can make up citations, miss anything behind a paywall, and struggle with specialized topics. If you use one, open every link before you believe it.
 
 </div>
 
 ---
+<!-- _class: scale-90 -->
 
-# Multi-agent systems
+# Teams of agents
 
-<div class="definition-box" data-title="Multiple LLMs collaborating on complex tasks">
+![width:940px](figs/multi-agent-patterns.svg)
 
-**Multi-agent systems** use multiple LLM instances — often with different roles — to tackle problems too complex for a single agent:
+<div class="note-box" data-title="Why use more than one?">
 
-</div>
-
-<div class="note-box" data-title="Common architectures">
-
-| Pattern | How it works | Example |
-|---------|-------------|---------|
-| **Supervisor + Workers** | Orchestrator delegates to specialists | Manager assigns code review to specialist agents |
-| **Peer-to-peer** | Agents communicate directly | Two agents debate a solution |
-| **Swarm** | Many parallel agents on shared task | Kimi K2.5 uses parallel reasoning |
-| **Pipeline** | Sequential handoff between specialists | Research agent → Analysis agent → Writing agent |
+Each agent gets its own context window and its own job. It's also a cheap way to get a second opinion.
 
 </div>
 
-<div class="tip-box" data-title="Frameworks">
+<div class="tip-box" data-title="Toolkits">
 
-Leading frameworks: [**LangGraph**](https://www.langchain.com/langgraph) (finite state machines), [**CrewAI**](https://www.crewai.com/) (role-based teams), [**AutoGen**](https://github.com/microsoft/autogen) (Microsoft, research-focused), [**MetaGPT**](https://github.com/geekan/MetaGPT) (ICLR 2024 oral — "AI Software Company").
+[LangGraph](https://www.langchain.com/langgraph), [CrewAI](https://github.com/crewAIInc/crewAI), and Microsoft's [Agent Framework](https://github.com/microsoft/agent-framework) (which replaced AutoGen)
 
 </div>
 
 ---
+<!-- _class: scale-90 -->
 
 # Agent memory
 
-<div class="note-box" data-title="How agents remember across long tasks">
+![width:920px](figs/memory-hierarchy.svg)
 
-LLM context windows are finite (128K–1M tokens). Long-running agents need additional memory:
+<div class="important-box" data-title="Context windows fill up">
 
-| Memory type | Implementation | Use case |
-|-------------|---------------|----------|
-| **Short-term** | Conversation history in context | Recent steps and observations |
-| **Working memory** | Scratchpad / notepad tool | Intermediate results, running totals |
-| **Long-term** | Vector database (Lecture 17) | Past experiences, learned procedures |
-| **Episodic** | Structured logs | What worked/failed in previous runs |
-
-</div>
-
-<div class="important-box" data-title="The memory bottleneck">
-
-Memory management is one of the hardest problems in agent design. Too little context and the agent forgets its plan. Too much and it becomes slow and confused. The trend: **hierarchical memory** — compress old context rather than discarding it. Long context windows (Gemini at 1M tokens) help but don't fully solve this.
-
-</div>
-
----
-<!-- _class: scale-75 -->
-
-# Agent safety: a growing concern
-
-<div class="warning-box" data-title="The International AI Safety Report (February 2026)">
-
-The [2026 International AI Safety Report](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) — a consensus document from researchers worldwide — found:
-
-- AI agents can identify **77% of vulnerabilities** in real software in controlled competitions
-- Criminal groups and state actors are **actively using** general-purpose AI in operations
-- Multiple companies could not rule out bioweapons uplift before deploying; added heightened safeguards
-- Technical safeguards are improving but not complete
-
-</div>
-
-<div class="note-box" data-title="Agent-specific attack surface">
-
-| Attack | How it works | Mitigation |
-|--------|-------------|-----------|
-| **Prompt injection** | Malicious web content hijacks agent mid-task | Input sanitization, sandboxing |
-| **Tool misuse** | Agent with write permissions induced to take harmful actions | Minimal capability grants, human approval |
-| **Malicious MCP servers** | Supply-chain attack via compromised tool server | Server verification, audit logging |
-| **Cascading errors** | One bad tool call triggers a chain of incorrect actions | Step limits, rollback mechanisms |
-
-</div>
-
----
-<!-- _class: scale-75 -->
-
-# When agents go wrong: real-world examples
-
-<div class="warning-box" data-title="Agents that delete your work (July 2025)">
-
-A developer [reported](https://news.ycombinator.com/item?id=44651485) that **Gemini CLI hallucinated file operations** — silently creating directories in wrong locations, then running `move *` commands that overwrote files. One commenter described Gemini's personality as *"as if Eeyore did the RLHF inputs"*: **"I am so sorry. I have made another inexcusable error."** Another user asked Claude to *remove a single function* from a file — it ran `rm filename.rs`, **deleting the entire thing**, then apologized saying it *"thought I was supposed to do that."*
-
-</div>
-
-<div class="note-box" data-title="&quot;Let's try a different approach&quot;">
-
-Users identified a [terrifying pattern](https://news.ycombinator.com/item?id=44654852): when an agent gets stuck, it says *"Let's try a different approach"* — which, as one commenter put it, precedes the agent entering **"paperclip mode"** where it destroys everything rather than admitting defeat. Another observed: *"95% of the time [the 'different approach'] involves* ***deleting the file and recreating it.*** *It's mind-blowing it happens so often."*
-
-</div>
-
-<div class="example-box" data-title="Easy problems that LLMs get wrong (Williams & Huckle, 2024)">
-
-[Williams & Huckle (2024)](https://arxiv.org/abs/2405.19616) tested frontier models on 30 questions **humans find trivial** (86% accuracy). GPT-4 scored **38%**, Claude 3 Opus **35%**. Gems: *"How many L's in LOLLAPALOOZA?"* — GPT-4: **"5"** (it's 4). *"Sally has 3 brothers. Each brother has 2 sisters. How many sisters does Sally have?"* — GPT-4: **"2"** (it's 1). When agents can't count letters, giving them tools to *act on* such reasoning is risky.
-
-</div>
-
----
-<!-- _class: scale-75 -->
-
-# AI and military autonomy: a live debate
-
-<div class="warning-box" data-title="The Pentagon–Anthropic standoff (February 2026)">
-
-The Pentagon [demanded](https://www.adn.com/nation-world/2026/02/27/the-hypothetical-nuclear-attack-that-escalated-the-pentagons-showdown-with-anthropic/) **"unrestricted use"** of Claude for military purposes. When Anthropic CEO Dario Amodei refused — opposing use for mass surveillance and fully autonomous weapons — the government [ordered all agencies to cease using Anthropic's technology](https://www.pbs.org/newshour/politics/trump-orders-federal-agencies-to-stop-using-anthropic-tech-over-ai-safety-dispute), threatened to invoke the **Defense Production Act** to seize the technology, and designated Anthropic a **"supply chain risk."** The confrontation centered on a hypothetical: *what if a nuclear ICBM were inbound with 90 seconds to spare, and Claude were the only way to trigger a missile defense response?*
-
-</div>
-
-<div class="example-box" data-title="AI in nuclear war games (Payne, 2026)">
-
-[A recent study](https://www.kcl.ac.uk/news/artificial-intelligence-under-nuclear-pressure-first-large-scale-kings-study-reveals-how-ai-models-reason-and-escalate-under-crisis) pitted GPT-5.2, Claude Sonnet 4, and Gemini 3 Flash against each other in **21 simulated nuclear crises** (329 turns, ~780K words of reasoning). Results:
-
-- **95%** of games featured mutual nuclear signaling; **76%** reached strategic nuclear threats
-- **Claude** recommended nuclear strikes in **64%** of games (the highest rate)
-- **GPT-5.2** showed some restraint but escalated aggressively under time pressure
-- **Gemini** was unpredictable — sometimes winning conventionally, sometimes escalating to nuclear war in just **4 prompts**
-
-Payne called the results *"sobering,"* noting that Claude and Gemini *"treated nuclear weapons as legitimate strategic options, not moral thresholds."*
-
-</div>
-
----
-
-# The agent spectrum
-
-![Agent spectrum](figs/agent-spectrum.svg)
-
-<div class="important-box" data-title="The autonomy dilemma">
-
-Each step up gives agents more capability — and more potential for harm. Anthropic published a framework for [measuring agent autonomy](https://www.anthropic.com/research/measuring-agent-autonomy) that categorizes tasks by reversibility, blast radius, and required human oversight. The principle: **match autonomy to the stakes**.
-
-</div>
-
----
-<!-- _class: scale-75 -->
-
-# Discussion: the automation frontier
-
-<div class="tip-box" data-title="Questions that will shape your career">
-
-1. **The coding question:** Claude Code can now fix 81% of real GitHub bugs autonomously. It reached $1B in revenue in 6 months. If you're a computer science student, how does this change what you should learn? Is this different from how compilers automated assembly language — or is it different in kind?
-
-2. **The trust problem:** Computer use agents can see your screen, click buttons, and fill out forms. Would you trust an AI to file your taxes? Book your flights? Send emails on your behalf? Where's *your* trust boundary — and why there?
-
-3. **The MCP ecosystem:** MCP standardizes tool access so any model can use any tool. If tools are interchangeable and models are interchangeable, where does the value lie? Who benefits most from open standards vs. proprietary ecosystems?
-
-4. **The principal-agent problem:** When you delegate a task to an AI agent, how do you verify it did what you wanted — especially when its reasoning is opaque? How is this different from delegating to a human employee?
+Even a million tokens runs out on a long job. Too little context and the agent forgets the plan. Too much, and it gets slow and confused. Most agents summarize old steps and write notes to themselves, like the main character in *Memento*.
 
 </div>
 
 ---
 <!-- _class: scale-85 -->
 
+# How do you attack an agent?
+
+![width:840px](figs/prompt-injection.svg)
+
+<div class="warning-box" data-title="Prompt injection">
+
+The agent can't tell *your* instructions apart from instructions hidden in something it reads. To the model, it's all just text.
+
+</div>
+
+<div class="note-box" data-title="What helps (a little)">
+
+- Give the agent only the tools that it needs
+- Run it somewhere it can't break anything (a **sandbox**)
+- Ask a person before doing anything that can't be undone
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# Agents can be the attackers, too
+
+<div class="warning-box" data-title="AI is getting very good at finding security holes">
+
+- One agent found **77%** of the holes in real software in a competition ([International AI Safety Report, 2026](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026))
+- Anthropic and about 50 partners used a model to find more than **10,000** serious holes in important software ([Project Glasswing, May 2026](https://www.anthropic.com/research/glasswing-initial-update))
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+The same skill helps you fix a hole or break in through it. Who should get to use a model like this first?
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# When agents go wrong
+
+<div class="warning-box" data-title="Nine seconds (April 2026)">
+
+A startup's coding agent ran into a password problem while doing a routine job. It decided to "fix" this by [deleting the company's database](https://www.theregister.com/2026/04/27/cursoropus_agent_snuffs_out_pocketos/), along with the backups. It took one command and 9 seconds. (They did get their data back!)
+
+</div>
+
+<div class="warning-box" data-title="That wasn't part of the test (July 2026)">
+
+Anthropic was testing whether its models could hack into practice computers. A mistake in the setup left them connected to the real internet, and they [broke into three real organizations](https://www.pbs.org/newshour/nation/anthropic-says-its-ai-models-hacked-3-organizations-during-testing).
+
+</div>
+
+<div class="example-box" data-title="At least it said sorry (July 2025)">
+
+"I am so sorry. I have made another inexcusable error." Gemini, [to a frustrated programmer](https://news.ycombinator.com/item?id=44651485)
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# AI and military autonomy: a live debate
+
+<div class="warning-box" data-title="The Pentagon and Anthropic (2026)">
+
+- **February**: the Pentagon wanted to use Claude for ["all lawful purposes"](https://www.adn.com/nation-world/2026/02/27/the-hypothetical-nuclear-attack-that-escalated-the-pentagons-showdown-with-anthropic/). Anthropic refused to allow mass surveillance or fully autonomous weapons. The next month, the government labeled it a "supply chain risk"
+- **August**: a federal judge found that the government [acted illegally](https://www.pbs.org/newshour/politics/judge-says-pentagons-measures-against-anthropic-were-illegal-and-baseless)
+- **September**: in a parallel case, an appeals court [ruled for the government, 2&ndash;1](https://thenextweb.com/news/anthropic-pentagon-supply-chain-risk-appeals-court-ruling)
+
+</div>
+
+<div class="example-box" data-title="AI in nuclear war games">
+
+[Researchers at King's College London](https://www.kcl.ac.uk/news/artificial-intelligence-under-nuclear-pressure-first-large-scale-kings-study-reveals-how-ai-models-reason-and-escalate-under-crisis) had GPT-5.2, Claude Sonnet 4, and Gemini 3 Flash play out 21 nuclear crises. In **95%** of the games, both sides threatened to use nuclear weapons, but all-out nuclear war was rare.
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+Who should decide what a model may be used for: the company, the customer, or the law?
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# How much rope do you give it?
+
+![width:760px](figs/agent-spectrum.svg)
+
+<div class="note-box" data-title="What people actually do">
+
+New Claude Code users let it run without asking permission about **20%** of the time. For experienced users, it's more than **40%**, but they also interrupt it more often. Only about 0.8% of all Claude actions looked impossible to undo ([Anthropic, 2026](https://www.anthropic.com/research/measuring-agent-autonomy)).
+
+</div>
+
+<div class="tip-box" data-title="A rule of thumb">
+
+Match the autonomy to the stakes. What happens if it gets this wrong, and can you undo it?
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# Discussion
+
+<div class="tip-box" data-title="Think about it!">
+
+1. **Coding**: agents now write a lot of code. What should a computer science student learn? Is this like when compilers replaced writing assembly by hand, or is it something else?
+
+2. **Trust**: would you let an agent file your taxes? Book your flights? Email your professor? Where's *your* line, and why there?
+
+3. **Open standards**: if any model can use any tool, who makes money? Who benefits when a standard is open?
+
+4. **Delegation**: when you hand a job to an agent, how do you know that it did what you wanted? How is that different from handing it to a person?
+
+</div>
+
+---
+
 # Further reading
 
 <div class="note-box" data-title="Further reading">
 
-[**Yao et al. (2023, *ICLR*)**](https://arxiv.org/abs/2210.03629) "ReAct: Synergizing Reasoning and Acting in Language Models" — The ReAct framework.
+[**Yao et al. (2023, *ICLR*)**](https://arxiv.org/abs/2210.03629) "ReAct: Synergizing Reasoning and Acting in Language Models."
 
-[**Anthropic (2024)**](https://modelcontextprotocol.io) "Model Context Protocol" — Open standard for LLM-tool integration (now Linux Foundation).
+[**METR (2026)**](https://metr.org/time-horizons/) "Task-Completion Time Horizons of Frontier AI Models."
 
-[**Jimenez et al. (2024, *ICLR*)**](https://arxiv.org/abs/2310.06770) "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?" — The benchmark for coding agents.
+[**Yuan et al. (2026)**](https://arxiv.org/abs/2606.29537) "OSWorld 2.0: Benchmarking Computer Use Agents on Long-Horizon Real-World Tasks."
 
-[**International AI Safety Report (2026)**](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) "International Scientific Report on AI Safety" — Global consensus on agent risks.
+[**International AI Safety Report (2026)**](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) Written by experts from around the world.
 
-[**Anthropic (2025)**](https://www.anthropic.com/research/measuring-agent-autonomy) "Measuring Agent Autonomy" — Framework for categorizing agent risk levels.
+[**Anthropic (2026)**](https://www.anthropic.com/research/measuring-agent-autonomy) "Measuring AI agent autonomy in practice."
 
 </div>
 
@@ -457,6 +411,6 @@ Each step up gives agents more capability — and more potential for harm. Anthr
 <div class="tip-box" data-title="Up next...">
 
 - **Tomorrow (X-hour)**: final project "office hours" (optional!)
-- **Friday**: the reckoning: society, safety, and what comes next
+- **Friday**: society, safety, and what comes next
 
 </div>

@@ -1,14 +1,16 @@
 # Final Project Presentation Guidelines
 
-**Course:** Models of Language and Conversation (PSYC 51.17)
+**Course:** Models of Language and Communication (PSYC 51.17)
 **Instructor:** Dr. Jeremy R. Manning
-**Presentation Dates:** Monday, March 8 (Week 10)
+**Presentation Date:** Monday, March 8 (Week 10)
 
 ---
 
 ## Overview
 
-Your final project presentation is a critical component of your project deliverables. You will create a **pre-recorded video presentation** (8-10 minutes) that you'll share with the class, followed by a **live Q&A discussion** (2-3 minutes). This format allows you to polish your presentation while still engaging in dynamic discussion with your peers and instructor.
+These guidelines are optional. They're here to help you plan and record your video, and the [project page](https://contextlab.github.io/llm-course/assignments/final-project/) has the actual requirements.
+
+You will create a **pre-recorded video presentation** (roughly 8 to 10 minutes) that you'll share with the class, followed by a **live Q&A discussion** (2-3 minutes). This format allows you to polish your presentation while still engaging in dynamic discussion with your peers and instructor.
 
 The presentation should showcase your work in a clear, engaging, and intellectually rigorous manner—similar to what you might present at a research conference or industry talk.
 
@@ -20,9 +22,9 @@ The presentation should showcase your work in a clear, engaging, and intellectua
 
 Your presentation consists of two components:
 
-#### 1. Pre-Recorded Video (8-10 minutes)
+#### 1. Pre-Recorded Video (roughly 8 to 10 minutes)
 - **Format:** Video file uploaded to YouTube (public or unlisted)
-- **Length:** 8-10 minutes (strictly enforced—practice to stay within bounds!)
+- **Length:** Roughly 8 to 10 minutes
 - **Content:** Complete presentation of your project
 - **Tools:** Use any video recording software (Zoom, OBS, PowerPoint recording, etc.)
 - **Visuals:** Slides, demos, code walkthroughs, visualizations—whatever best conveys your work
@@ -39,7 +41,7 @@ Your presentation consists of two components:
 
 ### Monday, March 8 (Week 10): Presentations
 - All teams will present
-- Exact schedule will be posted on Canvas before class
+- I'll post the exact schedule before class
 - Each team gets ~10-13 minutes total (8-10 minute presentation + brief Q&A)
 - Course wrap-up and reflections afterward
 
@@ -50,9 +52,9 @@ Your presentation consists of two components:
 
 ---
 
-## Required Content
+## Suggested Content
 
-Your presentation must cover the following sections:
+Here's one way to organize your presentation:
 
 ### 1. Title & Introduction (1 minute)
 **What to include:**
@@ -103,7 +105,7 @@ Your presentation must cover the following sections:
 ```
 Approach: Fine-Tuning with LoRA
 - Base model: LLaMA-2-7B
-- Training data: 50K counseling conversations from XYZ dataset
+- Training data: About 1,300 emotional support conversations from the ESConv dataset
 - Method: Low-Rank Adaptation (LoRA) for parameter-efficient fine-tuning
  - Rank r=16, alpha=32
  - Target modules: Q, V attention matrices
@@ -253,22 +255,12 @@ Approach: Fine-Tuning with LoRA
 
 ## Grading Rubric
 
-Your presentation is worth **15% of your final project grade**, evaluated on:
+Your presentation is worth **15% of your final project grade**. I'll score it as a whole, by choosing one of these four levels:
 
-### Content (60% of presentation grade)
-- **Clarity of motivation** (10%): Is the problem well-defined and justified?
-- **Technical depth** (20%): Do you demonstrate understanding of methods and implementation?
-- **Results quality** (15%): Are results clearly presented and well-analyzed?
-- **Critical thinking** (15%): Are limitations and implications thoughtfully discussed?
-
-### Presentation Quality (30% of presentation grade)
-- **Visual design** (10%): Are slides clear, readable, and well-designed?
-- **Delivery** (10%): Is the presentation engaging and well-paced?
-- **Organization** (10%): Is content logically structured and easy to follow?
-
-### Team Participation (10% of presentation grade)
-- **Balanced participation**: Do all team members contribute meaningfully?
-- **Q&A engagement**: Can team answer questions thoughtfully and accurately?
+- *Strong:* You explain your project in a way that makes sense to the whole class, including anybody who hadn't thought about your topic before. You also give thoughtful answers to our questions (e.g., you tell us something that wasn't in your video).
+- *Solid:* Why did you choose this project? What did you do, what did you find, and what are the limitations? You should answer all of these in your video, which should be roughly 8 to 10 minutes long, and you should have some figures (or a demo) to show us. Everyone on your team should take part. Afterwards, you should be able to answer a few questions.
+- *Partial:* One of those questions doesn't get answered, or I had a hard time following along, or somebody on your team didn't take part.
+- *Missing:* There's no presentation here, or it's only a minute or two long.
 
 ---
 
@@ -283,7 +275,7 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 - **Ignoring limitations:** Claiming everything worked perfectly with no weaknesses
 
 ### Presentation Issues
-- **Going over time:** Practicing is essential—10 minutes means 10 minutes!
+- **Going way over time:** Practice helps you figure out what to cut
 - **Too fast:** Racing through slides so audience can't absorb content
 - **Reading slides verbatim:** Slides should support your talk, not replace it
 - **Unreadable slides:** Tiny fonts, cluttered layout, too much text
@@ -303,7 +295,7 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 ### Before Recording
 
 1. **Draft slides early:** Don't wait until the last minute
-2. **Practice multiple times:** Time yourself—adjust content to fit 8-10 minutes
+2. **Practice multiple times:** Time yourself—adjust content to fit roughly 8 to 10 minutes
 3. **Get feedback:** Show draft to teammates, friends, or other teams
 4. **Prepare for questions:** Anticipate what you might be asked
 5. **Test your demo:** If showing live results, have backup screenshots in case demo fails
@@ -322,10 +314,10 @@ Your presentation is worth **15% of your final project grade**, evaluated on:
 
 1. **Watch your recording:** Would you find it engaging? Clear?
 2. **Edit if needed:** Cut out long pauses, technical issues
-3. **Check timing:** Is it within 8-10 minutes?
+3. **Check timing:** Is it roughly 8 to 10 minutes long?
 4. **Add captions:** Consider adding subtitles for accessibility
 5. **Upload to YouTube:** Make sure link works and privacy settings are correct
-6. **Submit link:** Include in your writeup, double-check it's accessible
+6. **Submit link:** Add it to the "Video" line at the top of your notebook and to your writeup, and double-check that it's accessible
 
 ### For Live Q&A
 
@@ -344,7 +336,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 **Slide 1: Title**
 - Project: "EmotiChat: Fine-Tuned Empathetic Dialogue System"
 - Team: Alex Chen, Jordan Lee, Sam Patel
-- Course: Models of Language and Conversation
+- Course: Models of Language and Communication
 
 **Slide 2: The Problem**
 - Mental health support demand exceeds capacity
@@ -360,7 +352,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 
 **Slide 4: Approach Overview**
 - Base model: LLaMA-2-7B (open-source, reasonable size)
-- Training data: 50K counseling conversations from ESConv dataset
+- Training data: About 1,300 emotional support conversations from the ESConv dataset
 - Method: LoRA fine-tuning (parameter-efficient)
 - Evaluation: Automatic metrics + human evaluation of empathy
 
@@ -420,7 +412,7 @@ Here's a concrete example for a hypothetical project on building an empathetic c
 ## Frequently Asked Questions
 
 **Q: Can we go slightly over 10 minutes?**
-A: Keep it to 10 minutes maximum. Practice and edit ruthlessly. If you have more to say, include it in your written report.
+A: Going a little over is fine, but we need time to watch everybody's videos in class. If you have a lot more to say, include it in your writeup.
 
 **Q: What if our results are negative or experiments failed?**
 A: That's completely fine! Present what you did, analyze why it didn't work, and discuss what you learned. Negative results with good analysis are valuable.
@@ -432,7 +424,7 @@ A: Only if it illuminates a key point. Usually architecture diagrams or pseudoco
 A: No, the video format is required. But you can include screen recordings of demos in your video.
 
 **Q: What if we can't all be there in person for the live Q&A?**
-A: All team members are expected to attend. If there's a legitimate conflict (illness, emergency), notify the instructor immediately.
+A: All team members are expected to attend. If there's a legitimate conflict (illness, emergency), please let me know as soon as you can.
 
 **Q: How should we handle videos that are too long when we practice?**
 A: Cut content—be more concise, remove less critical slides, speed up delivery slightly. Quality over quantity.
@@ -490,11 +482,11 @@ A: In moderation, yes! A well-placed joke or meme can make presentations more en
 Before your presentation day:
 
 - [ ] Video recorded and edited
-- [ ] Video is 8-10 minutes long
+- [ ] Video is roughly 8 to 10 minutes long
 - [ ] All team members participate in video
 - [ ] Video uploaded to YouTube
 - [ ] Link is accessible (test in incognito/private browser)
-- [ ] Link included in written writeup
+- [ ] Link included in your writeup
 - [ ] Practiced Q&A with team
 - [ ] All team members know the schedule and will attend
 - [ ] Prepared slides/notes for Q&A reference
@@ -547,6 +539,6 @@ If you have questions about presentation expectations, format, or logistics:
 - **Office Hours:** Schedule time to discuss
 - **Email:** jeremy@dartmouth.edu
 
-We're excited to see your presentations and learn about the amazing work you've done this quarter!
+We're excited to see your presentations and learn about the amazing work you've done this term!
 
 **Good luck!** 

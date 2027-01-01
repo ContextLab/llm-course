@@ -107,7 +107,7 @@ Garbage in, garbage out!
 
 <div class="warning-box" data-title="Important">
 
-Pipeline varies by task&mdash; not all steps are always needed...and sometimes you'll need *additional* steps!
+The pipeline varies by task. You won't always need every step...and sometimes you'll need *additional* steps!
 
 </div>
 
@@ -118,45 +118,32 @@ Think about: what are you trying to *get* out of your dataset? If something in y
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-85 -->
 
 # Regular expressions are often useful for cleaning
-
-<div style="display: flex; gap: 0.5em;">
-<div style="flex: 1;">
-
-1. Remove HTML tags
-2. Remove URLs/emails
-3. Normalize whitespace
-
-<div class="tip-box" data-title="Test it!">
-
-Check your patterns against example inputs (you can make them up or use a package like [Faker](https://faker.readthedocs.io/en/master/)). Make sure you've covered weird edge cases in addition to common patterns.
-
-</div>
-
-<div class="warning-box" data-title="Be careful...">
-
-When you normalize, remove, or simplify text, it introduces a potentially tricky-to-debug condition: text that *starts out* different may end up being the *same* after "cleaning."
-
-</div>
-
-</div>
-<div style="flex: 1;">
 
 ```python
 import re
 raw = "<p>I LOVE this!!! https://ex.com a@b.com</p>"
 
-text = re.sub(r'<.*?>', '', raw)   # HTML tags
-text = re.sub(r'http\S+', '', text)  # URLs
-text = re.sub(r'\S+@\S+', '', text)  # ← Emails ↓ Whitespace
-text = ' '.join(text.split())
+text = re.sub(r'<.*?>', '', raw)     # Remove HTML tags
+text = re.sub(r'http\S+', '', text)  # Remove URLs
+text = re.sub(r'\S+@\S+', '', text)  # Remove emails
+text = ' '.join(text.split())        # Normalize whitespace
 
-print(text) # "I LOVE this!!!"
+print(text)  # "I LOVE this!!!"
 ```
 
+<div class="tip-box" data-title="Test it!">
+
+Try your patterns on some example inputs, including weird ones. You can make them up, or use a package like [Faker](https://faker.readthedocs.io/en/master/).
+
 </div>
+
+<div class="warning-box" data-title="Be careful...">
+
+Text that *starts out* different can end up the *same* after you clean it. That can be tricky to debug!
+
 </div>
 
 ---
@@ -170,10 +157,10 @@ print(text) # "I LOVE this!!!"
 | **Raw** | `<p>I LOVE this product 😁!!! https://ex.com</p>` |
 | **Remove HTML** | `I LOVE this product 😁!!! https://ex.com` |
 | **Remove URLs** | `I LOVE this product 😁!!!` |
-| **Remove emojis** | `I LOVE this product !!!` |
-| **Normalize spaces** | `I LOVE this product!!! ` |
-| **Lowercase** | `i love this product!!!` |
-| **Remove extra punctuation** | `i love this product!` |
+| **Remove emojis** | `I LOVE this product  !!!` |
+| **Normalize spaces** | `I LOVE this product !!!` |
+| **Lowercase** | `i love this product !!!` |
+| **Remove extra punctuation** | `i love this product !` |
 
 
 <div class="note-box" data-title="Example decision points">
@@ -416,40 +403,33 @@ Use spaCy for most tasks! It's faster, more accurate, and easier to use in produ
 
 ---
 
-<!-- _class: scale-75 -->
+<!-- _class: scale-80 -->
 
 # Stop words: common words with little semantic value
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
+<div class="example-box" data-title="Take out the stop words, and...">
 
-**When to remove:**
-- Topic modeling*
-- Text classification
-- Search engines
-- Information retrieval
-
-</div>
-<div style="flex: 1;">
-
-**When to keep:**
-- Sentiment ("not good" ≠ "good")
-- Machine translation
-- Text generation
-- Neural models (they learn!)
-
-</div>
-</div>
-
-<div class="tip-box" data-title="Examples">
-
-"the", "a", "is", "in", "and", "or" — language-specific lists available in NLTK, spaCy, and scikit-learn (among others).
+"The movie was good" &rarr; "movie good"
+"The movie was **not** good" &rarr; "movie good" (uh oh!)
 
 </div>
 
-<div class="definition-box" data-title="Topic modeling">
+| Usually take them out | Usually leave them in |
+|-|-|
+| Topic modeling | Sentiment analysis ("not good" &ne; "good") |
+| Text classification | Machine translation |
+| Search engines | Text generation |
+| Information retrieval | Neural models (they learn what to ignore!) |
 
-*There's that term again! **Topic modeling** is an unsupervised learning technique that identifies topics in a collection of documents by analyzing word co-occurrence patterns (i.e., "groups of words that often appear together"). Stop words are so common that they appear in nearly every document, so they aren't helpful for *distinguishing* topics.
+<div class="definition-box" data-title="There's that term again!">
+
+**Topic modeling** finds groups of words that often appear together across lots of documents. Stop words are in nearly *every* document, so they don't help tell topics apart.
+
+</div>
+
+<div class="tip-box" data-title="Where do I get a list?">
+
+NLTK, spaCy, and scikit-learn (among others) have them: "the", "a", "is", "in", "and", "or"... Each language needs its own.
 
 </div>
 
@@ -459,8 +439,9 @@ Use spaCy for most tasks! It's faster, more accurate, and easier to use in produ
 # Stop words in practice
 
 ```python
+import nltk, spacy
 from nltk.corpus import stopwords
-import spacy
+nltk.download('stopwords')  # only needed once
 
 stop_words_nltk = set(stopwords.words('english'))  # NLTK approach
 text = "This is an example showing stop word removal"
@@ -504,12 +485,12 @@ What other aspects of text preprocessing do you think might be important to cons
 
 <div class="tip-box" data-title="Best practices">
 
-1. **Inspect your data first!** &mdash; Look at samples before deciding on preprocessing
-2. **Keep raw data separate** &mdash; Never overwrite originals; you might need them!
-3. **Document your pipeline** &mdash; Track what preprocessing you applied and why
-4. **Experiment!** &mdash; Try different approaches, measure impact on task
-5. **Validate incrementally** &mdash; Check results after each preprocessing step
-6. **Consider automation** &mdash; Use libraries: spaCy, NLTK, HuggingFace tokenizers
+1. **Inspect your data first!** Look at samples before deciding on preprocessing
+2. **Keep raw data separate:** never overwrite the originals. You might need them!
+3. **Document your pipeline:** track what preprocessing you applied and why
+4. **Experiment!** Try a few approaches, and measure which one helps
+5. **Validate as you go:** check the results after each step
+6. **Consider automation:** use libraries like spaCy, NLTK, Hugging Face tokenizers
 
 </div>
 
@@ -562,7 +543,7 @@ What other aspects of text preprocessing do you think might be important to cons
 </div>
 
 <div class="inline-example">
-<span class="example-title">HuggingFace Resources</span>
+<span class="example-title">Hugging Face Resources</span>
 <span class="example-text">
 
 - [Chapter 3.2: Processing Data](https://huggingface.co/learn/nlp-course/chapter3/2)
@@ -633,7 +614,7 @@ Share what you learn with the class, live or on our [Discord](https://discord.gg
 
 # Key takeaways
 
-1. **Preprocessing is crucial** but task-dependent: no universal pipeline
+1. **Preprocessing matters**, but it depends on the task: there's no universal pipeline
 2. **Balance cleaning vs. information loss**: more preprocessing does not always mean better
 3. **Stemming vs. lemmatization**: the correct answer is "lemmatization"
 4. **Big datasets and complex models** can handle messy text better than older models fit to small datasets
@@ -645,9 +626,9 @@ Share what you learn with the class, live or on our [Discord](https://discord.gg
 
 <div class="note-box" data-title="Coming up next week (no class on Monday: MLK Day)">
 
-- **Wednesday**: tokenization&mdash; carving text into useful pieces
-- **Thursday (X-hour)**: text classification&mdash; automatically labeling text data
-- **Friday**: POS tagging and sentiment analysis&mdash; understanding word roles and emotions
+- **Wednesday**: tokenization (carving text into useful pieces)
+- **Thursday (X-hour)**: text classification (automatically labeling text data)
+- **Friday**: POS tagging and sentiment analysis (working out word roles and emotions)
 
 </div> 
 

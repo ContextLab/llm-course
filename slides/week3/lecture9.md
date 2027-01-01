@@ -34,7 +34,7 @@ Vibe coding means using "AI" coding agents to rapidly prototype and implement so
 
 <div class="tip-box" data-title="Follow along!">
 
-Install the tools (and *try using them*) as we go&mdash; and ask questions as they arise!
+Install the tools (and *try using them*) as we go, and ask questions as they arise!
 
 </div>
 
@@ -44,7 +44,7 @@ Install the tools (and *try using them*) as we go&mdash; and ask questions as th
 # Free coding models: use them!
 
 - [**GitHub Copilot:**](https://github.com/education/students) great at code completion, chat assistance, moderate coding tasks
-- [**Google Gemini:**](https://gemini.google/students/) very long context windows, powerful models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a [free year of Google AI Pro](https://one.google.com/ai-student?plans=1%2C2). It asks for a payment method, so remember to cancel before it renews!
+- [**Google Gemini:**](https://gemini.google/students/) very long context windows, and models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a [free year of Google AI Pro](https://one.google.com/ai-student?plans=1%2C2). It asks for a payment method, so remember to cancel before it renews!
 - [**Dartmouth GenAI:**](https://chat.dartmouth.edu) free access to many models (Claude, ChatGPT, Mistral, etc.)
 - [**Ollama**](https://ollama.com) and [**LM Studio:**](https://lmstudio.ai) run LLMs directly on your laptop (today we'll use Qwen)
 - [**Hugging Face**](https://huggingface.co) hosts many open models you can try in your browser, download, or use from your coding agent. You have a seat in our course's group!
@@ -55,7 +55,7 @@ Install the tools (and *try using them*) as we go&mdash; and ask questions as th
 # My favorite paid options
 
 - [**Anthropic Claude:**](https://claude.com/product/overview) fantastic coding model (this is what I use most of the time!).
-- [**OpenAI ChatGPT:**](https://openai.com) powerful, different behavior and feel from Claude; sometimes when one model struggles, the other can help.
+- [**OpenAI ChatGPT:**](https://openai.com) has a different feel from Claude. When one model gets stuck, sometimes the other can help.
 
 <div class="note-box" data-title="Student discounts">
 
@@ -151,8 +151,8 @@ irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
 
 </div>
 <div style="display: flex; gap: 1.5em; align-items: center;">
-<div style="flex: 1.3; min-width: 0;">
-<div class="tip-box" data-title="Good to know" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+<div style="flex: 1; min-width: 0;">
+<div class="tip-box" data-title="Good to know" style="font-size: 27px !important; width: 100% !important; max-width: 100% !important; margin: 0 !important;">
 
 - Start before class: it's a big download!
 - You don't need to download anything else first
@@ -161,11 +161,9 @@ irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
 
 </div>
 </div>
-<div style="flex: 1; min-width: 0;">
-<div style="display: flex; align-items: center; gap: 0.8em;">
-<img src="../../figures/qr_lecture9.svg" alt="QR code for https://context-lab.com/llm-course/slides/week3/lecture9.html" style="width: 170px; height: 170px; flex-shrink: 0; margin: 0;">
-<div style="font-size: 24px !important; line-height: 1.4;">To copy the commands, open<br><a href="https://context-lab.com/llm-course/slides/week3/lecture9.html"><strong>these slides</strong></a></div>
-</div>
+<div style="flex: 0 0 300px; text-align: center;">
+<img src="../../figures/qr_lecture9.svg" alt="QR code for https://context-lab.com/llm-course/slides/week3/lecture9.html" style="width: 200px; height: 200px; margin: 0 auto; display: block;">
+<div style="font-size: 24px !important; line-height: 1.4;">To copy the commands, open <a href="https://context-lab.com/llm-course/slides/week3/lecture9.html"><strong>these slides</strong></a></div>
 </div>
 </div>
 
@@ -181,7 +179,7 @@ irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
 
 <div style="display: flex; gap: 1.5em; align-items: flex-start;">
 <div style="flex: 1; min-width: 0;">
-<div class="note-box" data-title="Steps" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+<div class="note-box" data-title="Steps" style="font-size: 28px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 
 1. Open a **new** terminal window
 2. Go to your project's folder
@@ -191,14 +189,14 @@ irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
 5. Ask for something!
 
 </div>
-<div class="tip-box" data-title="What does --pure do?" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+</div>
+<div style="flex: 1.35; min-width: 0;">
+<img src="img/opencode_local.png" alt="OpenCode's start screen, with Qwen4 35B (this computer) under the text box" style="width: 100%; height: auto; margin: 0 0 0.8em 0;">
+<div class="tip-box" data-title="What does --pure do?" style="font-size: 28px !important; width: auto !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
 
 It leaves out the plugin, whose long instructions slow down smaller laptops. The setup script tells you which one to use.
 
 </div>
-</div>
-<div style="flex: 1.35; min-width: 0;">
-<img src="img/opencode_local.png" alt="OpenCode's start screen, with Qwen4 35B (this computer) under the text box" style="width: 100%; height: auto; margin: 0;">
 </div>
 </div>
 
@@ -270,65 +268,29 @@ cd <your-repo-name>
 
 </div>
 
-- Then launch opencode (run the `opencode` command inside the project folder):
+- Then launch opencode (run the `opencode` command inside the project folder)
 - Then initialize the project using the `/init` command (in opencode)
   - This reads through your code and writes an `AGENTS.md` file: notes on how the project is organized and how to run it
   - Agents read that file at the start of every session, so they don't have to re-analyze everything from scratch
 
 ---
+<!-- _class: scale-90 -->
 
-# The classic four-step vibe coding workflow (for serious projects that you can't just one-shot prompt)
+# A four-step vibe coding workflow
 
-```flow
-[Describe:green] --> [Design:blue] --> [Plan:orange] --> [Implement:purple]
-```
+![width:1040px](figs/vibe-workflow.svg)
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
+<div class="note-box" data-title="When do I need this?">
 
-<div class="example-box" data-title="1. Detailed description">
+Use it for serious projects that are too big to build with a single prompt.
 
-- What are the inputs/outputs?
-- What are the edge cases?
-- Include examples!
-
-</div>
-
-<div class="note-box" data-title="2. Technical design doc">
-
-- Have AI draft the architecture
-- Iterate until you're happy
-- Include skeleton code
-
-</div>
-
-</div>
-<div style="flex: 1;">
-
-<div class="warning-box" data-title="3. Implementation plan">
-
-- Break into small tasks
-- Include verification steps
-- Don't exceed context limits
-
-</div>
-
-<div class="definition-box" data-title="4. Implement and verify">
-
-- Let AI write the code
-- Test each piece
-- Stress test the result!
-
-</div>
-
-</div>
 </div>
 
 ---
 
 # Testing and verification
 
-<div class="important-box" data-title="Crucial step">
+<div class="important-box" data-title="Don't skip this!">
 
 Even if you were careful in planning out your design and tasks, things can still go wrong during implementation. Always test each piece as you complete it, and stress-test the final product to ensure it meets all acceptance criteria. You will likely need to iterate a few times to get everything working perfectly!
 

@@ -1,6 +1,6 @@
 # Four kinds of embeddings, side by side
 
-Used with Lectures 11 (word embeddings) and 12 (contextual embeddings). The same sentences go through
+Used with Lectures 11 (word embeddings), 12 (contextual embeddings), and 14 (cognitive models). The same sentences go through
 TF-IDF word counts, averaged GloVe word vectors, averaged BERT token vectors and a MiniLM sentence vector.
 
 ## Sections

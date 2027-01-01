@@ -1,0 +1,1622 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="266.4pt" viewBox="0 0 720 266.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 266.4 
+L 720 266.4 
+L 720 0 
+L 0 0 
+L 0 266.4 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 43.2 108 
+L 151.2 108 
+Q 158.4 108 158.4 100.8 
+L 158.4 54 
+Q 158.4 46.8 151.2 46.8 
+L 43.2 46.8 
+Q 36 46.8 36 54 
+L 36 100.8 
+Q 36 108 43.2 108 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #dceaf4; stroke: #267aba; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 226.8 108 
+L 289.44 108 
+Q 296.64 108 296.64 100.8 
+L 296.64 54 
+Q 296.64 46.8 289.44 46.8 
+L 226.8 46.8 
+Q 219.6 46.8 219.6 54 
+L 219.6 100.8 
+Q 219.6 108 226.8 108 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #dceaf4; stroke: #267aba; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 309.6 108 
+L 372.24 108 
+Q 379.44 108 379.44 100.8 
+L 379.44 54 
+Q 379.44 46.8 372.24 46.8 
+L 309.6 46.8 
+Q 302.4 46.8 302.4 54 
+L 302.4 100.8 
+Q 302.4 108 309.6 108 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #dceaf4; stroke: #267aba; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 43.2 183.6 
+L 151.2 183.6 
+Q 158.4 183.6 158.4 176.4 
+L 158.4 129.6 
+Q 158.4 122.4 151.2 122.4 
+L 43.2 122.4 
+Q 36 122.4 36 129.6 
+L 36 176.4 
+Q 36 183.6 43.2 183.6 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #ece7ee; stroke: #8a6996; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 226.8 183.6 
+L 289.44 183.6 
+Q 296.64 183.6 296.64 176.4 
+L 296.64 129.6 
+Q 296.64 122.4 289.44 122.4 
+L 226.8 122.4 
+Q 219.6 122.4 219.6 129.6 
+L 219.6 176.4 
+Q 219.6 183.6 226.8 183.6 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #ece7ee; stroke: #8a6996; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 309.6 183.6 
+L 372.24 183.6 
+Q 379.44 183.6 379.44 176.4 
+L 379.44 129.6 
+Q 379.44 122.4 372.24 122.4 
+L 309.6 122.4 
+Q 302.4 122.4 302.4 129.6 
+L 302.4 176.4 
+Q 302.4 183.6 309.6 183.6 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #ece7ee; stroke: #8a6996; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 43.2 259.2 
+L 151.2 259.2 
+Q 158.4 259.2 158.4 252 
+L 158.4 205.2 
+Q 158.4 198 151.2 198 
+L 43.2 198 
+Q 36 198 36 205.2 
+L 36 252 
+Q 36 259.2 43.2 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 226.8 259.2 
+L 289.44 259.2 
+Q 296.64 259.2 296.64 252 
+L 296.64 205.2 
+Q 296.64 198 289.44 198 
+L 226.8 198 
+Q 219.6 198 219.6 205.2 
+L 219.6 252 
+Q 219.6 259.2 226.8 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 309.6 259.2 
+L 372.24 259.2 
+Q 379.44 259.2 379.44 252 
+L 379.44 205.2 
+Q 379.44 198 372.24 198 
+L 309.6 198 
+Q 302.4 198 302.4 205.2 
+L 302.4 252 
+Q 302.4 259.2 309.6 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 392.4 259.2 
+L 455.04 259.2 
+Q 462.24 259.2 462.24 252 
+L 462.24 205.2 
+Q 462.24 198 455.04 198 
+L 392.4 198 
+Q 385.2 198 385.2 205.2 
+L 385.2 252 
+Q 385.2 259.2 392.4 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 475.2 259.2 
+L 537.84 259.2 
+Q 545.04 259.2 545.04 252 
+L 545.04 205.2 
+Q 545.04 198 537.84 198 
+L 475.2 198 
+Q 468 198 468 205.2 
+L 468 252 
+Q 468 259.2 475.2 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 558 259.2 
+L 620.64 259.2 
+Q 627.84 259.2 627.84 252 
+L 627.84 205.2 
+Q 627.84 198 620.64 198 
+L 558 198 
+Q 550.8 198 550.8 205.2 
+L 550.8 252 
+Q 550.8 259.2 558 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 640.8 259.2 
+L 703.44 259.2 
+Q 710.64 259.2 710.64 252 
+L 710.64 205.2 
+Q 710.64 198 703.44 198 
+L 640.8 198 
+Q 633.6 198 633.6 205.2 
+L 633.6 252 
+Q 633.6 259.2 640.8 259.2 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <!-- Universal -->
+    <g style="fill: #0a2518" transform="translate(60.8425 23.072) scale(0.16 -0.16)">
+     <defs>
+      <path id="AvenirNext-Bold-38" d="M 4307 1709 
+Q 4307 1299 4169 963 
+Q 4032 627 3776 387 
+Q 3520 147 3158 12 
+Q 2797 -122 2355 -122 
+Q 1907 -122 1548 12 
+Q 1190 147 940 387 
+Q 691 627 556 963 
+Q 422 1299 422 1709 
+L 422 4531 
+L 1510 4531 
+L 1510 1798 
+Q 1510 1613 1558 1446 
+Q 1606 1280 1705 1149 
+Q 1805 1018 1968 941 
+Q 2131 864 2362 864 
+Q 2592 864 2755 941 
+Q 2918 1018 3020 1149 
+Q 3123 1280 3168 1446 
+Q 3213 1613 3213 1798 
+L 3213 4531 
+L 4307 4531 
+L 4307 1709 
+L 4307 1709 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-51" d="M 2502 0 
+L 2502 1741 
+Q 2502 1875 2480 1996 
+Q 2458 2118 2406 2211 
+Q 2355 2304 2262 2358 
+Q 2170 2413 2029 2413 
+Q 1888 2413 1782 2358 
+Q 1677 2304 1606 2208 
+Q 1536 2112 1501 1987 
+Q 1466 1862 1466 1728 
+L 1466 0 
+L 410 0 
+L 410 3187 
+L 1427 3187 
+L 1427 2746 
+L 1440 2746 
+Q 1498 2848 1590 2947 
+Q 1683 3046 1808 3116 
+Q 1933 3187 2080 3232 
+Q 2227 3277 2394 3277 
+Q 2714 3277 2938 3161 
+Q 3162 3046 3299 2864 
+Q 3437 2682 3497 2445 
+Q 3558 2208 3558 1971 
+L 3558 0 
+L 2502 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-4c" d="M 1549 4205 
+Q 1549 4083 1501 3977 
+Q 1453 3872 1373 3795 
+Q 1293 3718 1181 3673 
+Q 1069 3629 947 3629 
+Q 691 3629 518 3798 
+Q 346 3968 346 4205 
+Q 346 4320 390 4425 
+Q 435 4531 518 4608 
+Q 602 4685 710 4733 
+Q 819 4781 947 4781 
+Q 1069 4781 1181 4736 
+Q 1293 4691 1373 4614 
+Q 1453 4538 1501 4432 
+Q 1549 4326 1549 4205 
+z
+M 422 0 
+L 422 3187 
+L 1472 3187 
+L 1472 0 
+L 422 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-59" d="M 2381 0 
+L 1248 0 
+L -6 3187 
+L 1152 3187 
+L 1824 1120 
+L 1843 1120 
+L 2515 3187 
+L 3635 3187 
+L 2381 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-48" d="M 2605 1958 
+Q 2605 2208 2448 2387 
+Q 2291 2566 1978 2566 
+Q 1824 2566 1696 2518 
+Q 1568 2470 1472 2387 
+Q 1376 2304 1318 2192 
+Q 1261 2080 1254 1958 
+L 2605 1958 
+z
+M 3571 1555 
+Q 3571 1491 3571 1427 
+Q 3571 1363 3565 1306 
+L 1254 1306 
+Q 1267 1171 1334 1062 
+Q 1402 954 1507 874 
+Q 1613 794 1744 749 
+Q 1875 704 2016 704 
+Q 2266 704 2438 797 
+Q 2611 890 2720 1037 
+L 3450 576 
+Q 3226 250 2858 74 
+Q 2490 -102 2003 -102 
+Q 1645 -102 1325 10 
+Q 1005 122 765 336 
+Q 525 550 387 864 
+Q 250 1178 250 1581 
+Q 250 1971 384 2288 
+Q 518 2605 748 2825 
+Q 979 3046 1292 3168 
+Q 1606 3290 1971 3290 
+Q 2323 3290 2617 3171 
+Q 2912 3053 3123 2829 
+Q 3334 2605 3452 2285 
+Q 3571 1965 3571 1555 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-55" d="M 2477 2330 
+Q 2406 2349 2339 2355 
+Q 2272 2362 2208 2362 
+Q 1997 2362 1853 2285 
+Q 1709 2208 1622 2099 
+Q 1536 1990 1497 1862 
+Q 1459 1734 1459 1638 
+L 1459 0 
+L 410 0 
+L 410 3187 
+L 1421 3187 
+L 1421 2726 
+L 1434 2726 
+Q 1555 2970 1779 3123 
+Q 2003 3277 2298 3277 
+Q 2362 3277 2422 3270 
+Q 2483 3264 2522 3251 
+L 2477 2330 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-56" d="M 2285 2246 
+Q 2157 2368 1984 2451 
+Q 1811 2534 1619 2534 
+Q 1472 2534 1347 2476 
+Q 1222 2419 1222 2278 
+Q 1222 2144 1360 2086 
+Q 1498 2029 1805 1958 
+Q 1984 1920 2166 1849 
+Q 2349 1779 2496 1664 
+Q 2643 1549 2732 1382 
+Q 2822 1216 2822 986 
+Q 2822 685 2700 477 
+Q 2579 269 2384 141 
+Q 2189 13 1945 -44 
+Q 1702 -102 1459 -102 
+Q 1069 -102 694 22 
+Q 320 147 70 390 
+L 659 1011 
+Q 800 858 1005 755 
+Q 1210 653 1440 653 
+Q 1568 653 1693 713 
+Q 1818 774 1818 928 
+Q 1818 1075 1664 1145 
+Q 1510 1216 1184 1293 
+Q 1018 1331 851 1395 
+Q 685 1459 553 1568 
+Q 422 1677 339 1837 
+Q 256 1997 256 2221 
+Q 256 2509 377 2710 
+Q 499 2912 691 3040 
+Q 883 3168 1116 3229 
+Q 1350 3290 1581 3290 
+Q 1939 3290 2281 3178 
+Q 2624 3066 2861 2842 
+L 2285 2246 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-44" d="M 2291 1389 
+L 2157 1389 
+Q 1984 1389 1808 1373 
+Q 1632 1357 1494 1312 
+Q 1357 1267 1267 1180 
+Q 1178 1094 1178 954 
+Q 1178 864 1219 800 
+Q 1261 736 1325 697 
+Q 1389 659 1472 643 
+Q 1555 627 1632 627 
+Q 1952 627 2121 803 
+Q 2291 979 2291 1280 
+L 2291 1389 
+z
+M 365 2752 
+Q 646 3021 1020 3155 
+Q 1395 3290 1786 3290 
+Q 2189 3290 2467 3190 
+Q 2746 3091 2918 2883 
+Q 3091 2675 3171 2358 
+Q 3251 2042 3251 1606 
+L 3251 0 
+L 2291 0 
+L 2291 339 
+L 2272 339 
+Q 2150 141 1904 32 
+Q 1658 -77 1370 -77 
+Q 1178 -77 973 -25 
+Q 768 26 598 141 
+Q 429 256 320 448 
+Q 211 640 211 922 
+Q 211 1267 400 1478 
+Q 589 1690 886 1805 
+Q 1184 1920 1549 1958 
+Q 1914 1997 2259 1997 
+L 2259 2048 
+Q 2259 2285 2092 2397 
+Q 1926 2509 1683 2509 
+Q 1459 2509 1251 2413 
+Q 1043 2317 896 2182 
+L 365 2752 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-4f" d="M 422 0 
+L 422 4838 
+L 1485 4838 
+L 1485 0 
+L 422 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-38"/>
+     <use xlink:href="#AvenirNext-Bold-51" transform="translate(73.796875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4c" transform="translate(135.390625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-59" transform="translate(164.984375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(221.6875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-55" transform="translate(281.28125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-56" transform="translate(320.875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(368.078125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4f" transform="translate(424.671875 0)"/>
+    </g>
+   </g>
+   <g id="text_2">
+    <!-- Penn Treebank -->
+    <g style="fill: #0a2518" transform="translate(418.07625 23.072) scale(0.16 -0.16)">
+     <defs>
+      <path id="AvenirNext-Bold-33" d="M 3904 3136 
+Q 3904 2739 3757 2467 
+Q 3610 2195 3360 2028 
+Q 3110 1862 2784 1785 
+Q 2458 1709 2106 1709 
+L 1562 1709 
+L 1562 0 
+L 467 0 
+L 467 4531 
+L 2131 4531 
+Q 2502 4531 2825 4457 
+Q 3149 4384 3389 4221 
+Q 3629 4058 3766 3792 
+Q 3904 3526 3904 3136 
+z
+M 2810 3130 
+Q 2810 3290 2746 3392 
+Q 2682 3494 2573 3552 
+Q 2464 3610 2326 3629 
+Q 2189 3648 2042 3648 
+L 1562 3648 
+L 1562 2579 
+L 2022 2579 
+Q 2176 2579 2317 2604 
+Q 2458 2630 2570 2694 
+Q 2682 2758 2746 2864 
+Q 2810 2970 2810 3130 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-3" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-37" d="M 2406 3597 
+L 2406 0 
+L 1312 0 
+L 1312 3597 
+L 32 3597 
+L 32 4531 
+L 3686 4531 
+L 3686 3597 
+L 2406 3597 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-45" d="M 3962 1606 
+Q 3962 1274 3859 966 
+Q 3757 659 3561 425 
+Q 3366 192 3084 51 
+Q 2803 -90 2445 -90 
+Q 2125 -90 1840 41 
+Q 1555 173 1402 416 
+L 1389 416 
+L 1389 0 
+L 422 0 
+L 422 4838 
+L 1472 4838 
+L 1472 2848 
+L 1485 2848 
+Q 1619 3008 1862 3142 
+Q 2106 3277 2458 3277 
+Q 2803 3277 3081 3142 
+Q 3360 3008 3555 2777 
+Q 3750 2547 3856 2243 
+Q 3962 1939 3962 1606 
+z
+M 2950 1606 
+Q 2950 1760 2902 1907 
+Q 2854 2054 2758 2166 
+Q 2662 2278 2521 2348 
+Q 2381 2419 2195 2419 
+Q 2016 2419 1875 2348 
+Q 1734 2278 1635 2163 
+Q 1536 2048 1481 1901 
+Q 1427 1754 1427 1600 
+Q 1427 1446 1481 1299 
+Q 1536 1152 1635 1037 
+Q 1734 922 1875 851 
+Q 2016 781 2195 781 
+Q 2381 781 2521 851 
+Q 2662 922 2758 1037 
+Q 2854 1152 2902 1302 
+Q 2950 1453 2950 1606 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-4e" d="M 3834 0 
+L 2534 0 
+L 1491 1530 
+L 1472 1530 
+L 1472 0 
+L 416 0 
+L 416 4838 
+L 1472 4838 
+L 1472 1894 
+L 1491 1894 
+L 2509 3187 
+L 3782 3187 
+L 2554 1747 
+L 3834 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-33"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(59 0)"/>
+     <use xlink:href="#AvenirNext-Bold-51" transform="translate(118.59375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-51" transform="translate(180.1875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3" transform="translate(241.78125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-37" transform="translate(264.375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-55" transform="translate(313.46875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(351.265625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-48" transform="translate(410.859375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-45" transform="translate(470.453125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-44" transform="translate(536.359375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-51" transform="translate(592.953125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-4e" transform="translate(654.546875 0)"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <!-- NOUN -->
+    <g style="fill: #0a2518" transform="translate(68.679844 83.771719) scale(0.18 -0.18)">
+     <defs>
+      <path id="AvenirNext-Bold-31" d="M 3347 0 
+L 1523 2963 
+L 1504 2963 
+L 1530 0 
+L 467 0 
+L 467 4531 
+L 1715 4531 
+L 3533 1574 
+L 3552 1574 
+L 3526 4531 
+L 4589 4531 
+L 4589 0 
+L 3347 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-32" d="M 5190 2285 
+Q 5190 1747 5004 1302 
+Q 4819 858 4489 541 
+Q 4160 224 3705 51 
+Q 3251 -122 2720 -122 
+Q 2189 -122 1737 51 
+Q 1286 224 956 541 
+Q 627 858 441 1302 
+Q 256 1747 256 2285 
+Q 256 2829 441 3267 
+Q 627 3706 956 4013 
+Q 1286 4320 1737 4486 
+Q 2189 4653 2720 4653 
+Q 3251 4653 3705 4486 
+Q 4160 4320 4489 4013 
+Q 4819 3706 5004 3267 
+Q 5190 2829 5190 2285 
+z
+M 4019 2285 
+Q 4019 2579 3923 2835 
+Q 3827 3091 3657 3273 
+Q 3488 3456 3248 3561 
+Q 3008 3667 2720 3667 
+Q 2432 3667 2195 3561 
+Q 1958 3456 1785 3273 
+Q 1613 3091 1520 2835 
+Q 1427 2579 1427 2285 
+Q 1427 1978 1523 1718 
+Q 1619 1459 1788 1273 
+Q 1958 1088 2195 982 
+Q 2432 877 2720 877 
+Q 3008 877 3245 982 
+Q 3482 1088 3654 1273 
+Q 3827 1459 3923 1718 
+Q 4019 1978 4019 2285 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-31"/>
+     <use xlink:href="#AvenirNext-Bold-32" transform="translate(79 0)"/>
+     <use xlink:href="#AvenirNext-Bold-38" transform="translate(164.09375 0)"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(237.890625 0)"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <!-- NN -->
+    <g style="fill: #0a2518" transform="translate(246.27 74.069766) scale(0.15 -0.15)">
+     <use xlink:href="#AvenirNext-Bold-31"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(79 0)"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <!-- dog -->
+    <g style="fill: #0a2518" transform="translate(246.84 91.295625) scale(0.12 -0.12)">
+     <defs>
+      <path id="AvenirNext-Regular-47" d="M 3040 506 
+Q 2848 218 2541 70 
+Q 2234 -77 1907 -77 
+Q 1555 -77 1270 44 
+Q 986 166 784 377 
+Q 582 589 470 877 
+Q 358 1165 358 1498 
+Q 358 1830 470 2118 
+Q 582 2406 784 2617 
+Q 986 2829 1270 2950 
+Q 1555 3072 1907 3072 
+Q 2234 3072 2541 2921 
+Q 2848 2771 3040 2477 
+L 3053 2477 
+L 3053 4838 
+L 3488 4838 
+L 3488 0 
+L 3053 0 
+L 3053 506 
+L 3040 506 
+z
+M 819 1498 
+Q 819 1248 896 1027 
+Q 973 806 1117 643 
+Q 1261 480 1472 387 
+Q 1683 294 1952 294 
+Q 2202 294 2413 387 
+Q 2624 480 2777 640 
+Q 2931 800 3017 1021 
+Q 3104 1242 3104 1498 
+Q 3104 1754 3017 1974 
+Q 2931 2195 2777 2358 
+Q 2624 2522 2413 2614 
+Q 2202 2707 1952 2707 
+Q 1683 2707 1472 2611 
+Q 1261 2515 1117 2352 
+Q 973 2189 896 1968 
+Q 819 1747 819 1498 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-52" d="M 3552 1498 
+Q 3552 1158 3433 870 
+Q 3315 582 3104 371 
+Q 2893 160 2598 41 
+Q 2304 -77 1952 -77 
+Q 1606 -77 1312 41 
+Q 1018 160 806 371 
+Q 595 582 476 870 
+Q 358 1158 358 1498 
+Q 358 1837 476 2125 
+Q 595 2413 806 2624 
+Q 1018 2835 1312 2953 
+Q 1606 3072 1952 3072 
+Q 2304 3072 2598 2953 
+Q 2893 2835 3104 2624 
+Q 3315 2413 3433 2125 
+Q 3552 1837 3552 1498 
+z
+M 3091 1498 
+Q 3091 1747 3011 1968 
+Q 2931 2189 2784 2352 
+Q 2637 2515 2425 2611 
+Q 2214 2707 1952 2707 
+Q 1690 2707 1482 2611 
+Q 1274 2515 1126 2352 
+Q 979 2189 899 1968 
+Q 819 1747 819 1498 
+Q 819 1248 899 1027 
+Q 979 806 1126 643 
+Q 1274 480 1482 387 
+Q 1690 294 1952 294 
+Q 2214 294 2425 387 
+Q 2637 480 2784 643 
+Q 2931 806 3011 1027 
+Q 3091 1248 3091 1498 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-4a" d="M 736 -602 
+Q 915 -832 1225 -992 
+Q 1536 -1152 1882 -1152 
+Q 2202 -1152 2426 -1059 
+Q 2650 -966 2787 -806 
+Q 2925 -646 2989 -432 
+Q 3053 -218 3053 26 
+L 3053 589 
+L 3040 589 
+Q 2867 307 2550 153 
+Q 2234 0 1907 0 
+Q 1555 0 1270 115 
+Q 986 230 784 432 
+Q 582 634 470 915 
+Q 358 1197 358 1523 
+Q 358 1843 470 2124 
+Q 582 2406 784 2617 
+Q 986 2829 1270 2950 
+Q 1555 3072 1907 3072 
+Q 2234 3072 2547 2918 
+Q 2861 2765 3040 2477 
+L 3053 2477 
+L 3053 2995 
+L 3488 2995 
+L 3488 26 
+Q 3488 -218 3421 -493 
+Q 3354 -768 3171 -998 
+Q 2989 -1229 2675 -1382 
+Q 2362 -1536 1862 -1536 
+Q 1446 -1536 1068 -1376 
+Q 691 -1216 422 -934 
+L 736 -602 
+z
+M 819 1536 
+Q 819 1299 896 1088 
+Q 973 877 1117 717 
+Q 1261 557 1472 464 
+Q 1683 371 1952 371 
+Q 2202 371 2413 454 
+Q 2624 538 2777 691 
+Q 2931 845 3017 1059 
+Q 3104 1274 3104 1536 
+Q 3104 1773 3017 1984 
+Q 2931 2195 2777 2355 
+Q 2624 2515 2413 2611 
+Q 2202 2707 1952 2707 
+Q 1683 2707 1472 2611 
+Q 1261 2515 1117 2355 
+Q 973 2195 896 1984 
+Q 819 1773 819 1536 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Regular-47"/>
+     <use xlink:href="#AvenirNext-Regular-52" transform="translate(63.703125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-4a" transform="translate(124.796875 0)"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <!-- NNS -->
+    <g style="fill: #0a2518" transform="translate(324.637969 74.069766) scale(0.15 -0.15)">
+     <defs>
+      <path id="AvenirNext-Bold-36" d="M 2861 3354 
+Q 2720 3533 2493 3638 
+Q 2266 3744 2054 3744 
+Q 1946 3744 1834 3725 
+Q 1722 3706 1632 3651 
+Q 1542 3597 1481 3510 
+Q 1421 3424 1421 3290 
+Q 1421 3174 1469 3097 
+Q 1517 3021 1609 2963 
+Q 1702 2906 1830 2858 
+Q 1958 2810 2118 2758 
+Q 2349 2682 2598 2589 
+Q 2848 2496 3053 2342 
+Q 3258 2189 3392 1961 
+Q 3526 1734 3526 1395 
+Q 3526 1005 3382 720 
+Q 3238 435 2995 249 
+Q 2752 64 2438 -25 
+Q 2125 -115 1792 -115 
+Q 1306 -115 851 54 
+Q 397 224 96 538 
+L 813 1267 
+Q 979 1062 1251 924 
+Q 1523 787 1792 787 
+Q 1914 787 2029 812 
+Q 2144 838 2230 896 
+Q 2317 954 2368 1050 
+Q 2419 1146 2419 1280 
+Q 2419 1408 2355 1497 
+Q 2291 1587 2172 1660 
+Q 2054 1734 1878 1795 
+Q 1702 1856 1478 1926 
+Q 1261 1997 1053 2093 
+Q 845 2189 681 2339 
+Q 518 2490 419 2704 
+Q 320 2918 320 3226 
+Q 320 3603 473 3872 
+Q 627 4141 876 4313 
+Q 1126 4486 1440 4566 
+Q 1754 4646 2074 4646 
+Q 2458 4646 2858 4505 
+Q 3258 4365 3558 4090 
+L 2861 3354 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-31"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(79 0)"/>
+     <use xlink:href="#AvenirNext-Bold-36" transform="translate(158 0)"/>
+    </g>
+   </g>
+   <g id="text_7">
+    <!-- dogs -->
+    <g style="fill: #0a2518" transform="translate(326.975625 91.295625) scale(0.12 -0.12)">
+     <defs>
+      <path id="AvenirNext-Regular-56" d="M 2170 2285 
+Q 2074 2470 1878 2588 
+Q 1683 2707 1434 2707 
+Q 1318 2707 1203 2681 
+Q 1088 2656 998 2598 
+Q 909 2541 854 2451 
+Q 800 2362 800 2240 
+Q 800 2029 973 1917 
+Q 1146 1805 1517 1728 
+Q 2048 1619 2301 1411 
+Q 2554 1203 2554 851 
+Q 2554 595 2454 419 
+Q 2355 243 2195 131 
+Q 2035 19 1833 -29 
+Q 1632 -77 1427 -77 
+Q 1088 -77 768 64 
+Q 448 205 243 506 
+L 589 762 
+Q 704 563 928 428 
+Q 1152 294 1421 294 
+Q 1562 294 1690 320 
+Q 1818 346 1914 410 
+Q 2010 474 2067 573 
+Q 2125 672 2125 819 
+Q 2125 1056 1897 1174 
+Q 1670 1293 1242 1395 
+Q 1107 1427 956 1475 
+Q 806 1523 678 1616 
+Q 550 1709 467 1849 
+Q 384 1990 384 2202 
+Q 384 2432 473 2595 
+Q 563 2758 713 2864 
+Q 864 2970 1056 3021 
+Q 1248 3072 1453 3072 
+Q 1766 3072 2060 2931 
+Q 2355 2790 2502 2534 
+L 2170 2285 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Regular-47"/>
+     <use xlink:href="#AvenirNext-Regular-52" transform="translate(63.703125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-4a" transform="translate(124.796875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-56" transform="translate(188 0)"/>
+    </g>
+   </g>
+   <g id="text_8">
+    <!-- PROPN -->
+    <g style="fill: #0a2518" transform="translate(64.944844 159.371719) scale(0.18 -0.18)">
+     <defs>
+      <path id="AvenirNext-Bold-35" d="M 2893 0 
+L 1914 1798 
+L 1542 1798 
+L 1542 0 
+L 467 0 
+L 467 4531 
+L 2195 4531 
+Q 2522 4531 2832 4464 
+Q 3142 4397 3388 4237 
+Q 3635 4077 3782 3814 
+Q 3930 3552 3930 3162 
+Q 3930 2701 3680 2387 
+Q 3430 2074 2989 1939 
+L 4173 0 
+L 2893 0 
+z
+M 2848 3142 
+Q 2848 3302 2781 3401 
+Q 2714 3501 2608 3555 
+Q 2502 3610 2371 3629 
+Q 2240 3648 2118 3648 
+L 1536 3648 
+L 1536 2592 
+L 2054 2592 
+Q 2189 2592 2329 2614 
+Q 2470 2637 2585 2694 
+Q 2701 2752 2774 2861 
+Q 2848 2970 2848 3142 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-33"/>
+     <use xlink:href="#AvenirNext-Bold-35" transform="translate(64 0)"/>
+     <use xlink:href="#AvenirNext-Bold-32" transform="translate(130.296875 0)"/>
+     <use xlink:href="#AvenirNext-Bold-33" transform="translate(215.390625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(279.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <!-- NNP -->
+    <g style="fill: #0a2518" transform="translate(241.47 149.669766) scale(0.15 -0.15)">
+     <use xlink:href="#AvenirNext-Bold-31"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(79 0)"/>
+     <use xlink:href="#AvenirNext-Bold-33" transform="translate(158 0)"/>
+    </g>
+   </g>
+   <g id="text_10">
+    <!-- Dartmouth -->
+    <g style="fill: #0a2518" transform="translate(228.534375 168.263438) scale(0.12 -0.12)">
+     <defs>
+      <path id="AvenirNext-Regular-27" d="M 602 4531 
+L 2106 4531 
+Q 2528 4531 2953 4390 
+Q 3379 4250 3721 3965 
+Q 4064 3680 4275 3254 
+Q 4486 2829 4486 2266 
+Q 4486 1696 4275 1273 
+Q 4064 851 3721 566 
+Q 3379 282 2953 141 
+Q 2528 0 2106 0 
+L 602 0 
+L 602 4531 
+z
+M 1062 410 
+L 1978 410 
+Q 2490 410 2870 570 
+Q 3251 730 3500 989 
+Q 3750 1248 3875 1581 
+Q 4000 1914 4000 2266 
+Q 4000 2618 3875 2950 
+Q 3750 3283 3500 3542 
+Q 3251 3802 2870 3962 
+Q 2490 4122 1978 4122 
+L 1062 4122 
+L 1062 410 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-44" d="M 2464 1933 
+Q 2464 2323 2259 2515 
+Q 2054 2707 1664 2707 
+Q 1395 2707 1164 2611 
+Q 934 2515 774 2355 
+L 531 2643 
+Q 717 2829 1021 2950 
+Q 1325 3072 1709 3072 
+Q 1952 3072 2163 3005 
+Q 2374 2938 2534 2803 
+Q 2694 2669 2784 2464 
+Q 2874 2259 2874 1984 
+L 2874 672 
+Q 2874 499 2886 313 
+Q 2899 128 2925 0 
+L 2534 0 
+Q 2515 109 2502 237 
+Q 2490 365 2490 486 
+L 2477 486 
+Q 2272 186 2013 54 
+Q 1754 -77 1389 -77 
+Q 1216 -77 1033 -29 
+Q 851 19 700 128 
+Q 550 237 451 409 
+Q 352 582 352 832 
+Q 352 1178 528 1379 
+Q 704 1581 998 1680 
+Q 1293 1779 1673 1808 
+Q 2054 1837 2464 1837 
+L 2464 1933 
+z
+M 2336 1498 
+Q 2067 1498 1795 1475 
+Q 1523 1453 1302 1385 
+Q 1082 1318 941 1190 
+Q 800 1062 800 851 
+Q 800 691 861 582 
+Q 922 474 1024 406 
+Q 1126 339 1251 310 
+Q 1376 282 1504 282 
+Q 1734 282 1913 362 
+Q 2093 442 2214 579 
+Q 2336 717 2400 896 
+Q 2464 1075 2464 1274 
+L 2464 1498 
+L 2336 1498 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-55" d="M 576 2336 
+Q 576 2458 569 2650 
+Q 563 2842 550 2995 
+L 966 2995 
+Q 979 2874 985 2726 
+Q 992 2579 992 2483 
+L 1005 2483 
+Q 1133 2746 1389 2909 
+Q 1645 3072 1965 3072 
+Q 2048 3072 2115 3065 
+Q 2182 3059 2253 3040 
+L 2195 2630 
+Q 2157 2643 2067 2656 
+Q 1978 2669 1888 2669 
+Q 1715 2669 1555 2605 
+Q 1395 2541 1276 2403 
+Q 1158 2266 1084 2051 
+Q 1011 1837 1011 1536 
+L 1011 0 
+L 576 0 
+L 576 2336 
+L 576 2336 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-57" d="M 1926 2630 
+L 1082 2630 
+L 1082 883 
+Q 1082 717 1114 608 
+Q 1146 499 1206 438 
+Q 1267 378 1350 355 
+Q 1434 333 1530 333 
+Q 1619 333 1718 358 
+Q 1818 384 1907 429 
+L 1926 51 
+Q 1811 6 1686 -16 
+Q 1562 -38 1414 -38 
+Q 1293 -38 1158 -6 
+Q 1024 26 909 115 
+Q 794 205 720 358 
+Q 646 512 646 762 
+L 646 2630 
+L 26 2630 
+L 26 2995 
+L 646 2995 
+L 646 3840 
+L 1082 3840 
+L 1082 2995 
+L 1926 2995 
+L 1926 2630 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-50" d="M 1005 2483 
+Q 1133 2746 1398 2909 
+Q 1664 3072 1990 3072 
+Q 2112 3072 2243 3046 
+Q 2374 3021 2499 2947 
+Q 2624 2874 2729 2752 
+Q 2835 2630 2912 2438 
+Q 3066 2746 3331 2909 
+Q 3597 3072 3962 3072 
+Q 4531 3072 4816 2733 
+Q 5101 2394 5101 1837 
+L 5101 0 
+L 4666 0 
+L 4666 1658 
+Q 4666 2131 4490 2419 
+Q 4314 2707 3891 2707 
+Q 3654 2707 3491 2611 
+Q 3328 2515 3229 2358 
+Q 3130 2202 3085 2003 
+Q 3040 1805 3040 1594 
+L 3040 0 
+L 2605 0 
+L 2605 1747 
+Q 2605 1965 2573 2144 
+Q 2541 2323 2461 2448 
+Q 2381 2573 2240 2640 
+Q 2099 2707 1882 2707 
+Q 1728 2707 1571 2636 
+Q 1414 2566 1289 2422 
+Q 1165 2278 1088 2057 
+Q 1011 1837 1011 1536 
+L 1011 0 
+L 576 0 
+L 576 2336 
+Q 576 2458 569 2650 
+Q 563 2842 550 2995 
+L 966 2995 
+Q 979 2874 985 2726 
+Q 992 2579 992 2483 
+L 1005 2483 
+L 1005 2483 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-58" d="M 2752 0 
+Q 2739 122 2732 269 
+Q 2726 416 2726 512 
+L 2714 512 
+Q 2586 250 2298 86 
+Q 2010 -77 1690 -77 
+Q 1120 -77 835 262 
+Q 550 602 550 1158 
+L 550 2995 
+L 986 2995 
+L 986 1338 
+Q 986 1101 1024 909 
+Q 1062 717 1155 579 
+Q 1248 442 1405 365 
+Q 1562 288 1798 288 
+Q 1971 288 2134 358 
+Q 2298 429 2426 573 
+Q 2554 717 2630 937 
+Q 2707 1158 2707 1459 
+L 2707 2995 
+L 3142 2995 
+L 3142 659 
+Q 3142 538 3148 346 
+Q 3155 154 3168 0 
+L 2752 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-4b" d="M 1037 2502 
+Q 1158 2765 1440 2918 
+Q 1722 3072 2042 3072 
+Q 2611 3072 2896 2733 
+Q 3181 2394 3181 1837 
+L 3181 0 
+L 2746 0 
+L 2746 1658 
+Q 2746 1894 2707 2086 
+Q 2669 2278 2576 2416 
+Q 2483 2554 2326 2630 
+Q 2170 2707 1933 2707 
+Q 1760 2707 1597 2636 
+Q 1434 2566 1306 2422 
+Q 1178 2278 1101 2057 
+Q 1024 1837 1024 1536 
+L 1024 0 
+L 589 0 
+L 589 4838 
+L 1024 4838 
+L 1024 2502 
+L 1037 2502 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Regular-27"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(75.703125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-55" transform="translate(129.109375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(163.90625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-50" transform="translate(195.609375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-52" transform="translate(283.90625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-58" transform="translate(345 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(403.09375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-4b" transform="translate(434.796875 0)"/>
+    </g>
+   </g>
+   <g id="text_11">
+    <!-- NNPS -->
+    <g style="fill: #0a2518" transform="translate(319.837969 149.669766) scale(0.15 -0.15)">
+     <use xlink:href="#AvenirNext-Bold-31"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(79 0)"/>
+     <use xlink:href="#AvenirNext-Bold-33" transform="translate(158 0)"/>
+     <use xlink:href="#AvenirNext-Bold-36" transform="translate(222 0)"/>
+    </g>
+   </g>
+   <g id="text_12">
+    <!-- Canadians -->
+    <g style="fill: #0a2518" transform="translate(312.136875 168.227813) scale(0.12 -0.12)">
+     <defs>
+      <path id="AvenirNext-Regular-26" d="M 4416 730 
+Q 4301 557 4137 403 
+Q 3974 250 3760 134 
+Q 3546 19 3286 -48 
+Q 3027 -115 2720 -115 
+Q 2208 -115 1773 64 
+Q 1338 243 1024 560 
+Q 710 877 534 1312 
+Q 358 1747 358 2266 
+Q 358 2784 537 3219 
+Q 717 3654 1033 3971 
+Q 1350 4288 1782 4467 
+Q 2214 4646 2720 4646 
+Q 2970 4646 3210 4595 
+Q 3450 4544 3661 4451 
+Q 3872 4358 4045 4227 
+Q 4218 4096 4333 3930 
+L 3949 3648 
+Q 3878 3757 3760 3865 
+Q 3642 3974 3482 4057 
+Q 3322 4141 3133 4192 
+Q 2944 4243 2726 4243 
+Q 2285 4243 1936 4083 
+Q 1587 3923 1344 3651 
+Q 1101 3379 973 3020 
+Q 845 2662 845 2266 
+Q 845 1869 976 1510 
+Q 1107 1152 1350 880 
+Q 1594 608 1942 448 
+Q 2291 288 2726 288 
+Q 3117 288 3469 448 
+Q 3821 608 4058 960 
+L 4416 730 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-51" d="M 966 2995 
+Q 979 2874 985 2726 
+Q 992 2579 992 2483 
+L 1005 2483 
+Q 1133 2746 1421 2909 
+Q 1709 3072 2029 3072 
+Q 2598 3072 2883 2733 
+Q 3168 2394 3168 1837 
+L 3168 0 
+L 2733 0 
+L 2733 1658 
+Q 2733 1894 2694 2086 
+Q 2656 2278 2563 2416 
+Q 2470 2554 2313 2630 
+Q 2157 2707 1920 2707 
+Q 1747 2707 1584 2636 
+Q 1421 2566 1293 2422 
+Q 1165 2278 1088 2057 
+Q 1011 1837 1011 1536 
+L 1011 0 
+L 576 0 
+L 576 2336 
+Q 576 2458 569 2650 
+Q 563 2842 550 2995 
+L 966 2995 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-4c" d="M 1018 0 
+L 582 0 
+L 582 2995 
+L 1018 2995 
+L 1018 0 
+z
+M 1107 4147 
+Q 1107 4013 1011 3926 
+Q 915 3840 800 3840 
+Q 685 3840 589 3926 
+Q 493 4013 493 4147 
+Q 493 4282 589 4368 
+Q 685 4454 800 4454 
+Q 915 4454 1011 4368 
+Q 1107 4282 1107 4147 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Regular-26"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(70.203125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-51" transform="translate(123.609375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(181.703125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-47" transform="translate(235.109375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-4c" transform="translate(298.8125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(323.8125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-51" transform="translate(377.21875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-56" transform="translate(435.3125 0)"/>
+    </g>
+   </g>
+   <g id="text_13">
+    <!-- VERB -->
+    <g style="fill: #0a2518" transform="translate(73.646719 234.971719) scale(0.18 -0.18)">
+     <defs>
+      <path id="AvenirNext-Bold-39" d="M 2714 0 
+L 1619 0 
+L -96 4531 
+L 1133 4531 
+L 2182 1318 
+L 2208 1318 
+L 3251 4531 
+L 4461 4531 
+L 2714 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-28" d="M 467 0 
+L 467 4531 
+L 3514 4531 
+L 3514 3603 
+L 1523 3603 
+L 1523 2752 
+L 3405 2752 
+L 3405 1875 
+L 1523 1875 
+L 1523 934 
+L 3629 934 
+L 3629 0 
+L 467 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Bold-25" d="M 4000 1318 
+Q 4000 947 3853 694 
+Q 3706 442 3462 288 
+Q 3219 134 2908 67 
+Q 2598 0 2272 0 
+L 467 0 
+L 467 4531 
+L 2272 4531 
+Q 2534 4531 2809 4476 
+Q 3085 4422 3309 4291 
+Q 3533 4160 3673 3936 
+Q 3814 3712 3814 3366 
+Q 3814 2989 3609 2742 
+Q 3405 2496 3072 2387 
+L 3072 2374 
+Q 3264 2342 3433 2256 
+Q 3603 2170 3728 2035 
+Q 3853 1901 3926 1721 
+Q 4000 1542 4000 1318 
+z
+M 2758 3219 
+Q 2758 3450 2582 3555 
+Q 2406 3661 2061 3661 
+L 1523 3661 
+L 1523 2726 
+L 2112 2726 
+Q 2419 2726 2588 2851 
+Q 2758 2976 2758 3219 
+z
+M 2906 1421 
+Q 2906 1702 2694 1811 
+Q 2483 1920 2131 1920 
+L 1523 1920 
+L 1523 883 
+L 2138 883 
+Q 2266 883 2403 905 
+Q 2541 928 2653 985 
+Q 2765 1043 2835 1148 
+Q 2906 1254 2906 1421 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-28" transform="translate(68.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-35" transform="translate(128.90625 0)"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(195.203125 0)"/>
+    </g>
+   </g>
+   <g id="text_14">
+    <!-- VB -->
+    <g style="fill: #0a2518" transform="translate(248.017266 225.269766) scale(0.15 -0.15)">
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(68.203125 0)"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <!-- to eat -->
+    <g style="fill: #0a2518" transform="translate(242.609062 242.927813) scale(0.12 -0.12)">
+     <defs>
+      <path id="AvenirNext-Regular-3" transform="scale(0.015625)"/>
+      <path id="AvenirNext-Regular-48" d="M 2861 1728 
+Q 2842 2150 2589 2428 
+Q 2336 2707 1869 2707 
+Q 1651 2707 1465 2627 
+Q 1280 2547 1139 2409 
+Q 998 2272 915 2096 
+Q 832 1920 819 1728 
+L 2861 1728 
+z
+M 3302 1587 
+Q 3302 1542 3302 1491 
+Q 3302 1440 3296 1382 
+L 813 1382 
+Q 819 1158 902 960 
+Q 986 762 1133 614 
+Q 1280 467 1478 380 
+Q 1677 294 1907 294 
+Q 2246 294 2492 451 
+Q 2739 608 2867 813 
+L 3194 557 
+Q 2925 218 2601 70 
+Q 2278 -77 1907 -77 
+Q 1574 -77 1289 41 
+Q 1005 160 800 371 
+Q 595 582 476 870 
+Q 358 1158 358 1498 
+Q 358 1837 473 2125 
+Q 589 2413 793 2624 
+Q 998 2835 1273 2953 
+Q 1549 3072 1869 3072 
+Q 2221 3072 2489 2953 
+Q 2758 2835 2937 2633 
+Q 3117 2432 3209 2163 
+Q 3302 1894 3302 1587 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Regular-57"/>
+     <use xlink:href="#AvenirNext-Regular-52" transform="translate(31.703125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-3" transform="translate(92.796875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-48" transform="translate(117.796875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(174.40625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(226.8125 0)"/>
+    </g>
+   </g>
+   <g id="text_16">
+    <!-- VBP -->
+    <g style="fill: #0a2518" transform="translate(326.017266 225.269766) scale(0.15 -0.15)">
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(68.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-33" transform="translate(134.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_17">
+    <!-- I eat -->
+    <g style="fill: #0a2518" transform="translate(329.416875 243.575625) scale(0.12 -0.12)">
+     <defs>
+      <path id="AvenirNext-Regular-2c" d="M 1062 0 
+L 602 0 
+L 602 4531 
+L 1062 4531 
+L 1062 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Regular-2c"/>
+     <use xlink:href="#AvenirNext-Regular-3" transform="translate(26 0)"/>
+     <use xlink:href="#AvenirNext-Regular-48" transform="translate(51 0)"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(107.609375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(160.015625 0)"/>
+    </g>
+   </g>
+   <g id="text_18">
+    <!-- VBZ -->
+    <g style="fill: #0a2518" transform="translate(408.854766 225.269766) scale(0.15 -0.15)">
+     <defs>
+      <path id="AvenirNext-Bold-3d" d="M 250 0 
+L 250 947 
+L 2406 3603 
+L 301 3603 
+L 301 4531 
+L 3776 4531 
+L 3776 3654 
+L 1568 947 
+L 3821 947 
+L 3821 0 
+L 250 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(68.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-3d" transform="translate(134.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_19">
+    <!-- she eats -->
+    <g style="fill: #0a2518" transform="translate(401.518125 243.863438) scale(0.12 -0.12)">
+     <use xlink:href="#AvenirNext-Regular-56"/>
+     <use xlink:href="#AvenirNext-Regular-4b" transform="translate(44.40625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-48" transform="translate(102.703125 0)"/>
+     <use xlink:href="#AvenirNext-Regular-3" transform="translate(159.90625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-48" transform="translate(184.90625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(241.515625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(293.921875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-56" transform="translate(325.625 0)"/>
+    </g>
+   </g>
+   <g id="text_20">
+    <!-- VBD -->
+    <g style="fill: #0a2518" transform="translate(490.611797 225.269766) scale(0.15 -0.15)">
+     <defs>
+      <path id="AvenirNext-Bold-27" d="M 4698 2278 
+Q 4698 1683 4477 1251 
+Q 4256 819 3894 540 
+Q 3533 262 3078 131 
+Q 2624 0 2157 0 
+L 467 0 
+L 467 4531 
+L 2106 4531 
+Q 2586 4531 3053 4419 
+Q 3520 4307 3885 4048 
+Q 4250 3789 4474 3353 
+Q 4698 2918 4698 2278 
+z
+M 3558 2278 
+Q 3558 2662 3433 2915 
+Q 3309 3168 3101 3318 
+Q 2893 3469 2627 3533 
+Q 2362 3597 2080 3597 
+L 1536 3597 
+L 1536 947 
+L 2054 947 
+Q 2349 947 2621 1014 
+Q 2893 1082 3101 1235 
+Q 3309 1389 3433 1645 
+Q 3558 1901 3558 2278 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(68.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-27" transform="translate(134.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_21">
+    <!-- ate -->
+    <g style="fill: #0a2518" transform="translate(498.04125 242.927813) scale(0.12 -0.12)">
+     <use xlink:href="#AvenirNext-Regular-44"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(52.40625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-48" transform="translate(84.109375 0)"/>
+    </g>
+   </g>
+   <g id="text_22">
+    <!-- VBG -->
+    <g style="fill: #0a2518" transform="translate(573.449297 225.277969) scale(0.15 -0.15)">
+     <defs>
+      <path id="AvenirNext-Bold-2a" d="M 4493 275 
+Q 4160 102 3715 -6 
+Q 3270 -115 2746 -115 
+Q 2202 -115 1744 57 
+Q 1286 230 956 544 
+Q 627 858 441 1296 
+Q 256 1734 256 2272 
+Q 256 2816 445 3257 
+Q 634 3699 966 4009 
+Q 1299 4320 1747 4486 
+Q 2195 4653 2714 4653 
+Q 3251 4653 3712 4489 
+Q 4173 4326 4461 4051 
+L 3770 3264 
+Q 3610 3450 3347 3568 
+Q 3085 3686 2752 3686 
+Q 2464 3686 2221 3580 
+Q 1978 3475 1798 3286 
+Q 1619 3098 1520 2838 
+Q 1421 2579 1421 2272 
+Q 1421 1958 1510 1696 
+Q 1600 1434 1776 1245 
+Q 1952 1056 2211 950 
+Q 2470 845 2803 845 
+Q 2995 845 3168 873 
+Q 3341 902 3488 966 
+L 3488 1792 
+L 2624 1792 
+L 2624 2675 
+L 4493 2675 
+L 4493 275 
+L 4493 275 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(68.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-2a" transform="translate(134.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_23">
+    <!-- eating -->
+    <g style="fill: #0a2518" transform="translate(572.099063 242.135625) scale(0.12 -0.12)">
+     <use xlink:href="#AvenirNext-Regular-48"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(56.609375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(109.015625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-4c" transform="translate(140.71875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-51" transform="translate(165.71875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-4a" transform="translate(223.8125 0)"/>
+    </g>
+   </g>
+   <g id="text_24">
+    <!-- VBN -->
+    <g style="fill: #0a2518" transform="translate(656.092266 225.269766) scale(0.15 -0.15)">
+     <use xlink:href="#AvenirNext-Bold-39"/>
+     <use xlink:href="#AvenirNext-Bold-25" transform="translate(68.203125 0)"/>
+     <use xlink:href="#AvenirNext-Bold-31" transform="translate(134.703125 0)"/>
+    </g>
+   </g>
+   <g id="text_25">
+    <!-- eaten -->
+    <g style="fill: #0a2518" transform="translate(656.759063 242.927813) scale(0.12 -0.12)">
+     <use xlink:href="#AvenirNext-Regular-48"/>
+     <use xlink:href="#AvenirNext-Regular-44" transform="translate(56.609375 0)"/>
+     <use xlink:href="#AvenirNext-Regular-57" transform="translate(109.015625 0)"/>
+     <use xlink:href="#AvenirNext-Regular-48" transform="translate(140.71875 0)"/>
+     <use xlink:href="#AvenirNext-Regular-51" transform="translate(197.921875 0)"/>
+    </g>
+   </g>
+   <g id="patch_15">
+    <path d="M 161.836919 77.76 
+Q 188.999811 77.76 213.703028 77.76 
+" clip-path="url(#pc8e368668f)" style="fill: none; stroke: #267aba; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 206.503028 74.16 
+L 213.703028 77.76 
+L 206.503028 81.36 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #267aba; stroke: #267aba; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 161.836919 153.36 
+Q 188.999811 153.36 213.703028 153.36 
+" clip-path="url(#pc8e368668f)" style="fill: none; stroke: #8a6996; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 206.503028 149.76 
+L 213.703028 153.36 
+L 206.503028 156.96 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #8a6996; stroke: #8a6996; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 161.836919 228.96 
+Q 188.999811 228.96 213.703028 228.96 
+" clip-path="url(#pc8e368668f)" style="fill: none; stroke: #00693e; stroke-width: 2.2; stroke-linecap: round"/>
+    <path d="M 206.503028 225.36 
+L 213.703028 228.96 
+L 206.503028 232.56 
+z
+" clip-path="url(#pc8e368668f)" style="fill: #00693e; stroke: #00693e; stroke-width: 2.2; stroke-linecap: round"/>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc8e368668f">
+   <rect x="0" y="0" width="720" height="266.4"/>
+  </clipPath>
+ </defs>
+</svg>

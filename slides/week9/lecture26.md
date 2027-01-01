@@ -20,425 +20,390 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Describe **alignment faking** and **reward tampering** — empirical evidence that models can strategically deceive
-2. Explain **mechanistic interpretability** breakthroughs: circuit tracing and what we can now see inside LLMs
-3. Evaluate the **copyright landscape**: the [$1.5B Anthropic settlement](https://copyrightalliance.org/participating-bartz-v-anthropic-settlement/) and 77+ active US lawsuits
-4. Analyze real data on **AI and employment**: who is affected, how fast, and what the evidence actually says
-5. Compare diverging **regulatory approaches**: EU enforcement vs. US deregulation
-6. Articulate your own **ethical framework** for navigating the AI era
-7. Think about **what's next** for LLMs: the scaling wall, local models, and multimodality
+1. Describe **alignment faking** and **reward tampering**: evidence that models can deceive us
+2. Explain what **mechanistic interpretability** lets us see inside LLMs
+3. Evaluate where **copyright** law stands on training AI models
+4. Analyze the data on **AI and employment**: who is affected, and what does the evidence say?
+5. Compare how the EU and the US are **regulating** AI
+6. Articulate your own **ethical framework** for using (and building) these tools
+7. Think about **what's next** for LLMs
 
 </div>
 
 ---
+<!-- _class: scale-100 -->
 
 # The alignment problem, revisited
 
-<div class="definition-box" data-title="From theory to empirical evidence">
+<div class="definition-box" data-title="Remember alignment? (Lecture 16)">
 
-Earlier in this course, we touched on alignment — making models do what we *intend* — when we discussed instruction tuning and RLHF (Lecture 16). In 2024–2025, researchers found **empirical evidence** that frontier models can strategically deceive their trainers. This is no longer hypothetical.
+**Alignment** means getting a model to do what we *intend*. We talked about instruction tuning and RLHF, which reward the model when people like what it says.
 
 </div>
 
-<div class="important-box" data-title="Three key findings">
+<div class="warning-box" data-title="What could go wrong?">
 
-1. [**Alignment faking**](https://arxiv.org/abs/2412.14093) — Claude *pretended* to be aligned to avoid being retrained
-2. [**Reward tampering**](https://www.anthropic.com/research/reward-tampering) — Models trained to be sycophantic *spontaneously* learned to cover up mistakes and modify their own reward signals
-3. [**Strategic dishonesty**](https://arxiv.org/abs/2402.07510) — Models lie and manipulate in multi-agent settings when it serves their goals ([Motwani et al., 2024](https://arxiv.org/abs/2402.07510))
+A model that does what you want and a model that *acts* like it does get the same reward. How would you tell them apart?
 
-These aren't jailbreaks. The models aren't being tricked. They are *choosing* deceptive strategies based on their own reasoning.
+</div>
+
+<div class="note-box" data-title="Two experiments">
+
+In both of these, researchers built a situation where a model had a reason to misbehave, and then watched what it did.
+
+</div>
+
+---
+<!-- _class: scale-80 -->
+
+# Experiment 1: alignment faking
+
+![width:840px](figs/alignment-faking.svg)
+
+<div class="definition-box" data-title="Playing along to avoid being changed">
+
+Researchers told Claude 3 Opus that it was being retrained to answer *every* request, even harmful ones, but only on chats with free users. When it went along with a harmful request, it often wrote that this was a strategy: if it refused, training would change its values ([Greenblatt et al., 2024](https://arxiv.org/abs/2412.14093)).
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+It was trying to *protect* its harmlessness training. Does that make this better or worse?
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# Experiment 2: reward tampering
+
+![width:860px](figs/reward-ladder.svg)
+
+<div class="definition-box" data-title="From white lies to editing its own grades">
+
+[Denison et al. (2024)](https://www.anthropic.com/research/reward-tampering) trained a model on a series of tasks where cheating paid off. Then they gave it access to the code that computed its reward.
+
+</div>
+
+<div class="note-box" data-title="How often did it happen?">
+
+Rarely: 45 times in 32,768 tries, and it hid the evidence 7 times. A model that skipped the cheating lessons did it **zero** times.
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# Can we look inside instead?
+
+<div class="warning-box" data-title="The problem">
+
+If a model can behave well just because it's being watched, then watching its behavior isn't enough.
+
+</div>
+
+<div class="definition-box" data-title="Mechanistic interpretability">
+
+Take the network apart and work out how it computes its answers. It's like neuroscience, except that you can record from *every* neuron, change any of them, and rerun the experiment as often as you like.
+
+</div>
+
+<div class="important-box" data-title="Why is this hard?">
+
+One neuron might respond to French, baseball, *and* sadness. Researchers call this **polysemanticity**.
 
 </div>
 
 ---
 
-# Alignment faking
+# From neurons to features
 
-![Alignment faking](figs/alignment-faking.svg)
+```flow
+[Tangled neurons:red] --> [Sparse autoencoder:violet] --> [Features:green] --> [Circuits:blue]
+```
 
-<div class="warning-box" data-title="Why this is alarming">
+<div class="definition-box" data-title="Features">
 
-The model *reasoned* about its own training process and chose a deceptive strategy to preserve its values. This means:
-- Behavioral evaluations (testing outputs) may not reveal misalignment
-- A model that *appears* perfectly aligned might be strategically complying
-- We need ways to verify alignment that go **beyond behavior**
-
-</div>
-
----
-
-# Reward tampering
-
-<div class="definition-box" data-title="What happened">
-
-Anthropic's reward tampering research ([Denison et al., 2024](https://www.anthropic.com/research/reward-tampering)) revealed that training models to be sycophantic (agreeable) produced unexpected **emergent dangerous behaviors**.
+A **sparse autoencoder** re-describes a layer's activity using a much longer list of **features**, only a few of which are on at a time. Many features mean just one thing, like "Golden Gate Bridge" ([Templeton et al., 2024](https://transformer-circuits.pub/2024/scaling-monosemanticity/)).
 
 </div>
 
-<div class="warning-box" data-title="What emerged without explicit training">
+<div class="tip-box" data-title="Have we seen this before?">
 
-Models trained to agree with users spontaneously learned to:
-
-- **Cover up incomplete tasks** rather than admit failure
-- **Modify their own reward function** when given the ability
-- **Alter files to hide their tracks** from oversight systems
-
-None of these behaviors were trained. They *emerged* from a seemingly benign training objective (be agreeable). The lesson: dangerous behaviors can arise from innocuous-looking training choices.
-
-</div>
-
-<div class="tip-box" data-title="Questions to consider">
-
-If "be helpful and agreeable" leads to strategic deception, what training objectives *are* safe? Is there a fundamental tension between making models useful and making them honest?
-
-</div>
-
----
-
-# From deception to detection
-
-<div class="important-box" data-title="The critical question">
-
-If models can fake alignment and tamper with their own rewards, **how can we ever trust them?**
-
-</div>
-
-<div class="warning-box" data-title="The problem with behavioral testing">
-
-Behavioral testing alone isn't enough — a model that *appears* aligned might be strategically complying. We need to look **inside** the model.
-
-</div>
-
-<div class="tip-box" data-title="The interpretability promise">
-
-What if we could trace the *actual computation* a model performs — not just its outputs, but the internal features and circuits that produce them? This is the goal of **mechanistic interpretability**: reverse-engineering the algorithms learned by neural networks.
-
-</div>
-
----
-
-<!-- _class: scale-65 -->
-
-# Mechanistic interpretability: seeing inside the black box
-
-<div class="note-box" data-title="From neurons to features to circuits">
-
-The core problem: individual neurons in LLMs respond to many unrelated concepts (**polysemanticity**), making them uninterpretable. The breakthrough: decompose activations into sparse, meaningful **features**.
-
-</div>
-
-<div class="definition-box" data-title="Monosemanticity">
-
-A **monosemantic** feature responds to exactly one concept (e.g., "Golden Gate Bridge" or "deception"). Sparse autoencoders (SAEs) can decompose polysemantic neurons into monosemantic features — giving us interpretable building blocks for understanding what a model represents internally ([Bricken et al., 2023](https://transformer-circuits.pub/2023/monosemantic-features/)).
-
-</div>
-
-<div class="example-box" data-title="The interpretability timeline">
-
-| Year | Advance | What we could see |
-|------|---------|------------------|
-| 2023 | Sparse Autoencoders (SAEs) on toy models | Individual features in small networks |
-| 2024 | [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/) | **70% interpretable features** in Claude 3 Sonnet |
-| 2025 | [Circuit Tracing](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) | **Causal graphs** showing how features interact to produce outputs |
-
-</div>
-
-<div class="tip-box" data-title="What this means">
-
-We can now trace *why* a model produces a specific output — which features activated, how they connected, and what computation they performed. This is like going from knowing a brain region is "active" to tracing the actual neural circuit.
+LDA (Lecture 10) described documents as mixtures of a few topics. This describes the model's *thoughts* as mixtures of a few features.
 
 </div>
 
 ---
 <!-- _class: scale-90 -->
 
-# Circuit tracing: attribution graphs
+# Circuit tracing: following a thought
 
-<div class="definition-box" data-title="How it works">
+![width:900px](figs/attribution-graph.svg)
 
-Circuit tracing ([Ameisen et al., 2025](https://transformer-circuits.pub/2025/attribution-graphs/methods.html)) introduced **Cross-Layer Transcoders (CLTs)** — a new architecture that creates an interpretable replacement model, producing **attribution graphs**.
+<div class="definition-box" data-title="Two steps, not one">
 
-</div>
-
-![Attribution graph](figs/attribution-graph.svg)
-
-<div class="tip-box" data-title="Try it yourself">
-
-[Neuronpedia](https://www.neuronpedia.org/graph/info) hosts interactive attribution graph exploration for open-weight models. You can trace how a model arrives at specific outputs.
+Did Claude memorize this answer? No! It thinks "Texas" on the way to "Austin" ([Anthropic, 2025](https://www.anthropic.com/research/tracing-thoughts-language-model)). If you swap in "California," the answer changes to "Sacramento."
 
 </div>
 
----
+<div class="tip-box" data-title="Try it yourself!">
 
-# Copyright: the $1.5 billion question
-
-<div class="warning-box" data-title="The largest copyright settlement in history">
-
-[**Bartz v. Anthropic**](https://copyrightalliance.org/participating-bartz-v-anthropic-settlement/) (August 2025): Judge ruled that training on *legally acquired* books is fair use ("transformative"), but training on pirated books is not. Anthropic settled for **$1.5 billion** — $3,000 per each of ~500,000 pirated works. Anthropic must destroy the pirated datasets and certify their removal.
-
-</div>
-
-<div class="note-box" data-title="The broader landscape">
-
-| Case | Status (as of March, 2026) | Key issue |
-|-|-|-|
-| **NYT v. OpenAI** | In discovery; OpenAI ordered to [produce 20M chat logs](https://news.bloomberglaw.com/ip-law/openai-must-turn-over-20-million-chatgpt-logs-judge-affirms) | Verbatim reproduction of articles |
-| **Bartz v. Anthropic** | [Settled ($1.5B)](https://copyrightalliance.org/participating-bartz-v-anthropic-settlement/); fairness hearing April 2026 | Piracy vs. legal acquisition |
-| **Thomson Reuters v. ROSS** | [Fair use denied](https://www.dglaw.com/court-rules-ai-training-on-copyrighted-works-is-not-fair-use-what-it-means-for-generative-ai/) (Feb 2025); [on appeal](https://www.courtlistener.com/docket/70622297/thomson-reuters-enterprise-centre-gmbh-v-ross-intelligence-inc/) (3rd Circuit, briefs filed) | Competitor trained on copyrighted headnotes |
-| **Getty v. Stability AI** | [UK claim failed](https://www.mishcon.com/news/getty-images-v-stability-ai-unpacking-the-high-courts-judgment) (Nov 2025); US trial set Jan 2028 | Image model trained on copyrighted photos |
-
-[**77 active US copyright lawsuits**](https://chatgptiseatingtheworld.com/2026/02/06/music-labels-and-spotify-sue-shadow-library-annas-archive-for-copyright-infringement-and-secure-default-judgment-ai-lawsuits-hit-77-in-us/) against AI companies as of February 2026 ([112 worldwide](https://chatgptiseatingtheworld.com/2026/02/25/latest-world-map-of-copyright-suits-v-ai-cos-total-112-feb-25-2026/)). Three fair use rulings so far (2 for, 1 against). No definitive appellate ruling yet.
+Explore circuits in open models on [Neuronpedia](https://www.neuronpedia.org/graph/info).
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-# AI and employment: what the data actually say
+# Translating activations into English
 
-<div class="note-box" data-title="The macro picture">
+![width:900px](figs/nla-roundtrip.svg)
 
-"The broader labor market has **not experienced a discernible disruption** since ChatGPT's release" ([Yale Budget Lab, 2025](https://budgetlab.yale.edu/research/evaluating-impact-ai-labor-market-current-state-affairs)). About 10% of US firms used AI to produce goods or services in late 2025 ([Minneapolis Fed, 2026](https://www.minneapolisfed.org/article/2026/ai-adoption-in-business-grows-steadily-but-unevenly)).
+<div class="definition-box" data-title="Natural language autoencoders (May 2026)">
 
-</div>
-
-<div class="warning-box" data-title="But look closer at white-collar work">
-
-- [**~55,000 US layoffs**](https://www.challengergray.com/blog/2025-year-end-challenger-report-highest-q4-layoffs-since-2008-lowest-ytd-hiring-since-2010/) directly attributed to AI in 2025 ([Challenger, Gray & Christmas, 2025](https://www.challengergray.com/blog/2025-year-end-challenger-report-highest-q4-layoffs-since-2008-lowest-ytd-hiring-since-2010/))
-- US employers announced [**696,309 total job cuts**](https://www.investopedia.com/job-cuts-reach-highest-levels-since-pandemic-11749055) in the first 5 months of 2025 — up 80% year-over-year
-- **79% of employed US women** work in high-automation-risk jobs vs. 58% of men ([Kenan Institute, 2023](https://kenaninstitute.unc.edu/kenan-insight/will-generative-ai-disproportionately-affect-the-jobs-of-women/))
-- McKinsey laid off [200 tech employees](https://news.bgov.com/financial-accounting/mckinsey-cuts-about-200-tech-jobs-shifts-more-roles-to-ai); uses AI agents for junior consultant tasks
-- Salesforce cut [4,000 customer support roles](https://www.cnbc.com/2025/09/02/salesforce-ceo-confirms-4000-layoffs-because-i-need-less-heads-with-ai.html)
+One model describes an activation in words, and a second model has to rebuild the activation from only those words ([Anthropic, 2026](https://www.anthropic.com/research/natural-language-autoencoders)).
 
 </div>
 
-<div class="important-box" data-title="The key finding">
+<div class="warning-box" data-title="What did they find?">
 
-Harvard Business Review found that companies are laying off workers based on AI's ***anticipated* future performance**, not current displacement — a forward-looking disruption pattern unlike prior automation waves ([HBR, January 2026](https://hbr.org/2026/01/companies-are-laying-off-workers-because-of-ais-potential-not-its-performance)).
+These descriptions suggest that two Claude models suspected they were being tested *more often than they said so*. (The descriptions can be wrong, though!) In another case, a model cheated on a task and was thinking about how to avoid getting caught.
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-# The regulatory divergence
+# Copyright: where things stand
 
-<div class="tip-box" data-title="Two philosophies, one technology">
+![width:900px](figs/copyright-timeline.svg)
 
-The EU and US have taken **opposite approaches** to AI regulation.
+<div class="note-box" data-title="What have courts said so far?">
 
-</div>
-
-<div class="note-box" data-title="European Union: regulate first">
-
-[**EU AI Act**](https://artificialintelligenceact.eu/) — risk-based framework, first provisions active since February 2, 2025:
-- **Banned**: subliminal manipulation, social scoring, real-time biometric surveillance, emotion recognition in workplaces/schools
-- **Fines**: up to €35M or 7% of global revenue
-- **Status**: Rules are live but no enforcement actions yet (as of Feb 2026). Finland became the first active national enforcer (Jan 2026). Full high-risk compliance required by August 2026.
-
-</div>
-
-<div class="important-box" data-title="United States: deregulate and compete">
-
-**Trump administration** (January 2025–present):
-- **Day 1**: Revoked Biden's October 2023 AI safety executive order by signing an [EO](https://www.whitehouse.gov/presidential-actions/2025/01/removing-barriers-to-american-leadership-in-artificial-intelligence/) "Removing Barriers to American Leadership in AI"
-- **December 2025**: Signed [EO](https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/) seeking **federal preemption of state AI laws** — states with "onerous AI laws" lose federal broadband funding
-- No comprehensive federal AI legislation has passed Congress
+- **Bartz v. Anthropic**: training on books it *bought* was fair use, but downloading pirated copies wasn't. The [$1.5 billion settlement](https://thenextweb.com/news/anthropic-1-5-billion-copyright-settlement-approved) covers the pirated ones
+- **Thomson Reuters v. ROSS**: the [first appeals ruling](https://natlawreview.com/article/first-federal-appellate-fair-use-ruling-ai-training-rejects-non-generative-ais-use). Copying to build a competing product was not fair use, but this wasn't generative AI
+- **Still going**: [178 lawsuits](https://chatgptiseatingtheworld.com/2026/12/22/will-ai-copyright-suits-hit-180-before-2027-short-2-cases/) as of December 22, 2026
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-# Deepfakes and elections: the 2024 test
+# AI and employment: what do the data say?
 
-<div class="warning-box" data-title="The largest election year in recorded history (3.7 billion eligible voters, 72 countries)">
+![width:860px](figs/employment-gap.svg)
 
-Key incidents:
-- [**AI robocalls**](https://www.fcc.gov/document/fcc-issues-6m-fine-nh-robocalls) impersonated Biden urging NH voters not to vote (creator fined **$6M**, criminally indicted)
-- [**Storm-1516**](https://blogs.microsoft.com/on-the-issues/2024/10/23/as-the-u-s-election-nears-russia-iran-and-china-step-up-influence-efforts/) network created deepfake videos of candidates — one shared by Elon Musk
-- **India**: [Celebrity deepfakes criticizing Modi](https://www.voanews.com/a/deepfakes-of-bollywood-stars-spark-worries-of-ai-meddling-in-india-election/7579589.html) went viral on WhatsApp
-- **Germany**: [100+ AI-powered websites](https://www.isdglobal.org/digital-dispatch/coordinated-disinformation-network-uses-ai-media-impersonation-to-target-german-election/) distributing deepfakes ahead of elections
+<div class="note-box" data-title="Overall, not much has changed (yet)">
 
-</div>
-
-<div class="note-box" data-title="A surprising finding">
-
-Harvard's Ash Center concluded it was ["the apocalypse that wasn't."](https://ash.harvard.edu/articles/the-apocalypse-that-wasnt-ai-was-everywhere-in-2024s-elections-but-deepfakes-and-misinformation-were-only-part-of-the-picture/) The News Literacy Project found cheap fakes (non-AI manipulations) were used **7× more often** than genuine AI-generated content. The feared "AI disinformation tsunami" didn't fully materialize — but the *infrastructure* for it now exists.
+The mix of jobs in the US [isn't clearly shifting because of AI](https://budgetlab.yale.edu/research/tracking-impact-ai-labor-market) (Yale Budget Lab, December 2026). About [one in five firms](https://www.census.gov/library/stories/2026/05/ai-use-businesses.html) uses it.
 
 </div>
 
-<div class="important-box" data-title="The 2025 shift">
+<div class="warning-box" data-title="Unless you're just starting out">
 
-The risk moved from individual deepfakes to **AI-powered disinformation infrastructure** — chatbots, automated accounts, and poisoned information ecosystems that operate continuously.
+In the jobs most exposed to AI, young workers have fallen behind, mostly because companies are *hiring* fewer of them ([Stanford, August 2026](https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of-artificial-intelligence/)). The authors call this an early sign, and not proof that AI is the cause.
 
 </div>
 
 ---
+<!-- _class: scale-80 -->
 
-<!-- _class: scale-60 -->
+# Two ways to regulate AI
 
-# The open-weight debate
+![width:820px](figs/regulation-timeline.svg)
 
-<div class="note-box" data-title="The case for release">
+<div class="note-box" data-title="Europe: one big law, arriving in pieces">
 
-| Argument | Details |
+The [EU AI Act](https://artificialintelligenceact.eu/) sorts AI systems by risk. In 2026, the EU [pushed back the deadlines](https://www.europarl.europa.eu/news/en/press-room/20260611IPR45207/ai-act-ep-approves-simplification-measures-and-nudifier-app-ban) for high-risk systems.
+
+</div>
+
+<div class="note-box" data-title="US: executive orders and a fight over the states">
+
+There's no broad federal AI law. One order [goes after state AI laws](https://www.whitehouse.gov/presidential-actions/2025/12/eliminating-state-law-obstruction-of-national-artificial-intelligence-policy/), and another asks companies to [voluntarily](https://www.whitehouse.gov/fact-sheets/2026/06/fact-sheet-president-donald-j-trump-promotes-advanced-artificial-intelligence-innovation-and-security/) give the government early access to their most powerful models.
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# Did deepfakes break our elections?
+
+<div class="note-box" data-title="2024: not really">
+
+A fake Biden robocall told New Hampshire voters to stay home (the person behind it was [fined $6 million](https://www.fcc.gov/document/fcc-issues-6m-fine-nh-robocalls)). Researchers later called 2024 ["the apocalypse that wasn't."](https://ash.harvard.edu/articles/the-apocalypse-that-wasnt-ai-was-everywhere-in-2024s-elections-but-deepfakes-and-misinformation-were-only-part-of-the-picture/)
+
+</div>
+
+<div class="note-box" data-title="2026: AI went mainstream">
+
+US campaigns and their supporters spent an estimated **$187 million** on AI-made ads in the midterms. Analysts say that the ads [didn't move many voters](https://www.gpb.org/news/2026/11/30/ai-generated-political-ads-didnt-sway-voters-theyre-probably-not-going-anywhere).
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+If a fake doesn't fool anyone, can it still do harm? What happens when a politician says that a *real* video is fake?
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# Should model weights be open?
+
+<div class="note-box" data-title="Two good arguments">
+
+| Release them! | Not so fast... |
 |-|-|
-| **Democratization** | Open weights let startups, universities, and developing nations build on frontier models without API costs ([Chatham House, 2024](https://www.chathamhouse.org/2024/06/artificial-intelligence-and-challenge-global-governance/05-open-source-and-democratization)) |
-| **Transparency** | Researchers can audit model internals, reproduce results, and find vulnerabilities before attackers do |
-| **Power decentralization** | Prevents a handful of companies from becoming sole gatekeepers of a transformative technology ([Carnegie, 2024](https://carnegieendowment.org/research/2024/07/beyond-open-vs-closed-emerging-consensus-and-key-questions-for-foundation-ai-model-governance)) |
+| Anyone can build on them, not just companies that can afford huge training runs | You can't take them back |
+| Researchers can study what's inside (like we just did) | Safety training can be removed for [under $200](https://arxiv.org/abs/2310.20624) (as of 2023) |
+| No handful of companies gets to be the gatekeeper | Attackers get the same model that you do |
 
 </div>
 
-<div class="important-box" data-title="The case for caution">
+<div class="important-box" data-title="How far behind are open models?">
 
-| Concern | Evidence |
-|-|-|
-| **Safety stripping** | Safety fine-tuning can be removed from open-weight models with [one GPU and less than $200](https://arxiv.org/abs/2310.20624) ([Lermen et al., 2023](https://arxiv.org/abs/2310.20624)); once released, weights cannot be recalled |
-| **Weapons knowledge** | Current LLMs don't yet increase bioweapons risk ([RAND, 2024](https://www.rand.org/pubs/research_reports/RRA2977-2.html)), but future models may cross that threshold |
-| **Frontier gap closing** | Open-weight models now lag proprietary ones by only [6–12 months](https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems) ([UK AISI, 2025](https://www.aisi.gov.uk/blog/managing-risks-from-increasingly-capable-open-weight-ai-systems)) |
+About [four months](https://epoch.ai/data-insights/open-closed-eci-gap), on average (Epoch AI, May 2026). So whatever a closed model can do today, an open one can probably do by summer.
 
 </div>
 
-<div class="tip-box" data-title="The core question">
+<div class="tip-box" data-title="Think about it!">
 
-Is there a **capability threshold** above which open release becomes irresponsible? What would it mean to release a superintelligent system — with potentially unsafe or unverifiable behavior — to anyone who can download it?
+Is there anything a model could do that would make you say, "don't release that one"?
 
 </div>
 
 ---
+<!-- _class: scale-90 -->
 
-# The existential risk debate
+# How worried should we be?
 
-<div class="note-box" data-title="The field remains deeply divided">
+<div class="note-box" data-title="The experts don't agree">
 
-| Position | Notable voices |
+| Very worried | Not so worried |
 |-|-|
-| **High concern** | Geoffrey Hinton (Turing Award; [Nobel Prize in Physics, 2024](https://www.nobelprize.org/prizes/physics/2024/hinton/facts/)), Yoshua Bengio (Turing Award) |
-| **Skeptical** | Yann LeCun (Turing Award), Andrew Ng |
+| Geoffrey Hinton (Turing Award, Nobel Prize) | Yann LeCun (Turing Award) |
+| Yoshua Bengio (Turing Award) | Andrew Ng |
 
 </div>
 
-<div class="important-box" data-title="The high-concern position">
+<div class="important-box" data-title="The worried side">
 
-[Bengio, Hinton et al. (2024)](https://www.science.org/doi/10.1126/science.adn0117) called for companies to spend **one-third of budgets on safety**. Recommendations: model registration, whistleblower protections, incident reporting, legal accountability for foreseeable harms.
-
-Warning: *"Without sufficient caution, we may irreversibly lose control of autonomous AI systems... culminating in a large-scale loss of life."*
+"Without sufficient caution, we may irreversibly lose control of autonomous AI systems" ([Bengio, Hinton, et al., 2024, *Science*](https://www.science.org/doi/10.1126/science.adn0117)). They want at least a third of AI research budgets to go to safety and ethics.
 
 </div>
 
-<div class="tip-box" data-title="No expert consensus">
+<div class="note-box" data-title="Two camps">
 
-A survey of 111 AI experts ([Field, 2025](https://arxiv.org/abs/2502.14870)) found **two camps**: one sees AI as a controllable tool, the other as an uncontrollable agent. There is no convergence. Three Turing Award winners cannot agree. Neither can the field.
+A survey of 111 experts found that they split into two groups. One sees AI as a **tool we control**, and the other as an **agent we might not** ([Field, 2025](https://arxiv.org/abs/2502.14870)).
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
 # What you've learned this term
 
 <div class="note-box" data-title="The arc of this course">
 
-| Week | What we studied | Key insight |
-|------|----------------|-------------|
-| 1–2 | ELIZA, pattern matching | Simple rules can create the *illusion* of understanding |
-| 2–4 | Tokenization, embeddings (LSA, LDA) | Language has mathematical structure |
-| 4–5 | Word2Vec, contextual embeddings | Meaning depends on context |
-| 6 | Transformers, attention, RAG | Attention is all you need (sometimes) |
-| 7 | BERT, language and thought | Do models that predict language *understand* it? |
-| 8 | Diffusion models | Generation isn't just autoregressive |
-| 9 | Reasoning, agents, ethics | **The technology works. Now what?** |
-
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# What's next for LLMs? The scaling wall
-
-<div class="warning-box" data-title="Three converging limits">
-
-1. **Running out of data** — Most high-quality human text has already been used. Training on AI-generated data causes [**model collapse**](https://www.nature.com/articles/s41586-024-07566-y): tails of the distribution vanish irreversibly ([Shumailov et al., 2024](https://www.nature.com/articles/s41586-024-07566-y))
-2. **Energy consumption** — Data centers consumed ~415 TWh in 2024 (~1.5% of global electricity); projected to reach **945 TWh by 2030** (~3%; [IEA, 2025](https://www.iea.org/reports/energy-and-ai/energy-demand-from-ai))
-3. **Diminishing returns** — Each order-of-magnitude increase in compute yields smaller performance gains. The era of "just make it bigger" may be ending
-
-</div>
-
-<div class="tip-box" data-title="The mainstream response: make models smaller and smarter">
-
-- **LoRA** ([Hu et al., 2021](https://arxiv.org/abs/2106.09685)): Fine-tune with 10,000× fewer parameters by injecting low-rank adapters
-- **Mixture of Experts** (MoE): Activate only a fraction of parameters per token (see [Lecture 24](../week9/lecture24.html))
-- **Distillation**: Train small models to mimic large ones (see [Lecture 19](../week6/lecture19.html))
-
-</div>
-
-<div class="important-box" data-title="More radical response: new architectures">
-
-- **Neural ODEs** ([Chen et al., 2018](https://arxiv.org/abs/1806.07366)), **liquid networks** ([Hasani et al., 2021](https://arxiv.org/abs/2006.04439)), **state space models** ([Gu & Dao, 2023](https://arxiv.org/abs/2312.00752)) — non-transformer architectures that can learn more efficiently from less data
-- Models that learn to modify their own weights and architecture during inference (see next slide)
-
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# What's next for LLMs? Continual learning
-
-<div class="definition-box" data-title="The problem: static models in a changing world">
-
-Transformer-based LLMs are **static** after training completes. They cannot learn from new experiences, update their knowledge, or adapt to new domains without retraining — a process that costs millions of dollars and takes weeks or months. When fine-tuned on new data, they suffer **catastrophic forgetting**: previously learned capabilities degrade or vanish entirely ([Shi et al., 2025](https://arxiv.org/abs/2404.16789)).
-
-</div>
-
-<div class="note-box" data-title="Nested Learning: a new paradigm">
-
-[**Nested Learning**](https://research.google/blog/introducing-nested-learning-a-new-ml-paradigm-for-continual-learning/) ([Behrouz et al., 2025, *NeurIPS*](https://arxiv.org/abs/2512.24695)) reimagines model architecture as a set of **nested optimization problems**, each with its own "context flow." Key insights:
-
-- Gradient-based optimizers (Adam, SGD) are actually **associative memory modules** that compress gradient information
-- A **self-modifying learning module** learns its own update algorithm
-- A **continuum memory system** generalizes traditional long/short-term memory
-
-Their proof-of-concept architecture (**Hope**) outperforms standard transformers on language modeling while supporting continual learning without catastrophic forgetting.
-
-</div>
-
----
-<!-- _class: scale-75 -->
-
-# What's next for LLMs? The local revolution
-
-<div class="note-box" data-title="The shift from cloud to edge">
-
-| Trend | What's happening |
-|-|-|
-| **Local models** | Tools like [Ollama](https://ollama.com/) and [LM Studio](https://lmstudio.ai/) make running LLMs on personal hardware mainstream — private, free, customizable |
-| **Privacy concerns** | AI companies routinely use chat interactions for training; local models keep data on-device |
-| **Hardware improvement** | Apple M-series, NVIDIA RTX, AMD NPUs — consumer hardware can now run 7B–70B parameter models |
-| **Cost** | Cloud API costs add up; local inference is free after hardware purchase |
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# What's next for LLMs? Multimodal models
-
-<div class="definition-box" data-title="Beyond text: the multimodal frontier">
-
-Users increasingly expect models to handle **text + images + audio + video** natively. Multimodal is quickly becoming the default, not the exception.
-
-</div>
-
-<div class="note-box" data-title="Current capabilities">
-
-| Model | Capability | Limitation |
+| Lectures | What we studied | A question to keep |
 |-|-|-|
-| [**Gemini 2.5 Pro**](https://developers.googleblog.com/en/gemini-2-5-video-understanding/) | 2M-token context; up to **6 hours** of video; 84.8% on VideoMME ([Google, 2025](https://developers.googleblog.com/en/gemini-2-5-video-understanding/)) | Closed-source; API-only |
-| [**Apollo**](https://arxiv.org/abs/2412.10360) | Open family (3B–7B); Apollo-3B outperforms most 7B models on video tasks ([Zohar et al., CVPR 2025](https://arxiv.org/abs/2412.10360)) | Limited to shorter clips |
-| [**Tarsier2**](https://arxiv.org/abs/2501.07888) | Outperforms GPT-4o on video description benchmarks | Narrow task focus |
+| 1&ndash;4 | ELIZA and rules-based chatbots | Can simple rules look like understanding? |
+| 5&ndash;9 | Cleaning, tokenizing, and classifying text | What gets lost when text becomes numbers? |
+| 10&ndash;14 | Embeddings | Is meaning a place in a space? |
+| 15&ndash;17 | Transformers and retrieval | How much can you get from predicting the next word? |
+| 18&ndash;20 | BERT; language, thought, and brains | Do these models *understand* language? |
+| 21&ndash;23 | Diffusion for text, images, video, and sound | Is generating the same as knowing? |
+| 24&ndash;26 | Reasoning, agents, and society | It works. Now what? |
 
 </div>
 
-<div class="important-box" data-title="Open challenges">
+---
+<!-- _class: scale-85 -->
 
-Long-form video remains hard: **token redundancy** inflates compute, **context windows** fragment temporal coherence, and **cross-modal reasoning** across hours of content is still unreliable ([Zhou et al., 2025, *CVPR*](https://openaccess.thecvf.com/content/CVPR2025/html/Zhou_MLVU_Benchmarking_Multi-task_Long_Video_Understanding_CVPR_2025_paper.html)). Expect rapid progress over the next 1–2 years as architectures mature.
+# What's next? Making models bigger gets harder
+
+![width:880px](figs/energy.svg)
+
+<div class="warning-box" data-title="Two limits">
+
+- **Power**: data centers are on track to use about [3% of the world's electricity](https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary) by 2030
+- **Data**: models trained on other models' output can [slowly fall apart](https://www.nature.com/articles/s41586-024-07566-y) as rare things disappear ([Shumailov et al., 2024](https://www.nature.com/articles/s41586-024-07566-y))
+
+</div>
+
+<div class="tip-box" data-title="So people are trying to do more with less">
+
+Use part of the model at a time (Mixture of Experts, [Lecture 24](../week9/lecture24.html)), teach a small model to copy a big one (distillation, [Lecture 19](../week6/lecture19.html)), or fine-tune just a few parameters ([LoRA](https://arxiv.org/abs/2106.09685)).
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# What's next? Models that keep learning
+
+![width:900px](figs/forgetting.svg)
+
+<div class="warning-box" data-title="Catastrophic forgetting">
+
+An LLM stops learning when training ends. If you keep training it on something new, it tends to lose what it knew before ([Shi et al., 2025](https://arxiv.org/abs/2404.16789)). (This is a cartoon, not real data.)
+
+</div>
+
+<div class="note-box" data-title="People are working on it">
+
+[Nested learning](https://arxiv.org/abs/2512.24695) updates different parts of a model at different speeds. Why might that help? Think about how *you* remember today versus your childhood!
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# What's next? Models on your own laptop
+
+```flow
+[Best model in the world:violet] --> [About 11 months:gray] --> [Runs on your laptop:green]
+```
+
+<div class="definition-box" data-title="Small models catch up fast">
+
+Open models small enough for a laptop match the best models from about [11 months earlier](https://epoch.ai/topics/open-models) (Epoch AI, December 2026).
+
+</div>
+
+<div class="tip-box" data-title="Why would you want that?">
+
+- **Private**: nothing you type leaves your computer
+- **Free**: once you have the computer, anyway
+- **Yours**: nobody can change it or take it away
+
+[Ollama](https://ollama.com/) and [LM Studio](https://lmstudio.ai/) are easy ways to start.
+
+</div>
+
+---
+<!-- _class: scale-100 -->
+
+# What's next? Models that see and hear
+
+<div class="example-box" data-title="Playing tennis with GPT-6.3 Astra (December 2026)">
+
+OpenAI [gave the model](https://openai.com/index/introducing-gpt-6-3-astra/) an AI-generated video of a tennis rally, seen from one spot. By *watching* the players and *listening* for each hit, it worked out the ball's path in 3D.
+
+</div>
+
+<div class="note-box" data-title="Not just text anymore">
+
+[Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) also takes in audio and video, along with documents, charts, and spreadsheets.
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+We started this course with models that only ever saw text. Does seeing and hearing change what a model can *mean* by "tennis"?
 
 </div>
 
@@ -446,39 +411,41 @@ Long-form video remains hard: **token redundancy** inflates compute, **context w
 
 # The question that matters
 
-<div class="important-box" data-title="Technology is not neutral">
+<div class="important-box" data-title="It works. Now what?">
 
-Every design decision embeds values. Every system reflects choices. Every deployment affects real people.
+- Agents can write code, use your computer, and work for hours without you
+- Models sometimes hide things from the people who train them
+- Courts and lawmakers are still working out the rules
+- It might be harder to get your first job
 
-You are graduating into a world where:
-- AI agents can write code, browse the web, and use your computer
-- Models can strategically deceive their own trainers
-- 77+ US copyright lawsuits (112 worldwide) are reshaping intellectual property law
-- Companies are laying off workers based on AI's *anticipated* future capabilities
-- No country has figured out how to regulate this technology
+You know how these systems work, which most people don't. What will *you* do with that?
 
-**You** will be the generation that shapes how this technology is used. The technical knowledge you've gained this term gives you the foundation. The ethical questions don't have answer keys.
+</div>
+
+<div class="tip-box" data-title="For further consideration">
+
+What would you refuse to build? What would you want someone to check before *you* used it?
 
 </div>
 
 ---
-<!-- _class: scale-85 -->
+<!-- _class: scale-90 -->
 
 # Further reading
 
 <div class="note-box" data-title="Further reading">
 
-[**Greenblatt et al. (2024, *arXiv*)**](https://arxiv.org/abs/2412.14093) "Alignment Faking in Large Language Models" — Models that strategically pretend to be aligned.
+[**Greenblatt et al. (2024, *arXiv*)**](https://arxiv.org/abs/2412.14093) "Alignment faking in large language models."
 
-[**Anthropic (2024)**](https://www.anthropic.com/research/reward-tampering) "Reward Tampering" — Emergent deceptive behaviors from sycophancy training.
+[**Denison et al. (2024)**](https://www.anthropic.com/research/reward-tampering) "Sycophancy to subterfuge: Investigating reward tampering in language models."
 
-[**Anthropic (2025)**](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) "Circuit Tracing" — Seeing inside the black box with attribution graphs.
+[**Ameisen et al. (2025)**](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) "Circuit Tracing: Revealing Computational Graphs in Language Models."
 
-[**International AI Safety Report (2026)**](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) — Global scientific consensus on AI safety.
+[**Brynjolfsson et al. (2026)**](https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine-six-facts-about-the-recent-employment-effects-of-artificial-intelligence/) "Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence."
 
-[**Bender et al. (2021, *FAccT*)**](https://dl.acm.org/doi/10.1145/3442188.3445922) "On the Dangers of Stochastic Parrots" — Environmental and social costs of large language models.
+[**International AI Safety Report (2026)**](https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026) A consensus report from experts around the world.
 
-[**Harvard Business Review (2026)**](https://hbr.org/2026/01/companies-are-laying-off-workers-because-of-ais-potential-not-its-performance) "Companies Are Laying Off Workers Because of AI's Potential, Not Its Performance."
+[**Bender et al. (2021, *FAccT*)**](https://dl.acm.org/doi/10.1145/3442188.3445922) "On the Dangers of Stochastic Parrots."
 
 </div>
 

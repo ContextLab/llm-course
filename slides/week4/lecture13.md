@@ -29,7 +29,7 @@ Winter 2027
 
 <div class="definition-box" data-title="The goal">
 
-Reduce from $d$ dimensions (e.g., 300+) to 2-3 dimensions while preserving meaningful structure for visualization.
+Go from $d$ dimensions (e.g., 300+) down to 2 or 3, so that we can *look* at our embeddings, and keep as much of the structure as we can.
 
 </div>
 
@@ -48,7 +48,7 @@ Reduce from $d$ dimensions (e.g., 300+) to 2-3 dimensions while preserving meani
 
 <div class="warning-box" data-title="Counterpoint: the curse of dimensionality">
 
-High-dimensional spaces behave counter-intuitively: all points tend to be equidistant!
+High-dimensional spaces are strange: all points tend to be about equally far apart!
 
 - **Word2Vec / GloVe:** 300 dimensions
 - **BERT:** 768 dimensions  
@@ -62,10 +62,10 @@ High-dimensional spaces behave counter-intuitively: all points tend to be equidi
 
 <div class="note-box" data-title="Applications">
 
-- **Visualization:** 2D/3D plots to explore semantic structure geometrically
-- **Quality assurance:** verify embeddings capture expected relationships
+- **Visualization:** see which words or documents sit near each other
+- **Sanity checks:** do the embeddings capture the relationships we expect?
 - **Preprocessing:** reduce noise before clustering
-- **Interpretation:** understand relationships between words/documents
+- **Interpretation:** understand how words and documents relate to each other
 
 </div>
 
@@ -89,8 +89,8 @@ $$\mathbf{Y} \approx \mathbf{W} \mathbf{F}$$
 
 Where:
 - $\mathbf{Y}$ is $n \times d$ (observations × features)
-- $\mathbf{W}$ is $n \times k$ (observations × components) — the **weights**
-- $\mathbf{F}$ is $k \times d$ (components × features) — the **factors**
+- $\mathbf{W}$ is $n \times k$ (observations × components): the **weights**
+- $\mathbf{F}$ is $k \times d$ (components × features): the **factors**
 
 </div>
 
@@ -131,33 +131,32 @@ Finds directions of **maximum variance** and projects data onto these orthogonal
 
 <div class="tip-box" data-title="When to use PCA">
 
-Quick first exploration, preprocessing for other methods, or when computational speed is critical.
+When you want a quick first look, when you're preparing data for another method, or when you need the answer fast.
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-90 -->
 
 # PCA: 20 Newsgroups visualization
 
-![height:500px](figures/pca_visualization.png)
+![width:900px](figures/pca_visualization.png)
 
-<div class="example-box" data-title="Observations">
+<div class="example-box" data-title="What do you see?">
 
-Categories overlap significantly — PCA captures the broadest differences but loses local clusters. Fast to compute (~100ms for 7000 documents). Only captures **linear** relationships.
+Each dot is a message (there are about 7,000). PCA finds the broadest differences: sports, computers, and everything else. Within those, the categories pile up. It only captures **linear** relationships, but it takes well under a second!
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
 
 # Matrix factorization methods compared
 
-![width:800px](figures/matrix_factorization_grid.png)
+![width:1100px](figures/matrix_factorization_grid.png)
 
-<div class="note-box" data-title="Key differences">
+<div class="note-box" data-title="Same documents, different goals">
 
-Each method optimizes different objectives: PCA maximizes variance, ICA maximizes independence, NMF ensures non-negativity. Choose based on your data's structure and interpretability needs.
+PCA maximizes variance, ICA maximizes independence, and NMF only allows positive numbers. Which one you want depends on your data and on what you'd like the factors to mean.
 
 </div>
 
@@ -180,8 +179,8 @@ Models similarity as probability distributions. Tries to preserve **local struct
 <div class="warning-box" data-title="Caveats">
 
 - **Slow:** O(N²) complexity (O(N log N) with the Barnes-Hut approximation)
-- **Can be non-deterministic:** Different random starts → different layouts
-- **Cluster sizes are arbitrary** — don't interpret "bigger" as "more variance"
+- **Can be non-deterministic:** different random starts give different layouts
+- **Cluster sizes are arbitrary:** "bigger" doesn't mean "more variance"
 - **Distances between clusters are meaningless**
 
 [See for yourself](https://contextlab.github.io/llm-course/demos/embeddings/?data=balls&method=tsne&dims=2): one of these balls is 4 times as wide as the others, and one is 5 times as far away!
@@ -189,15 +188,15 @@ Models similarity as probability distributions. Tries to preserve **local struct
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-90 -->
 
 # t-SNE: 20 Newsgroups visualization
 
-![height:500px](figures/tsne_visualization.png)
+![width:900px](figures/tsne_visualization.png)
 
-<div class="example-box" data-title="Observations">
+<div class="example-box" data-title="What do you see?">
 
-Clear, tight clusters emerge — great for identifying groups. Perplexity parameter controls local vs. global focus (here: 30).
+Now most categories have their own clumps, although the middle is still a jumble. The **perplexity** setting (here, 30) controls how many neighbors each document "cares about."
 
 </div>
 
@@ -211,31 +210,31 @@ Clear, tight clusters emerge — great for identifying groups. Perplexity parame
 
 </div>
 
-<div class="definition-box" data-title="The modern standard (2018)">
+<div class="definition-box" data-title="A newer alternative to t-SNE">
 
-Theoretically grounded in topology. Preserves **local** structure, and *aims* to preserve more **global** structure too.
+UMAP borrows ideas from topology. It preserves **local** structure, and *aims* to preserve more **global** structure too.
 
 </div>
 
 <div class="tip-box" data-title="Key advantages">
 
 - **Fast:** O(N log N) complexity
-- **Scalable:** Handles millions of points
-- **Out-of-sample:** Can transform new points without refitting
-- **Global structure:** Related clusters often (not always!) end up near each other
+- **Scalable:** handles millions of points
+- **Out-of-sample:** can place new points without refitting
+- **Global structure:** related clusters often (not always!) end up near each other
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-90 -->
 
 # UMAP: 20 Newsgroups visualization
 
-![height:500px](figures/umap_visualization.png)
+![width:900px](figures/umap_visualization.png)
 
-<div class="example-box" data-title="Observations">
+<div class="example-box" data-title="What do you see?">
 
-Clear clusters like t-SNE. Here, related categories (graphics/windows, baseball/hockey) remain nearby. Much faster than t-SNE for large datasets.
+We get clumps again, and related categories (graphics and windows, baseball and hockey) are neighbors. UMAP is also much faster than t-SNE on large datasets. (A few far-away outliers are cropped out.)
 
 </div>
 
@@ -245,7 +244,7 @@ Clear clusters like t-SNE. Here, related categories (graphics/windows, baseball/
 
 <div class="definition-box" data-title="Core idea">
 
-Assume high-dimensional data lies on a lower-dimensional **manifold** (curved surface). Learn the manifold structure and "unfold" it.
+Assume that the data lie on a **manifold** (a curved surface) with fewer dimensions. Find that surface and "unfold" it.
 
 </div>
 
@@ -259,22 +258,22 @@ Assume high-dimensional data lies on a lower-dimensional **manifold** (curved su
 
 </div>
 
-<div class="tip-box" data-title="Key insight">
+<div class="tip-box" data-title="What's the catch?">
 
-These methods capture **non-linear** relationships that matrix factorization misses. On one hand, these methods can reveal more complex structure; on the other hand they can be computationally intensive, less interpretable, and prone to overfitting to noise.
+These methods can find **non-linear** structure that matrix factorization misses. But they can be slow and hard to interpret, and they'll happily find "structure" in noise.
 
 </div>
 
 ---
-<!-- _class: scale-60 -->
+<!-- _class: scale-90 -->
 
 # Manifold learning methods compared
 
-![width:800px](figures/manifold_learning_grid.png)
+![width:840px](figures/manifold_learning_grid.png)
 
-<div class="note-box" data-title="Key differences">
+<div class="note-box" data-title="What does each one try to keep?">
 
-MDS preserves global distances, Isomap uses geodesic paths, Spectral focuses on connectivity. t-SNE and UMAP balance local and global structure differently.
+MDS keeps all of the distances, Isomap keeps distances *along the surface*, and spectral embedding keeps connections. t-SNE and UMAP mostly keep neighbors.
 
 </div>
 
@@ -352,9 +351,9 @@ hyp.plot(aligned, fmt='o')
 
 <div class="tip-box" data-title="Key functions">
 
-- `hyp.plot()` — Visualize with automatic reduction
-- `hyp.reduce()` — Dimensionality reduction (PCA, UMAP, t-SNE, etc.)
-- `hyp.align()` — Align multiple datasets (Procrustes, hyperalignment)
+- `hyp.plot()`: reduce the data and plot them
+- `hyp.reduce()`: reduce dimensions (PCA, UMAP, t-SNE, etc.)
+- `hyp.align()`: line up multiple datasets (Procrustes, hyperalignment)
 
 </div>
 
@@ -364,17 +363,17 @@ hyp.plot(aligned, fmt='o')
 
 <div class="note-box" data-title="What we learned">
 
-1. **Curse of Dimensionality:** High-D space is counter-intuitive; reduction essential for visualization
-2. **Matrix Factorization:** $\mathbf{Y} \approx \mathbf{W}\mathbf{F}$ — PCA, ICA, NMF, Factor Analysis
-3. **Manifold Learning:** MDS, Isomap, t-SNE, UMAP — capture non-linear structure
-4. **UMAP:** Fast, scalable, preserves local structure (and some global structure). The modern default.
-5. **HyperTools:** Quick workflow for reduce → align → plot
+1. **Curse of dimensionality:** high-dimensional spaces are strange, and we can't look at them directly
+2. **Matrix factorization** ($\mathbf{Y} \approx \mathbf{W}\mathbf{F}$): PCA, ICA, NMF, Factor Analysis
+3. **Manifold learning** (for non-linear structure): MDS, Isomap, t-SNE, UMAP
+4. **UMAP:** fast, and keeps local structure (and some global structure). A good default.
+5. **HyperTools:** reduce, align, and plot in one line
 
 </div>
 
 <div class="tip-box" data-title="Try it yourself!">
 
-[Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb) — Interactive demo with BERTopic and datamapplot
+[Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb): interactive demo with BERTopic and datamapplot
 
 </div>
 

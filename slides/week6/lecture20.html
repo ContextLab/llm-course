@@ -702,141 +702,247 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="from-engineering-to-understanding">From engineering to understanding</h1>
 <div class="tip-box" data-title="From earlier this week...">
-<p>We spent the last two lectures on the engineering of encoder models — what they do, how they work, and why they matter in production. But these models also reveal something unexpected about our own minds.</p>
+<p>We've spent two lectures on how encoder models work. Today we'll ask what they can tell us about <em>ourselves</em>.</p>
 </div>
 <div class="note-box" data-title="The rest of today is a discussion">
-<p>Today we step back and ask: <strong>what do these models teach us about the nature of language, thought, and the connections between minds?</strong></p>
-<p>The following slides present ideas from neuroscience, cognitive science, and philosophy of mind — each followed by discussion prompts. There are no right answers. The goal is to develop your own informed position.</p>
+<p>What do these models teach us about language, thought, and the connections between minds?</p>
+<p>I'll show you some ideas from neuroscience, cognitive science, and philosophy, and then we'll talk about them. There are no right answers! Try to work out what <em>you</em> think.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="what-language-actually-does">What language actually does</h1>
-<div class="definition-box" data-title="Language as lossy neural compression">
-<p>Your brain lives in a sealed vault of bone, bathed in fluid that is essentially seawater. It has no direct contact with the outside world. Everything you know about reality is <em>constructed</em> by your neural circuits from noisy sensor data — you are, in the most literal sense, a brain floating in a vat.</p>
-</div>
-<div class="definition-box" data-title="Language as a bridge">
-<p>Language breaks through that isolation. When you speak, you compress the electrical activity across your ~86 billion neurons into a handful of words per second — an extraordinarily lossy channel. The listener's brain decompresses those vibrations into neural activity of its own.</p>
-</div>
-<div class="example-box" data-title="Communication literally replicates brain states">
-<p>Stephens et al (2010) found that successful communication <strong>replicated the speaker's brain patterns in the listener's brain</strong>, with the listener's responses temporally coupled to — and sometimes <em>anticipating</em> — the speaker's. Language doesn't just convey ideas: <em>it programs one brain to enter the same state as another</em>.</p>
+<p><img src="figs/brain-coupling.svg" alt="" style="width:760px;" /></p>
+<div class="definition-box" data-title="Your brain has never seen the outside world">
+<p>It sits in the dark, inside your skull, and works from noisy signals. Language gets something from my brain into yours: I squeeze a lot of brain activity into a few words, and you unpack them.</p>
 </div>
 <div class="note-box" data-title="Further reading">
-<p><a href="https://doi.org/10.1073/pnas.1008662107"><strong>Stephens, Silbert, &amp; Hasson (2010, <em>PNAS</em>)</strong></a> &quot;Speaker–listener neural coupling underlies successful communication&quot; — Recorded brain activity from speakers and listeners during natural storytelling.</p>
+<p>Listeners' brain activity followed the storyteller's. Sometimes it even ran <em>ahead</em>, and the more it did, the better they understood (<a href="https://doi.org/10.1073/pnas.1008662107">Stephens, Silbert, &amp; Hasson, 2010, <em>PNAS</em></a>).</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="language-transfers-memories-between-brains">Language transfers memories between brains</h1>
-<div class="definition-box" data-title="Language reconstructs experience">
-<p>When person A watches a movie and then <em>tells</em> person B the story, person B's brain activity during listening resembles person A's brain activity during <em>watching</em> — not during speaking. Language doesn't just transmit verbal patterns. It reconstructs the speaker's <strong>perceptual experience</strong> in the listener's brain. You don't just hear a story — your brain <em>relives</em> it.</p>
-</div>
-<div class="example-box" data-title="Modality doesn't matter">
-<p>The brain constructs the same <strong>amodal narrative representation</strong> whether the story is read, heard, or watched as a movie. Language isn't special because of sound or letters — it programs a specific neural state regardless of input channel.</p>
-</div>
-<div class="note-box" data-title="Further reading">
-<p><a href="https://academic.oup.com/cercor/article/27/10/4988/4080827"><strong>Zadbood et al. (2017, <em>Cerebral Cortex</em>)</strong></a>: &quot;How we transmit memories to other brains&quot; — Narrative reconstructs the speaker's perceptual experience in the listener.</p>
-<p><a href="https://doi.org/10.1523/JNEUROSCI.1580-13.2013"><strong>Regev, Honey, &amp; Hasson (2013, <em>J. Neurosci.</em>)</strong></a>: &quot;Selective and invariant neural responses to spoken and written narratives&quot; — The same brain regions respond to stories regardless of modality.</p>
+<p><img src="figs/movie-memory.svg" alt="" style="width:820px;" /></p>
+<div class="definition-box" data-title="You hear about it, and your brain acts like you saw it">
+<p>One person watched a movie and described it. Listeners who had never seen it showed some of the same scene-by-scene brain patterns as the person who <em>watched</em> it (<a href="https://academic.oup.com/cercor/article/27/10/4988/4080827">Zadbood et al., 2017, <em>Cerebral Cortex</em></a>).</p>
 </div>
 <div class="tip-box" data-title="Discussion">
-<p>If language reconstructs the speaker's perceptual experience in the listener's brain, is there a meaningful difference between &quot;experiencing something&quot; and &quot;hearing a vivid enough description of it&quot;? Where does the line fall? (Note: &quot;hearing&quot; could also mean &quot;reading&quot; or &quot;watching&quot; — the specific input channel isn't the point here.)</p>
-<p>When we communicate with other people, we're transmitting <em>our own</em> neural states. When LLMs generate text, whose neural states are they transmitting — if any?</p>
+<p>Is there a real difference between living through something and hearing a vivid enough description of it? Where's the line?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="5" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="does-it-matter-how-the-story-gets-in">Does it matter how the story gets in?</h1>
+<div class="note-box" data-title="Hearing versus reading the same story">
+<table>
+<thead>
+<tr>
+<th>Brain areas</th>
+<th>Do they respond the same way?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early hearing and vision areas</td>
+<td>No: each one mostly cares about its own sense</td>
+</tr>
+<tr>
+<td>Language areas</td>
+<td><strong>Yes</strong>, remarkably similar</td>
+</tr>
+<tr>
+<td>Some higher-level (control) areas</td>
+<td>No: many prefer one or the other</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://doi.org/10.1523/JNEUROSCI.1580-13.2013">Regev, Honey, &amp; Hasson (2013, <em>J. Neurosci.</em>)</a></p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>When you talk to someone, you're passing along your <em>own</em> brain activity. When an LLM writes something, whose brain activity is it passing along? Anyone's?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="llms-speak-the-brains-language">LLMs speak the brain's language</h1>
-<div class="definition-box" data-title="LLM embeddings bridge two brains">
-<p>Text embedding spaces provide a <strong>shared numerical coordinate system</strong> for tracking speaker–listener neural alignment during conversation. The degree to which both brains converge in LLM-space predicts communication success. LLMs didn't evolve to do this — they learn solely from text.</p>
+<p><img src="figs/llm-bridge.svg" alt="" style="width:880px;" /></p>
+<div class="definition-box" data-title="A shared map of meaning">
+<p>Researchers recorded from electrodes in pairs of people while they chatted. Using an LLM's embeddings, they could follow each word from the speaker's brain to the listener's (<a href="https://doi.org/10.1016/j.neuron.2024.06.025">Zada et al., 2024, <em>Neuron</em></a>).</p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>The LLM only ever learned from text. Why would its embeddings match anything in a brain?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="thoughts-as-paths-through-a-space">Thoughts as paths through a space</h1>
+<p><img src="figs/story-shapes.svg" alt="" style="width:820px;" /></p>
+<div class="note-box" data-title="Further reading">
+<ul>
+<li><a href="https://rdcu.be/cpMwZ">Heusser et al. (2021, <em>Nature Human Behaviour</em>)</a>: when people retell a TV episode, they keep its overall shape and lose the small details</li>
+<li><a href="https://doi.org/10.31234/osf.io/dh3q2_v2">Fitzpatrick et al. (2026, <em>Nature Communications</em>)</a>: text embeddings and a few quiz questions can map out what a student knows</li>
+<li><a href="http://caligari.dartmouth.edu/~jmanning/pubs/MannKaha12.pdf">Manning &amp; Kahana (2012, <em>Memory</em>)</a>: how far off are you if your embedding model doesn't match the person's own?</li>
+</ul>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-100" data-theme="cdl-theme" lang="en-US" class="scale-100" style="--class:scale-100;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="what-gets-left-out">What gets left out?</h1>
+<div class="note-box" data-title="A small corner of a very big space">
+<p>Think about every idea that text <em>could</em> express. No model can learn all of that. LLMs learn a <strong>much</strong> smaller space: the ideas that people usually write down.</p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>What do you know that you've never seen written down? Is that a limit of LLMs, of language, or of us?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="understanding-is-prediction">Understanding is prediction</h1>
+<p><img src="figs/prediction-loop.svg" alt="" style="width:840px;" /></p>
+<div class="definition-box" data-title="The brain as a prediction machine">
+<p>In this view, your brain keeps guessing what's next and learns from its mistakes (<a href="https://doi.org/10.1017/S0140525X12000477">Clark, 2013, <em>BBS</em></a>). GPT and BERT are trained on guessing words, too. And the better a model is at guessing the next word, the better it predicts brain activity (<a href="https://doi.org/10.1073/pnas.2105646118">Schrimpf et al., 2021, <em>PNAS</em></a>).</p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p><em>Why</em> might a brain evolve to predict things? What can't you do with prediction alone?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="language-modeling-is-compression">Language modeling is compression</h1>
+<p><img src="figs/compression-rates.svg" alt="" style="width:880px;" /></p>
+<div class="definition-box" data-title="If you can predict it, you don't need to store it">
+<p>A good predictor can always be turned into a good compressor, and the other way around (<a href="https://en.wikipedia.org/wiki/Shannon%27s_source_coding_theorem">Shannon</a> worked out the math). An LLM trained mostly on <em>text</em> beat PNG on images and FLAC on speech (<a href="https://arxiv.org/abs/2309.10668">Delétang et al., 2024, <em>ICLR</em></a>)!</p>
+</div>
+<div class="tip-box" data-title="Think about it!">
+<p>Why would reading a lot of text help you compress a picture?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="language-is-a-compression-code-too">Language is a compression code, too</h1>
+<div class="note-box" data-title="What makes a good code?">
+<table>
+<thead>
+<tr>
+<th>A good code...</th>
+<th>In language</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uses short codes for common things</td>
+<td>&quot;The&quot; and &quot;of&quot; are short. &quot;Refrigerator&quot; isn't</td>
+</tr>
+<tr>
+<td>Leaves out what you can work out</td>
+<td>&quot;Bank&quot; is fine if we're talking about money</td>
+</tr>
+<tr>
+<td>Repeats itself when mistakes are costly</td>
+<td>&quot;She walk<strong>s</strong>&quot;: the ending repeats what &quot;she&quot; already told you</td>
+</tr>
+</tbody>
+</table>
+<p>Source: <a href="https://doi.org/10.1016/j.tics.2019.02.003">Gibson et al. (2019, <em>TiCS</em>)</a>, &quot;How efficiency shapes human language&quot;</p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>If talking is compressing and listening is decompressing, is that all there is to understanding? What's missing?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="does-prediction-equal-understanding">Does prediction equal understanding?</h1>
+<div class="note-box" data-title="Two views">
+<table>
+<thead>
+<tr>
+<th>Understanding <em>is</em> compression</th>
+<th>Language isn't thought</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>To understand something is to have a model of it that predicts well and is small enough to remember and share</td>
+<td>The brain's language areas are separate from the areas we use to reason</td>
+</tr>
+<tr>
+<td>If so, &quot;it's just statistics&quot; isn't much of an objection</td>
+<td>People with severe language damage can still do math and solve problems</td>
+</tr>
+<tr>
+<td>So LLMs might understand quite a lot</td>
+<td>So LLMs might have learned to talk without learning to think</td>
+</tr>
+<tr>
+<td><a href="https://philarchive.org/rec/QUEWWC-2">Queloz &amp; Beckmann (2025, <em>PhilArchive</em>)</a></td>
+<td><a href="https://doi.org/10.1038/s41586-024-07522-w">Fedorenko et al. (2024, <em>Nature</em>)</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>Can both be right? Could an LLM understand language and still not be able to think?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="what-llms-have-inside">What LLMs have inside</h1>
+<p><img src="figs/concept-features.svg" alt="" style="width:860px;" /></p>
+<div class="definition-box" data-title="Concepts you can point to">
+<p>Researchers at Anthropic found millions of <strong>features</strong> inside Claude 3 Sonnet. Many respond to just one idea, like the Golden Gate Bridge or bugs in code (<a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/">Templeton et al., 2024</a>). (The bars above are made up.)</p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>These concepts were learned from text that <em>people</em> wrote. What happens as more and more of the Internet is written by LLMs?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-100" data-theme="cdl-theme" lang="en-US" class="scale-100" style="--class:scale-100;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="has-it-ever-touched-a-hot-stove">Has it ever touched a hot stove?</h1>
+<div class="warning-box" data-title="The grounding problem">
+<p>An LLM's idea of &quot;hot&quot; comes from reading what people wrote about heat. It has never burned its hand.</p>
 </div>
 <div class="note-box" data-title="Further reading">
-<p><a href="https://doi.org/10.1016/j.neuron.2024.06.025"><strong>Zada et al. (2024, <em>Neuron</em>)</strong></a>: &quot;A shared model-based linguistic space for transmitting our thoughts from brain to brain&quot; — Demonstrated that LLM embeddings can track real-time speaker–listener neural coupling during natural conversation.</p>
-<p><a href="https://rdcu.be/cpMwZ"><strong>Heusser et al. (2021, <em>Nature Human Behaviour</em>)</strong></a>: &quot;Geometric models reveal behavioural and neural signatures of transforming experiences into memories&quot; — Brain activity during movie watching predicts how you <em>recount</em> it later.</p>
-<p><a href="https://doi.org/10.31234/osf.io/dh3q2_v2"><strong>Fitzpatrick et al. (2026, <em>Nature Communications</em>)</strong></a>: &quot;Text embedding models yield high-resolution insights into conceptual knowledge from short multiple-choice quizzes&quot; — Text embeddings can be used to accurately model (an approximation of) <em>everything</em> you know!</p>
-<p><a href="http://caligari.dartmouth.edu/~jmanning/pubs/MannKaha12.pdf"><strong>Manning &amp; Kahana (2012, <em>Memory</em>)</strong></a>: &quot;Interpreting semantic clustering effects in free recall&quot; — When we use the &quot;wrong&quot; embedding model to model our thoughts and memories, how misleading is it?</p>
+<p><a href="https://openreview.net/forum?id=BZ5a1r-kVsf">LeCun (2022, <em>OpenReview</em>)</a> argues that intelligent machines need a <strong>world model</strong>: a way to imagine what will happen next in the <em>world</em>, and not only in a sentence.</p>
 </div>
 <div class="tip-box" data-title="Discussion">
-<p>Think about all <em>possible</em> concepts that &quot;text&quot; could express. LLMs cannot possibly learn this infinite space. Rather, they learn a <strong>much</strong> lower-dimensional subspace that captures something akin to &quot;the concepts that are expressed in most text <em>in practice</em>.&quot; What are the implications of this idea? Does it speak to limitations of humans? Of language? Of text as a medium for thought and/or communication?</p>
+<p>Does the model have concepts, or a very good map of <em>other people's</em> concepts? Is there a difference? How much of what <em>you</em> know did you only read about?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="understanding-is-prediction">Understanding is prediction</h1>
-<div class="definition-box" data-title="Better prediction = better brain alignment">
-<p>Across dozens of language models, the single best predictor of how well a model matches human brain activity is its <strong>next-word prediction accuracy</strong>. Models that are better at predicting what comes next are better at predicting the brain. The brain's core language mechanism appears to be a prediction engine.</p>
-</div>
-<div class="definition-box" data-title="The brain as a prediction machine">
-<p>The &quot;predictive processing&quot; framework proposes that the brain fundamentally <strong>generates expectations</strong> about incoming input and updates based on prediction errors. GPT's next token prediction and BERT's masked language modeling — predicting missing words from context — are concrete implementations of exactly this principle.</p>
-</div>
-<div class="note-box" data-title="References">
-<p><a href="https://doi.org/10.1073/pnas.2105646118"><strong>Schrimpf et al. (2021, <em>PNAS</em>)</strong></a>: &quot;The neural architecture of language&quot; — Next-word prediction accuracy is the best predictor of brain alignment across dozens of models.</p>
-<p><a href="https://doi.org/10.1017/S0140525X12000477"><strong>Clark (2013, <em>BBS</em>)</strong></a>: &quot;Whatever next?&quot; — Foundational framework for understanding brains as prediction machines.</p>
-</div>
-<div class="tip-box" data-title="Discussion">
-<p><em>Why</em> might the brain have evolved to be a prediction machine? What are the advantages of prediction as a core computational principle? What are the limitations? And what does it tell us that prediction can be used to train language models really well?</p>
-</div>
-</section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-75" data-theme="cdl-theme" lang="en-US" class="scale-75" style="--class:scale-75;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="language-modeling-is-compression">Language modeling is compression</h1>
-<div class="definition-box" data-title="Prediction and compression are equivalent">
-<p>Language modeling and data compression are <strong>mathematically equivalent</strong> — a model that predicts the next token well can compress text efficiently, and vice versa. Better language models are literally better compressors. This isn't metaphor: <a href="https://en.wikipedia.org/wiki/Shannon%27s_source_coding_theorem">Shannon's source coding theorem</a> proves it.</p>
-</div>
-<div class="example-box" data-title="Language itself is a compression protocol">
-<p>Languages across the world are structured to <strong>minimize effort</strong> while <strong>maximizing robustness to noise</strong> — exactly the engineering goals of a good compression codec. Frequent words are short. Ambiguity is tolerated where context resolves it. Redundancy is added where errors are costly.</p>
-</div>
-<div class="note-box" data-title="References">
-<p><a href="https://arxiv.org/abs/2309.10668"><strong>Delétang et al. (2024, <em>ICLR</em>)</strong></a>: &quot;Language modeling is compression&quot; — Formal proof that prediction and compression are mathematically equivalent.</p>
-<p><a href="https://doi.org/10.1016/j.tics.2019.02.003"><strong>Gibson et al. (2019, <em>TiCS</em>)</strong></a>: &quot;How efficiency shapes human language&quot; — Cross-linguistic evidence that languages optimize for compression.</p>
-</div>
-<div class="tip-box" data-title="Discussion">
-<p>If language is a compression protocol and LLMs are compression algorithms, then LLMs' &quot;understanding&quot; of language is literally decompression. What does this mean about the nature of understanding and/or of linguistic communication?</p>
-</div>
-</section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="does-prediction-equal-understanding">Does prediction equal understanding?</h1>
-<div class="definition-box" data-title="Maybe compression IS understanding">
-<p>The traditional objection — &quot;LLMs are just doing statistics, not real understanding&quot; — collapses if understanding <em>is</em> predictive compression. A system that compresses language well must capture its structure, context dependencies, and meaning relations. Maybe the compression IS the understanding, and there is no magical extra ingredient!</p>
-</div>
-<div class="important-box" data-title="The opposing view: language ≠ thought">
-<p>The brain's language network is <strong>anatomically and functionally distinct</strong> from reasoning and problem-solving circuits. People with severe language impairments can still reason, plan, and do math. Language is a <em>communication module</em> — an interface for transmitting thoughts, not the medium of thought itself. If so, LLMs may have automated the <em>transmission</em> without touching the <em>thinking</em>.</p>
-</div>
-<div class="note-box" data-title="References">
-<p><a href="https://philarchive.org/rec/QUEWWC-2"><strong>Queloz &amp; Beckmann (2025, <em>PhilArchive</em>)</strong></a>: &quot;Why We Care About Understanding: Competence through Predictive Compression&quot; — Predictive compression constitutes genuine understanding.</p>
-<p><a href="https://doi.org/10.1038/s41586-024-07522-w"><strong>Fedorenko et al. (2024, <em>Nature</em>)</strong></a>: &quot;Language is primarily a tool for communication rather than thought&quot; — Language and thought are neurally separable.</p>
-</div>
-<div class="tip-box" data-title="Discussion">
-<p>Queloz &amp; Beckmann say compression IS understanding. Fedorenko et al. say language is separate from thought. Can both be right? Could LLMs genuinely &quot;understand&quot; language while having no capacity for thought?</p>
-</div>
-</section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="what-llms-have-inside">What LLMs have inside</h1>
-<div class="definition-box" data-title="Structured concept maps, not just statistics">
-<p>Mechanistic interpretability research revealed that LLMs contain <strong>monosemantic features</strong> — individual internal components that respond to specific, interpretable concepts (e.g., &quot;Golden Gate Bridge,&quot; &quot;code bugs,&quot; &quot;deceptive reasoning&quot;). These aren't statistical ghosts. They are structured, hierarchical concept maps that the model builds from text alone.</p>
-</div>
-<div class="important-box" data-title="The grounding problem persists">
-<p>No matter how rich the internal representations, LLMs lack <strong>world models</strong> — they have never seen, touched, or navigated anything. Their concept of &quot;hot&quot; comes from patterns in text about heat, not from the experience of burning. Are monosemantic features genuine concepts, or high-fidelity maps of <em>other people's</em> concepts?</p>
-</div>
-<div class="note-box" data-title="References">
-<p><a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/"><strong>Anthropic (2024, <em>Transformer Circuits</em>)</strong></a>: &quot;Scaling monosemanticity&quot; — Millions of interpretable features inside Claude, organized in hierarchical concept maps.</p>
-<p><a href="https://openreview.net/forum?id=BZ5a1r-kVsf"><strong>LeCun (2022, <em>OpenReview</em>)</strong></a>: &quot;A path towards autonomous machine intelligence&quot; — LLMs fundamentally lack world models.</p>
-</div>
-<div class="tip-box" data-title="Discussion">
-<p>Anthropic shows LLMs build structured concept maps. LeCun argues they lack grounding. Is a map of other people's concepts a form of understanding? Twist: as the Internet becomes &quot;polluted&quot; with LLM-generated text, how will this affect what LLMs can learn?</p>
-</div>
-</section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="are-llms-thinking-or-performing">Are LLMs &quot;thinking&quot; or &quot;performing&quot;?</h1>
-<div class="definition-box" data-title="LLMs as role-play engines">
-<p>LLMs are best understood as <strong>&quot;engines for role-play&quot;</strong> — they simulate the behavior of a plausible speaker, drawing on the vast repertoire of speakers in training data. When GPT writes a poem, it's not expressing itself — it's simulating someone who would write that poem. The performance can be indistinguishable from the real thing.</p>
-</div>
-<div class="example-box" data-title="Attention without awareness">
-<p>LLMs have <strong>attention</strong> (the mechanism) but may lack an <strong>attention schema</strong> — an internal model of their own attentional states. Humans don't just attend to things; we are <em>aware that we are attending</em>. LLMs process information without modeling the fact that they're processing it. They are &quot;looking&quot; but not &quot;aware of looking.&quot;</p>
-</div>
-<div class="note-box" data-title="References">
-<p><a href="https://doi.org/10.1038/s41586-023-06647-8"><strong>Shanahan, McDonell, &amp; Reynolds (2023, <em>Nature</em>)</strong></a>: &quot;Role play with large language models&quot; — LLMs as role-play engines simulating plausible speakers.</p>
-<p><a href="https://arxiv.org/abs/2411.00983"><strong>Farrell, Graziano et al. (2025, <em>arXiv</em>)</strong></a>: &quot;Testing components of the attention schema theory in artificial neural networks&quot; — Adding an attention schema helped transformer-based agents judge and cooperate with each other.</p>
+<p><img src="figs/role-play.svg" alt="" style="width:860px;" /></p>
+<div class="definition-box" data-title="LLMs as role players">
+<p>When a chatbot says &quot;I'm happy to help,&quot; who is &quot;I&quot;? <a href="https://doi.org/10.1038/s41586-023-06647-8">Shanahan, McDonell, &amp; Reynolds (2023, <em>Nature</em>)</a> suggest thinking of it as playing a character. That lets us describe what it does without assuming that it's a person.</p>
 </div>
 <div class="tip-box" data-title="Discussion">
-<p>When you read a novel and feel sad for a character, are you &quot;really&quot; feeling sadness, or performing a simulation of sadness triggered by text? If it's genuine for you, what would make it not genuine for an LLM?</p>
+<p>When you read a novel and feel sad for a character, is that <em>real</em> sadness? If so, what would make it not real for an LLM?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="attention-without-awareness">Attention without awareness</h1>
+<div class="note-box" data-title="Two kinds of attention">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>What it means</th>
+<th>Do you have it?</th>
+<th>Does an LLM?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Attention</strong></td>
+<td>Focusing on some things more than others</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><strong>Attention schema</strong></td>
+<td>A model of your own attention: knowing <em>that</em> you're focusing</td>
+<td>Yes</td>
+<td>Not built in</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="example-box" data-title="What if you add one?">
+<p>Researchers gave small transformer-based agents an attention schema. The agents got better at judging what other agents were attending to, and at painting a scene together (<a href="https://arxiv.org/abs/2411.00983">Farrell, Graziano et al., 2025, <em>arXiv</em></a>).</p>
+</div>
+<div class="tip-box" data-title="Discussion">
+<p>Is knowing that you're paying attention the same as being conscious? How could you test it?</p>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="17" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="questions">Questions?</h1>
 <div class="emoji-figure">
   <div class="emoji-col">

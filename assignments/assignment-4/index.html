@@ -236,137 +236,266 @@
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 15, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-4-context-aware-customer-service-chatbot">Assignment 4: Context-Aware Customer Service Chatbot</h1>
-<p><strong>Timeline: 1 Week</strong></p>
 <h2 id="overview">Overview</h2>
-<p>In this assignment, you will build a customer service chatbot that uses <strong>retrieval-augmented generation (RAG)</strong> to answer questions about a fictional company called TechCo. Your system will:</p>
+<p>In this assignment, you'll build a customer service chatbot for a (fictional) company called TechCo. TechCo has a list of frequently asked questions, and your chatbot's job is to find the answer when a customer asks about something in their own words. This is called <strong>retrieval-augmented generation (RAG)</strong>. Your system will:</p>
 <ol>
-<li><strong>Retrieve</strong> relevant FAQ entries using semantic search (sentence embeddings + cosine similarity)</li>
-<li><strong>Compare</strong> semantic search against a TF-IDF keyword baseline</li>
-<li><strong>Generate</strong> helpful responses based on the retrieved context</li>
+<li><strong>Retrieve</strong> the most relevant FAQ entries using semantic search (sentence embeddings + cosine similarity)</li>
+<li><strong>Compare</strong> semantic search with a TF-IDF baseline that only looks at keywords</li>
+<li><strong>Generate</strong> a helpful response, based on what it found</li>
 </ol>
-This assignment directly applies concepts from <strong>Lecture 17 (RAG)</strong> and builds on your knowledge of embeddings from <strong>Lectures 11-12</strong>.
+<p>I designed this to be about a week of work, and you'll have ten days to do it (February 5 to February 15). We won't get to RAG in class until Lecture 17 (February 12), but please don't wait until then to start! Parts 1 and 2 build on the embeddings from Lectures 11 and 12, so you can do those right away.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
+<p>By the end of this assignment, you will be able to:</p>
 <ul>
-<li>Apply sentence embeddings for semantic search</li>
-<li>Implement cosine similarity retrieval (the same approach from Lecture 17)</li>
-<li>Compare semantic search vs. keyword matching baselines</li>
-<li>Build a working RAG-style chatbot with template-based response generation</li>
-<li>Evaluate retrieval quality using Accuracy at k and MRR</li>
+<li>Apply sentence embeddings to semantic search</li>
+<li>Implement retrieval using cosine similarity (the same approach we'll cover in Lecture 17)</li>
+<li>Compare semantic search with keyword matching</li>
+<li>Build a working RAG-style chatbot that uses templates to generate its responses</li>
+<li>Evaluate retrieval quality using accuracy at k (how often a relevant entry is in the top k results) and mean reciprocal rank (MRR, the average of 1/rank for the first relevant entry)</li>
 </ul>
+<hr>
 <h2 id="dataset">Dataset</h2>
-<p>We provide a <strong>50-entry FAQ knowledge base</strong> for TechCo covering: account access, billing, product features, shipping and returns, technical support, and general information.</p>
-<p>We also provide <strong>20 test queries</strong> with ground-truth relevant FAQ IDs for evaluation.</p>
-<p>The data is automatically downloaded in the notebook.</p>
-<h2 id="your-tasks">Your Tasks</h2>
+<p>The notebook will download two files for you:</p>
+<ul>
+<li><code>knowledge_base.json</code>: 50 FAQ entries for TechCo, covering account access, billing, product features, shipping and returns, technical support, and general information</li>
+<li><code>test_queries.json</code>: 20 test queries, along with the IDs of the FAQ entries that answer them</li>
+</ul>
+<h3 id="your-functions-need-to-work-with-other-faqs">Your Functions Need to Work with Other FAQs</h3>
+<p>I'll also run your functions using a different company's FAQ (in the same format) when I grade your assignment. That means TechCo's questions, answers, and IDs shouldn't be written into your functions. It also helps if you keep the function names and arguments from the template (that makes your functions easier to find).</p>
+<hr>
+<h2 id="part-1-semantic-search-20-points">Part 1: Semantic Search (20 points)</h2>
+<p>Embed the FAQ questions and the user's question with the same model. Then rank the FAQ entries by cosine similarity, and return the best <code>top_k</code> of them in order, along with their scores. You only need to embed the FAQ once.</p>
+<p>Please leave <code>all-MiniLM-L6-v2</code> as the model that <code>semantic_search()</code> uses. The computer that runs your code for grading isn't connected to the internet, so it can't download anything else. If you're curious about how another model would do, I'd love to see it! Just put it in a separate function.</p>
+<h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
+<ul>
+<li>A working <code>semantic_search()</code> function that uses sentence-transformers</li>
+</ul>
+<hr>
+<h2 id="part-2-tf-idf-baseline-10-points">Part 2: TF-IDF Baseline (10 points)</h2>
+<p>Fit your baseline to the FAQ, process the user's question in the same way, and return your results in the same format as <code>semantic_search()</code>. You should always return <code>top_k</code> results, even when some of the scores are 0. (If a question doesn't share any words with the FAQ, then <em>all</em> of the scores will be 0 and the order is arbitrary. Keep an eye out for that when you look at your results.)</p>
+<h3 id="deliverables-for-part-2">Deliverables for Part 2</h3>
+<ul>
+<li>A working <code>tfidf_search()</code> function that uses scikit-learn</li>
+</ul>
+<hr>
+<h2 id="part-3-response-generation-15-points">Part 3: Response Generation (15 points)</h2>
+<p>What your chatbot says should be based on what it retrieved, and on how confident it is:</p>
+<ul>
+<li>If the top score is at least 0.7, give the answer</li>
+<li>If the top score is at least 0.4, offer the top 2 or 3 matches as options</li>
+<li>Otherwise, tell the user that you don't know</li>
+</ul>
+<p>The two cutoffs are arguments to the function, so you can try out other values.</p>
+<h3 id="deliverables-for-part-3">Deliverables for Part 3</h3>
+<ul>
+<li>A working <code>generate_response()</code> function that handles all three cases</li>
+</ul>
+<hr>
+<h2 id="part-4-evaluation-20-points">Part 4: Evaluation (20 points)</h2>
+<p>Report accuracy at 1, 3, and 5, along with MRR, for both of your search methods, using all 20 test queries. Then make a bar chart to compare them.</p>
+<p>To score a query, ask the search function for as many results as your largest k (so, 5) and look for the first relevant entry. Some queries have several relevant entries, and finding any one of them counts. If you don't find any, that query gets a 0 for every measure (including MRR).</p>
+<h3 id="deliverables-for-part-4">Deliverables for Part 4</h3>
+<ul>
+<li>A working <code>evaluate_retrieval()</code> function, and its results for both search methods</li>
+<li>A bar chart that compares the two methods</li>
+</ul>
+<hr>
+<h2 id="part-5-error-analysis-10-points">Part 5: Error Analysis (10 points)</h2>
+<p>Start with a table showing where the correct answer ranked for each query, using each method. Then pick out at least 8 examples: 5 where semantic search wins, and 3 where TF-IDF wins or they both fail. Very few of the test queries fit into that second group, so feel free to write your own.</p>
+<p>For each example, tell me (in a sentence or two) why you think it turned out the way it did. After that, write a paragraph (150-250 words) about any patterns you see.</p>
+<h3 id="deliverables-for-part-5">Deliverables for Part 5</h3>
+<ul>
+<li>The table of ranks</li>
+<li>8+ examples, each with an explanation</li>
+<li>Your analysis paragraph (150-250 words)</li>
+</ul>
+<hr>
+<h2 id="part-6-interactive-demo-5-points">Part 6: Interactive Demo (5 points)</h2>
+<p>Your <code>chat()</code> function should keep going until the user types "quit," and then end cleanly. I'd also like to see a sample conversation in your notebook. If <code>chat()</code> waits for somebody to type, though, "Run all" will get stuck, so the template has a way to pass in the messages ahead of time.</p>
+<p>This part is graded with your notebook. The "Live demo" section, near the end of the notebook, is for <a href="#presenting-your-work-50-points">your presentation</a>.</p>
+<h3 id="deliverables-for-part-6">Deliverables for Part 6</h3>
+<ul>
+<li>A working <code>chat()</code> function</li>
+<li>A sample conversation, saved in your notebook</li>
+</ul>
+<hr>
+<h2 id="part-7-reflection-essay-10-points">Part 7: Reflection Essay (10 points)</h2>
+<p>There are four questions in the notebook for you to write about (300-500 words in total). Please use examples from your own project.</p>
+<hr>
+<h2 id="submission-guidelines">Submission Guidelines</h2>
+<h3 id="getting-your-repository">Getting Your Repository</h3>
+<p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
+<p>Your repository will be called <code>ContextLab/customer-service-bot-llm-course-YOUR_USERNAME</code>, and it starts out as a copy of <a href="https://github.com/ContextLab/customer-service-bot-llm-course" target="_blank">this template</a>.</p>
+<h3 id="turning-in-your-notebook">Turning In Your Notebook</h3>
+<p>Your repository already has a notebook in it, called <code>Assignment4_Customer_Service_Chatbot.ipynb</code>. That's the file you'll fill in and turn in. Please keep its name (and turn in just the one notebook), so that I know which file to grade!</p>
+<p><strong>If you're working in Google Colab</strong> (this is what I'd recommend):</p>
+<ol>
+<li>Go to your repository on GitHub and click on <code>Assignment4_Customer_Service_Chatbot.ipynb</code>. Then click the "Open in Colab" badge at the top.</li>
+<li>Click <strong>Copy to Drive</strong> (at the top of the page). The badge opens the class template, which you can't save changes to, so do this <em>before</em> you start working.</li>
+<li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
+<li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment4_Customer_Service_Chatbot.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
+</ol>
+<p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
+<p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
+<pre><code class="language-bash">git clone https://github.com/ContextLab/customer-service-bot-llm-course-YOUR_USERNAME.git
+cd customer-service-bot-llm-course-YOUR_USERNAME
+# ...work on Assignment4_Customer_Service_Chatbot.ipynb, and save it with its outputs...
+git add Assignment4_Customer_Service_Chatbot.ipynb
+git commit -m "Complete Assignment 4"
+git push</code></pre>
+<p>If any of this is new to you, my <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md" target="_blank">GitHub tutorial</a> goes through each step.</p>
+<p><strong>However you turned it in, please check that it worked.</strong> Open your repository on <a href="https://github.com" target="_blank">github.com</a> and click on your notebook. You should see your finished work there, including the outputs of your code. If you can't see it, then I can't either! You don't need to turn in anything on Canvas.</p>
+<h3 id="deadline">Deadline</h3>
+<p>This assignment is due on <strong>February 15, 2027 at 11:59 PM EST</strong>. I'll grade the last version you pushed before the deadline. Problem sets lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details. Once you get your grade back, you can also revise your work and <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md#asking-for-a-regrade" target="_blank">ask for a regrade</a> (once per problem set).</p>
+<h3 id="ai-disclaimer-statement">AI Disclaimer Statement</h3>
+<p>Please fill in the "AI disclaimer" section at the end of your notebook. In a few sentences, tell me what you did versus what AI did. For example: <em>"I designed the experiments and wrote the discussion. Claude wrote the plotting code, which I tested and edited. I have reviewed everything in this submission."</em> If you didn't use AI, just say so. If you worked with anybody else, please list their names here too.</p>
+<h3 id="notebook-requirements">Notebook Requirements</h3>
+<p>Your notebook should run from top to bottom without errors. It installs everything you'll need for the required parts (the UMAP bonus has its own install line). You can run it all on a CPU, so the free version of Colab is plenty. You won't need any API keys or external servers.</p>
+<p>Please make sure that all of your outputs are saved in the notebook, because those are what the AI graders and I will look at. Figures need to be saved as ordinary pictures (e.g., from matplotlib, or DataMapPlot's static plots). An interactive figure (e.g., from plotly) won't show up unless you also save a static copy.</p>
+<h3 id="before-you-submit">Before You Submit</h3>
+<ul>
+<li><input type="checkbox" class="task-checkbox"> All of the required functions are implemented (no <code>NotImplementedError</code>)</li>
+<li><input type="checkbox" class="task-checkbox"> All cells run from top to bottom without errors, and their outputs are saved</li>
+<li><input type="checkbox" class="task-checkbox"> The evaluation covers both search methods, and includes a bar chart</li>
+<li><input type="checkbox" class="task-checkbox"> There are 8+ examples (each with an explanation), and an analysis paragraph</li>
+<li><input type="checkbox" class="task-checkbox"> There's a sample conversation</li>
+<li><input type="checkbox" class="task-checkbox"> The reflection is written (300-500 words)</li>
+<li><input type="checkbox" class="task-checkbox"> The "Live demo" section works</li>
+<li><input type="checkbox" class="task-checkbox"> The AI disclaimer is filled in</li>
+</ul>
+<hr>
+<h2 id="presenting-your-work-50-points">Presenting Your Work (50 points)</h2>
+<p>You'll present this assignment during the X-hour on <strong>Thursday, February 18 (12:15–1:05)</strong>. You'll have about 10 minutes:</p>
+<ol>
+<li><strong>Run your chatbot live</strong> (about 3 minutes, 10 points). Show us how it answers a few questions, using the "Live demo" section of your notebook. Please also share a link, so that the whole class can ask their own questions.</li>
+<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
+<li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
+</ol>
+<p>The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!</p>
+<h3 id="sharing-your-demo">Sharing Your Demo</h3>
+<p>You'll share the same notebook that you turn in, so you don't need to make a separate version. (My grading tools skip the "Live demo" section, so it's fine for the last line to wait for somebody to type.)</p>
+<ol>
+<li>Open your copy of the notebook in Colab (the one in your Google Drive). Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
+<li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Then run only the setup, the knowledge base, both searches, <code>generate_response()</code>, <code>chat()</code>, and the "Live demo" section. It should be ready to use in less than 2 minutes.</li>
+<li>Post your link on Discord on the day of the session, before 12:15, and tell everybody which sections to run.</li>
+</ol>
+<p>If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.</p>
+<hr>
+<h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
 <p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
-<h3 id="required-100-points">Required (100 points)</h3>
+<p>Your notebook is scored out of 100 points, using the categories below. That score counts for 50 of the 100 points for this assignment, and your presentation is worth the other 50. For example, if you earn 90 points for your notebook and 43 for your presentation, your grade would be 0.5 × 90 + 43 = 88. Bonus points only count if you earn at least 20 of the 25 walkthrough points. (The "Interactive Demo" in the table is part of your notebook. It's separate from your live presentation.)</p>
 <table>
 <thead><tr>
 <th>Component</th>
 <th>Points</th>
-<th>Description</th>
+<th>Criteria</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>Semantic Search</td>
+<td><strong>Part 1: Semantic Search</strong></td>
 <td>20</td>
-<td>Implement semantic_search() using sentence-transformers</td>
+<td>Implement <code>semantic_search()</code> using sentence-transformers</td>
 </tr>
 <tr>
-<td>TF-IDF Baseline</td>
+<td><strong>Part 2: TF-IDF Baseline</strong></td>
 <td>10</td>
-<td>Implement tfidf_search() using scikit-learn</td>
+<td>Implement <code>tfidf_search()</code> using scikit-learn</td>
 </tr>
 <tr>
-<td>Response Generation</td>
+<td><strong>Part 3: Response Generation</strong></td>
 <td>15</td>
-<td>Implement generate_response() with confidence logic</td>
+<td>Implement <code>generate_response()</code> with confidence logic</td>
 </tr>
 <tr>
-<td>Evaluation</td>
+<td><strong>Part 4: Evaluation</strong></td>
 <td>20</td>
-<td>Implement evaluate_retrieval() and create bar chart</td>
+<td>Implement <code>evaluate_retrieval()</code> and create a bar chart</td>
 </tr>
 <tr>
-<td>Error Analysis</td>
+<td><strong>Part 5: Error Analysis</strong></td>
 <td>10</td>
-<td>8+ examples with explanations</td>
+<td>8+ examples with explanations, and an analysis paragraph</td>
 </tr>
 <tr>
-<td>Interactive Demo</td>
+<td><strong>Part 6: Interactive Demo</strong></td>
 <td>5</td>
-<td>Implement chat() function</td>
+<td>Implement <code>chat()</code>, and save a sample conversation</td>
 </tr>
 <tr>
-<td>Code Quality</td>
-<td>10</td>
-<td>Clean, well-commented code</td>
-</tr>
-<tr>
-<td>Reflection Essay</td>
+<td><strong>Part 7: Reflection Essay</strong></td>
 <td>10</td>
 <td>300-500 word reflection</td>
 </tr>
+<tr>
+<td><strong>Code Quality</strong></td>
+<td>10</td>
+<td>Clean, well-commented code that runs from top to bottom</td>
+</tr>
 </tbody>
 </table>
-<h3 id="optional-bonus-1-point-each">Optional Bonus (+1 point each)</h3>
-<p>Each problem set is scored out of 100 points, and you can earn up to +5 bonus points on top of that.</p>
+<strong>Bonus opportunities (+1 point each):</strong>
+<ul>
+<li>Multi-turn conversation: implement <code>ConversationManager</code> to keep track of context</li>
+<li>LLM-based generation: use FLAN-T5 to generate responses</li>
+<li>Hybrid search: combine the TF-IDF and semantic scores</li>
+<li>UMAP visualization: visualize the FAQ embedding space</li>
+</ul>
+<p>To earn the point, the bonus has to work, and you need to explain it (what you did, and what you found). Bonus points are capped at +5 on every problem set, but since there are only four options here, the most you can earn on this one is +4.</p>
+<hr>
+<h2 id="tips-for-success">Tips for Success</h2>
+<h3 id="start-small">Start Small</h3>
+<p>Try each function on something tiny, where you can work out the answer by hand. (For example, what should the MRR be if the first relevant entry is always in second place?) Then run it on the full FAQ and all of the test queries.</p>
+<h3 id="recommended-timeline">Recommended Timeline</h3>
 <table>
 <thead><tr>
-<th>Bonus</th>
-<th>Points</th>
-<th>Description</th>
+<th>Day</th>
+<th>Tasks</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>Multi-Turn Conversation</td>
-<td>+1</td>
-<td>Implement ConversationManager for context tracking</td>
+<td>1-2</td>
+<td>Read through the notebook, and build both searches (Parts 1 and 2)</td>
 </tr>
 <tr>
-<td>LLM-Based Generation</td>
-<td>+1</td>
-<td>Use FLAN-T5 for response generation</td>
+<td>3</td>
+<td>Write <code>generate_response()</code> and <code>chat()</code>, and save a sample conversation (Parts 3 and 6)</td>
 </tr>
 <tr>
-<td>Hybrid Search</td>
-<td>+1</td>
-<td>Combine TF-IDF and semantic scores</td>
+<td>4</td>
+<td>Evaluate both search methods, and make your bar chart (Part 4)</td>
 </tr>
 <tr>
-<td>UMAP Visualization</td>
-<td>+1</td>
-<td>Visualize the FAQ embedding space</td>
+<td>5</td>
+<td>Choose and explain your examples, and write your analysis paragraph (Part 5)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Write your reflection (Part 7), and try a bonus if you'd like to</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Clean up, check the "Live demo" section and that everything runs, submit</td>
 </tr>
 </tbody>
 </table>
-<h2 id="technical-requirements">Technical Requirements</h2>
+<hr>
+<h2 id="using-ai">Using AI</h2>
+You're encouraged to use ChatGPT, Claude, or Copilot to:
 <ul>
-<li>All libraries are installed in the notebook</li>
-<li>CPU is sufficient (Colab free tier works)</li>
-<li>No API keys required</li>
-<li>No external servers</li>
+<li>Debug errors and understand library APIs</li>
+<li>Generate boilerplate code</li>
+<li>Explain concepts (e.g., cosine similarity, TF-IDF, or MRR)</li>
 </ul>
-<h2 id="submission">Submission</h2>
-<h3 id="getting-your-repository">Getting Your Repository</h3>
-<p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
-<p>Push your completed notebook to your private repository before the deadline.</p>
-<h3 id="checklist">Checklist</h3>
+You must:
 <ul>
-<li>All required functions implemented (no NotImplementedError)</li>
-<li>Evaluation metrics computed with bar chart</li>
-<li>Error analysis with 8+ examples</li>
-<li>Reflection written (300-500 words)</li>
-<li>All cells execute without errors</li>
+<li>Understand all of the code you submit</li>
+<li>Write your own explanations, analyses, and reflections, in your own words and without using AI</li>
+<li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
-<strong>Deadline:</strong> February 15, 2027 at 11:59 PM EST
+<p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.</p>
+<hr>
 <h2 id="questions">Questions?</h2>
-<ol>
-<li>Check this README and notebook markdown cells</li>
-<li>Review Lecture 17 slides</li>
-<li>Post in the course Discord</li>
-<li>Attend office hours</li>
-</ol>
+<p>This page and the notebook should cover most of what you need, and the Lecture 17 slides go through RAG in more detail. If you're still stuck, please ask on our course Discord, come to office hours, or send me an email!</p>
     </main>
 
     <footer>

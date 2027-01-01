@@ -711,7 +711,7 @@ Winter 2027</p>
 </ol>
 </div>
 <div class="definition-box" data-title="The goal">
-<p>Reduce from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> dimensions (e.g., 300+) to 2-3 dimensions while preserving meaningful structure for visualization.</p>
+<p>Go from <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> dimensions (e.g., 300+) down to 2 or 3, so that we can <em>look</em> at our embeddings, and keep as much of the structure as we can.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -723,7 +723,7 @@ Winter 2027</p>
 </blockquote>
 </div>
 <div class="warning-box" data-title="Counterpoint: the curse of dimensionality">
-<p>High-dimensional spaces behave counter-intuitively: all points tend to be equidistant!</p>
+<p>High-dimensional spaces are strange: all points tend to be about equally far apart!</p>
 <ul>
 <li><strong>Word2Vec / GloVe:</strong> 300 dimensions</li>
 <li><strong>BERT:</strong> 768 dimensions</li>
@@ -735,10 +735,10 @@ Winter 2027</p>
 <h1 id="why-dimensionality-reduction">Why dimensionality reduction?</h1>
 <div class="note-box" data-title="Applications">
 <ul>
-<li><strong>Visualization:</strong> 2D/3D plots to explore semantic structure geometrically</li>
-<li><strong>Quality assurance:</strong> verify embeddings capture expected relationships</li>
+<li><strong>Visualization:</strong> see which words or documents sit near each other</li>
+<li><strong>Sanity checks:</strong> do the embeddings capture the relationships we expect?</li>
 <li><strong>Preprocessing:</strong> reduce noise before clustering</li>
-<li><strong>Interpretation:</strong> understand relationships between words/documents</li>
+<li><strong>Interpretation:</strong> understand how words and documents relate to each other</li>
 </ul>
 </div>
 <div class="tip-box" data-title="Two major families">
@@ -756,8 +756,8 @@ Winter 2027</p>
 </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf">WF</span></span></span></span></span></p><p>Where:</p>
 <ul>
 <li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">Y</mi></mrow><annotation encoding="application/x-tex">\mathbf{Y}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span></span></span></span> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">n \times d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> (observations × features)</li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">W</mi></mrow><annotation encoding="application/x-tex">\mathbf{W}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.016em;">W</span></span></span></span> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n \times k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> (observations × components) — the <strong>weights</strong></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">F</mi></mrow><annotation encoding="application/x-tex">\mathbf{F}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf">F</span></span></span></span> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">k \times d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> (components × features) — the <strong>factors</strong></li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">W</mi></mrow><annotation encoding="application/x-tex">\mathbf{W}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.016em;">W</span></span></span></span> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>×</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n \times k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> (observations × components): the <strong>weights</strong></li>
+<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">F</mi></mrow><annotation encoding="application/x-tex">\mathbf{F}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf">F</span></span></span></span> is <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>×</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">k \times d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span> (components × features): the <strong>factors</strong></li>
 </ul>
 </div>
 <div class="note-box" data-title="Matrix factorization comes in many flavors!">
@@ -788,21 +788,21 @@ Winter 2027</p>
 </ul>
 </div>
 <div class="tip-box" data-title="When to use PCA">
-<p>Quick first exploration, preprocessing for other methods, or when computational speed is critical.</p>
+<p>When you want a quick first look, when you're preparing data for another method, or when you need the answer fast.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="pca-20-newsgroups-visualization">PCA: 20 Newsgroups visualization</h1>
-<p><img src="figures/pca_visualization.png" alt="" style="height:500px;" /></p>
-<div class="example-box" data-title="Observations">
-<p>Categories overlap significantly — PCA captures the broadest differences but loses local clusters. Fast to compute (~100ms for 7000 documents). Only captures <strong>linear</strong> relationships.</p>
+<p><img src="figures/pca_visualization.png" alt="" style="width:900px;" /></p>
+<div class="example-box" data-title="What do you see?">
+<p>Each dot is a message (there are about 7,000). PCA finds the broadest differences: sports, computers, and everything else. Within those, the categories pile up. It only captures <strong>linear</strong> relationships, but it takes well under a second!</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="8" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="matrix-factorization-methods-compared">Matrix factorization methods compared</h1>
-<p><img src="figures/matrix_factorization_grid.png" alt="" style="width:800px;" /></p>
-<div class="note-box" data-title="Key differences">
-<p>Each method optimizes different objectives: PCA maximizes variance, ICA maximizes independence, NMF ensures non-negativity. Choose based on your data's structure and interpretability needs.</p>
+<p><img src="figures/matrix_factorization_grid.png" alt="" style="width:1100px;" /></p>
+<div class="note-box" data-title="Same documents, different goals">
+<p>PCA maximizes variance, ICA maximizes independence, and NMF only allows positive numbers. Which one you want depends on your data and on what you'd like the factors to mean.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="9" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -816,18 +816,18 @@ Winter 2027</p>
 <div class="warning-box" data-title="Caveats">
 <ul>
 <li><strong>Slow:</strong> O(N²) complexity (O(N log N) with the Barnes-Hut approximation)</li>
-<li><strong>Can be non-deterministic:</strong> Different random starts → different layouts</li>
-<li><strong>Cluster sizes are arbitrary</strong> — don't interpret &quot;bigger&quot; as &quot;more variance&quot;</li>
+<li><strong>Can be non-deterministic:</strong> different random starts give different layouts</li>
+<li><strong>Cluster sizes are arbitrary:</strong> &quot;bigger&quot; doesn't mean &quot;more variance&quot;</li>
 <li><strong>Distances between clusters are meaningless</strong></li>
 </ul>
 <p><a href="https://contextlab.github.io/llm-course/demos/embeddings/?data=balls&amp;method=tsne&amp;dims=2">See for yourself</a>: one of these balls is 4 times as wide as the others, and one is 5 times as far away!</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="t-sne-20-newsgroups-visualization">t-SNE: 20 Newsgroups visualization</h1>
-<p><img src="figures/tsne_visualization.png" alt="" style="height:500px;" /></p>
-<div class="example-box" data-title="Observations">
-<p>Clear, tight clusters emerge — great for identifying groups. Perplexity parameter controls local vs. global focus (here: 30).</p>
+<p><img src="figures/tsne_visualization.png" alt="" style="width:900px;" /></p>
+<div class="example-box" data-title="What do you see?">
+<p>Now most categories have their own clumps, although the middle is still a jumble. The <strong>perplexity</strong> setting (here, 30) controls how many neighbors each document &quot;cares about.&quot;</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -835,29 +835,29 @@ Winter 2027</p>
 <div class="note-box" data-title="Further reading">
 <p><a href="https://arxiv.org/abs/1802.03426"><strong>McInnes et al. (2018, <em>arXiv</em>)</strong></a> UMAP: Uniform Manifold Approximation and Projection.</p>
 </div>
-<div class="definition-box" data-title="The modern standard (2018)">
-<p>Theoretically grounded in topology. Preserves <strong>local</strong> structure, and <em>aims</em> to preserve more <strong>global</strong> structure too.</p>
+<div class="definition-box" data-title="A newer alternative to t-SNE">
+<p>UMAP borrows ideas from topology. It preserves <strong>local</strong> structure, and <em>aims</em> to preserve more <strong>global</strong> structure too.</p>
 </div>
 <div class="tip-box" data-title="Key advantages">
 <ul>
 <li><strong>Fast:</strong> O(N log N) complexity</li>
-<li><strong>Scalable:</strong> Handles millions of points</li>
-<li><strong>Out-of-sample:</strong> Can transform new points without refitting</li>
-<li><strong>Global structure:</strong> Related clusters often (not always!) end up near each other</li>
+<li><strong>Scalable:</strong> handles millions of points</li>
+<li><strong>Out-of-sample:</strong> can place new points without refitting</li>
+<li><strong>Global structure:</strong> related clusters often (not always!) end up near each other</li>
 </ul>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="umap-20-newsgroups-visualization">UMAP: 20 Newsgroups visualization</h1>
-<p><img src="figures/umap_visualization.png" alt="" style="height:500px;" /></p>
-<div class="example-box" data-title="Observations">
-<p>Clear clusters like t-SNE. Here, related categories (graphics/windows, baseball/hockey) remain nearby. Much faster than t-SNE for large datasets.</p>
+<p><img src="figures/umap_visualization.png" alt="" style="width:900px;" /></p>
+<div class="example-box" data-title="What do you see?">
+<p>We get clumps again, and related categories (graphics and windows, baseball and hockey) are neighbors. UMAP is also much faster than t-SNE on large datasets. (A few far-away outliers are cropped out.)</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="manifold-learning-the-big-picture">Manifold learning: the big picture</h1>
 <div class="definition-box" data-title="Core idea">
-<p>Assume high-dimensional data lies on a lower-dimensional <strong>manifold</strong> (curved surface). Learn the manifold structure and &quot;unfold&quot; it.</p>
+<p>Assume that the data lie on a <strong>manifold</strong> (a curved surface) with fewer dimensions. Find that surface and &quot;unfold&quot; it.</p>
 </div>
 <div class="example-box" data-title="Example methods">
 <ul>
@@ -868,15 +868,15 @@ Winter 2027</p>
 <li><strong>UMAP:</strong> topological structure preservation</li>
 </ul>
 </div>
-<div class="tip-box" data-title="Key insight">
-<p>These methods capture <strong>non-linear</strong> relationships that matrix factorization misses. On one hand, these methods can reveal more complex structure; on the other hand they can be computationally intensive, less interpretable, and prone to overfitting to noise.</p>
+<div class="tip-box" data-title="What's the catch?">
+<p>These methods can find <strong>non-linear</strong> structure that matrix factorization misses. But they can be slow and hard to interpret, and they'll happily find &quot;structure&quot; in noise.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-60" data-theme="cdl-theme" lang="en-US" class="scale-60" style="--class:scale-60;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="14" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="manifold-learning-methods-compared">Manifold learning methods compared</h1>
-<p><img src="figures/manifold_learning_grid.png" alt="" style="width:800px;" /></p>
-<div class="note-box" data-title="Key differences">
-<p>MDS preserves global distances, Isomap uses geodesic paths, Spectral focuses on connectivity. t-SNE and UMAP balance local and global structure differently.</p>
+<p><img src="figures/manifold_learning_grid.png" alt="" style="width:840px;" /></p>
+<div class="note-box" data-title="What does each one try to keep?">
+<p>MDS keeps all of the distances, Isomap keeps distances <em>along the surface</em>, and spectral embedding keeps connections. t-SNE and UMAP mostly keep neighbors.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -918,25 +918,25 @@ Winter 2027</p>
 <h1 id="hypertools-python-example">HyperTools: Python example</h1>
 <div class="example-box" data-title="Example">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">import hypertools as hyp</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">hypertools</span><span class="hl-w"> </span><span class="hl-k">as</span><span class="hl-w"> </span><span class="hl-nn">hyp</span></span></span>
 <span class="line"><span class="line-num">2</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code"># Load sample high-dimensional data</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">data = hyp.load(&#x27;weights&#x27;).get_data()</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-c1"># Load sample high-dimensional data</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-n">data</span> <span class="hl-o">=</span> <span class="hl-n">hyp</span><span class="hl-o">.</span><span class="hl-n">load</span><span class="hl-p">(</span><span class="hl-s1">'weights'</span><span class="hl-p">)</span><span class="hl-o">.</span><span class="hl-n">get_data</span><span class="hl-p">()</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># All-in-one: reduce, align, and plot</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">hyp.plot(data, reduce=&#x27;UMAP&#x27;, align=&#x27;hyper&#x27;, ndims=3)</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># All-in-one: reduce, align, and plot</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-n">hyp</span><span class="hl-o">.</span><span class="hl-n">plot</span><span class="hl-p">(</span><span class="hl-n">data</span><span class="hl-p">,</span> <span class="hl-n">reduce</span><span class="hl-o">=</span><span class="hl-s1">'UMAP'</span><span class="hl-p">,</span> <span class="hl-n">align</span><span class="hl-o">=</span><span class="hl-s1">'hyper'</span><span class="hl-p">,</span> <span class="hl-n">ndims</span><span class="hl-o">=</span><span class="hl-mi">3</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">8</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># Or use functions individually</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">reduced = hyp.reduce(data, reduce=&#x27;PCA&#x27;, ndims=10)</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">aligned = hyp.align(data, align=&#x27;hyper&#x27;)</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">hyp.plot(aligned, fmt=&#x27;o&#x27;)</span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># Or use functions individually</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-n">reduced</span> <span class="hl-o">=</span> <span class="hl-n">hyp</span><span class="hl-o">.</span><span class="hl-n">reduce</span><span class="hl-p">(</span><span class="hl-n">data</span><span class="hl-p">,</span> <span class="hl-n">reduce</span><span class="hl-o">=</span><span class="hl-s1">'PCA'</span><span class="hl-p">,</span> <span class="hl-n">ndims</span><span class="hl-o">=</span><span class="hl-mi">10</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-n">aligned</span> <span class="hl-o">=</span> <span class="hl-n">hyp</span><span class="hl-o">.</span><span class="hl-n">align</span><span class="hl-p">(</span><span class="hl-n">data</span><span class="hl-p">,</span> <span class="hl-n">align</span><span class="hl-o">=</span><span class="hl-s1">'hyper'</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">hyp</span><span class="hl-o">.</span><span class="hl-n">plot</span><span class="hl-p">(</span><span class="hl-n">aligned</span><span class="hl-p">,</span> <span class="hl-n">fmt</span><span class="hl-o">=</span><span class="hl-s1">'o'</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </div>
 <div class="tip-box" data-title="Key functions">
 <ul>
-<li><code>hyp.plot()</code> — Visualize with automatic reduction</li>
-<li><code>hyp.reduce()</code> — Dimensionality reduction (PCA, UMAP, t-SNE, etc.)</li>
-<li><code>hyp.align()</code> — Align multiple datasets (Procrustes, hyperalignment)</li>
+<li><code>hyp.plot()</code>: reduce the data and plot them</li>
+<li><code>hyp.reduce()</code>: reduce dimensions (PCA, UMAP, t-SNE, etc.)</li>
+<li><code>hyp.align()</code>: line up multiple datasets (Procrustes, hyperalignment)</li>
 </ul>
 </div>
 </section>
@@ -944,15 +944,15 @@ Winter 2027</p>
 <h1 id="summary">Summary</h1>
 <div class="note-box" data-title="What we learned">
 <ol>
-<li><strong>Curse of Dimensionality:</strong> High-D space is counter-intuitive; reduction essential for visualization</li>
-<li><strong>Matrix Factorization:</strong> <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">Y</mi><mo>≈</mo><mi mathvariant="bold">W</mi><mi mathvariant="bold">F</mi></mrow><annotation encoding="application/x-tex">\mathbf{Y} \approx \mathbf{W}\mathbf{F}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf">WF</span></span></span></span> — PCA, ICA, NMF, Factor Analysis</li>
-<li><strong>Manifold Learning:</strong> MDS, Isomap, t-SNE, UMAP — capture non-linear structure</li>
-<li><strong>UMAP:</strong> Fast, scalable, preserves local structure (and some global structure). The modern default.</li>
-<li><strong>HyperTools:</strong> Quick workflow for reduce → align → plot</li>
+<li><strong>Curse of dimensionality:</strong> high-dimensional spaces are strange, and we can't look at them directly</li>
+<li><strong>Matrix factorization</strong> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="bold">Y</mi><mo>≈</mo><mi mathvariant="bold">W</mi><mi mathvariant="bold">F</mi></mrow><annotation encoding="application/x-tex">\mathbf{Y} \approx \mathbf{W}\mathbf{F}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf" style="margin-right:0.0288em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf">WF</span></span></span></span>): PCA, ICA, NMF, Factor Analysis</li>
+<li><strong>Manifold learning</strong> (for non-linear structure): MDS, Isomap, t-SNE, UMAP</li>
+<li><strong>UMAP:</strong> fast, and keeps local structure (and some global structure). A good default.</li>
+<li><strong>HyperTools:</strong> reduce, align, and plot in one line</li>
 </ol>
 </div>
 <div class="tip-box" data-title="Try it yourself!">
-<p><a href="https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb">Companion Notebook</a> — Interactive demo with BERTopic and datamapplot</p>
+<p><a href="https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week4/xhour_dimred_demo.ipynb">Companion Notebook</a>: interactive demo with BERTopic and datamapplot</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">

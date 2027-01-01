@@ -236,557 +236,465 @@
     <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--text-secondary);">Due: February 22, 2027 at 11:59 PM EST</p>
 </div>
 <h1 id="assignment-5-build-and-train-a-gpt-model">Assignment 5: Build and Train a GPT Model</h1>
-<p><strong>Timeline: 1 Week</strong></p>
 <h2 id="overview">Overview</h2>
-<p>In this capstone-style assignment, you will build a GPT (Generative Pre-trained Transformer) model from the ground up and train it to generate text. This assignment goes beyond using pre-trained models—you will implement the core components of a transformer architecture, understand how autoregressive language modeling works, and gain deep insights into what makes modern large language models tick.</p>
-<p>This is a <strong>1-week assignment</strong> designed to be ambitious yet achievable with modern GenAI tools (ChatGPT, Claude, GitHub Copilot) to assist with implementation, debugging, and optimization.</p>
-<p>GPT models are decoder-only transformers that have revolutionized natural language processing. By building one yourself, you'll understand the intricate details of self-attention mechanisms, positional encodings, layer normalization, and the training dynamics that enable these models to generate coherent text.</p>
-<p>This is an ambitious assignment that will challenge you to think deeply about architecture design, optimization, and evaluation. However, with modern tools and GenAI assistance, it's entirely achievable—and incredibly rewarding.
-<h2 id="learning-objectives">Learning Objectives</h2></p>
+<p>What does it take to get a computer to write a sentence it has never seen before? In this assignment you'll find out by building a GPT (Generative Pre-trained Transformer) model, training it on text that you choose, and then poking around inside of it to see what it learned.</p>
+<p>GPT models are "decoder-only" transformers: they read some text, guess the next token, add their guess to the end of the text, and then do it all over again. Building one yourself means working out the details of self-attention, positional encodings, and layer normalization, and also dealing with the (sometimes finicky) process of training.</p>
+<p>I designed this to be about a week of work, and you'll have two weeks to do it (February 8 to February 22). That assumes you're using AI tools (e.g., ChatGPT, Claude, or GitHub Copilot) to help you write and debug your code. Training takes a while, and things often go wrong the first time, so please don't leave it for the last few days!</p>
+<h2 id="learning-objectives">Learning Objectives</h2>
 <p>By the end of this assignment, you will be able to:</p>
-<ol>
-<li><strong>Implement transformer architecture components</strong> including multi-head self-attention, feed-forward networks, layer normalization, and residual connections</li>
-<li><strong>Understand autoregressive language modeling</strong> and how GPT models generate text one token at a time</li>
-<li><strong>Implement causal (masked) self-attention</strong> to ensure the model can only attend to previous tokens</li>
-<li><strong>Design and implement positional encodings</strong> to give the model a sense of token position</li>
-<li><strong>Build a complete training pipeline</strong> including data loading, batching, loss computation, and optimization</li>
-<li><strong>Apply different text generation strategies</strong> including greedy decoding, temperature sampling, top-k, and nucleus (top-p) sampling</li>
-<li><strong>Analyze what the model has learned</strong> by visualizing attention patterns and token embeddings</li>
-<li><strong>Compare your model's performance</strong> with established models like GPT-2</li>
-<li><strong>Understand the trade-offs</strong> between model size, training time, and generation quality</li>
-</ol>
+<ul>
+<li>Implement the components of a transformer, including causal (masked) multi-head self-attention, positional encodings, feed-forward networks, layer normalization, and residual connections</li>
+<li>Explain autoregressive language modeling, and how GPT models generate text one token at a time</li>
+<li>Build a training pipeline, including data loading, batching, computing the loss, and optimization</li>
+<li>Generate text using greedy decoding, temperature sampling, top-k sampling, and nucleus (top-p) sampling</li>
+<li>Analyze what a model has learned by visualizing its attention patterns and token embeddings</li>
+<li>Compare your model with an established model like GPT-2, and explain the trade-offs between model size, training time, and the quality of the generated text</li>
+</ul>
+<hr>
 <h2 id="background">Background</h2>
-<h3 id="the-transformer-architecture">The Transformer Architecture</h3>
-<p>The transformer architecture, introduced in the seminal paper "Attention is All You Need" (Vaswani et al., 2017), revolutionized sequence modeling by replacing recurrent neural networks with self-attention mechanisms. GPT uses only the decoder portion of the transformer, removing the cross-attention layers used in encoder-decoder models.</p>
-<h3 id="key-components">Key Components</h3>
-<p><strong>Self-Attention</strong>: The core mechanism that allows each token to attend to all previous tokens (in the case of GPT, due to causal masking). The attention mechanism computes:</p>
-<pre><code>Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V</code></pre>
-<p><strong>Multi-Head Attention</strong>: Instead of a single attention mechanism, GPT uses multiple attention heads in parallel, each learning different types of relationships between tokens.</p>
-<p><strong>Causal Masking</strong>: Unlike BERT (which uses bidirectional attention), GPT applies a causal mask during attention computation to ensure that when predicting token <em>i</em>, the model can only attend to tokens at positions <em>j < i</em>. This makes the model autoregressive.</p>
-<p><strong>Position Encodings</strong>: Since the attention mechanism is position-agnostic, we must explicitly encode position information. This can be done with sinusoidal encodings (as in the original paper) or learned embeddings (as in GPT).</p>
-<p><strong>Feed-Forward Networks</strong>: After attention, each position is processed by a position-wise feed-forward network (two linear transformations with a non-linearity in between).</p>
-<p><strong>Layer Normalization and Residual Connections</strong>: These help with training stability and gradient flow through deep networks.</p>
-<h3 id="the-gpt-family">The GPT Family</h3>
+<p>The original transformer (Vaswani et al., 2017) had an encoder and a decoder. GPT (Radford et al., 2018) only uses the decoder, and it leaves out the cross-attention layers that would connect the two. These are the pieces that you'll be working with:</p>
 <ul>
-<li><strong>GPT</strong> (Radford et al., 2018): Demonstrated that pre-training + fine-tuning works well for NLP</li>
-<li><strong>GPT-2</strong> (Radford et al., 2019): Showed that larger models with more data can perform well zero-shot</li>
-<li><strong>GPT-3</strong> (Brown et al., 2020): Scaled to 175B parameters and exhibited impressive few-shot learning</li>
-<li><strong>GPT-4</strong> and beyond: Continued scaling with improved architectures and training techniques</li>
+<li><strong>Self-attention</strong> lets each token draw on information from the tokens before it. It's computed as <code>Attention(Q, K, V) = softmax(QK^T / sqrt(d_k))V</code>. <strong>Multi-head</strong> attention runs several of these in parallel, so that each head can learn a different kind of relationship between tokens.</li>
+<li><strong>Causal masking</strong> hides the future. BERT's attention goes in both directions, but when GPT predicts token <em>i</em> it can only use the tokens at positions <em>j < i</em>. This is what makes the model autoregressive.</li>
+<li><strong>Position encodings</strong> are needed because attention, by itself, doesn't know what order the tokens are in.</li>
+<li><strong>Feed-forward networks</strong> come after attention, and process each position separately.</li>
+<li><strong>Layer normalization and residual connections</strong> keep training stable, and help gradients make their way through a deep network.</li>
 </ul>
-<h2 id="your-task">Your Task</h2>
-<p>You will implement, train, and analyze a GPT-style model. The assignment is divided into several interconnected tasks:</p>
-<h3 id="1-implement-transformer-components">1. Implement Transformer Components</h3>
-<p>Build the core components of the GPT architecture:</p>
-<strong>a) Multi-Head Self-Attention with Causal Masking</strong>
+<hr>
+<h2 id="dataset">Dataset</h2>
+<p>Choose one of the following, or propose your own:</p>
 <ul>
-<li>Implement the scaled dot-product attention mechanism</li>
-<li>Add causal masking to prevent attention to future tokens</li>
-<li>Support multiple attention heads</li>
-<li>Include dropout for regularization</li>
+<li><strong>Code</strong>: Python code from GitHub (filtered for quality). You could evaluate your model on code completion.</li>
+<li><strong>Stories and creative writing</strong>: the WritingPrompts dataset from Reddit, children's stories, fan fiction, or short stories</li>
+<li><strong>Domain-specific text</strong>: scientific papers (e.g., arXiv abstracts), news articles, Wikipedia articles, poetry, or song lyrics</li>
+<li><strong>Dialogue</strong>: movie scripts, Reddit conversations, or chat logs (appropriately anonymized)</li>
+<li><strong>Shakespeare or classic literature</strong>: a smaller dataset with rich language. This is good for initial testing, and for trying out ideas quickly.</li>
 </ul>
-<strong>b) Position-wise Feed-Forward Network</strong>
-<ul>
-<li>Implement a two-layer MLP with GELU or ReLU activation</li>
-<li>Typically expands to 4x the model dimension and back</li>
-</ul>
-<strong>c) Positional Encoding</strong>
-<ul>
-<li>Implement either learned positional embeddings (like GPT) or sinusoidal encodings (like the original Transformer)</li>
-<li>Justify your choice</li>
-</ul>
-<strong>d) Transformer Block</strong>
-<ul>
-<li>Combine attention and feed-forward layers with residual connections and layer normalization</li>
-<li>Consider whether to use pre-norm or post-norm architecture</li>
-</ul>
-<strong>e) GPT Model</strong>
-<ul>
-<li>Stack multiple transformer blocks</li>
-<li>Add token embedding layer</li>
-<li>Add final linear layer to project to vocabulary size</li>
-<li>Implement the forward pass with causal language modeling objective</li>
-</ul>
-<h3 id="2-implement-the-training-pipeline">2. Implement the Training Pipeline</h3>
-<strong>a) Data Preparation</strong>
-<ul>
-<li>Choose a dataset (see suggestions below)</li>
-<li>Implement tokenization (you can use a pre-built tokenizer like GPT-2's BPE)</li>
-<li>Create data loaders with proper batching</li>
-<li>Handle variable-length sequences appropriately</li>
-</ul>
-<strong>b) Training Loop</strong>
-<ul>
-<li>Implement the cross-entropy loss for language modeling</li>
-<li>Use AdamW optimizer with learning rate scheduling (consider cosine decay with warmup)</li>
-<li>Implement gradient clipping to prevent instability</li>
-<li>Track training and validation loss</li>
-<li>Save model checkpoints</li>
-</ul>
-<strong>c) Hyperparameter Selection</strong>
-<ul>
-<li>Justify your choices for:
-<ul>
-<li>Model size (number of layers, hidden dimension, number of heads)</li>
-<li>Batch size and sequence length</li>
-<li>Learning rate and schedule</li>
-<li>Dropout rates</li>
-<li>Training steps/epochs</li>
-</ul>
-</li>
-</ul>
-<h3 id="3-generate-text-with-multiple-sampling-strategies">3. Generate Text with Multiple Sampling Strategies</h3>
-<p>Implement and compare different text generation methods:</p>
-<p><strong>a) Greedy Decoding</strong>: Always pick the most likely next token</p>
-<p><strong>b) Temperature Sampling</strong>: Sample from the probability distribution with adjustable temperature (higher = more random)</p>
-<p><strong>c) Top-k Sampling</strong>: Sample from only the k most likely tokens</p>
-<p><strong>d) Nucleus (Top-p) Sampling</strong>: Sample from the smallest set of tokens whose cumulative probability exceeds p</p>
-<p>Generate samples with each method and analyze the quality, diversity, and coherence of the outputs. What works best for your model and dataset?</p>
-<h3 id="4-analyze-learned-representations">4. Analyze Learned Representations</h3>
-<strong>a) Attention Pattern Visualization</strong>
-<ul>
-<li>Extract and visualize attention weights from different layers and heads</li>
-<li>Analyze what patterns different heads learn (e.g., do some attend to previous token, to same word type, to syntactic patterns?)</li>
-<li>Create visualizations showing attention patterns for interesting examples</li>
-</ul>
-<strong>b) Token Embedding Analysis</strong>
-<ul>
-<li>Extract the learned token embeddings</li>
-<li>Visualize them in 2D/3D space using UMAP or t-SNE</li>
-<li>Identify clusters and analyze which tokens are embedded close together</li>
-<li>Does the model learn meaningful semantic relationships?</li>
-</ul>
-<strong>c) Probing Tasks (Optional)</strong>
-<ul>
-<li>Design simple probing classifiers to test what linguistic information is encoded in the representations</li>
-<li>Examples: POS tagging, syntactic dependencies, semantic relationships</li>
-</ul>
-<h3 id="5-compare-with-pre-trained-models">5. Compare with Pre-trained Models</h3>
-<strong>a) Load a Pre-trained Model</strong>
-<ul>
-<li>Load a comparable pre-trained model (e.g., GPT-2 small, DistilGPT-2)</li>
-<li>Ensure fair comparison (similar size, similar data domain if possible)</li>
-</ul>
-<strong>b) Quantitative Comparison</strong>
-<ul>
-<li>Compare perplexity on a held-out test set</li>
-<li>Compare generation quality using metrics like:
-<ul>
-<li>Perplexity</li>
-<li>Self-BLEU (for diversity)</li>
-<li>Human evaluation (optional but recommended)</li>
-</ul>
-</li>
-</ul>
-<strong>c) Qualitative Analysis</strong>
-<ul>
-<li>Generate text from the same prompts with both models</li>
-<li>Analyze differences in coherence, creativity, factual accuracy, and fluency</li>
-<li>What are the strengths and weaknesses of your model?</li>
-</ul>
-<h3 id="6-dataset-selection">6. Dataset Selection</h3>
-<p>Choose one of the following datasets or propose your own:</p>
-<strong>a) Code Generation</strong>
-<ul>
-<li>Python code from GitHub (filtered for quality)</li>
-<li>Allows you to build a code-generation model</li>
-<li>Can evaluate on code completion tasks</li>
-</ul>
-<strong>b) Stories/Creative Writing</strong>
-<ul>
-<li>WritingPrompts dataset from Reddit</li>
-<li>Children's stories</li>
-<li>Fan fiction or short stories</li>
-</ul>
-<strong>c) Domain-Specific Text</strong>
-<ul>
-<li>Scientific papers (arXiv abstracts)</li>
-<li>News articles</li>
-<li>Wikipedia articles</li>
-<li>Poetry or song lyrics</li>
-</ul>
-<strong>d) Dialogue</strong>
-<ul>
-<li>Movie scripts</li>
-<li>Reddit conversations</li>
-<li>Chat logs (appropriately anonymized)</li>
-</ul>
-<strong>e) Shakespeare or Classic Literature</strong>
-<ul>
-<li>Smaller dataset but rich language</li>
-<li>Good for initial testing and rapid iteration</li>
-</ul>
-Choose a dataset that interests you and that's appropriate for the model size you can feasibly train. Remember: you don't need billions of tokens to build something impressive!
-<h2 id="implementation-options">Implementation Options</h2>
-<p>You have flexibility in how you approach this assignment:</p>
-<h3 id="option-1-from-scratch-recommended-for-deep-learning">Option 1: From Scratch (Recommended for Deep Learning)</h3>
-Implement everything from first principles using PyTorch or JAX:
-<ul>
-<li>Full control over every component</li>
-<li>Deepest learning experience</li>
-<li>More time-intensive but most rewarding</li>
-</ul>
-<h3 id="option-2-using-nanogpt-as-a-starting-point">Option 2: Using nanoGPT as a Starting Point</h3>
-Andrej Karpathy's <a href="https://github.com/karpathy/nanoGPT" target="_blank">nanoGPT</a> provides a clean, minimal implementation:
-<ul>
-<li>Start with the codebase and understand every line</li>
-<li>Modify and extend it for your needs</li>
-<li>Add analysis and visualization components</li>
-<li>Good balance of learning and efficiency</li>
-</ul>
-<h3 id="option-3-using-huggingface-transformers">Option 3: Using HuggingFace Transformers</h3>
-Use the HuggingFace library but implement key components yourself:
-<ul>
-<li>Use their data loading and training utilities</li>
-<li>Implement your own attention mechanism or transformer block</li>
-<li>Focus more on experiments and analysis</li>
-<li>Faster to get results but less deep implementation experience</li>
-</ul>
-<strong>Whichever option you choose, you must demonstrate deep understanding of how the model works. Simply calling library functions without explanation is insufficient.</strong>
-<h2 id="technical-requirements">Technical Requirements</h2>
+<p>Pick something that interests you, and that's a sensible size for the model you're able to train. You don't need billions of tokens!</p>
+<hr>
+<h2 id="part-1-implementation-40-points">Part 1: Implementation (40 points)</h2>
+<h3 id="your-model">Your Model</h3>
+<ol>
+<li><strong>Multi-head self-attention with causal masking</strong>: Implement scaled dot-product attention, with support for multiple heads. Add a causal mask, so that no token can attend to future tokens, and include dropout for regularization.</li>
+<li><strong>Position-wise feed-forward network</strong>: Implement a two-layer MLP with a GELU or ReLU activation. This typically expands to 4x the model dimension and then back down.</li>
+<li><strong>Positional encoding</strong>: Implement either learned positional embeddings (like GPT) or sinusoidal encodings (like the original transformer), and justify your choice.</li>
+<li><strong>Transformer block</strong>: Combine the attention and feed-forward layers with residual connections and layer normalization. Decide whether to apply normalization before or after each layer ("pre-norm" or "post-norm"), and tell me why.</li>
+<li><strong>GPT model</strong>: Add a token embedding layer, stack multiple transformer blocks, and add a final linear layer that projects to the size of your vocabulary. Implement the forward pass with a causal language modeling objective.</li>
+</ol>
 <h3 id="model-specifications">Model Specifications</h3>
 Your model should have at minimum:
 <ul>
-<li><strong>4-12 transformer layers</strong> (start small, scale up if resources allow)</li>
+<li><strong>4-12 transformer layers</strong> (start small, and scale up if you have the resources)</li>
 <li><strong>4-8 attention heads</strong></li>
 <li><strong>Hidden dimension of 256-768</strong> (depending on your computational resources)</li>
 <li><strong>Vocabulary size</strong> appropriate for your tokenizer (typically 10K-50K)</li>
 <li><strong>Context window</strong> of at least 128 tokens (256-512 preferred)</li>
 </ul>
-<h3 id="training-requirements">Training Requirements</h3>
+<p>The template uses GPT-2's tokenizer, which has a vocabulary of about 50K tokens. It also includes a character-level tokenizer that you can switch to while you're debugging (it makes the model much smaller and faster). A character-level vocabulary is well below the minimum, though, so please switch back for the model that you turn in.</p>
+<h3 id="your-training-pipeline">Your Training Pipeline</h3>
+<p>For your data, implement tokenization (you can use a pre-built tokenizer like GPT-2's BPE, which is what the template does). Then create data loaders with proper batching, and handle variable-length sequences appropriately.</p>
+<p>Your training loop should:</p>
 <ul>
-<li>Train for enough steps to see meaningful convergence (exact number depends on dataset and model size)</li>
-<li>Monitor both training and validation loss</li>
-<li>Implement early stopping or checkpointing based on validation performance</li>
-<li>Track key metrics: loss, perplexity, tokens/second</li>
-<li>Should be trainable on Google Colab with GPU (use gradient accumulation if needed for larger effective batch sizes)</li>
+<li>Compute the cross-entropy loss for language modeling</li>
+<li>Use the AdamW optimizer with a learning rate schedule (consider cosine decay with warmup)</li>
+<li>Clip your gradients to prevent instability</li>
+<li>Track your training and validation loss, your perplexity, and your tokens/second</li>
+<li>Save checkpoints as you go, including the best one (which might not be the last one!)</li>
+<li>Use early stopping or checkpointing, based on your validation performance</li>
 </ul>
-<h3 id="code-quality">Code Quality</h3>
+<p>Your model should be trainable on Google Colab with a GPU (you can use gradient accumulation if you need larger effective batch sizes).</p>
+<h3 id="generating-text">Generating Text</h3>
+<p>Implement these four sampling strategies:</p>
 <ul>
-<li>Well-organized, modular code with clear function/class names</li>
-<li>Docstrings for all major functions and classes</li>
-<li>Type hints where appropriate</li>
-<li>Efficient implementation (vectorized operations, no unnecessary loops)</li>
-<li>Memory-efficient (handle large datasets, consider gradient checkpointing if needed)</li>
+<li><strong>Greedy decoding</strong>: always pick the most likely next token</li>
+<li><strong>Temperature sampling</strong>: sample from the probability distribution with an adjustable temperature (higher = more random)</li>
+<li><strong>Top-k sampling</strong>: sample from only the k most likely tokens</li>
+<li><strong>Nucleus (top-p) sampling</strong>: sample from the smallest set of tokens whose cumulative probability exceeds p</li>
 </ul>
-<h2 id="deliverables">Deliverables</h2>
-<p>Submit a <strong>Google Colaboratory notebook</strong> that includes:</p>
-<h3 id="1-implementation-40">1. Implementation (40%)</h3>
+<h3 id="choosing-a-starting-point">Choosing a Starting Point</h3>
+<p>There are three ways to approach this. Whichever one you choose, show me that you understand how your model works. Calling library functions without explaining what they do isn't enough.</p>
 <ul>
-<li>Complete, working implementation of the GPT model</li>
-<li>All transformer components clearly implemented and explained</li>
-<li>Training pipeline with proper data loading, optimization, and checkpointing</li>
-<li>Text generation functions with multiple sampling strategies</li>
-<li>Code should run without errors on a fresh Colab instance</li>
+<li><strong>Option 1: From scratch (recommended).</strong> Implement everything yourself using PyTorch or JAX. You'll learn the most this way, but it also takes the most time.</li>
+<li><strong>Option 2: Using nanoGPT as a starting point.</strong> <a href="https://github.com/karpathy/nanoGPT" target="_blank">nanoGPT</a> is a small, readable GPT implementation. If you start from it, make sure that you understand every line. Then modify and extend it, add your analyses and visualizations, and say in your notebook which parts came from nanoGPT.</li>
+<li><strong>Option 3: Using Hugging Face Transformers.</strong> Use Hugging Face's data loading and training utilities, but implement your own attention mechanism or transformer block. You'll have more time for experiments and analysis, but you'll get less practice with the implementation.</li>
 </ul>
-<h3 id="2-training-results-20">2. Training Results (20%)</h3>
+<h3 id="where-your-models-code-should-go">Where Your Model's Code Should Go</h3>
+<p>For all three options, please put your model's code in the notebook itself. (In other words, copy the parts that you need into your notebook, rather than importing them from a repository that you've cloned.) The sizes of your model (vocabulary, embedding dimension, heads, layers, and context length) should be arguments, like they are in the template's <code>GPT</code> class. I'll be running some tests on a small, untrained copy of your model, and I can only make that copy if the code is there and the sizes can be changed.</p>
+<h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
 <ul>
-<li>Training curves showing loss over time</li>
-<li>Validation metrics demonstrating the model learns</li>
-<li>Hyperparameter choices with justifications</li>
-<li>Discussion of training dynamics (convergence, stability, any issues encountered)</li>
-<li>Final model checkpoint or clear instructions to reproduce training</li>
+<li>Your complete, working GPT model, with every component explained, and code that runs without errors on a fresh Colab instance</li>
+<li>Your training pipeline, and functions for all four sampling strategies</li>
+<li>Your reasons for building your model the way you did (e.g., how you represent position, where you apply normalization, and how large your model is)</li>
+<li>At least one choice of your own about the model's design or about the data</li>
 </ul>
-<h3 id="3-generated-examples-15">3. Generated Examples (15%)</h3>
+<hr>
+<h2 id="part-2-training-results-20-points">Part 2: Training Results (20 points)</h2>
+<p>Train for enough steps to see your loss fall and then level off (how many depends on your dataset and model size). The loss and perplexity that you report should come from held-out text (i.e., text that your model never got to see during training).</p>
+<p>Tell me what you chose for each of your hyperparameters, and why: your model's size (number of layers, hidden dimension, and number of heads), batch size, sequence length, learning rate and schedule, dropout rates, and training steps or epochs.</p>
+<p>Then try an experiment (e.g., pick two different settings and compare them). What you test is up to you.</p>
+<h3 id="training-a-bigger-model-optional">Training a Bigger Model (Optional)</h3>
+<p>You can do this whole assignment on Colab, and that's what I'd recommend starting with. If you'd like to train a bigger model than Colab can handle, you can also use clustrix and your Hugging Face seat, like you did in <a href="https://contextlab.github.io/llm-course/assignments/assignment-3/#running-it-on-hugging-face" target="_blank">Assignment 3</a>. Using it won't change your grade. Install clustrix and log in the same way as before, and then choose a computer with a GPU:</p>
+<pre><code class="language-python">import clustrix
+from clustrix import cluster
+
+clustrix.configure(
+    cluster_type="huggingface",
+    hf_namespace="contextlab",
+    hf_resource_group_id="auto",
+    hf_flavor="t4-small",        # about 40 cents per hour
+    hf_allow_gpu_flavors=True,
+    hf_job_timeout="2h",         # stops the job if something goes wrong
+)
+
+@cluster(async_submit=True)
+def train(settings):
+    ...                          # import what you need, build your model, and train it
+    weights = {name: w.cpu() for name, w in model.state_dict().items()}
+    return weights, losses
+
+job = train(settings)
+weights, losses = job.get_result()</code></pre>
 <ul>
-<li>Multiple examples of generated text using different sampling strategies</li>
-<li>Analysis of generation quality, coherence, and diversity</li>
-<li>Comparison between different sampling methods</li>
-<li>Discussion of failure modes and interesting behaviors</li>
+<li><strong>Put everything inside the function.</strong> The other computer starts out empty, so your function needs to do its own imports, and download its own data.</li>
+<li><strong>Test it on Colab first</strong>, using a tiny model and a few training steps. Then try a short job before you start a long one.</li>
+<li><strong>Return your weights and losses</strong>, like in the example. Then you can save your model and plot your training curves in your notebook.</li>
+<li><strong>Keep an eye on your spending.</strong> You can spend up to $2 on this assignment, which is about 5 hours of training. <code>clustrix.huggingface_spending()</code> tells you about how much you've used. If you reach your limit, Hugging Face will stop your jobs and won't start new ones.</li>
 </ul>
-<h3 id="4-analysis-and-visualization-15">4. Analysis and Visualization (15%)</h3>
+<h3 id="checkpoints">Checkpoints</h3>
+<p>If your notebook trains your model from start to finish, you don't need to turn in a checkpoint. If training takes too long for that, you can train your model separately and load the checkpoint in your notebook. In that case your notebook still needs to include all of your training code, the training results, and an explanation of how you trained the model. The checkpoint also needs a public link, because I can't open files that are private to you. You can put it on Google Drive, using <a href="#sharing-your-demo">the same steps as for your demo</a>.</p>
+<p>Please don't push checkpoints to your repository. GitHub refuses files that are over 100 MB, and one large file can block your whole submission. The <code>.gitignore</code> file in your repository skips the most common kinds of checkpoint files (e.g., <code>.pt</code> and <code>.safetensors</code>) and anything in a folder called <code>checkpoints</code>.</p>
+<h3 id="deliverables-for-part-2">Deliverables for Part 2</h3>
 <ul>
-<li>Attention pattern visualizations with interpretation</li>
-<li>Token embedding visualizations with analysis</li>
-<li>Evidence of what linguistic patterns the model learned</li>
-<li>Insights into what different layers and heads specialize in</li>
+<li>Labeled training and validation curves, showing your loss over time</li>
+<li>Validation metrics (loss and perplexity) that show your model is learning</li>
+<li>Your hyperparameters (with your reasons), and your experiment (with what you found)</li>
+<li>A discussion of what happened during training (convergence, stability, and anything that went wrong)</li>
+<li>Enough detail that somebody else could repeat what you did (or your final checkpoint; see <a href="#checkpoints">above</a>)</li>
 </ul>
-<h3 id="5-comparison-with-baseline-10">5. Comparison with Baseline (10%)</h3>
+<hr>
+<h2 id="part-3-generated-examples-15-points">Part 3: Generated Examples (15 points)</h2>
+<p>Now see what your model writes! Generate samples with each sampling strategy, and work out which one works best for your model and dataset. Show the prompt and the settings alongside every example, so that I don't need to go digging through your code to find them.</p>
+<p>Also, either come up with some prompts that reveal something about your model (what does it do with total nonsense?), or try an unusual comparison.</p>
+<h3 id="deliverables-for-part-3">Deliverables for Part 3</h3>
 <ul>
-<li>Quantitative comparison with a pre-trained model (perplexity, other metrics)</li>
-<li>Qualitative comparison of generated text</li>
-<li>Honest assessment of your model's strengths and limitations</li>
-<li>Discussion of what would improve performance</li>
+<li>Multiple examples from each strategy (with their prompts and settings), plus your own prompts or comparison</li>
+<li>A comparison of the quality, coherence, and diversity of what the strategies generate</li>
+<li>A discussion of failures and other interesting behaviors</li>
 </ul>
-<h3 id="6-markdown-explanations-throughout">6. Markdown Explanations Throughout</h3>
-<ul>
-<li>Clear explanations of your approach and design decisions</li>
-<li>Discussion of challenges faced and how you overcame them</li>
-<li>Reflections on what you learned</li>
-<li>All visualizations should have captions and interpretations</li>
-</ul>
-<h2 id="evaluation-criteria">Evaluation Criteria</h2>
-<p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
-<p>Your points come from the five deliverables. Within each one, I'll weight your work as follows: correctness (30%), training and results (25%), depth of analysis (25%), code and documentation (10%), and creativity (10%).</p>
-<p>Your assignment will be evaluated on:</p>
+<hr>
+<h2 id="part-4-analysis-and-visualization-15-points">Part 4: Analysis and Visualization (15 points)</h2>
 <ol>
-<li><strong>Correctness of Implementation</strong>
-<ul>
-<li>Model architecture correctly implements GPT design</li>
-<li>Attention mechanisms properly use causal masking</li>
-<li>Training loop correctly computes loss and updates parameters</li>
-<li>No critical bugs or errors</li>
-</ul>
-</li>
-<li><strong>Quality of Training and Results</strong>
-<ul>
-<li>Model successfully trains and converges</li>
-<li>Reasonable hyperparameter choices</li>
-<li>Generated text demonstrates learning</li>
-<li>Proper evaluation on validation set</li>
-</ul>
-</li>
-<li><strong>Depth of Analysis</strong>
-<ul>
-<li>Thoughtful examination of attention patterns</li>
-<li>Meaningful visualization and interpretation</li>
-<li>Insightful comparison with baseline model</li>
-<li>Understanding of model behavior and limitations</li>
-</ul>
-</li>
-<li><strong>Code Quality and Documentation</strong>
-<ul>
-<li>Clean, well-organized code</li>
-<li>Comprehensive markdown explanations</li>
-<li>Clear documentation of design choices</li>
-<li>Reproducible results</li>
-</ul>
-</li>
-<li><strong>Creativity and Insight</strong>
-<ul>
-<li>Interesting dataset choice or experiments</li>
-<li>Novel visualizations or analyses</li>
-<li>Thoughtful discussion of results</li>
-<li>Extensions beyond basic requirements</li>
-</ul>
-</li>
+<li><strong>Attention patterns.</strong> Extract and visualize the attention weights from several layers and several heads, using examples that you think are interesting. What patterns do the different heads learn? (For example, do some attend to the previous token, to words of the same type, or to syntactic patterns?) Make sure your figures are easy to read (e.g., I should be able to see which words go with which rows).</li>
+<li><strong>Token embeddings.</strong> Extract the learned token embeddings, and visualize them in 2D or 3D using UMAP or t-SNE. Identify clusters, and analyze which tokens are embedded close together. Does your model learn meaningful semantic relationships?</li>
+<li><strong>Something of your own.</strong> Add one figure or question that I didn't ask for.</li>
+<li><strong>Probing tasks (optional).</strong> Design simple probing classifiers to test what linguistic information is encoded in the representations (e.g., POS tagging, syntactic dependencies, or semantic relationships).</li>
 </ol>
-<h2 id="extensions-and-bonus-challenges">Extensions and Bonus Challenges</h2>
-<p>If you finish the core assignment and want to push further, consider these extensions. Each is worth +1 point, up to +5 in total (the assignment is out of 100).</p>
-<h3 id="architecture-modifications">Architecture Modifications</h3>
+<h3 id="deliverables-for-part-4">Deliverables for Part 4</h3>
 <ul>
-<li><strong>Different positional encodings</strong>: Try RoPE (Rotary Position Embeddings) or ALiBi</li>
-<li><strong>Alternative architectures</strong>: Implement sparse attention, sliding window attention, or mixture of experts</li>
-<li><strong>Model scaling</strong>: Try different model sizes and analyze scaling laws</li>
-<li><strong>Architecture improvements</strong>: Add techniques like Flash Attention, grouped query attention, or RMSNorm</li>
+<li>Your attention and token embedding visualizations, with your interpretations</li>
+<li>An explanation of what the different layers and heads seem to be doing, and what linguistic patterns your model learned. Back up what you say with evidence, and if there are things you aren't sure about, say so.</li>
+<li>Your own figure or question</li>
 </ul>
-<h3 id="advanced-training">Advanced Training</h3>
+<hr>
+<h2 id="part-5-comparison-with-baseline-10-points">Part 5: Comparison with Baseline (10 points)</h2>
+<p>Load a comparable pre-trained model (e.g., GPT-2 small or DistilGPT-2), and make the comparison as fair as you can (similar size, and a similar data domain if possible).</p>
+<p>First, compare the numbers. Measure both models' perplexity on the same held-out test set. (Perplexity is e raised to the average cross-entropy loss per token. Lower is better.) Then compare the quality of what they generate, using metrics like perplexity, Self-BLEU (how much your generated samples overlap with each other; lower scores mean more diversity), and human evaluation (optional, but recommended).</p>
+<p>One thing to watch out for: if your model and the pre-trained model use different tokenizers, you can't compare their perplexities directly. (A perplexity "per token" means something different when the tokens aren't the same.) You could use the same tokenizer for both models (that's one reason the template uses GPT-2's), or you could convert both scores to something shared (e.g., the average loss per character).</p>
+<p>Next, compare the text. Generate from the same prompts with both models, and analyze the differences in coherence, creativity, factual accuracy, and fluency. Look for something that the numbers alone don't show (e.g., by reading through a bunch of the generated text).</p>
+<h3 id="deliverables-for-part-5">Deliverables for Part 5</h3>
 <ul>
-<li><strong>Curriculum learning</strong>: Start with shorter sequences and gradually increase length</li>
-<li><strong>Mixed precision training</strong>: Use fp16 or bfloat16 for faster training</li>
-<li><strong>Distributed training</strong>: Train across multiple GPUs if available</li>
-<li><strong>Data filtering</strong>: Implement quality filtering for your dataset</li>
+<li>A quantitative comparison (perplexity and other metrics), using the same text for both models. Show the results side by side (a table is fine).</li>
+<li>A qualitative comparison, with sample text from both models</li>
+<li>An honest assessment of your model's strengths and limitations, and what might improve its performance</li>
 </ul>
-<h3 id="advanced-evaluation">Advanced Evaluation</h3>
-<ul>
-<li><strong>Fine-tuning</strong>: Fine-tune your model on a downstream task</li>
-<li><strong>RLHF (Reinforcement Learning from Human Feedback)</strong>: Implement a simple version with a reward model</li>
-<li><strong>Instruction tuning</strong>: Add instruction-following capabilities</li>
-<li><strong>Benchmark evaluation</strong>: Test on standard NLP benchmarks</li>
-</ul>
-<h3 id="specialized-applications">Specialized Applications</h3>
-<ul>
-<li><strong>Conditional generation</strong>: Add control codes for style, topic, or format</li>
-<li><strong>Retrieval augmented generation</strong>: Combine with a retrieval system</li>
-<li><strong>Multimodal</strong>: Add image inputs (very ambitious!)</li>
-</ul>
-<h3 id="interpretability">Interpretability</h3>
-<ul>
-<li><strong>Attention intervention</strong>: Modify attention patterns and observe effects</li>
-<li><strong>Causal tracing</strong>: Identify which components are responsible for specific predictions</li>
-<li><strong>Feature visualization</strong>: What patterns activate specific neurons?</li>
-</ul>
-<h2 id="resources">Resources</h2>
-<h3 id="essential-reading">Essential Reading</h3>
-<ul>
-<li><strong>"Attention is All You Need"</strong> (Vaswani et al., 2017) - The transformer paper
-<ul>
-<li><a href="https://arxiv.org/abs/1706.03762" target="_blank">Paper</a></li>
-<li><a href="http://nlp.seas.harvard.edu/2018/04/03/attention.html" target="_blank">Annotated Transformer</a></li>
-</ul>
-</li>
-<li><strong>"Improving Language Understanding by Generative Pre-Training"</strong> (Radford et al., 2018) - Original GPT
-<ul>
-<li><a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank">Paper</a></li>
-</ul>
-</li>
-<li><strong>"Language Models are Unsupervised Multitask Learners"</strong> (Radford et al., 2019) - GPT-2
-<ul>
-<li><a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank">Paper</a></li>
-</ul>
-</li>
-<li><strong>"Language Models are Few-Shot Learners"</strong> (Brown et al., 2020) - GPT-3
-<ul>
-<li><a href="https://arxiv.org/abs/2005.14165" target="_blank">Paper</a></li>
-</ul>
-</li>
-</ul>
-<h3 id="video-resources">Video Resources</h3>
-<ul>
-<li><strong>Andrej Karpathy's "Let's build GPT: from scratch, in code, spelled out"</strong>
-<ul>
-<li><a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank">YouTube Video</a></li>
-<li>Excellent step-by-step implementation guide</li>
-</ul>
-</li>
-<li><strong>HuggingFace Course: Transformer Models</strong>
-<ul>
-<li><a href="https://huggingface.co/learn/nlp-course/chapter1/1" target="_blank">Course Link</a></li>
-<li>Comprehensive coverage of transformers and applications</li>
-</ul>
-</li>
-</ul>
-<h3 id="code-resources">Code Resources</h3>
-<ul>
-<li><strong>nanoGPT</strong> by Andrej Karpathy
-<ul>
-<li><a href="https://github.com/karpathy/nanoGPT" target="_blank">GitHub</a></li>
-<li>Clean, minimal GPT implementation in PyTorch</li>
-</ul>
-</li>
-<li><strong>minGPT</strong> by Andrej Karpathy
-<ul>
-<li><a href="https://github.com/karpathy/minGPT" target="_blank">GitHub</a></li>
-<li>Another minimal GPT implementation with good documentation</li>
-</ul>
-</li>
-<li><strong>HuggingFace Transformers</strong>
-<ul>
-<li><a href="https://huggingface.co/docs/transformers/index" target="_blank">Documentation</a></li>
-<li><a href="https://huggingface.co/docs/transformers/model_doc/gpt2" target="_blank">GPT-2 Model Documentation</a></li>
-</ul>
-</li>
-<li><strong>The Illustrated Transformer</strong> by Jay Alammar
-<ul>
-<li><a href="http://jalammar.github.io/illustrated-transformer/" target="_blank">Blog Post</a></li>
-<li>Excellent visual explanations</li>
-</ul>
-</li>
-<li><strong>The Illustrated GPT-2</strong> by Jay Alammar
-<ul>
-<li><a href="http://jalammar.github.io/illustrated-gpt2/" target="_blank">Blog Post</a></li>
-<li>Visual guide to GPT-2 architecture</li>
-</ul>
-</li>
-</ul>
-<h3 id="additional-papers">Additional Papers</h3>
-<ul>
-<li><strong>"BERT: Pre-training of Deep Bidirectional Transformers"</strong> (Devlin et al., 2018)
-<ul>
-<li>Good contrast with GPT's unidirectional approach</li>
-<li><a href="https://arxiv.org/abs/1810.04805" target="_blank">Paper</a></li>
-</ul>
-</li>
-<li><strong>"The Pile: An 800GB Dataset of Diverse Text"</strong> (Gao et al., 2020)
-<ul>
-<li>Understanding pre-training datasets</li>
-<li><a href="https://arxiv.org/abs/2101.00027" target="_blank">Paper</a></li>
-</ul>
-</li>
-<li><strong>"Scaling Laws for Neural Language Models"</strong> (Kaplan et al., 2020)
-<ul>
-<li>Understanding how model size affects performance</li>
-<li><a href="https://arxiv.org/abs/2001.08361" target="_blank">Paper</a></li>
-</ul>
-</li>
-<li><strong>"Training Compute-Optimal Large Language Models"</strong> (Hoffmann et al., 2022) - Chinchilla
-<ul>
-<li>Optimal model size vs. training tokens trade-offs</li>
-<li><a href="https://arxiv.org/abs/2203.15556" target="_blank">Paper</a></li>
-</ul>
-</li>
-</ul>
-<h3 id="tools-and-libraries">Tools and Libraries</h3>
-<ul>
-<li><strong>PyTorch</strong>: <a href="https://pytorch.org/" target="_blank">pytorch.org</a></li>
-<li><strong>HuggingFace Transformers</strong>: <a href="https://huggingface.co/transformers" target="_blank">huggingface.co/transformers</a></li>
-<li><strong>Tokenizers</strong>: <a href="https://huggingface.co/docs/tokenizers" target="_blank">huggingface.co/docs/tokenizers</a></li>
-<li><strong>Weights & Biases</strong>: For experiment tracking <a href="https://wandb.ai/" target="_blank">wandb.ai</a></li>
-<li><strong>BERTViz</strong>: For visualizing attention <a href="https://github.com/jessevig/bertviz" target="_blank">github.com/jessevig/bertviz</a></li>
-</ul>
-<h2 id="tips-for-success-1-week-timeline">Tips for Success (1-Week Timeline)</h2>
-<ol>
-<li><strong>Use GenAI aggressively</strong>: Claude, ChatGPT, and GitHub Copilot are your friends. Use them to:
-<ul>
-<li>Implement transformer components you haven't built before</li>
-<li>Debug errors and understand PyTorch behavior</li>
-<li>Write boilerplate code and data processing pipelines</li>
-<li>Explain unfamiliar concepts or papers</li>
-</ul>
-</li>
-<li><strong>Start small</strong>: Begin with a tiny model (2-4 layers, small hidden size) to debug your implementation quickly</li>
-<li><strong>Validate components</strong>: Test each component individually before assembling the full model</li>
-<li><strong>Monitor carefully</strong>: Watch for NaN losses, exploding gradients, or other training instabilities</li>
-<li><strong>Use gradient clipping</strong>: This prevents exploding gradients in early training</li>
-<li><strong>Overfit a small batch first</strong>: Ensure your model can memorize a tiny amount of data before scaling up</li>
-<li><strong>Compare with references</strong>: If results seem off, compare your implementation with nanoGPT or other references</li>
-<li><strong>Save often</strong>: Checkpointing is critical—you don't want to lose hours of training</li>
-<li><strong>Document everything</strong>: Future you (and the grader) will thank you for clear explanations</li>
-<li><strong>Have fun</strong>: This is a challenging but incredibly rewarding assignment!</li>
-</ol>
-<h2 id="submission">Submission</h2>
+<hr>
+<h2 id="submission-guidelines">Submission Guidelines</h2>
 <h3 id="getting-your-repository">Getting Your Repository</h3>
 <p>I'll make a private repository for you for this assignment, and GitHub will email you an invitation. You'll need to accept the invitation before you can see your repository (or push anything to it). If you can't find the email, try checking your spam folder. Invitations run out after a week, so if yours stops working, please let me know and I'll send you another one.</p>
+<p>Your repository will be called <code>ContextLab/gpt-llm-course-YOUR_USERNAME</code>, and it starts out as a copy of <a href="https://github.com/ContextLab/gpt-llm-course" target="_blank">this template</a>.</p>
+<h3 id="turning-in-your-notebook">Turning In Your Notebook</h3>
+<p>Your repository already has a notebook in it, called <code>Assignment5_GPT.ipynb</code>. That's the file you'll fill in and turn in. Please keep its name (and turn in just the one notebook), so that I know which file to grade!</p>
+<p><strong>If you're working in Google Colab</strong> (this is what I'd recommend):</p>
 <ol>
-<li><strong>Accept the invitation</strong>: Use the link in the email from GitHub
-<ul>
-<li>Template repository (your private version will be based on this template): <a href="https://github.com/ContextLab/gpt-llm-course" target="_blank">github.com/ContextLab/gpt-llm-course</a></li>
-</ul>
-</li>
-<li><strong>Clone your repository</strong>: </li>
+<li>Go to your repository on GitHub and click on <code>Assignment5_GPT.ipynb</code>. Then click the "Open in Colab" badge at the top.</li>
+<li>Click <strong>Copy to Drive</strong> (at the top of the page). The badge opens the class template, which you can't save changes to, so do this <em>before</em> you start working.</li>
+<li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
+<li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment5_GPT.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
-<pre><code class="language-bash">   git clone https://github.com/ContextLab/gpt-llm-course-YOUR_USERNAME.git</code></pre>
-<ol>
-<li><strong>Complete your work</strong>: 
-<ul>
-<li>Work in Google Colab, Jupyter, or your preferred environment</li>
-<li>Save your notebook to the repository</li>
-</ul>
-</li>
-<li><strong>Commit and push your changes</strong>:</li>
-</ol>
-<pre><code class="language-bash">   git add .
-   git commit -m "Complete GPT assignment"
-   git push</code></pre>
-<ol>
-<li><strong>Verify submission</strong>: Check that your latest commit appears in your GitHub repository before the deadline</li>
-</ol>
-<strong>Deadline</strong>: February 22, 2027 at 11:59 PM EST
+<p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
+<p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
+<pre><code class="language-bash">git clone https://github.com/ContextLab/gpt-llm-course-YOUR_USERNAME.git
+cd gpt-llm-course-YOUR_USERNAME
+# ...work on Assignment5_GPT.ipynb, and save it with its outputs...
+git add Assignment5_GPT.ipynb
+git commit -m "Complete Assignment 5"
+git push</code></pre>
+<p>If any of this is new to you, my <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md" target="_blank">GitHub tutorial</a> goes through each step.</p>
+<p><strong>However you turned it in, please check that it worked.</strong> Open your repository on <a href="https://github.com" target="_blank">github.com</a> and click on your notebook. You should see your finished work there, including the outputs of your code. If you can't see it, then I can't either! You don't need to turn in anything on Canvas.</p>
+<h3 id="deadline">Deadline</h3>
+<p>This assignment is due on <strong>February 22, 2027 at 11:59 PM EST</strong>. I'll grade the last version you pushed before the deadline. Problem sets lose 10 points (out of 100) for each week late, rounded up to the nearest whole week. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details. Once you get your grade back, you can also revise your work and <a href="https://github.com/ContextLab/llm-course/blob/main/admin/github-tutorial.md#asking-for-a-regrade" target="_blank">ask for a regrade</a> (once per problem set).</p>
+<h3 id="ai-disclaimer-statement">AI Disclaimer Statement</h3>
+<p>Please fill in the "AI disclaimer" section at the end of your notebook. In a few sentences, tell me what you did versus what AI did. For example: <em>"I designed the experiments and wrote the discussion. Claude wrote the plotting code, which I tested and edited. I have reviewed everything in this submission."</em> If you didn't use AI, just say so. If you worked with anybody else, please list their names here too.</p>
 <h3 id="notebook-requirements">Notebook Requirements</h3>
-<p>Submit a <strong>single Google Colaboratory notebook</strong> that:</p>
-<ol>
-<li>Runs without errors on a clean Colab instance with GPU runtime</li>
-<li>Automatically downloads/installs any required dependencies</li>
-<li>Can load your trained model checkpoint (upload to Google Drive or HuggingFace Hub)</li>
-<li>Contains comprehensive markdown cells explaining every step</li>
-<li>Includes all code for implementation, training, generation, and analysis</li>
-<li>Shows all visualizations and results inline</li>
-<li>Demonstrates clear understanding of transformer architecture and training dynamics</li>
-</ol>
-<strong>Note on Training</strong>: If your model takes too long to train in the notebook, you can train it separately and load the checkpoint in your notebook. However, your notebook should include all training code and explain your training process thoroughly.
-<h2 id="academic-integrity">Academic Integrity</h2>
-You may:
+<p>Your notebook should run without errors from a fresh start, on a clean Google Colab instance with a GPU runtime. That includes installing everything it needs and downloading its own data (and your checkpoint, if you're using one). Include all of your code for the model, training, generation, and analysis.</p>
+<p>I won't re-train your model. Instead, I'll judge your training using the results that are saved in your notebook, so <strong>please make sure that all of your outputs are there when you submit</strong>.</p>
+<p><strong>Explanations</strong> count toward each of the five parts. Use markdown cells to explain each step, your approach and design decisions, the problems you ran into (and how you got past them), and what you learned.</p>
+<p><strong>Figures</strong> each need a caption and an interpretation (i.e., what should I take away from looking at it?). Save them as ordinary pictures in the notebook (e.g., using matplotlib). An interactive figure (e.g., from plotly) won't show up when I look at your work, unless you also save a static copy of it in the notebook.</p>
+<p><strong>Code</strong> should be organized into functions and classes with clear names. Write docstrings for all major functions and classes, and use type hints where appropriate. Keep it efficient (use vectorized operations, and avoid unnecessary loops), and be careful about memory (e.g., with large datasets, or by using gradient checkpointing if you need it).</p>
+<h3 id="before-you-submit">Before You Submit</h3>
 <ul>
-<li>Use GenAI tools (Claude, ChatGPT, Copilot) to help with implementation and understanding</li>
-<li>Reference implementations like nanoGPT as learning resources</li>
-<li>Collaborate with classmates on conceptual understanding</li>
-<li>Ask questions in office hours or on discussion forums</li>
+<li><input type="checkbox" class="task-checkbox"> The notebook runs from start to finish without errors on a clean Colab instance with a GPU, and all of its outputs (including the figures) are saved</li>
+<li><input type="checkbox" class="task-checkbox"> It installs its own packages, and downloads its own data (and your checkpoint, if you're using one)</li>
+<li><input type="checkbox" class="task-checkbox"> Your model's code is in the notebook, its sizes are arguments, and it meets the minimum specifications</li>
+<li><input type="checkbox" class="task-checkbox"> There are training and validation curves, reasons for your hyperparameters, and an experiment</li>
+<li><input type="checkbox" class="task-checkbox"> There are examples from all four sampling strategies, with their prompts and settings</li>
+<li><input type="checkbox" class="task-checkbox"> There are attention and embedding visualizations, plus a figure or question of your own</li>
+<li><input type="checkbox" class="task-checkbox"> You've compared your model with a pre-trained model, using the same text for both</li>
+<li><input type="checkbox" class="task-checkbox"> Every figure has a caption and an interpretation, and markdown cells explain each step</li>
+<li><input type="checkbox" class="task-checkbox"> The "Live demo" section works</li>
+<li><input type="checkbox" class="task-checkbox"> The AI disclaimer is filled in, and says who you worked with (if anyone)</li>
+</ul>
+<hr>
+<h2 id="presenting-your-work-50-points">Presenting Your Work (50 points)</h2>
+<p>You'll present this assignment during the X-hour on <strong>Thursday, February 25 (12:15–1:05)</strong>. You'll have about 10 minutes:</p>
+<ol>
+<li><strong>Run your model live</strong> (about 3 minutes, 10 points). Give it a few prompts, and show us what it writes, using the "Live demo" section of your notebook. Please also share a link, so that the whole class can try their own prompts.</li>
+<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
+<li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
+</ol>
+<p>The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!</p>
+<h3 id="sharing-your-demo">Sharing Your Demo</h3>
+<p>You'll share the same notebook that you turn in, so you don't need to make a separate version. (My grading tools skip the "Live demo" section, so it won't affect your notebook's score.)</p>
+<p>Training takes too long to do in class, so the "Live demo" section loads a model that you've already trained.</p>
+<p><strong>Before you turn in your notebook, upload your model:</strong></p>
+<ol>
+<li>Once your model is trained, run the cell at the end of Part 2 that saves it to a file called <code>demo.pt</code>.</li>
+<li>In Colab, click the folder icon on the left side of the page. Find <code>demo.pt</code>, click the three dots next to it, and choose <strong>Download</strong>.</li>
+<li>Go to <a href="https://drive.google.com" target="_blank">drive.google.com</a>, choose <strong>New > File upload</strong>, and pick the file you just downloaded.</li>
+<li>In Google Drive, right-click <code>demo.pt</code> and choose <strong>Share > Share</strong>. Under <strong>General access</strong>, change "Restricted" to "Anyone with the link". (If you only see the name of your school or organization there, upload the file to a personal Google account instead.)</li>
+<li>Click <strong>Copy link</strong>. You'll get something like <code>https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing</code>. The ID is the part between <code>/d/</code> and <code>/view</code>. Here, that's <code>1AbCdEfGhIjKlMnOp</code>.</li>
+<li>In the "Live demo" section of your notebook, paste the ID between the quotation marks: <code>DEMO_FILE_ID = "1AbCdEfGhIjKlMnOp"</code>.</li>
+</ol>
+<p>If you train your model again later, you'll need to do this again with the new file.</p>
+<p><strong>Then share your notebook:</strong></p>
+<ol>
+<li>Open your copy of the notebook in Colab (the one in your Google Drive). Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
+<li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Then run only the imports, the tokenizer, your hyperparameters, your model's code, and the "Live demo" section (but not the training). It should be ready to use in less than 2 minutes.</li>
+<li>Post your link on Discord on the day of the session, before 12:15, and tell everybody which sections to run.</li>
+</ol>
+<p>If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.</p>
+<hr>
+<h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
+<p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
+<p>Your notebook is scored out of 100 points, using the categories below. That score counts for 50 of the 100 points for this assignment, and your presentation is worth the other 50. For example, if you earn 90 points for your notebook and 43 for your presentation, your grade would be 0.5 × 90 + 43 = 88. Bonus points only count if you earn at least 20 of the 25 walkthrough points.</p>
+<table>
+<thead><tr>
+<th>Component</th>
+<th>Points</th>
+<th>Criteria</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Part 1: Implementation</strong></td>
+<td>40</td>
+<td>A working model, training pipeline, and four sampling strategies; a clear explanation of your design</td>
+</tr>
+<tr>
+<td><strong>Part 2: Training Results</strong></td>
+<td>20</td>
+<td>Curves and validation metrics; reasons for your settings; an experiment</td>
+</tr>
+<tr>
+<td><strong>Part 3: Generated Examples</strong></td>
+<td>15</td>
+<td>Examples from every strategy; a comparison; a discussion of failures</td>
+</tr>
+<tr>
+<td><strong>Part 4: Analysis and Visualization</strong></td>
+<td>15</td>
+<td>Readable figures; interpretations backed by evidence; something of your own</td>
+</tr>
+<tr>
+<td><strong>Part 5: Comparison with Baseline</strong></td>
+<td>10</td>
+<td>Quantitative and qualitative comparisons; an honest assessment</td>
+</tr>
+</tbody>
+</table>
+<p>Within each part, I'll weight your work as follows:</p>
+<table>
+<thead><tr>
+<th>What I'll look at</th>
+<th>Weight</th>
+<th>Questions I'll ask</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><strong>Correctness of implementation</strong></td>
+<td>30%</td>
+<td>Does your model follow the GPT design? Does attention use the causal mask properly? Does your training loop compute the loss and update the parameters correctly?</td>
+</tr>
+<tr>
+<td><strong>Quality of training and results</strong></td>
+<td>25%</td>
+<td>Does your model train and converge, with reasonable hyperparameters? Can I tell from the generated text that it learned something? Did you evaluate it on a validation set?</td>
+</tr>
+<tr>
+<td><strong>Depth of analysis</strong></td>
+<td>25%</td>
+<td>Did you look closely at the attention patterns, the visualizations, and the baseline comparison? Do you understand how your model behaves, and what it can't do?</td>
+</tr>
+<tr>
+<td><strong>Code quality and documentation</strong></td>
+<td>10%</td>
+<td>Is your code organized? Did you explain your design choices? Could somebody else reproduce your results?</td>
+</tr>
+<tr>
+<td><strong>Creativity and insight</strong></td>
+<td>10%</td>
+<td>Did you make choices of your own (e.g., an interesting dataset, experiment, visualization, or analysis)?</td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> explains how the rest of the grading process works.</p>
+<p><strong>Bonus opportunities (+1 point each):</strong></p>
+<p>You'll earn the point if you get the extension working and explain it:</p>
+<ul>
+<li><strong>Architecture</strong>
+<ul>
+<li>Different positional encodings (RoPE or ALiBi)</li>
+<li>Sparse attention, sliding window attention, or mixture of experts</li>
+<li>Scaling laws (try different model sizes, and analyze what changes)</li>
+<li>Flash Attention, grouped query attention, RMSNorm, or similar improvements</li>
+</ul>
+</li>
+<li><strong>Training</strong>
+<ul>
+<li>Curriculum learning (start with shorter sequences, and gradually increase their length)</li>
+<li>Mixed precision training, using fp16 or bfloat16</li>
+<li>Distributed training across multiple GPUs, if you have access to them</li>
+<li>Filtering your dataset for quality</li>
+</ul>
+</li>
+<li><strong>Evaluation</strong>
+<ul>
+<li>Fine-tuning on a downstream task</li>
+<li>A simple version of RLHF (Reinforcement Learning from Human Feedback), with a reward model</li>
+<li>Instruction tuning (teach your model to follow instructions)</li>
+<li>Testing your model on standard NLP benchmarks</li>
+</ul>
+</li>
+<li><strong>Applications</strong>
+<ul>
+<li>Conditional generation, using control codes for style, topic, or format</li>
+<li>Retrieval augmented generation (combine your model with a retrieval system)</li>
+<li>Image inputs (this one is very ambitious!)</li>
+</ul>
+</li>
+<li><strong>Interpretability</strong>
+<ul>
+<li>Modifying attention patterns, and observing the effects</li>
+<li>Causal tracing (which components are responsible for specific predictions?)</li>
+<li>Feature visualization (what patterns activate specific neurons?)</li>
+</ul>
+</li>
+</ul>
+<p>Bonus points are capped at +5 in total. If an extension earns you a bonus, it won't also raise your creativity score.</p>
+<hr>
+<h2 id="tips-for-success">Tips for Success</h2>
+<h3 id="start-small">Start Small</h3>
+<p>Debug with a tiny model (2-4 layers and a small hidden size). It's much easier to find a mistake when you only need to wait a few seconds to see it. Test each component on its own before you put the whole model together. If something looks off, compare your code with nanoGPT.</p>
+<h3 id="when-youre-training">When You're Training</h3>
+<ul>
+<li>Overfit a small batch first. If your model can't memorize a tiny amount of data, there's a bug somewhere (and more training won't fix it).</li>
+<li>Keep an eye on your loss. If it turns into NaN or suddenly shoots up, stop and figure out why.</li>
+<li>Save checkpoints often. Colab can disconnect in the middle of a run, and you don't want to lose hours of training.</li>
+<li>Write your explanations as you go, while you still remember why you did what you did.</li>
+</ul>
+<h3 id="recommended-timeline">Recommended Timeline</h3>
+<table>
+<thead><tr>
+<th>Day</th>
+<th>Tasks</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1-2</td>
+<td>Choose a dataset, and build and test each component of your model</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Write your training pipeline, and overfit a small batch</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Train your model, and run your experiment</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Generate and compare your examples, and visualize attention and embeddings</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Compare your model with a pre-trained one, and finish your explanations</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Clean up, check that everything runs, submit</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="using-ai">Using AI</h2>
+You're encouraged to use ChatGPT, Claude, or Copilot to:
+<ul>
+<li>Implement components you haven't built before</li>
+<li>Debug errors</li>
+<li>Write boilerplate and data processing code</li>
+<li>Explain unfamiliar concepts or papers</li>
 </ul>
 You must:
 <ul>
-<li>Write and understand all code you submit</li>
-<li>Properly cite any code you adapt from other sources</li>
-<li>Do your own analysis and write your own explanations</li>
-<li>Ensure your trained model is your own work</li>
+<li>Understand all of the code you submit, no matter who (or what) wrote it</li>
+<li>Cite any code that you adapt from other sources</li>
+<li>Write your own explanations, analyses, and reflections, in your own words and without using AI</li>
+<li>Train your own model</li>
+<li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
-Do not:
-<ul>
-<li>Copy entire implementations without understanding them</li>
-<li>Submit someone else's analysis or visualizations as your own</li>
-<li>Plagiarize explanations from other sources</li>
-</ul>
-This assignment is about learning. Use all available tools to learn deeply, but ensure the final submission represents your own understanding and effort.
+<p>You can also use implementations like nanoGPT as references (or as a starting point), talk through ideas with your classmates, and ask questions in office hours or on Discord. Please don't copy an entire implementation without understanding it, or turn in somebody else's analysis, visualizations, or explanations as your own. If you're not sure whether something is OK, please ask me!</p>
+<p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.</p>
 <hr>
-<p>Good luck! Building a GPT model is a rite of passage for anyone serious about understanding modern AI. Enjoy the journey, and don't hesitate to reach out if you get stuck.</p>
+<h2 id="resources">Resources</h2>
+<h3 id="key-libraries">Key Libraries</h3>
+<ul>
+<li><a href="https://pytorch.org/" target="_blank">PyTorch</a></li>
+<li><a href="https://huggingface.co/transformers" target="_blank">Hugging Face Transformers</a> (<a href="https://huggingface.co/docs/transformers/index" target="_blank">documentation</a>, and the <a href="https://huggingface.co/docs/transformers/model_doc/gpt2" target="_blank">GPT-2 page</a>)</li>
+<li><a href="https://huggingface.co/docs/tokenizers" target="_blank">Tokenizers</a></li>
+<li><a href="https://wandb.ai/" target="_blank">Weights & Biases</a> (for tracking experiments)</li>
+<li><a href="https://github.com/jessevig/bertviz" target="_blank">BERTViz</a> (for visualizing attention)</li>
+</ul>
+<h3 id="papers">Papers</h3>
+<ul>
+<li>Vaswani et al. (2017). <a href="https://arxiv.org/abs/1706.03762" target="_blank">Attention is All You Need</a></li>
+<li>Radford et al. (2018). <a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank">Improving Language Understanding by Generative Pre-Training</a></li>
+<li>Radford et al. (2019). <a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank">Language Models are Unsupervised Multitask Learners</a></li>
+<li>Brown et al. (2020). <a href="https://arxiv.org/abs/2005.14165" target="_blank">Language Models are Few-Shot Learners</a></li>
+<li>Devlin et al. (2018). <a href="https://arxiv.org/abs/1810.04805" target="_blank">BERT: Pre-training of Deep Bidirectional Transformers</a> (a good contrast with GPT, which only looks backwards)</li>
+<li>Gao et al. (2020). <a href="https://arxiv.org/abs/2101.00027" target="_blank">The Pile: An 800GB Dataset of Diverse Text</a></li>
+<li>Kaplan et al. (2020). <a href="https://arxiv.org/abs/2001.08361" target="_blank">Scaling Laws for Neural Language Models</a></li>
+<li>Hoffmann et al. (2022). <a href="https://arxiv.org/abs/2203.15556" target="_blank">Training Compute-Optimal Large Language Models</a> (Chinchilla)</li>
+</ul>
+<h3 id="tutorials-and-code">Tutorials and Code</h3>
+<ul>
+<li><a href="http://nlp.seas.harvard.edu/2018/04/03/attention.html" target="_blank">The Annotated Transformer</a> (the transformer paper, with code)</li>
+<li><a href="http://jalammar.github.io/illustrated-transformer/" target="_blank">The Illustrated Transformer</a> and <a href="http://jalammar.github.io/illustrated-gpt2/" target="_blank">The Illustrated GPT-2</a> by Jay Alammar (lots of pictures)</li>
+<li><a href="https://www.youtube.com/watch?v=kCc8FmEb1nY" target="_blank">Let's build GPT: from scratch, in code, spelled out</a> by Andrej Karpathy (video)</li>
+<li><a href="https://huggingface.co/learn/nlp-course/chapter1/1" target="_blank">Hugging Face Course: Transformer Models</a></li>
+<li><a href="https://github.com/karpathy/nanoGPT" target="_blank">nanoGPT</a> and <a href="https://github.com/karpathy/minGPT" target="_blank">minGPT</a> by Andrej Karpathy (small GPT implementations in PyTorch)</li>
+</ul>
+<hr>
+<h2 id="questions">Questions?</h2>
+<p>Ask on our course Discord, come to office hours, or send me an email. If your model isn't learning and you can't figure out why, please don't wait until the last day to reach out!</p>
     </main>
 
     <footer>

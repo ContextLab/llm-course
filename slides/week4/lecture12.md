@@ -27,7 +27,7 @@ Winter 2027
 
 </div>
 
-<div class="definition-box" data-title="The contextual revolution">
+<div class="definition-box" data-title="What changed?">
 
 Contextual embeddings changed NLP: same word, different vectors depending on context!
 
@@ -63,18 +63,18 @@ Word2Vec, GloVe, and FastText assign the **same** vector to every occurrence of 
 
 ```python
 model = Word2Vec(...)
-vec1 = model['bank']
-vec2 = model['bank']
-assert vec1 == vec2  # Always True!
+vec1 = model.wv['bank']
+vec2 = model.wv['bank']
+assert (vec1 == vec2).all()  # Always True!
 ```
 
 </div>
 
 <div class="note-box" data-title="Characteristics">
 
-- **One vector per word type** — lookup table
-- **Context-independent** — ignores surrounding words
-- **Fast** — dictionary lookup, no computation
+- **One vector per word type** (a lookup table)
+- **Context-independent:** ignores the surrounding words
+- **Fast:** look it up, and you're done
 
 </div>
 
@@ -89,16 +89,16 @@ sent1 = "river bank"
 sent2 = "money bank"
 vec1 = get_embedding(model, sent1, 'bank')
 vec2 = get_embedding(model, sent2, 'bank')
-assert vec1 != vec2  # Always True!
+assert (vec1 != vec2).any()  # Always True!
 ```
 
 </div>
 
 <div class="note-box" data-title="Characteristics">
 
-- **Different vector per occurrence** — context-dependent
-- **Bidirectional context** — sees words before AND after
-- **Slower** — requires forward pass through neural network
+- **Different vector per occurrence:** depends on the context
+- **Bidirectional context:** sees words before AND after
+- **Slower:** requires a forward pass through a neural network
 
 </div>
 
@@ -136,7 +136,7 @@ To predict well, the model learns: "sat on the" suggests a surface!
 
 <div class="tip-box" data-title="Why this works">
 
-Hidden states capture contextual understanding. We extract these rich hidden states as embeddings!
+The hidden states depend on all of the words so far, so we can use them as embeddings!
 
 </div>
 
@@ -270,9 +270,17 @@ sim_matrix = cosine_similarity(embeddings)
 ```
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-85 -->
 
 # BERT: Bidirectional Encoder Representations
+
+![width:740px](figs/self-attention.svg)
+
+<div class="definition-box" data-title="Self-attention">
+
+BERT is a **Transformer** (we'll cover those in detail later). For now: each word "attends to" all of the other words in the sequence, and some affect it more than others. Here, "river" tells BERT which kind of "bank" we mean.
+
+</div>
 
 <div class="note-box" data-title="Further reading">
 
@@ -282,24 +290,22 @@ sim_matrix = cosine_similarity(embeddings)
 
 </div>
 
-<div class="important-box" data-title="Transformer architecture">
+---
 
-We will cover Transformers in detail later. For now: it's a very powerful architecture for sequence modeling. The core idea is **self-attention**: each word "attends to" (i.e., is affected by) all other words in the sequence, capturing rich dependencies.
+# BERT quickly passed ELMo (2018)
 
-</div>
+<div class="definition-box" data-title="What did it do differently?">
 
-<div class="definition-box" data-title="Quickly surpassed ELMo (2018)">
-
-- **Bidirectional** context (like ELMo, but captures much deeper patterns due to Transformer)
-- **Massive** pre-training (3.3B word corpus)
-- Two pre-training tasks: Masked Language Modeling (MLM) & Next Sentence Prediction (NSP)
-- Fine-tunable for many downstream tasks
+- Used a Transformer to look at the words on **both sides** at once
+- Trained on **3.3 billion words**
+- Practiced two tasks: Masked Language Modeling (MLM) and Next Sentence Prediction (NSP), which are coming up next
+- Can be **fine-tuned** for lots of other tasks
 
 </div>
 
-<div class="tip-box" data-title="Impact">
+<div class="tip-box" data-title="Then everybody made one">
 
-SOTA on 11 NLP tasks. Sparked the "BERT-era" with 1000+ variants (RoBERTa, ALBERT, DistilBERT, ...). We've already used some of these (e.g., DistilBERT for sentiment analysis)!
+BERT set new records on 11 NLP tasks, and lots of variants followed (RoBERTa, ALBERT, DistilBERT, ...). You've already used one: DistilBERT, for sentiment analysis!
 
 </div>
 
@@ -381,7 +387,8 @@ Later research (RoBERTa) found NSP less important than MLM for most tasks.
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-70 -->
+<!-- split: 30, 9 -->
 
 # BERT input representation
 
@@ -399,6 +406,7 @@ Later research (RoBERTa) found NSP less important than MLM for most tasks.
 | It | E_It | B | 5 |
 | is | E_is | B | 6 |
 | fun | E_fun | B | 7 |
+| [SEP] | E_SEP | B | 8 |
 
 </div>
 
@@ -453,7 +461,7 @@ Fine-tuning: starting with pre-trained model weights, then updating them on a sp
 
 # Fine-tuning BERT
 
-<div class="example-box" data-title="Feature extraction (freeze BERT)&mdash; fast, less data needed">
+<div class="example-box" data-title="Feature extraction (freeze BERT): fast, and needs less data">
 
 ```python
 for param in bert_model.parameters():
@@ -464,7 +472,7 @@ classifier = nn.Linear(768, num_classes)
 
 </div>
 
-<div class="note-box" data-title="Fine-tuning (update BERT)&mdash; performant, needs more data">
+<div class="note-box" data-title="Fine-tuning (update BERT): works better, but needs more data">
 
 ```python
 bert_model = BertModel.from_pretrained('bert-base-uncased')
@@ -514,37 +522,20 @@ A: "1889" &larr; BERT extracts this span
 </div>
 
 ---
-<!-- _class: scale-65 -->
-
+<!-- _class: scale-90 -->
 
 # Discussion: do contextual embeddings reflect "understanding"?
 
-<div class="important-box" data-title="In some ways...">
+| These models can... | But they also... |
+|-|-|
+| Capture complex relationships between meanings | Rate some grammatical nonsense as highly probable |
+| Work in contexts they haven't seen before | Struggle with new metaphors and jokes that people get easily |
+| Handle idioms, metaphors, and sarcasm | Get fooled by tiny changes to the text |
+| Match people on many benchmarks | Have never experienced anything they "talk" about |
 
-- Capture complex semantic relationships
-- Generalize to new contexts
-- Handle compositional meaning (e.g., idioms, metaphors, sarcasm)
-- Human-level performance on many benchmarks
+<div class="important-box" data-title="Is this a fair fight?">
 
-</div>
-
-<div class="note-box" data-title="...but probably not true understanding">
-
-- Brittle to adversarial examples (small changes can fool them)
-- Lack of world knowledge and reasoning: grammatical but nonsensical sentences can be rated as highly probable
-- Struggle with out-of-distribution inputs that humans handle easily (e.g., novel metaphors, jokes)
-
-</div>
-
-<div class="important-box" data-title="...on the other hand">
-
-Notice that with these models we are far beyond pre-defined symbolic rules and simple co-occurrence statistics. They capture a lot of nuance in language use that was previously out of reach. Arguing "where models fall short of true understanding" is (increasingly) becoming a moving target, and increasingly subtle.
-
-</div>
-
-<div class="note-box" data-title="...but on the OTHER other hand">
-
-Lack of grounding in actual experience means that these models cannot distinguish between reasonable vs. unreasonable statements that happen to be linguistically well-formed. Whatever "understanding" these models might be said to have is fundamentally different from human understanding: it is based purely on patterns in text, without any connection to real-world referents or experiences.
+Every time a model does something we said it couldn't, we seem to move the goalposts. What would a model have to do to convince *you* that it understands?
 
 </div>
 
@@ -557,7 +548,7 @@ Lack of grounding in actual experience means that these models cannot distinguis
 2. **ELMo (2018):** BiLSTM language models, character-based, task-specific weighting
 3. **USE (2018):** Sentence-level embeddings optimized for similarity
 4. **BERT (2018):** Masked language modeling, deep bidirectional transformers
-5. **Impact:** Established modern transfer learning paradigm in NLP
+5. **Impact:** Pre-train once, then fine-tune for each task
 
 
 ---

@@ -702,7 +702,7 @@ Winter 2027</p>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="assignment-1-q--a">Assignment 1: Q &amp; A</h1>
 <div class="note-box" data-title="Questions welcome">
-<p>Let's take some time to address any questions about Assignment 1:</p>
+<p><a href="../../assignments/assignment-1/index.html">Assignment 1</a> is out! Please read the instructions before you start. Let's take some time to address any questions about it:</p>
 <ul>
 <li>Implementation challenges</li>
 <li>Pattern matching strategies</li>
@@ -763,32 +763,46 @@ Winter 2027</p>
 <p>ELIZA <em>reflects</em>; PARRY <em>models</em>. ELIZA avoids commitment; PARRY has a coherent (if paranoid) worldview.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="6" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="eliza-versus-parry">ELIZA <em>versus</em> PARRY</h1>
-<div style="display: flex; gap: 1em;">
-<div>
-<p><strong>ELIZA (1966)</strong></p>
-<ul>
-<li>Non-directive therapy</li>
-<li>Reflects user input back</li>
-<li>No internal state or beliefs</li>
-<li>Avoids making claims</li>
-<li>Goal: keep user talking</li>
-</ul>
-</div>
-<div>
-<p><strong>PARRY (1972)</strong></p>
-<ul>
-<li>Intended to simulate &quot;beliefs&quot; about the world</li>
-<li>Tracks emotional &quot;state&quot; across three dimensions: anger, fear, and mistrust</li>
-<li>Uses internal state to select responses</li>
-<li>Makes paranoid claims</li>
-<li>Goal: behave like a paranoid schizophrenic patient</li>
-</ul>
-</div>
-</div>
-<div class="note-box" data-title="Historical note">
-<p>In 1972, Vint Cerf (one of the &quot;fathers of the Internet&quot;) used ARPANET (the precursor to the Internet) to connect ELIZA and PARRY in a text-based conversation! You can read the transcript <a href="https://datatracker.ietf.org/doc/html/rfc439">here</a>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>ELIZA (1966)</th>
+<th>PARRY (1972)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plays the part of</strong></td>
+<td>A non-directive therapist</td>
+<td>A patient with paranoid schizophrenia</td>
+</tr>
+<tr>
+<td><strong>Internal state</strong></td>
+<td>None</td>
+<td>&quot;Beliefs&quot;, plus levels of anger, fear, and mistrust</td>
+</tr>
+<tr>
+<td><strong>Picks a response by</strong></td>
+<td>Reflecting your words back</td>
+<td>Checking its internal state</td>
+</tr>
+<tr>
+<td><strong>Claims</strong></td>
+<td>Avoids making any</td>
+<td>Makes paranoid ones</td>
+</tr>
+<tr>
+<td><strong>Goal</strong></td>
+<td>Keep you talking</td>
+<td>Act like a real patient</td>
+</tr>
+</tbody>
+</table>
+<div class="note-box" data-title="They've met!">
+<p>In 1972, Vint Cerf (one of the &quot;fathers of the Internet&quot;) used ARPANET (which came before the Internet) to connect ELIZA and PARRY. You can read their conversation <a href="https://datatracker.ietf.org/doc/html/rfc439">here</a>.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="7" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -942,17 +956,17 @@ Winter 2027</p>
 <p>When a trigger pattern matches, PARRY adjusts its emotional variables. These values persist across the conversation.</p>
 </div>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">class Parry:</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    def __init__(self):</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">        self.anger = 5       # 0-20 scale</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">        self.fear = 8        # 0-20 scale</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">        self.mistrust = 10   # 0-15 scale</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">class</span><span class="hl-w"> </span><span class="hl-nc">Parry</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-fm">__init__</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">anger</span> <span class="hl-o">=</span> <span class="hl-mi">5</span>       <span class="hl-c1"># 0-20 scale</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fear</span> <span class="hl-o">=</span> <span class="hl-mi">8</span>        <span class="hl-c1"># 0-20 scale</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">        <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">mistrust</span> <span class="hl-o">=</span> <span class="hl-mi">10</span>   <span class="hl-c1"># 0-15 scale</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    def process_trigger(self, topic):</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">        if topic == &quot;mafia&quot;:</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">            self.fear += 4</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">            self.mistrust += 5</span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code">            self.anger += 2</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">process_trigger</span><span class="hl-p">(</span><span class="hl-bp">self</span><span class="hl-p">,</span> <span class="hl-n">topic</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">        <span class="hl-k">if</span> <span class="hl-n">topic</span> <span class="hl-o">==</span> <span class="hl-s2">"mafia"</span><span class="hl-p">:</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code">            <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">fear</span> <span class="hl-o">+=</span> <span class="hl-mi">4</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code">            <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">mistrust</span> <span class="hl-o">+=</span> <span class="hl-mi">5</span></span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code">            <span class="hl-bp">self</span><span class="hl-o">.</span><span class="hl-n">anger</span> <span class="hl-o">+=</span> <span class="hl-mi">2</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1213,15 +1227,15 @@ Winter 2027</p>
 <p>A.L.I.C.E. matches inputs to 40,000+ ranked patterns. Patterns use wildcards (<code>*</code>) to capture variable text.</p>
 </div>
 <pre><code class="language-xml has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">  &lt;pattern&gt;MY NAME IS *&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">  &lt;template&gt;Nice to meet you, &lt;star/&gt;.&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>MY<span class="hl-w"> </span>NAME<span class="hl-w"> </span>IS<span class="hl-w"> </span>*<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;</span>Nice<span class="hl-w"> </span>to<span class="hl-w"> </span>meet<span class="hl-w"> </span>you,<span class="hl-w"> </span><span class="hl-nt">&lt;star/&gt;</span>.<span class="hl-nt">&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">5</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">  &lt;pattern&gt;I AM FEELING *&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">  &lt;template&gt;Why are you feeling &lt;star/&gt;?&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>I<span class="hl-w"> </span>AM<span class="hl-w"> </span>FEELING<span class="hl-w"> </span>*<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;</span>Why<span class="hl-w"> </span>are<span class="hl-w"> </span>you<span class="hl-w"> </span>feeling<span class="hl-w"> </span><span class="hl-nt">&lt;star/&gt;</span>?<span class="hl-nt">&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code">...</span></span>
 </code></pre>
 <div class="tip-box" data-title="Sound familiar?">
@@ -1272,21 +1286,21 @@ Winter 2027</p>
 <p>The <code>&lt;srai&gt;</code> tag redirects processing to another pattern. This allows many input variations to map to a single response. It works like <code>goto</code> statements in ELIZA.</p>
 </div>
 <pre><code class="language-xml has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">&lt;!-- These all redirect to the same base pattern --&gt;</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">  &lt;pattern&gt;HI THERE&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">  &lt;template&gt;&lt;srai&gt;HELLO&lt;/srai&gt;&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-cm">&lt;!-- These all redirect to the same base pattern --&gt;</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>HI<span class="hl-w"> </span>THERE<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;&lt;srai&gt;</span>HELLO<span class="hl-nt">&lt;/srai&gt;&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">  &lt;pattern&gt;HOWDY&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">  &lt;template&gt;&lt;srai&gt;HELLO&lt;/srai&gt;&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">10</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>HOWDY<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;&lt;srai&gt;</span>HELLO<span class="hl-nt">&lt;/srai&gt;&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">10</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">11</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">&lt;category&gt;</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code">  &lt;pattern&gt;HELLO&lt;/pattern&gt;</span></span>
-<span class="line"><span class="line-num">14</span><span class="line-code">  &lt;template&gt;Hello! How can I help you today?&lt;/template&gt;</span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code">&lt;/category&gt;</span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-nt">&lt;category&gt;</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;pattern&gt;</span>HELLO<span class="hl-nt">&lt;/pattern&gt;</span></span></span>
+<span class="line"><span class="line-num">14</span><span class="line-code"><span class="hl-w">  </span><span class="hl-nt">&lt;template&gt;</span>Hello!<span class="hl-w"> </span>How<span class="hl-w"> </span>can<span class="hl-w"> </span>I<span class="hl-w"> </span>help<span class="hl-w"> </span>you<span class="hl-w"> </span>today?<span class="hl-nt">&lt;/template&gt;</span></span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-nt">&lt;/category&gt;</span></span></span>
 <span class="line"><span class="line-num">16</span><span class="line-code">...</span></span>
 </code></pre>
 </section>
@@ -1295,7 +1309,7 @@ Winter 2027</p>
 <div class="note-box" data-title="Try it out!">
 <p>Use the <a href="https://contextlab.github.io/llm-course/demos/chatbot-evolution/?bot=alice">Chatbot Evolution Demo</a> to interact with A.L.I.C.E. Say <a href="https://contextlab.github.io/llm-course/demos/chatbot-evolution/?bot=alice&amp;tab=breakdown&amp;say=Howdy">&quot;Howdy&quot;</a> to watch a real <code>&lt;srai&gt;</code> redirect to HELLO.</p>
 </div>
-<div class="tip-box" data-title="Explore the rules (and some additional nuances)">
+<div class="tip-box" data-title="Explore the rules">
 <ul>
 <li>Use the AIML Breakdown tab to see some additional details, like tracking the current topic, remembering the most recent response, and remembering the user's name.</li>
 <li>How do PARRY and A.L.I.C.E. differ from ELIZA? How are they similar?</li>
@@ -1311,7 +1325,7 @@ Winter 2027</p>
 </div>
 <p>In 1956, Noam Chomsky introduced a <strong>hierarchy of formal grammars</strong> that classify languages by the complexity of rules needed to generate them.</p>
 <div class="definition-box" data-title="Why does this matter?">
-<p>The Chomsky hierarchy tells us what kinds of patterns different computational systems can recognize—and what they <em>cannot</em>.</p>
+<p>The Chomsky hierarchy tells us what kinds of patterns different computational systems can recognize, and what they <em>can't</em>.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="19" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1353,41 +1367,62 @@ Winter 2027</p>
 </tbody>
 </table>
 <div class="tip-box" data-title="Key insight">
-<p>Regular expressions (which ELIZA, PARRY, and A.L.I.C.E. use) are <strong>Type 3</strong>—the simplest class!</p>
+<p>Regular expressions (which ELIZA, PARRY, and A.L.I.C.E. use) are <strong>Type 3</strong>, the simplest class!</p>
 </div>
 <div class="note-box" data-title="Remain calm...">
 <p>This isn't a theory of computation course; you don't need to follow all of the details here. The key takeaways are that (a) there are <em>different levels of complexity</em> in the kinds of patterns languages can have, and that (b) regular expressions are at the <em>simplest</em> level.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="type-3-grammars">Type 3 grammars</h1>
-<div class="definition-box" data-title="Formal definition">
-<p>A <strong>Type 3 grammar</strong> (regular grammar) has production rules of the form:</p>
-<ul>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">S \rightarrow aA~|~bB</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">A \rightarrow aB</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>b</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">B \rightarrow bA</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal">A</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">A \rightarrow a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">A \rightarrow \varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></li>
-</ul>
-<p>where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> are non-terminal symbols, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> are terminal symbols, and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span> is the empty string (also a terminal symbol). A <em>terminal symbol</em> appears in the final output string, whereas a <em>non-terminal symbol</em> is a placeholder that can be replaced by other symbols according to the production rules. <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span> is a special non-terminal symbol called the <em>start symbol</em>; it represents the entire string generated by the grammar.</p>
+<div class="definition-box" data-title="Type 3 (regular) grammar">
+<p>A set of rules for building a string, one symbol at a time. Each rule replaces a placeholder with one of these:</p>
+<table>
+<thead>
+<tr>
+<th>Replace it with...</th>
+<th>Example rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A symbol, and then another placeholder</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">S \rightarrow aA</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span></span></span></span></td>
+</tr>
+<tr>
+<td>Just a symbol</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">A \rightarrow a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></td>
+</tr>
+<tr>
+<td>Nothing (the &quot;empty string&quot;, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi></mrow><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span>)</td>
+<td><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">A \rightarrow \varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">ε</span></span></span></span></td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="example-box" data-title="Example Type 3 grammar: generate strings with even number of a's and b's">
+<div class="note-box" data-title="Some vocabulary">
 <ul>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>B</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>ε</mi></mrow><annotation encoding="application/x-tex">S \rightarrow aA~|~bB~|~\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">ε</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi><mi>S</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">A \rightarrow aS~|~bC</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>b</mi><mi>S</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>a</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">B \rightarrow bS~|~aC</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span></li>
-<li><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>→</mo><mi>a</mi><mi>B</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">C \rightarrow aB~|~bA</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal">A</span></span></span></span></li>
+<li><strong>Terminal symbols</strong> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>) show up in the final string</li>
+<li><strong>Non-terminal symbols</strong> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi></mrow><annotation encoding="application/x-tex">A</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span>, <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span>) are the placeholders</li>
+<li>The <strong>start symbol</strong> (<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi></mrow><annotation encoding="application/x-tex">S</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span>) is where you begin</li>
+<li>A vertical bar means &quot;or&quot;: <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">S \rightarrow aA~|~bB</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span></li>
 </ul>
+</div>
+</section>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="example-an-even-number-of-as-and-bs">Example: an even number of a's and b's</h1>
+<p><img src="figs/parity-automaton.svg" alt="" style="width:800px;" /></p>
+<div class="example-box" data-title="The same thing, written as a grammar">
+<p><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>→</mo><mi>a</mi><mi>A</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>B</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>ε</mi></mrow><annotation encoding="application/x-tex">S \rightarrow aA~|~bB~|~\varepsilon</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal">A</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">ε</span></span></span></span>   <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>→</mo><mi>a</mi><mi>S</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">A \rightarrow aS~|~bC</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span>   <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>→</mo><mi>b</mi><mi>S</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>a</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">B \rightarrow bS~|~aC</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span></span></span></span>   <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>→</mo><mi>a</mi><mi>B</mi><mtext> </mtext><mi mathvariant="normal">∣</mi><mtext> </mtext><mi>b</mi><mi>A</mi></mrow><annotation encoding="application/x-tex">C \rightarrow aB~|~bA</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">→</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace nobreak"> </span><span class="mord">∣</span><span class="mspace nobreak"> </span><span class="mord mathnormal">b</span><span class="mord mathnormal">A</span></span></span></span></p>
 </div>
 <div class="tip-box" data-title="Challenge!">
 <p>Can you write down a Type 3 grammar that generates your first name, repeated 0 or more times?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="21" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="regular-expressions-are-type-3-grammars">Regular expressions <em>are</em> Type 3 grammars</h1>
 <div class="definition-box" data-title="Mathematical equivalence">
-<p>Regular expressions and Type 3 (regular) grammars are <strong>provably equivalent</strong>—they recognize exactly the same class of languages. In other words, for any regular expression, there exists a Type 3 grammar that generates the same language, and vice versa.</p>
+<p>Regular expressions and Type 3 (regular) grammars are <strong>provably equivalent</strong>. For any regular expression, there exists a Type 3 grammar that generates the same language, and vice versa.</p>
 </div>
 <div class="example-box" data-title="Example equivalences">
 <table>
@@ -1416,7 +1451,7 @@ Winter 2027</p>
 <p>Regular languages <strong>cannot</strong> match nested structures like palindromes or recursive syntax. This (among other reasons) is why rule-based chatbots struggle with complex language.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="22" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-class="scale-90" data-theme="cdl-theme" lang="en-US" class="scale-90" style="--class:scale-90;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="stuff-rule-based-systems-cant-handle">Stuff rule-based systems can't handle</h1>
 <ul>
 <li>Novel situations not covered by rules</li>
@@ -1428,7 +1463,7 @@ Winter 2027</p>
 <li>...and more!</li>
 </ul>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="23" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="if-rules-cant-fully-capture-human-language-where-do-we-go-from-here">If rules can't fully capture human language, where do we go from here?</h1>
 <div class="warning-box" data-title="The harsh reality">
 <p>Even with <strong>40,000+ hand-crafted patterns</strong>, A.L.I.C.E. cannot:</p>
@@ -1439,17 +1474,17 @@ Winter 2027</p>
 <li>Generalize beyond its training examples</li>
 </ul>
 </div>
-<div class="note-box" data-title="The key insight">
-<p>What if, instead of <em>writing</em> rules by hand, we could <em>learn</em> patterns automatically from massive amounts of text data?</p>
+<div class="note-box" data-title="What if...">
+<p>...instead of <em>writing</em> rules by hand, we could <em>learn</em> patterns from lots and lots of text?</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="24" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="25" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="up-next">Up next...</h1>
 <div class="note-box" data-title="Coming up: Computational linguistics">
 <p>We're leaving hand-crafted rules behind! Starting Friday, we explore how to <strong>learn from data</strong>:</p>
 <ul>
 <li><strong>Lecture 5:</strong> Data cleaning and preprocessing</li>
-<li><strong>Lecture 6:</strong> Tokenization—breaking text into meaningful units</li>
+<li><strong>Lecture 6:</strong> Tokenization (breaking text into meaningful units)</li>
 <li><strong>Lecture 7:</strong> Text classification</li>
 <li><strong>Lecture 8:</strong> POS tagging and sentiment analysis</li>
 </ul>
@@ -1472,21 +1507,21 @@ Winter 2027</p>
         font-weight="600" fill="#00693e" text-anchor="middle">Learning from data</text>
 </svg>
 </div>
-<div class="diagram-caption">The paradigm shift that enables modern NLP</div>
+<div class="diagram-caption">This is the idea behind modern NLP</div>
 <div class="tip-box" data-title="The key idea">
 <p>Instead of writing rules, we'll learn to <strong>extract patterns</strong> from large text corpora automatically.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="25" data-class="scale-78" data-theme="cdl-theme" lang="en-US" class="scale-78" style="--class:scale-78;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="26" data-class="scale-78" data-theme="cdl-theme" lang="en-US" class="scale-78" style="--class:scale-78;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="key-takeaways">Key takeaways</h1>
 <ol>
 <li><strong>PARRY adds emotional state:</strong> Pattern matching + persistent variables = coherent personality</li>
 <li><strong>A.L.I.C.E. scales patterns:</strong> 40,000 rules with AIML and recursive SRAI processing</li>
 <li><strong>Chomsky hierarchy:</strong> Regular expressions (Type 3) are the <em>weakest</em> class of grammars</li>
-<li><strong>Fundamental limits:</strong> Rules capture syntax, not meaning—no amount of patterns can bridge this gap</li>
+<li><strong>Rules have limits:</strong> They capture syntax, but not meaning. Adding more rules doesn't fix that</li>
 </ol>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="26" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="27" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="questions-want-to-chat-more">Questions? Want to chat more?</h1>
 <div class="emoji-figure">
   <div class="emoji-col">

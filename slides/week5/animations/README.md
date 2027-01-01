@@ -49,6 +49,17 @@ Generated GIFs:
 - `making-prediction.gif` - Final prediction
 - `generating-text.gif` - Autoregressive generation
 
+## Still Frames for the PDF
+
+A PDF can't play GIFs, so the PDF version of the slides shows the last frame of each animation (in `./stills/`). After re-rendering a GIF, update its still:
+
+```bash
+for g in gifs/*.gif; do
+  n=$(ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 "$g" | tr -d ',')
+  ffmpeg -y -i "$g" -vf "select=eq(n\,$((n-1)))" -frames:v 1 "stills/$(basename "$g" .gif).png"
+done
+```
+
 ## Rendering Individual Scenes
 
 ```bash

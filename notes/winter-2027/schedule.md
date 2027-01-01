@@ -2,7 +2,7 @@
 
 Source: Dartmouth five-year calendar (2026-10-16 PDF): classes Tue Jan 5 to Tue Mar 9 (tentative); MLK Day Mon Jan 18, classes move to x-hours; exams Fri Mar 12 to Tue Mar 16. Carnival (Feb 4-7) and Presidents' Day (Feb 15) are ordinary class days.
 Time slot 10: MWF 10:10-11:15, x-hour Th 12:15-1:05, Moore 302 (confirmed by Jeremy 2026-12-21).
-27 meetings for 27 lectures, no spare day. Only scheduled x-hour: Thu Jan 21 (replaces MLK Monday). Other x-hours are held in reserve for catching up (for example if Lecture 7 runs long).
+27 meetings for 27 lectures, no spare day. Scheduled x-hours: Thu Jan 21 (replaces MLK Monday), and problem set presentations on Jan 28, Feb 4, Feb 11, Feb 18 and Feb 25. Other x-hours are held in reserve for catching up (for example if Lecture 7 runs long).
 
 | Week | Dates | Lectures |
 |-|-|-|

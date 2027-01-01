@@ -710,35 +710,46 @@ Winter 2027</p>
 <li>Recognize biases in word embeddings</li>
 </ol>
 </div>
-<div class="definition-box" data-title="The Word2Vec revolution">
-<p><a href="https://arxiv.org/abs/1301.3781">Word2Vec</a> showed that neural networks can learn powerful semantic representations from raw text alone.</p>
+<div class="definition-box" data-title="Enter Word2Vec">
+<p><a href="https://arxiv.org/abs/1301.3781">Word2Vec</a> showed that neural networks can learn what words mean from raw text alone.</p>
 </div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="3" data-class="scale-95" data-theme="cdl-theme" lang="en-US" class="scale-95" style="--class:scale-95;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="from-count-based-to-prediction-based-embeddings">From <strong>count-based</strong> to <strong>prediction-based</strong> embeddings</h1>
-<div class="example-box" data-title="Count-based methods (LSA, LDA)">
-<ul>
-<li>Input: term-document matrices</li>
-<li>Uses term co-occurrence statistics across documents</li>
-<li>Captures <strong>global</strong> patterns and linear relationships</li>
-</ul>
-</div>
-<div class="note-box" data-title="Prediction-based methods (Word2Vec)">
-<ul>
-<li>Input: raw text sequences</li>
-<li>Learn to predict context from word (and vice versa)</li>
-<li>Use <strong>local</strong> context to learn embeddings</li>
-<li>Captures non-linear relationships</li>
-</ul>
-</div>
-<div class="tip-box" data-title="Core difference">
-<p>Beyond the implementation details, there is an even more fundamental difference between the two classes of approaches. Whereas count-based methods learn by counting (where embeddings are the end goal), prediction-based methods like Word2Vec learn by predicting; the embeddings come &quot;for free&quot; as a consequence of learning to predict.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Count-based (LSA, LDA)</th>
+<th>Prediction-based (Word2Vec)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Starts with</strong></td>
+<td>A term-document matrix</td>
+<td>Raw text</td>
+</tr>
+<tr>
+<td><strong>Learns by</strong></td>
+<td>Counting which words appear in which documents</td>
+<td>Guessing a word from its neighbors (or the other way around)</td>
+</tr>
+<tr>
+<td><strong>Context</strong></td>
+<td><strong>Global:</strong> whole documents</td>
+<td><strong>Local:</strong> a few words on each side</td>
+</tr>
+</tbody>
+</table>
+<div class="tip-box" data-title="The biggest difference">
+<p>In LSA and LDA, the embeddings are the goal. Word2Vec's goal is to make good predictions, and we get the embeddings &quot;for free&quot;!</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="word2vec-words-that-appear-in-similar-contexts-should-have-similar-embeddings">Word2Vec: words that appear in similar contexts should have similar embeddings</h1>
 <div class="definition-box" data-title="Context">
-<p>In NLP, <strong>context</strong> refers to the words surrounding a target word within a specified window size (i.e., number of preceding and proceeding words/tokens).</p>
+<p>In NLP, <strong>context</strong> refers to the words surrounding a target word within a specified window size (i.e., number of preceding and following words/tokens).</p>
 </div>
 <div class="example-box" data-title="Example context window">
 <p>&quot;The quick brown <strong>[TARGET]</strong> jumped over the lazy dog&quot;</p>
@@ -789,12 +800,12 @@ Winter 2027</p>
 <h1 id="context-windows-worked-example">Context windows: worked example</h1>
 <p><strong>Sentence:</strong> &quot;The cat sat on the mat&quot; | <strong>Window size = 2</strong></p>
 <pre><code class="has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">Position 0: &quot;The&quot; → Context: [cat, sat]</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">Position 1: &quot;cat&quot; → Context: [The, sat, on]</span></span>
-<span class="line"><span class="line-num">3</span><span class="line-code">Position 2: &quot;sat&quot; → Context: [The, cat, on, the]</span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code">Position 3: &quot;on&quot;  → Context: [cat, sat, the, mat]</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">Position 4: &quot;the&quot; → Context: [sat, on, mat]</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">Position 5: &quot;mat&quot; → Context: [on, the]</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code">Position 0: "The" → Context: [cat, sat]</span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">Position 1: "cat" → Context: [The, sat, on]</span></span>
+<span class="line"><span class="line-num">3</span><span class="line-code">Position 2: "sat" → Context: [The, cat, on, the]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code">Position 3: "on"  → Context: [cat, sat, the, mat]</span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code">Position 4: "the" → Context: [sat, on, mat]</span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">Position 5: "mat" → Context: [on, the]</span></span>
 </code></pre>
 <p><strong>Skip-gram training pairs</strong> (target → context):</p>
 <pre><code class="has-line-numbers" data-start-line="1">
@@ -825,20 +836,20 @@ Winter 2027</p>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="10" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="negative-sampling-example">Negative sampling example</h1>
-<p><strong>Training pair:</strong> (&quot;cat&quot;, &quot;sat&quot;) — cat is center, sat is context</p>
+<p><strong>Training pair:</strong> (&quot;cat&quot;, &quot;sat&quot;), where &quot;cat&quot; is the center and &quot;sat&quot; is the context</p>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code"># Positive sample: Does &quot;sat&quot; appear near &quot;cat&quot;? YES (label=1)</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">positive_pair = (&quot;cat&quot;, &quot;sat&quot;, label=1)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-c1"># Positive sample: Does "sat" appear near "cat"? YES (label=1)</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-n">positive_pair</span> <span class="hl-o">=</span> <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"sat"</span><span class="hl-p">,</span> <span class="hl-mi">1</span><span class="hl-p">)</span>  <span class="hl-c1"># (center, context, label)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Negative samples: Random words that DON&#x27;T appear near &quot;cat&quot;</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">negative_pairs = [</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code">    (&quot;cat&quot;, &quot;algorithm&quot;, label=0),</span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code">    (&quot;cat&quot;, &quot;president&quot;, label=0),</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">    (&quot;cat&quot;, &quot;quantum&quot;, label=0),</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code">]</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Negative samples: Random words that DON'T appear near "cat"</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">negative_pairs</span> <span class="hl-o">=</span> <span class="hl-p">[</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"algorithm"</span><span class="hl-p">,</span> <span class="hl-mi">0</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"president"</span><span class="hl-p">,</span> <span class="hl-mi">0</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code">    <span class="hl-p">(</span><span class="hl-s2">"cat"</span><span class="hl-p">,</span> <span class="hl-s2">"quantum"</span><span class="hl-p">,</span> <span class="hl-mi">0</span><span class="hl-p">),</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-p">]</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Train binary classifier: Is this a real context pair?</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code"># Instead of 100k-way softmax → just 4 binary predictions!</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Train binary classifier: Is this a real context pair?</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-c1"># Instead of 100k-way softmax → just 4 binary predictions!</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="11" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -950,30 +961,30 @@ Winter 2027</p>
 <div class="note-box" data-title="Why does this work?">
 <p>Subtracting &quot;man&quot; removes the &quot;male&quot; component; adding &quot;woman&quot; adds the &quot;female&quot; component. Result: &quot;female royal&quot; = queen!</p>
 </div>
-<div class="important-box" data-title="Deeper insight">
+<div class="important-box" data-title="Another way to think about it">
 <p>By learning embeddings that predict context, Word2Vec ends up capturing how each word relates to the contexts in which it appears. It's like each word has some &quot;pull&quot; on the surrounding words (and vice versa). When we do vector arithmetic, we're manipulating these &quot;pulls&quot; to find words that fit the same relational pattern.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="12" data-class="scale-65" data-theme="cdl-theme" lang="en-US" class="scale-65" style="--class:scale-65;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="word2vec-in-python">Word2Vec in Python</h1>
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">from gensim.models import Word2Vec</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">import gensim.downloader as api</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-kn">from</span><span class="hl-w"> </span><span class="hl-nn">gensim.models</span><span class="hl-w"> </span><span class="hl-kn">import</span> <span class="hl-n">Word2Vec</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code"><span class="hl-kn">import</span><span class="hl-w"> </span><span class="hl-nn">gensim.downloader</span><span class="hl-w"> </span><span class="hl-k">as</span><span class="hl-w"> </span><span class="hl-nn">api</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Load pre-trained model (~100B words of news, 3M vocabulary, 300 dimensions)</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code">model = api.load(&#x27;word2vec-google-news-300&#x27;)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Load pre-trained model (~100B words of news, 3M vocabulary, 300 dimensions)</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-n">model</span> <span class="hl-o">=</span> <span class="hl-n">api</span><span class="hl-o">.</span><span class="hl-n">load</span><span class="hl-p">(</span><span class="hl-s1">'word2vec-google-news-300'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">6</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">7</span><span class="line-code"># Find similar words</span></span>
-<span class="line"><span class="line-num">8</span><span class="line-code">model.most_similar(&#x27;computer&#x27;, topn=5)</span></span>
-<span class="line"><span class="line-num">9</span><span class="line-code"># [(&#x27;computers&#x27;, 0.80), (&#x27;laptop&#x27;, 0.66), (&#x27;laptop_computer&#x27;, 0.66), ...]</span></span>
+<span class="line"><span class="line-num">7</span><span class="line-code"><span class="hl-c1"># Find similar words</span></span></span>
+<span class="line"><span class="line-num">8</span><span class="line-code"><span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">most_similar</span><span class="hl-p">(</span><span class="hl-s1">'computer'</span><span class="hl-p">,</span> <span class="hl-n">topn</span><span class="hl-o">=</span><span class="hl-mi">5</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">9</span><span class="line-code"><span class="hl-c1"># [('computers', 0.80), ('laptop', 0.66), ('laptop_computer', 0.66), ...]</span></span></span>
 <span class="line"><span class="line-num">10</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">11</span><span class="line-code"># Word analogies: king - man + woman = ?</span></span>
-<span class="line"><span class="line-num">12</span><span class="line-code">model.most_similar(positive=[&#x27;king&#x27;, &#x27;woman&#x27;], negative=[&#x27;man&#x27;], topn=1)</span></span>
-<span class="line"><span class="line-num">13</span><span class="line-code"># [(&#x27;queen&#x27;, 0.71)]</span></span>
+<span class="line"><span class="line-num">11</span><span class="line-code"><span class="hl-c1"># Word analogies: king - man + woman = ?</span></span></span>
+<span class="line"><span class="line-num">12</span><span class="line-code"><span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">most_similar</span><span class="hl-p">(</span><span class="hl-n">positive</span><span class="hl-o">=</span><span class="hl-p">[</span><span class="hl-s1">'king'</span><span class="hl-p">,</span> <span class="hl-s1">'woman'</span><span class="hl-p">],</span> <span class="hl-n">negative</span><span class="hl-o">=</span><span class="hl-p">[</span><span class="hl-s1">'man'</span><span class="hl-p">],</span> <span class="hl-n">topn</span><span class="hl-o">=</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
+<span class="line"><span class="line-num">13</span><span class="line-code"><span class="hl-c1"># [('queen', 0.71)]</span></span></span>
 <span class="line"><span class="line-num">14</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">15</span><span class="line-code"># Train your own</span></span>
-<span class="line"><span class="line-num">16</span><span class="line-code">sentences = [[&#x27;the&#x27;, &#x27;cat&#x27;, &#x27;sat&#x27;], [&#x27;the&#x27;, &#x27;dog&#x27;, &#x27;ran&#x27;]]</span></span>
-<span class="line"><span class="line-num">17</span><span class="line-code">custom_model = Word2Vec(sentences, vector_size=100, window=5, min_count=1, sg=1)</span></span>
+<span class="line"><span class="line-num">15</span><span class="line-code"><span class="hl-c1"># Train your own</span></span></span>
+<span class="line"><span class="line-num">16</span><span class="line-code"><span class="hl-n">sentences</span> <span class="hl-o">=</span> <span class="hl-p">[[</span><span class="hl-s1">'the'</span><span class="hl-p">,</span> <span class="hl-s1">'cat'</span><span class="hl-p">,</span> <span class="hl-s1">'sat'</span><span class="hl-p">],</span> <span class="hl-p">[</span><span class="hl-s1">'the'</span><span class="hl-p">,</span> <span class="hl-s1">'dog'</span><span class="hl-p">,</span> <span class="hl-s1">'ran'</span><span class="hl-p">]]</span></span></span>
+<span class="line"><span class="line-num">17</span><span class="line-code"><span class="hl-n">custom_model</span> <span class="hl-o">=</span> <span class="hl-n">Word2Vec</span><span class="hl-p">(</span><span class="hl-n">sentences</span><span class="hl-p">,</span> <span class="hl-n">vector_size</span><span class="hl-o">=</span><span class="hl-mi">100</span><span class="hl-p">,</span> <span class="hl-n">window</span><span class="hl-o">=</span><span class="hl-mi">5</span><span class="hl-p">,</span> <span class="hl-n">min_count</span><span class="hl-o">=</span><span class="hl-mi">1</span><span class="hl-p">,</span> <span class="hl-n">sg</span><span class="hl-o">=</span><span class="hl-mi">1</span><span class="hl-p">)</span></span></span>
 </code></pre>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="13" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1036,25 +1047,14 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 H213l-171-1c-8.667-6-13-12.333-13-19 0-4.667 4.333-11.333 13-20h359
 c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0269em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">i</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mclose">)</span></span></span></span></span></p></div>
 </section>
-</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-70" data-theme="cdl-theme" lang="en-US" class="scale-70" style="--class:scale-70;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
-<h1 id="fasttext-leveraging-subword-information">FastText: leveraging <em>subword information</em></h1>
+</foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="15" data-class="scale-85" data-theme="cdl-theme" lang="en-US" class="scale-85" style="--class:scale-85;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
+<h1 id="fasttext-words-are-made-of-pieces">FastText: words are made of pieces</h1>
+<p><img src="figs/fasttext-ngrams.svg" alt="" style="width:780px;" /></p>
+<div class="warning-box" data-title="The out-of-vocabulary (OOV) problem">
+<p>Word2Vec and GloVe store one vector per word. A new word, a typo, or a rare form (like &quot;runnable&quot;) has no vector at all! FastText can build one from the pieces, a lot like the subword tokens we saw with Byte Pair Encoding.</p>
+</div>
 <div class="note-box" data-title="Further reading">
 <p><a href="https://aclanthology.org/Q17-1010/"><strong>Bojanowski, Grave, Joulin, and Mikolov (2017, <em>TACL</em>)</strong></a> Enriching word vectors with subword information.</p>
-</div>
-<div class="definition-box" data-title="Subword information">
-<p>Subword information refers to the smaller components that make up words, such as character n-grams, prefixes, suffixes, and morphemes. These components can provide valuable insights into the meaning and structure of words, especially for rare or out-of-vocabulary terms.</p>
-</div>
-<div class="warning-box" data-title="The Out-of-Vocabulary (OOV) Problem">
-<p>Word2Vec and GloVe give ONE vector per word:</p>
-<ul>
-<li>New word? Unknown!</li>
-<li>Misspelling? Unknown!</li>
-<li>Rare morphological form? Unknown!</li>
-</ul>
-<p>But &quot;running&quot;, &quot;runner&quot;, &quot;runnable&quot; share morphology, and we can exploit that!</p>
-</div>
-<div class="tip-box" data-title="Remember...">
-<p>Remember back to when we introduced tokens made up of subword units (like Byte Pair Encoding)? FastText takes advantage of this idea by breaking words down into smaller parts, allowing it to create embeddings for words it hasn't seen before.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="16" data-class="scale-80" data-theme="cdl-theme" lang="en-US" class="scale-80" style="--class:scale-80;--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
@@ -1179,12 +1179,12 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 <h1 id="estimating-bias">Estimating bias</h1>
 <div class="example-box" data-title="Example: estimating term-specific gender bias">
 <pre><code class="language-python has-line-numbers" data-start-line="1">
-<span class="line"><span class="line-num">1</span><span class="line-code">def gender_bias_score(word):</span></span>
-<span class="line"><span class="line-num">2</span><span class="line-code">    return model.similarity(word, &#x27;man&#x27;) - model.similarity(word, &#x27;woman&#x27;)</span></span>
+<span class="line"><span class="line-num">1</span><span class="line-code"><span class="hl-k">def</span><span class="hl-w"> </span><span class="hl-nf">gender_bias_score</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">):</span></span></span>
+<span class="line"><span class="line-num">2</span><span class="line-code">    <span class="hl-k">return</span> <span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">similarity</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">,</span> <span class="hl-s1">'man'</span><span class="hl-p">)</span> <span class="hl-o">-</span> <span class="hl-n">model</span><span class="hl-o">.</span><span class="hl-n">similarity</span><span class="hl-p">(</span><span class="hl-n">word</span><span class="hl-p">,</span> <span class="hl-s1">'woman'</span><span class="hl-p">)</span></span></span>
 <span class="line"><span class="line-num">3</span><span class="line-code"></span></span>
-<span class="line"><span class="line-num">4</span><span class="line-code"># Results from Google News Word2Vec:</span></span>
-<span class="line"><span class="line-num">5</span><span class="line-code"># programmer: +0.036 (toward man)</span></span>
-<span class="line"><span class="line-num">6</span><span class="line-code"># nurse: -0.187 (toward woman)</span></span>
+<span class="line"><span class="line-num">4</span><span class="line-code"><span class="hl-c1"># Results from Google News Word2Vec:</span></span></span>
+<span class="line"><span class="line-num">5</span><span class="line-code"><span class="hl-c1"># programmer: +0.036 (toward man)</span></span></span>
+<span class="line"><span class="line-num">6</span><span class="line-code"><span class="hl-c1"># nurse: -0.187 (toward woman)</span></span></span>
 </code></pre>
 </div>
 <div class="important-box" data-title="Why this matters">
@@ -1195,7 +1195,7 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 <h1 id="summary">Summary</h1>
 <div class="note-box" data-title="What we learned">
 <ol>
-<li><strong>Word2Vec (2013):</strong> neural revolution — predict context from words
+<li><strong>Word2Vec (2013):</strong> a neural network that learns to predict context from words
 <ul>
 <li>Skip-gram most common, negative sampling for efficiency</li>
 </ul>
@@ -1206,17 +1206,18 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 </ol>
 </div>
 <div class="tip-box" data-title="An important limitation to think about...">
-<p>Word embeddings are fundamentally <strong>static</strong>: each word has a single vector representation, regardless of context. This means they cannot capture the different meanings a word might have in different sentences (e.g., &quot;bank&quot; as a financial institution vs. &quot;bank&quot; as the side of a river). Contextual embeddings (like ELMo, BERT) address this limitation by generating word representations that depend on the surrounding words.</p>
+<p>These word embeddings are <strong>static</strong>: each word gets one vector, no matter the context. They can't capture the different meanings a word might have in different sentences (e.g., &quot;bank&quot; as a financial institution vs. &quot;bank&quot; as the side of a river). Contextual embeddings (like ELMo, BERT) address this limitation by generating word representations that depend on the surrounding words.</p>
 </div>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="20" data-theme="cdl-theme" lang="en-US" style="--theme:cdl-theme;" data-transition-back="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}" data-transition="{&quot;name&quot;:&quot;fade&quot;,&quot;duration&quot;:&quot;0.25s&quot;,&quot;builtinFallback&quot;:true}">
 <h1 id="assignment-3-wikipedia-embeddings">Assignment 3: Wikipedia Embeddings</h1>
 <div class="note-box" data-title="What you'll do">
 <ul>
-<li>Implement <strong>10+ embedding methods</strong> (LSA, Word2Vec, GloVe, FastText, SBERT, BGE, E5, ...)</li>
-<li>Visualize with <strong>UMAP, clustering, and DataMapPlot</strong></li>
-<li>Evaluate via <strong>document matching</strong> (can embeddings match first/second halves?)</li>
-<li>Write some <strong>reflection essays</strong> on trade-offs and meaning</li>
+<li>Build the core of <strong>LSA, LDA, Word2Vec, and MiniLM</strong>, and check your versions against the real packages</li>
+<li>Do the same for three ways of drawing maps: <strong>PCA, MDS, and UMAP</strong></li>
+<li>Train the packaged versions on up to <strong>a million Wikipedia articles</strong>, using your Hugging Face seat</li>
+<li>Test them: can each method <strong>match the two halves</strong> of an article it's never seen?</li>
+<li>Write a <strong>short essay</strong> about what each method captures, and what it misses</li>
 </ul>
 </div>
 <div class="tip-box" data-title="Due: February 10, 11:59 PM EST">
@@ -1241,6 +1242,7 @@ c-16-25.333-24-45-24-59z"/></svg></span></span></span></span></span></span></spa
 </div>
 <div class="tip-box" data-title="Up next...">
 <p>Contextual embeddings (ELMo, BERT)! These models construct embeddings based on the entire sentence, allowing for context-sensitive representations.</p>
+<p>Would you like to try out what we've covered so far? Check out the <a href="https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week3/xhour_embeddings_demo.ipynb">companion notebook</a> for Lectures 10 and 11.</p>
 </div>
 </section>
 <script>!function(){"use strict";const t={h1:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"1"},style:"display: block; font-size: 2em; margin-block-start: 0.67em; margin-block-end: 0.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h2:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"2"},style:"display: block; font-size: 1.5em; margin-block-start: 0.83em; margin-block-end: 0.83em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h3:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"3"},style:"display: block; font-size: 1.17em; margin-block-start: 1em; margin-block-end: 1em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h4:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"4"},style:"display: block; margin-block-start: 1.33em; margin-block-end: 1.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h5:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"5"},style:"display: block; font-size: 0.83em; margin-block-start: 1.67em; margin-block-end: 1.67em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},h6:{proto:()=>HTMLHeadingElement,attrs:{role:"heading","aria-level":"6"},style:"display: block; font-size: 0.67em; margin-block-start: 2.33em; margin-block-end: 2.33em; margin-inline-start: 0px; margin-inline-end: 0px; font-weight: bold;"},span:{proto:()=>HTMLSpanElement},pre:{proto:()=>HTMLElement,style:"display: block; font-family: monospace; white-space: pre; margin: 1em 0; --marp-auto-scaling-white-space: pre;"}},e="data-marp-auto-scaling-wrapper",i="data-marp-auto-scaling-svg",n="data-marp-auto-scaling-container";class s extends HTMLElement{container;containerSize;containerObserver;svg;svgComputedStyle;svgPreserveAspectRatio="xMinYMid meet";wrapper;wrapperSize;wrapperObserver;constructor(){super();const t=t=>([e])=>{const{width:i,height:n}=e.contentRect;this[t]={width:i,height:n},this.updateSVGRect()};this.attachShadow({mode:"open"}),this.containerObserver=new ResizeObserver(t("containerSize")),this.wrapperObserver=new ResizeObserver((...e)=>{t("wrapperSize")(...e),this.flushSvgDisplay()})}static get observedAttributes(){return["data-downscale-only"]}connectedCallback(){this.shadowRoot.innerHTML=`\n<style>\n  svg[${i}] { display: block; width: 100%; height: auto; vertical-align: top; }\n  span[${n}] { display: table; white-space: var(--marp-auto-scaling-white-space, nowrap); width: max-content; }\n</style>\n<div ${e}>\n  <svg part="svg" ${i}>\n    <foreignObject><span ${n}><slot></slot></span></foreignObject>\n  </svg>\n</div>\n    `.split(/\n\s*/).join(""),this.wrapper=this.shadowRoot.querySelector(`div[${e}]`)??void 0;const t=this.svg;this.svg=this.wrapper?.querySelector(`svg[${i}]`)??void 0,this.svg!==t&&(this.svgComputedStyle=this.svg?window.getComputedStyle(this.svg):void 0),this.container=this.svg?.querySelector(`span[${n}]`)??void 0,this.observe()}disconnectedCallback(){this.svg=void 0,this.svgComputedStyle=void 0,this.wrapper=void 0,this.container=void 0,this.observe()}attributeChangedCallback(){this.observe()}flushSvgDisplay(){const{svg:t}=this;t&&(t.style.display="inline",requestAnimationFrame(()=>{t.style.display=""}))}observe(){this.containerObserver.disconnect(),this.wrapperObserver.disconnect(),this.wrapper&&this.wrapperObserver.observe(this.wrapper),this.container&&this.containerObserver.observe(this.container),this.svgComputedStyle&&this.observeSVGStyle(this.svgComputedStyle)}observeSVGStyle(t){const e=()=>{const i=(()=>{const e=t.getPropertyValue("--preserve-aspect-ratio");if(e)return e.trim();return`x${(({textAlign:t,direction:e})=>{if(t.endsWith("left"))return"Min";if(t.endsWith("right"))return"Max";if("start"===t||"end"===t){let i="rtl"===e;return"end"===t&&(i=!i),i?"Max":"Min"}return"Mid"})(t)}YMid meet`})();i!==this.svgPreserveAspectRatio&&(this.svgPreserveAspectRatio=i,this.updateSVGRect()),t===this.svgComputedStyle&&requestAnimationFrame(e)};e()}updateSVGRect(){let t=Math.ceil(this.containerSize?.width??0);const e=Math.ceil(this.containerSize?.height??0);void 0!==this.dataset.downscaleOnly&&(t=Math.max(t,this.wrapperSize?.width??0));const i=this.svg?.querySelector(":scope > foreignObject");if(i?.setAttribute("width",`${t}`),i?.setAttribute("height",`${e}`),this.svg&&(this.svg.setAttribute("viewBox",`0 0 ${t} ${e}`),this.svg.setAttribute("preserveAspectRatio",this.svgPreserveAspectRatio),this.svg.style.height=t<=0||e<=0?"0":""),this.container){const t=this.svgPreserveAspectRatio.toLowerCase();this.container.style.marginLeft=t.startsWith("xmid")||t.startsWith("xmax")?"auto":"0",this.container.style.marginRight=t.startsWith("xmi")?"auto":"0"}}}const r=(t,{attrs:e={},style:i})=>class extends t{constructor(...t){super(...t);for(const[t,i]of Object.entries(e))this.hasAttribute(t)||this.setAttribute(t,i);this._shadow()}static get observedAttributes(){return["data-auto-scaling"]}connectedCallback(){this._update()}attributeChangedCallback(){this._update()}_shadow(){if(!this.shadowRoot)try{this.attachShadow({mode:"open"})}catch(t){if(!(t instanceof Error&&"NotSupportedError"===t.name))throw t}return this.shadowRoot}_update(){const t=this._shadow();if(t){const e=i?`<style>:host { ${i} }</style>`:"";let n="<slot></slot>";const{autoScaling:s}=this.dataset;if(void 0!==s){n=`<marp-auto-scaling exportparts="svg:auto-scaling" ${"downscale-only"===s?"data-downscale-only":""}>${n}</marp-auto-scaling>`}t.innerHTML=e+n}}};let o;const a=()=>o??(o=!!document.createElement("div",{is:"marp-auto-scaling"}).outerHTML.startsWith("<div is"),o),l=Symbol();let c;const d="marpitSVGPolyfill:setZoomFactor,",h=Symbol(),g=Symbol();const p=()=>{const t="Apple Computer, Inc."===navigator.vendor,e=t?[v]:[],i={then:e=>(t?(async()=>{if(void 0===c){const t=document.createElement("canvas");t.width=10,t.height=10;const e=t.getContext("2d"),i=new Image(10,10),n=new Promise(t=>{i.addEventListener("load",()=>t())});i.crossOrigin="anonymous",i.src="data:image/svg+xml;charset=utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2210%22%20height%3D%2210%22%20viewBox%3D%220%200%201%201%22%3E%3CforeignObject%20width%3D%221%22%20height%3D%221%22%20requiredExtensions%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%3E%3Cdiv%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxhtml%22%20style%3D%22width%3A%201px%3B%20height%3A%201px%3B%20background%3A%20red%3B%20position%3A%20relative%22%3E%3C%2Fdiv%3E%3C%2FforeignObject%3E%3C%2Fsvg%3E",await n,e.drawImage(i,0,0),c=e.getImageData(5,5,1,1).data[3]<128}return c})().then(t=>{null==e||e(t?[v]:[])}):null==e||e([]),i)};return Object.assign(e,i)};let m,u;function v(t){const e="object"==typeof t&&t.target||document,i="object"==typeof t?t.zoom:t;window[g]||(Object.defineProperty(window,g,{configurable:!0,value:!0}),document.body.style.zoom=1.0001,document.body.offsetHeight,document.body.style.zoom=1,window.addEventListener("message",({data:t,origin:e})=>{if(e===window.origin)try{if(t&&"string"==typeof t&&t.startsWith(d)){const[,e]=t.split(","),i=Number.parseFloat(e);Number.isNaN(i)||(u=i)}}catch(t){console.error(t)}}));let n=!1;Array.from(e.querySelectorAll("svg[data-marpit-svg]"),t=>{var e,s,r,o;t.style.transform||(t.style.transform="translateZ(0)");const a=i||u||t.currentScale||1;m!==a&&(m=a,n=a);const l=t.getBoundingClientRect(),{length:c}=t.children;for(let i=0;i<c;i+=1){const n=t.children[i];if(n.getScreenCTM){const t=n.getScreenCTM();if(t){const i=null!==(s=null===(e=n.x)||void 0===e?void 0:e.baseVal.value)&&void 0!==s?s:0,c=null!==(o=null===(r=n.y)||void 0===r?void 0:r.baseVal.value)&&void 0!==o?o:0,d=n.children.length;for(let e=0;e<d;e+=1){const s=n.children[e];if("SECTION"===s.tagName){const{style:e}=s;e.transformOrigin||(e.transformOrigin=`${-i}px ${-c}px`),e.transform=`scale(${a}) matrix(${t.a}, ${t.b}, ${t.c}, ${t.d}, ${t.e-l.left}, ${t.f-l.top}) translateZ(0.0001px)`;break}}}}}}),!1!==n&&Array.from(e.querySelectorAll("iframe"),({contentWindow:t})=>{null==t||t.postMessage(`${d}${n}`,"null"===window.origin?"*":window.origin)})}function w({once:t=!1,target:e=document}={}){const i=function(t=document){if(t[h])return t[h];let e=!0;const i=()=>{e=!1,delete t[h]};Object.defineProperty(t,h,{configurable:!0,value:i});let n=[],s=!1;(async()=>{try{n=await p()}finally{s=!0}})();const r=()=>{for(const e of n)e({target:t});s&&0===n.length||e&&window.requestAnimationFrame(r)};return r(),i}(e);return t?(i(),()=>{}):i}m=1,u=void 0;const b=Symbol(),y=(e=document)=>{if("undefined"==typeof window)throw new Error("Marp Core's browser script is valid only in browser context.");if(((e=document)=>{const i=window[l];i||customElements.define("marp-auto-scaling",s);for(const n of Object.keys(t)){const s=`marp-${n}`,o=t[n].proto();a()&&o!==HTMLElement?i||customElements.define(s,r(o,{style:t[n].style}),{extends:n}):(i||customElements.define(s,r(HTMLElement,t[n])),e.querySelectorAll(`${n}[is="${s}"]`).forEach(t=>{t.outerHTML=t.outerHTML.replace(new RegExp(`^<${n}`,"i"),`<${s}`).replace(new RegExp(`</${n}>$`,"i"),`</${s}>`)}))}window[l]=!0})(e),e[b])return e[b];const i=w({target:e}),n=()=>{i(),delete e[b]},o=Object.assign(n,{cleanup:n,update:()=>y(e)});return Object.defineProperty(e,b,{configurable:!0,value:o}),o},f=document.currentScript;y(f?f.getRootNode():document)}();

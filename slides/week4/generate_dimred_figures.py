@@ -6,7 +6,7 @@ Creates PNG figures showing 20 Newsgroups embeddings projected to 2D
 using various dimensionality reduction techniques. Uses Avenir font to match slide theme.
 
 Usage:
-    python generate_dimred_figures.py
+    uv run --with matplotlib --with scikit-learn --with umap-learn generate_dimred_figures.py
 
 Output:
     figures/pca_visualization.png
@@ -17,6 +17,7 @@ Output:
 """
 
 import os
+import time
 import numpy as np
 import matplotlib
 
@@ -31,6 +32,7 @@ from sklearn.decomposition import (
     FactorAnalysis,
     NMF,
 )
+from sklearn.preprocessing import normalize
 from sklearn.manifold import TSNE, MDS, Isomap, SpectralEmbedding
 import warnings
 
@@ -108,10 +110,14 @@ def load_data():
     )
     tfidf_matrix = tfidf.fit_transform(documents)
 
+    # Some posts have no words left once the headers and quotes are gone
+    has_words = tfidf_matrix.getnnz(axis=1) > 0
+    tfidf_matrix, labels = tfidf_matrix[has_words], labels[has_words]
+
     # Reduce to 100D for faster processing
     print("Reducing to 100 dimensions with SVD...")
     svd = TruncatedSVD(n_components=100, random_state=42)
-    embeddings = svd.fit_transform(tfidf_matrix)
+    embeddings = normalize(svd.fit_transform(tfidf_matrix))  # ignore document length
 
     print(f"  Embeddings shape: {embeddings.shape}")
     print(f"  Explained variance: {svd.explained_variance_ratio_.sum():.2%}")
@@ -119,324 +125,131 @@ def load_data():
     return embeddings, labels, label_names, tfidf_matrix
 
 
-def create_scatter_plot(coords_2d, labels, label_names, filename, title=None):
-    """Create and save a scatter plot with transparent background.
-
-    Args:
-        coords_2d: 2D coordinates
-        labels: Category labels
-        label_names: Category names
-        filename: Output filename
-        title: Optional title (if None, no title is shown)
-    """
-    fig, ax = plt.subplots(figsize=(10, 8))
-
-    # Set transparent background
-    fig.patch.set_alpha(0.0)
-    ax.patch.set_alpha(0.0)
-
-    # Plot each category
-    for i, category in enumerate(label_names):
-        mask = labels == i
-        short_name = CATEGORY_SHORT_NAMES.get(category, category)
-        ax.scatter(
-            coords_2d[mask, 0],
-            coords_2d[mask, 1],
-            c=COLORS[i % len(COLORS)],
-            label=short_name,
-            alpha=0.6,
-            s=20,
-            edgecolors="none",
-        )
-
-    # Only set title if provided
-    if title:
-        ax.set_title(title, fontweight="bold", pad=15)
-
-    ax.set_xlabel("Dimension 1", fontsize=20)
-    ax.set_ylabel("Dimension 2", fontsize=20)
-
-    # Legend outside plot with black border and transparent background
-    legend = ax.legend(
-        loc="center left",
-        bbox_to_anchor=(1.02, 0.5),
-        frameon=True,
-        fancybox=False,  # No rounded corners for cleaner look
-        shadow=False,
-        fontsize=14,
+def draw_points(ax, coords_2d, labels, size, crop=1):
+    """Scatter the documents in random order, so no category hides the others."""
+    order = np.random.default_rng(0).permutation(len(labels))
+    ax.scatter(
+        coords_2d[order, 0],
+        coords_2d[order, 1],
+        c=[COLORS[i % len(COLORS)] for i in labels[order]],
+        alpha=0.7,
+        s=size,
+        edgecolors="none",
     )
-    legend.get_frame().set_alpha(0.0)  # Transparent background
-    legend.get_frame().set_edgecolor("black")  # Black border
-    legend.get_frame().set_linewidth(1.5)
 
-    # Clean up axes
+    # A few outliers can squash everything else, so leave out the most extreme
+    # crop% of the documents along each axis
+    for coords, set_lim in ((coords_2d[:, 0], ax.set_xlim), (coords_2d[:, 1], ax.set_ylim)):
+        low, high = np.percentile(coords, [crop / 2, 100 - crop / 2])
+        pad = 0.05 * (high - low)
+        set_lim(low - pad, high + pad)
+
+    ax.patch.set_alpha(0.0)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.tick_params(axis="both", which="both", length=0)
     ax.set_xticks([])
     ax.set_yticks([])
 
-    plt.tight_layout()
-    plt.savefig(filename, dpi=150, bbox_inches="tight", transparent=True)
-    plt.close()
 
+def add_legend(target, label_names, **kwargs):
+    """Add a legend with large dots, readable from the back of the room."""
+    handles = [
+        plt.Line2D([], [], marker="o", ls="", ms=15, color=COLORS[i % len(COLORS)],
+                   label=CATEGORY_SHORT_NAMES.get(name, name))
+        for i, name in enumerate(label_names)
+    ]
+    target.legend(handles=handles, frameon=False, handletextpad=0.2, **kwargs)
+
+
+def save(fig, filename):
+    fig.patch.set_alpha(0.0)
+    fig.savefig(filename, dpi=150, bbox_inches="tight", transparent=True)
+    plt.close(fig)
     print(f"  Saved: {filename}")
+
+
+def create_scatter_plot(coords_2d, labels, label_names, filename, crop=1):
+    """Create and save one wide scatter plot with a transparent background."""
+    fig, ax = plt.subplots(figsize=(12, 5.4))
+    draw_points(ax, coords_2d, labels, 22, crop)
+    ax.set_xlabel("Dimension 1", fontsize=22)
+    ax.set_ylabel("Dimension 2", fontsize=22)
+    add_legend(ax, label_names, loc="center left", bbox_to_anchor=(1.0, 0.5), fontsize=24)
+    save(fig, filename)
+
+
+def timed_fit(model, X):
+    start = time.perf_counter()
+    coords_2d = model.fit_transform(X)
+    print(f"  {type(model).__name__}: {len(coords_2d)} documents in {time.perf_counter() - start:.2f} s")
+    return coords_2d
 
 
 def apply_pca(embeddings, labels, label_names, output_dir):
     """Apply PCA and create visualization."""
-    print("\nApplying PCA...")
     pca = PCA(n_components=2, random_state=42)
-    coords_2d = pca.fit_transform(embeddings)
-
-    variance_explained = sum(pca.explained_variance_ratio_)
-    print(f"  Variance explained: {variance_explained:.2%}")
-
-    # No title for individual figures
-    filename = os.path.join(output_dir, "pca_visualization.png")
-    create_scatter_plot(coords_2d, labels, label_names, filename, title=None)
+    coords_2d = timed_fit(pca, embeddings)
+    print(f"  Variance explained: {pca.explained_variance_ratio_.sum():.2%}")
+    create_scatter_plot(coords_2d, labels, label_names, os.path.join(output_dir, "pca_visualization.png"))
 
 
 def apply_tsne(embeddings, labels, label_names, output_dir):
     """Apply t-SNE and create visualization."""
-    print("\nApplying t-SNE (this may take a minute)...")
-    # Use a subset for faster computation (exact method is O(n^2))
-    n_samples = min(1000, len(embeddings))
-    indices = np.random.choice(len(embeddings), n_samples, replace=False)
-    embeddings_subset = embeddings[indices]
-    labels_subset = labels[indices]
+    tsne = TSNE(n_components=2, perplexity=30, random_state=42, init="pca")
+    coords_2d = timed_fit(tsne, embeddings)
+    create_scatter_plot(coords_2d, labels, label_names, os.path.join(output_dir, "tsne_visualization.png"))
 
-    tsne = TSNE(
-        n_components=2,
-        perplexity=30,
-        max_iter=1000,
-        random_state=42,
-        init="pca",
-        method="exact",  # Use exact method to avoid threading issues
-    )
-    coords_2d = tsne.fit_transform(embeddings_subset)
 
-    # No title for individual figures
-    filename = os.path.join(output_dir, "tsne_visualization.png")
-    create_scatter_plot(coords_2d, labels_subset, label_names, filename, title=None)
+def make_umap():
+    import umap
+
+    return umap.UMAP(n_components=2, n_neighbors=15, min_dist=0.1, metric="cosine",
+                     random_state=42, n_jobs=1)
 
 
 def apply_umap(embeddings, labels, label_names, output_dir):
     """Apply UMAP and create visualization."""
-    print("\nApplying UMAP...")
-
-    # Set environment variable to avoid numba threading issues
-    os.environ["NUMBA_NUM_THREADS"] = "1"
-
-    import umap
-
-    reducer = umap.UMAP(
-        n_components=2,
-        n_neighbors=15,
-        min_dist=0.1,
-        metric="cosine",
-        random_state=42,
-        n_jobs=1,  # Single-threaded to avoid numba issues
-    )
-    coords_2d = reducer.fit_transform(embeddings)
-
-    # No title for individual figures
-    filename = os.path.join(output_dir, "umap_visualization.png")
-    create_scatter_plot(coords_2d, labels, label_names, filename, title=None)
+    coords_2d = timed_fit(make_umap(), embeddings)
+    create_scatter_plot(coords_2d, labels, label_names, os.path.join(output_dir, "umap_visualization.png"), crop=4)
 
 
-def create_matrix_factorization_grid(
-    embeddings, labels, label_names, tfidf_matrix, output_dir
-):
-    """Create a grid showing different matrix factorization methods."""
-    print("\nCreating matrix factorization comparison grid...")
-
-    # Use smaller subset for computational efficiency
-    n_samples = min(500, len(embeddings))
-    indices = np.random.choice(len(embeddings), n_samples, replace=False)
-    X = embeddings[indices]
-    X_nonneg = np.abs(X)  # For NMF which requires non-negative input
-    y = labels[indices]
-
+def create_matrix_factorization_grid(embeddings, labels, label_names, tfidf_matrix, output_dir):
+    """Compare matrix factorization methods, side by side."""
     methods = [
-        ("PCA", PCA(n_components=2, random_state=42)),
-        ("ICA", FastICA(n_components=2, random_state=42, max_iter=500)),
-        ("Factor Analysis", FactorAnalysis(n_components=2, random_state=42)),
-        ("NMF", NMF(n_components=2, random_state=42, max_iter=500, init="nndsvd")),
+        ("PCA", PCA(n_components=2, random_state=42), embeddings),
+        ("ICA", FastICA(n_components=2, random_state=42, max_iter=500), embeddings),
+        ("Factor Analysis", FactorAnalysis(n_components=2, random_state=42), embeddings),
+        # NMF needs non-negative numbers, so it gets the word weights themselves
+        ("NMF", NMF(n_components=2, random_state=42, max_iter=500, init="nndsvd"), tfidf_matrix),
     ]
-
-    fig, axes = plt.subplots(2, 3, figsize=(14, 9))
-    fig.patch.set_alpha(0.0)
-    axes = axes.flatten()
-
-    for idx, (name, model) in enumerate(methods):
-        ax = axes[idx]
-        ax.patch.set_alpha(0.0)
-
-        try:
-            if name == "NMF":
-                coords_2d = model.fit_transform(X_nonneg)
-            else:
-                coords_2d = model.fit_transform(X)
-
-            for i, category in enumerate(label_names):
-                mask = y == i
-                if mask.sum() > 0:
-                    short_name = CATEGORY_SHORT_NAMES.get(category, category)
-                    ax.scatter(
-                        coords_2d[mask, 0],
-                        coords_2d[mask, 1],
-                        c=COLORS[i % len(COLORS)],
-                        label=short_name,
-                        alpha=0.6,
-                        s=15,
-                        edgecolors="none",
-                    )
-
-            ax.set_title(name, fontweight="bold", fontsize=14)
-            ax.set_xticks([])
-            ax.set_yticks([])
-            ax.spines["top"].set_visible(False)
-            ax.spines["right"].set_visible(False)
-
-        except Exception as e:
-            print(f"    Warning: {name} failed with {e}")
-            ax.text(
-                0.5,
-                0.5,
-                f"Error:\n{str(e)[:30]}",
-                transform=ax.transAxes,
-                ha="center",
-                va="center",
-            )
-            ax.set_title(name, fontweight="bold", fontsize=14)
-
-    # Hide unused subplots and add legend to axes[4]
-    axes[4].axis("off")
-    axes[5].axis("off")
-    handles, labels_legend = axes[0].get_legend_handles_labels()
-    legend = axes[4].legend(
-        handles, labels_legend, loc="center", frameon=True, fontsize=12
-    )
-    legend.get_frame().set_alpha(0.0)  # Transparent background
-    legend.get_frame().set_edgecolor("black")  # Black border
-    legend.get_frame().set_linewidth(1.5)
-
-    # No overall figure title
-    plt.tight_layout()
-
-    filename = os.path.join(output_dir, "matrix_factorization_grid.png")
-    plt.savefig(filename, dpi=150, bbox_inches="tight", transparent=True)
-    plt.close()
-    print(f"  Saved: {filename}")
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4.6), layout="constrained")
+    for ax, (name, model, X) in zip(axes, methods):
+        draw_points(ax, timed_fit(model, X), labels, size=9)
+        ax.set_title(name, fontweight="bold", fontsize=25)
+    add_legend(fig, label_names, loc="outside lower center", ncols=4, fontsize=25)
+    save(fig, os.path.join(output_dir, "matrix_factorization_grid.png"))
 
 
 def create_manifold_learning_grid(embeddings, labels, label_names, output_dir):
-    """Create a grid showing different manifold learning methods."""
-    print("\nCreating manifold learning comparison grid...")
-
-    # Use smaller subset for computational efficiency
-    n_samples = min(300, len(embeddings))
-    indices = np.random.choice(len(embeddings), n_samples, replace=False)
-    X = embeddings[indices]
-    y = labels[indices]
-
-    # Set environment variable for UMAP
-    os.environ["NUMBA_NUM_THREADS"] = "1"
-    import umap
-
+    """Compare manifold learning methods, side by side."""
+    # MDS is slow, so use some of the documents
+    keep = np.random.default_rng(42).choice(len(embeddings), 1500, replace=False)
+    X, y = embeddings[keep], labels[keep]
     methods = [
-        (
-            "MDS",
-            MDS(
-                n_components=2, random_state=42, normalized_stress="auto", max_iter=300
-            ),
-        ),
+        ("MDS", MDS(n_components=2, random_state=42, normalized_stress="auto", n_init=1, max_iter=300)),
         ("Isomap", Isomap(n_components=2, n_neighbors=10)),
-        (
-            "Spectral Embedding",
-            SpectralEmbedding(n_components=2, random_state=42, n_neighbors=10),
-        ),
-        (
-            "t-SNE",
-            TSNE(
-                n_components=2,
-                perplexity=30,
-                random_state=42,
-                init="pca",
-                method="exact",
-            ),
-        ),
-        (
-            "UMAP",
-            umap.UMAP(
-                n_components=2, n_neighbors=15, min_dist=0.1, random_state=42, n_jobs=1
-            ),
-        ),
+        ("Spectral Embedding", SpectralEmbedding(n_components=2, random_state=42, n_neighbors=50)),
+        ("t-SNE", TSNE(n_components=2, perplexity=30, random_state=42, init="pca")),
+        ("UMAP", make_umap()),
     ]
-
-    fig, axes = plt.subplots(2, 3, figsize=(14, 9))
-    fig.patch.set_alpha(0.0)
+    fig, axes = plt.subplots(2, 3, figsize=(16, 7.6), layout="constrained")
     axes = axes.flatten()
-
-    for idx, (name, model) in enumerate(methods):
-        ax = axes[idx]
-        ax.patch.set_alpha(0.0)
-
-        try:
-            print(f"  Computing {name}...")
-            coords_2d = model.fit_transform(X)
-
-            for i, category in enumerate(label_names):
-                mask = y == i
-                if mask.sum() > 0:
-                    short_name = CATEGORY_SHORT_NAMES.get(category, category)
-                    ax.scatter(
-                        coords_2d[mask, 0],
-                        coords_2d[mask, 1],
-                        c=COLORS[i % len(COLORS)],
-                        label=short_name,
-                        alpha=0.6,
-                        s=15,
-                        edgecolors="none",
-                    )
-
-            ax.set_title(name, fontweight="bold", fontsize=14)
-            ax.set_xticks([])
-            ax.set_yticks([])
-            ax.spines["top"].set_visible(False)
-            ax.spines["right"].set_visible(False)
-
-        except Exception as e:
-            print(f"    Warning: {name} failed with {e}")
-            ax.text(
-                0.5,
-                0.5,
-                f"Error:\n{str(e)[:30]}",
-                transform=ax.transAxes,
-                ha="center",
-                va="center",
-            )
-            ax.set_title(name, fontweight="bold", fontsize=14)
-
-    # Hide the 6th subplot and add legend there (no title for legend panel)
+    for ax, (name, model) in zip(axes, methods):
+        draw_points(ax, timed_fit(model, X), y, size=22, crop=5 if name == "UMAP" else 1)
+        ax.set_title(name, fontweight="bold", fontsize=25)
     axes[5].axis("off")
-    handles, labels_legend = axes[0].get_legend_handles_labels()
-    legend = axes[5].legend(
-        handles, labels_legend, loc="center", frameon=True, fontsize=12
-    )
-    legend.get_frame().set_alpha(0.0)  # Transparent background
-    legend.get_frame().set_edgecolor("black")  # Black border
-    legend.get_frame().set_linewidth(1.5)
-    # No title for legend panel
-
-    # No overall figure title
-    plt.tight_layout()
-
-    filename = os.path.join(output_dir, "manifold_learning_grid.png")
-    plt.savefig(filename, dpi=150, bbox_inches="tight", transparent=True)
-    plt.close()
-    print(f"  Saved: {filename}")
+    add_legend(axes[5], label_names, loc="center", ncols=2, fontsize=25, columnspacing=1)
+    save(fig, os.path.join(output_dir, "manifold_learning_grid.png"))
 
 
 def main():

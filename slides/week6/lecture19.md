@@ -29,7 +29,7 @@ Winter 2027
 
 <div class="tip-box" data-title="Try it out!">
 
-Play around with different BERT variants in our [companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_variants_demo.ipynb)!
+Play around with different BERT variants in our [companion notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/bert_variants_demo.ipynb)! There's also a [second notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week6/encoder_applications_demo.ipynb), where you can use encoder models to classify text, find names, and answer questions.
 
 </div>
 
@@ -39,11 +39,11 @@ Play around with different BERT variants in our [companion Notebook](https://col
 
 <div class="warning-box" data-title="BERT's key limitations (from Lecture 18)">
 
-**Training procedure:** NSP may hurt performance; static masking reuses the same few masks; only 15% of tokens provide training signal (recall the 80/10/10 MLM procedure).
+**Training:** NSP may hurt performance. The same few masks get reused. The model only learns from 15% of the tokens (remember the 80/10/10 rule?).
 
-**Scale:** Trained on only 3.3B words — modern datasets are 100× larger (and often train for much longer).
+**Scale:** BERT saw only 3.3B words. Modern datasets are more than 100× larger.
 
-**Efficiency:** 110M parameters are all active for every input. Large memory footprint for deployment.
+**Efficiency:** All 110M parameters are used for every input, which takes a lot of memory.
 
 </div>
 
@@ -55,16 +55,16 @@ Play around with different BERT variants in our [companion Notebook](https://col
 
 [RoBERTa](https://arxiv.org/abs/1907.11692) (Liu et al., 2019) keeps BERT's architecture but fixes the training recipe:
 
-1. **Remove NSP** — Next Sentence Prediction hurt performance. Use only MLM with full sentences.
-2. **Dynamic masking** — Generate a new masking pattern every time a sequence is seen, instead of reusing the same few masks.
-3. **Larger batches, more data** — 500K steps with 8K sequences each (vs BERT's 1M steps with 256 each), 160GB text (vs 16GB).
-4. **Longer sequences** — Train on longer contiguous text for better long-range understanding.
+1. **Remove NSP**: next sentence prediction hurt performance, so only use MLM.
+2. **Dynamic masking**: make new masks every time, instead of reusing the same few.
+3. **Larger batches, more data**: 500K steps with 8K sequences each (vs BERT's 1M steps with 256 each), 160GB text (vs 16GB).
+4. **Longer sequences**: train on longer stretches of text.
 
 </div>
 
 <div class="tip-box" data-title="Takeaway">
 
-Training procedure matters as much as architecture. RoBERTa shows that BERT was significantly **undertrained**.
+How you train a model can matter as much as how you build it. BERT was **undertrained**!
 
 </div>
 
@@ -72,46 +72,56 @@ Training procedure matters as much as architecture. RoBERTa shows that BERT was 
 
 # Dynamic masking
 
-<div class="note-box" data-title="RoBERTa's key innovation">
+<div class="note-box" data-title="New blanks every time">
 
-BERT used **static masking** — each sequence got 10 fixed masks, so it was seen about 4 times with each one. RoBERTa generates **new masks on-the-fly** during training:
+BERT used **static masking**: each sequence got 10 fixed masks, and was seen about 4 times with each one. RoBERTa makes **new masks** as it trains:
 
 - Epoch 1: "My [MASK] is cute"
 - Epoch 2: "My dog [MASK] cute"
 - Epoch 3: "My dog is [MASK]"
 
-More diverse training signal → better generalization. On its own, this only helps a little (SQuAD F1: 78.3 → 78.7). Most of RoBERTa's gains come from the full recipe: no NSP, bigger batches, more data, and longer training.
+On its own, this only helps a little (SQuAD F1: 78.3 → 78.7). Most of RoBERTa's gains come from the full recipe: no NSP, bigger batches, more data, and longer training.
 
 </div>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
 # RoBERTa results
 
-<div class="note-box" data-title="Consistent improvements over BERT">
+![width:860px](figs/roberta-gains.svg)
 
-| Task (metric) | BERT-Large | RoBERTa | Improvement |
-|------|-----------|---------|-------------|
-| [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) (F1) | 83.1 | **89.4** | +6.3 |
-| [MNLI](https://cims.nyu.edu/~sbowman/multinli/) (accuracy) | 86.7 | **90.2** | +3.5 |
-| [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) (accuracy) | 94.9 | **96.4** | +1.5 |
-| [RACE](https://www.cs.cmu.edu/~glai1/data/race/) (accuracy) | 72.0 | **83.2** | +11.2 |
+<div class="note-box" data-title="Same architecture, better training">
+
+[RoBERTa](https://arxiv.org/abs/1907.11692) beat BERT-Large on all four tests. The biggest jump was on RACE, where you have to combine information from several sentences.
 
 </div>
 
-<div class="tip-box" data-title="Understanding the benchmarks">
+<div class="tip-box" data-title="What helped?">
 
-**SQuAD 2.0**: reading comprehension + unanswerable questions (human F1: 89.5 — RoBERTa essentially matches humans). **MNLI**: natural language inference across 10 genres (human: 92.0%, random: 33.3%). **SST-2**: binary sentiment classification (human: ~97%, random: 50%). **RACE**: multiple-choice reading comprehension from English exams (human: 92.2%, random: 25%). The RACE gain (+11.2 pts) is especially striking because it requires multi-sentence reasoning — exactly the capability that better training unlocks.
+Mostly more data and longer training. Dropping NSP and using dynamic masking helped a little.
 
 </div>
 
-<div class="important-box" data-title="Key findings">
+---
+<!-- _class: scale-90 -->
 
-- Dynamic masking matches or slightly beats static masking
-- More data + longer training = substantial gains
-- Removing NSP improves downstream task performance
-- Some tasks see enormous gains (RACE: +11.2 points!)
+# What do these tests ask?
+
+<div class="note-box" data-title="Four benchmarks">
+
+| Test | The task | Scores to compare with |
+|-|-|-|
+| [RACE](https://www.cs.cmu.edu/~glai1/data/race/) | Reading questions from English exams | Guessing: 25%, best possible: [94.5%](https://arxiv.org/abs/1704.04683) |
+| [SQuAD 2.0](https://rajpurkar.github.io/SQuAD-explorer/) | Find the answer in a passage (if it's there) | People: 89.5 (F1) |
+| [MNLI](https://cims.nyu.edu/~sbowman/multinli/) | Does A imply B, contradict it, or neither? | Guessing: 33%, people: 92% |
+| [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) | Is this movie review good or bad? | Guessing: 50%, people: 97.8% |
+
+</div>
+
+<div class="tip-box" data-title="Think about it!">
+
+On SQuAD 2.0, RoBERTa (89.4) scores about as well as people do. Does that mean it reads as well as people do?
 
 </div>
 
@@ -120,23 +130,17 @@ More diverse training signal → better generalization. On its own, this only he
 
 # ALBERT: a lite BERT
 
-<div class="definition-box" data-title="Key idea: parameter sharing for efficiency">
+![width:760px](figs/albert-size.svg)
 
-[ALBERT](https://arxiv.org/abs/1909.11942) (Lan et al., 2019) dramatically reduces BERT's parameter count through three innovations:
+<div class="definition-box" data-title="Three changes">
 
-**1. Factorized embedding parameters:**
-- BERT: vocabulary (30K) × hidden size (768) = 23M parameters
-- ALBERT: vocabulary (30K) × embedding size (128) + embedding (128) × hidden (768) = 3.9M parameters
-- **83% fewer embedding parameters**
+[ALBERT](https://arxiv.org/abs/1909.11942) (Lan et al., 2019) has about a tenth of BERT's parameters:
 
-**2. Cross-layer parameter sharing:**
-- All 12 transformer layers share the *same* weights
-- Like running the same layer 12 times (iterative refinement)
-- **92% fewer transformer parameters**
-
-**3. Sentence Order Prediction (SOP):**
-- Replaces NSP with a harder task: are sentences A, B in the correct order?
-- Forces the model to learn discourse coherence, not just topic matching
+| Change | What it does | Savings |
+|-|-|-|
+| Factorized embeddings | Two small tables, not a big one | 83% of embeddings |
+| Shared layers | The *same* layer, 12 times | 92% of transformer |
+| Sentence order prediction | Replaces NSP: is A before B? | None (harder task) |
 
 </div>
 
@@ -146,7 +150,7 @@ More diverse training signal → better generalization. On its own, this only he
 
 <div class="note-box" data-title="Decomposing a large matrix into two small ones">
 
-BERT embeds each token directly into the hidden dimension $C = 768$. ALBERT introduces a bottleneck $E = 128 \ll C$:
+BERT embeds each token directly into the hidden dimension $C = 768$. ALBERT adds a bottleneck $E = 128 \ll C$:
 
 $$\underbrace{V \times C}_{\text{BERT: 30K} \times \text{768}} \quad\longrightarrow\quad \underbrace{V \times E}_{\text{30K} \times \text{128}} \;\times\; \underbrace{E \times C}_{\text{128} \times \text{768}}$$
 
@@ -156,7 +160,7 @@ This factorization applies to the **token embeddings**, which dominate the param
 
 <div class="tip-box" data-title="Why this works">
 
-The vocabulary matrix is low-rank — tokens cluster into a much smaller subspace than $C = 768$. Embeddings only need to encode **token identity**; the projection layer handles the mapping to hidden space. Result: **83% fewer embedding parameters** (23M → 3.9M).
+These embeddings only need to say **which token this is**, and you don't need 768 numbers for that. A second matrix then stretches them out to the size that the transformer wants. Result: **83% fewer embedding parameters** (23M → 3.9M).
 
 </div>
 
@@ -242,40 +246,47 @@ class ALBERT:
 
 <div class="note-box" data-title="Trade-off">
 
-ALBERT has 89% fewer parameters overall, but the **same compute cost** — it still performs 12 forward passes through the transformer layer. The savings are in memory, not speed.
+ALBERT has 89% fewer parameters overall, but the **same compute cost**: it still runs 12 layers. You save memory, but no time.
 
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-85 -->
 
 # DistilBERT: knowledge distillation
 
-<div class="example-box" data-title="Key idea: train a small model to mimic a large model">
+![width:860px](figs/distillation.svg)
 
-[Knowledge distillation](https://arxiv.org/abs/1910.01108) (Sanh et al., 2019) compresses BERT into a smaller, faster model:
+<div class="definition-box" data-title="Train a small model to copy a big one">
 
-- **Teacher**: Full BERT-base (12 layers, frozen)
-- **Student**: DistilBERT (6 layers, trainable)
-- **Training signal**: Student learns to match the teacher's *soft probability distributions*, not just the hard labels
-
-The teacher's "wrong" predictions contain useful information — e.g., predicting "cat" is more likely than "car" for a masked animal slot tells the student about semantic similarity.
+The student learns to match all of the teacher's probabilities, and not only its top answer ([Sanh et al., 2019](https://arxiv.org/abs/1910.01108)).
 
 </div>
 
+<div class="tip-box" data-title="Why does that help?">
+
+The teacher's "wrong" answers are useful too! If "dog" is more likely than "car," the student learns that cats are more like dogs than like cars.
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# How good is the student?
+
 <div class="note-box" data-title="Results">
 
-| Metric | BERT-base | DistilBERT | Change |
-|--------|-----------|------------|--------|
+| | BERT-base | DistilBERT | Change |
+|-|-|-|-|
 | Parameters | 110M | 66M | 40% smaller |
-| Inference speed | 1× | 1.6× | 60% faster |
-| [GLUE](https://gluebenchmark.com/) score | 79.6 | 77.0 | 97% retained |
+| Speed | 1× | 1.6× | 60% faster |
+| [GLUE](https://gluebenchmark.com/) score | 79.6 | 77.0 | Keeps 97% |
 
 </div>
 
 <div class="definition-box" data-title="What is GLUE?">
 
-[GLUE](https://gluebenchmark.com/) (General Language Understanding Evaluation) is a benchmark suite of 9 tasks — including [MNLI](https://cims.nyu.edu/~sbowman/multinli/), [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2), and others — that tests grammar, sentiment, similarity, and inference. The score is an average across all tasks; human baseline is ~87.
+[GLUE](https://gluebenchmark.com/) (General Language Understanding Evaluation) averages 9 tests of grammar, sentiment, similarity, and inference, including [MNLI](https://cims.nyu.edu/~sbowman/multinli/) and [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2). People score about 87.
 
 </div>
 
@@ -284,7 +295,7 @@ The teacher's "wrong" predictions contain useful information — e.g., predictin
 
 # DistilBERT training in Python
 
-<div class="example-box" data-title="Knowledge distillation training loop">
+<div class="example-box" data-title="Knowledge distillation training loop (simplified pseudocode)">
 
 <!-- split: 25 -->
 ```python
@@ -323,13 +334,13 @@ for batch in training_data:
 
 1. A small **generator** (like a mini-BERT) fills in masked tokens with plausible replacements
 2. A **discriminator** classifies *every* token as original or replaced
-3. The discriminator provides a training signal for **all tokens** — not just the 15% that were masked
+3. The discriminator provides a training signal for **all tokens**, including the 85% that were never masked
 
 </div>
 
-<div class="tip-box" data-title="Why this is harder (and better) than MLM">
+<div class="tip-box" data-title="Why is this harder than MLM?">
 
-BERT's MLM replaces tokens with `[MASK]` — an obvious tell that never appears in real text. The discriminator's task is harder: the generator produces *plausible* substitutions ("ate" for "cooked"), so the discriminator must understand the full context deeply enough to detect subtle semantic mismatches. This is closer to how humans process language — we don't spot blank slots, we notice when something *doesn't quite fit*.
+`[MASK]` never appears in real text, so BERT always knows where to look. ELECTRA's fakes are *plausible* ("ate" for "cooked"), so the discriminator has to read the whole sentence closely to catch them. This is a bit more like what we do: real sentences don't come with blanks, but we notice when a word *doesn't quite fit*.
 
 </div>
 
@@ -338,7 +349,7 @@ BERT's MLM replaces tokens with `[MASK]` — an obvious tell that never appears 
 
 # ELECTRA in Python
 
-<div class="example-box" data-title="Complete example — paste into Colab and run!">
+<div class="example-box" data-title="A complete example: paste it into Colab and run it!">
 
 <!-- split: 20 -->
 ```python
@@ -383,13 +394,13 @@ for tok, pred in zip(tokens, predictions):
 
 <div class="note-box" data-title="Learning from every token">
 
-ELECTRA learns from **100% of tokens** (every position gets a real/replaced label), compared to BERT's 15%. This 6.7× increase in training signal means ELECTRA reaches RoBERTa-level performance with **4× less compute**.
+ELECTRA learns from **100% of tokens** (every position gets a real/replaced label), compared to BERT's 15%. It does about as well as RoBERTa with **less than a quarter of the compute**.
 
 </div>
 
 <div class="tip-box" data-title="When to use ELECTRA">
 
-ELECTRA is ideal when you have limited compute budget:
+ELECTRA is a good choice when you can't afford much compute:
 - ELECTRA-Small outperforms BERT-Small
 - ELECTRA-Base is competitive with BERT-Large
 - With the same compute budget, ELECTRA consistently wins
@@ -397,13 +408,13 @@ ELECTRA is ideal when you have limited compute budget:
 </div>
 
 ---
-<!-- _class: scale-75 -->
+<!-- _class: scale-70 -->
 
 # ModernBERT: 6 years of decoder tricks, applied to encoders
 
-<div class="definition-box" data-title="Key idea: modernize the encoder with techniques from the GPT era">
+<div class="definition-box" data-title="Rebuild BERT with what we learned from GPT">
 
-[ModernBERT](https://arxiv.org/abs/2412.13663) (Warner et al., 2024) asks: what if we rebuilt BERT from scratch using everything we've learned from training decoders?
+[ModernBERT](https://arxiv.org/abs/2412.13663) (Warner et al., 2024) asks: what if we rebuilt BERT using what we've learned from training decoders?
 
 | Component | BERT (2018) | ModernBERT (2024) |
 |-----------|-------------|-------------------|
@@ -417,29 +428,35 @@ ELECTRA is ideal when you have limited compute budget:
 
 <div class="note-box" data-title="Results">
 
-SOTA on [GLUE](https://gluebenchmark.com/), retrieval ([MTEB](https://huggingface.co/spaces/mteb/leaderboard)), and code understanding. Available as `answerdotai/ModernBERT-base` and `answerdotai/ModernBERT-large`. Proves that the encoder architecture still has room to grow. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#models).
+ModernBERT set new records on search ([retrieval](https://huggingface.co/spaces/mteb/leaderboard)) and code tasks. The large version came in second among large encoders on [GLUE](https://gluebenchmark.com/), just behind DeBERTa-v3. You can download `answerdotai/ModernBERT-base` or `answerdotai/ModernBERT-large`. Which one has heard of the pandemic? Compare BERT and ModernBERT on the same blanks in our [BERT demo](https://contextlab.github.io/llm-course/demos/bert-mlm/#models).
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-# ModernBERT key innovations
+# Three tricks inside ModernBERT
 
-<div class="definition-box" data-title="RoPE (Rotary Position Embeddings)">
+![width:940px](figs/modernbert-tricks.svg)
 
-Instead of learning a fixed position embedding for each slot (BERT's approach, capped at 512 tokens), RoPE encodes position by **rotating** the query and key vectors in attention. Relative distances are captured by the angle between rotated vectors. This generalizes to sequences longer than training length — ModernBERT handles **8,192 tokens** vs BERT's 512.
+<div class="note-box" data-title="One more: Flash Attention">
 
-</div>
-
-<div class="definition-box" data-title="Flash Attention">
-
-Standard attention materializes the full $T \times T$ attention matrix in GPU memory ($O(T^2)$ space). Flash Attention computes attention **tile-by-tile** in fast on-chip SRAM, never storing the full matrix. Same exact result, but ~2–4× faster and uses $O(T)$ memory. ModernBERT alternates between global attention (every token sees every token) and local attention (sliding window) across layers.
+[Flash Attention](https://arxiv.org/abs/2205.14135) computes the usual attention scores in small tiles, so the full $T \times T$ matrix is never stored. You get the same answer with much less memory.
 
 </div>
 
-<div class="definition-box" data-title="Unpadding">
+---
+<!-- _class: scale-100 -->
 
-Batched inputs require padding shorter sequences to the same length. BERT wastes compute processing these pad tokens through every layer. Unpadding **strips** pad tokens before the transformer and **reinserts** them after, so the model only processes real tokens. In batches with variable-length inputs, this can save 20–30% of total compute.
+# What do these tricks buy you?
+
+<div class="definition-box" data-title="Longer inputs and less wasted work">
+
+| Trick | BERT | ModernBERT |
+|-|-|-|
+| **RoPE** | Learns a vector for each of 512 positions | Rotates queries and keys, for up to 8,192 tokens |
+| **Local attention** | Every word looks at every word, in every layer | Two of every three layers use a 128-token window |
+| **Unpadding** | Spends time on blank tokens | Removes the blanks first |
 
 </div>
 
@@ -447,7 +464,7 @@ Batched inputs require padding shorter sequences to the same length. BERT wastes
 
 # Variant comparison summary
 
-<div class="note-box" data-title="Choosing the right BERT variant">
+<div class="note-box" data-title="Which one should you use?">
 
 | Model | Key innovation | Best for |
 |-------|---------------|----------|
@@ -460,13 +477,9 @@ Batched inputs require padding shorter sequences to the same length. BERT wastes
 
 </div>
 
-<div class="tip-box" data-title="General guidelines">
+<div class="tip-box" data-title="Not sure?">
 
-- **Best quality (2024):** ModernBERT-Large
-- **Best efficiency:** DistilBERT
-- **Limited memory:** ALBERT
-- **Limited training budget:** ELECTRA
-- **Good default:** RoBERTa-Base or ModernBERT-Base
+Start with RoBERTa-Base or ModernBERT-Base.
 
 </div>
 
@@ -474,57 +487,58 @@ Batched inputs require padding shorter sequences to the same length. BERT wastes
 
 # Other notable BERT variants
 
-<div class="note-box" data-title="The BERT family keeps growing">
+<div class="note-box" data-title="More relatives">
 
-[**DeBERTa**](https://arxiv.org/abs/2006.03654) (Microsoft, 2020): Disentangled attention separates content and position representations. Enhanced mask decoder. State-of-the-art on SuperGLUE.
+[**DeBERTa**](https://arxiv.org/abs/2006.03654) (Microsoft, 2020): Keeps track of *what* a word is separately from *where* it is. Set a record on SuperGLUE.
 
-[**SpanBERT**](https://arxiv.org/abs/1907.10529) (Facebook, 2019): Masks random contiguous *spans* instead of individual tokens. Span boundary objective. Better for extractive tasks (QA, coreference).
+[**SpanBERT**](https://arxiv.org/abs/1907.10529) (Facebook, 2019): Masks *spans* of several words in a row. Better at finding answers in a passage, and at coreference.
 
-[**ERNIE**](https://arxiv.org/abs/1904.09223) (Baidu, 2019): Entity-level and phrase-level masking. Knowledge-enhanced pre-training. Strong on Chinese NLP tasks.
+[**ERNIE**](https://arxiv.org/abs/1904.09223) (Baidu, 2019): Masks whole names and phrases. Strong on Chinese tasks.
 
-[**BART**](https://arxiv.org/abs/1910.13461) (Facebook, 2019): Encoder-decoder architecture (not encoder-only). Denoising autoencoder with various corruption strategies. Excellent for generation tasks.
+[**BART**](https://arxiv.org/abs/1910.13461) (Facebook, 2019): Has an encoder *and* a decoder. It learns by repairing damaged text, which makes it good at generating text.
 
 </div>
 
 ---
+<!-- _class: scale-90 -->
 
 # The case against encoders
 
-<div class="warning-box" data-title="Why did people start saying 'the encoder is dead'?">
+<div class="warning-box" data-title="Why did people start saying that the encoder is dead?">
 
-**2020 — In-context learning**: [GPT-3](https://arxiv.org/abs/2005.14165) (Brown et al.) showed that a single decoder model can perform classification, NLI, and QA via prompting — tasks that previously required fine-tuning separate BERT models for each.
-
-**2023 — Decoders match fine-tuned encoders**: [GPT-4](https://arxiv.org/abs/2303.08774) (OpenAI) matched or exceeded fine-tuned BERT/RoBERTa on many NLU benchmarks without any task-specific training.
-
-**2024 — Decoders do retrieval too**: [GritLM](https://arxiv.org/abs/2402.09906) (Muennighoff et al.) demonstrated a single decoder model that handles both generation *and* embedding at SOTA levels — the last domain where encoders had a clear advantage.
+| Year | Paper | What one decoder could do |
+|-|-|-|
+| 2020 | [GPT-3](https://arxiv.org/abs/2005.14165) (Brown et al.) | Classify, infer, and answer questions, with a few examples in the prompt |
+| 2023 | [GPT-4](https://arxiv.org/abs/2303.08774) (OpenAI) | Beat most systems that had been trained for one specific benchmark |
+| 2024 | [GritLM](https://arxiv.org/abs/2402.09906) (Muennighoff et al.) | Generate text *and* make top-scoring embeddings for search |
 
 </div>
 
 <div class="tip-box" data-title="The argument in one sentence">
 
-Why fine-tune six BERT models for six tasks when one decoder does them all via prompting?
+Why fine-tune six BERTs for six tasks when you can ask one decoder to do them all?
 
 </div>
 
 ---
 
-# Gemma Encoder and the encoder renaissance
+# Gemma Encoder: encoders make a comeback
 
 <div class="definition-box" data-title="What is Gemma?">
 
-[Gemma](https://arxiv.org/abs/2403.08295) (Google, 2024) is a family of open-weight **decoder-only** language models (2B and 7B parameters) built from the same research behind [Gemini](https://arxiv.org/abs/2312.11805). Outperforms similarly sized open models on 11/18 text benchmarks.
+[Gemma](https://arxiv.org/abs/2403.08295) (Google, 2024) is a family of open-weight **decoder-only** models (2B and 7B parameters), based on the same research as [Gemini](https://arxiv.org/abs/2312.11805). When it came out, it beat open models of similar sizes on 11 of 18 text benchmarks.
 
 </div>
 
 <div class="note-box" data-title="Google bets on encoders again (2025)">
 
-[Gemma Encoder](https://arxiv.org/abs/2503.02656) (2025) repurposes Gemma's decoder weights for **bidirectional** encoding — Google's return to encoder-only models, years after BERT, ALBERT, and ELECTRA. Competitive with ModernBERT on sentence embedding tasks.
+[Gemma Encoder](https://arxiv.org/abs/2503.02656) (2025) starts from Gemma's decoder weights and turns them into an encoder. It was tested on [GLUE](https://gluebenchmark.com/) and on ranking search results (MS MARCO).
 
 </div>
 
 <div class="tip-box" data-title="Why this matters">
 
-If Google — a company betting heavily on decoder-only models (Gemini) — still releases an encoder model, it signals that encoders serve a purpose decoders can't efficiently fill. The encoder isn't dead; it's being **modernized**.
+Google's biggest models (Gemini) are decoders, and it's still working on encoders. For classifying, scoring, and ranking text, encoders are hard to beat.
 
 </div>
 
@@ -549,6 +563,6 @@ If Google — a company betting heavily on decoder-only models (Gemini) — stil
 
 <div class="tip-box" data-title="Up next...">
 
-Encoder models in the real world — applications, brain-model convergence, and what it all means for language and society
+Language, thought, and other brains: what can these models tell us about ourselves?
 
 </div>

@@ -67,9 +67,18 @@ We can think of the transformer as a function: $\text{Transformer}(X, \theta) \r
 
 ---
 
+<!-- The animations play in the HTML version. The PDF (print) version shows the last frame of each one instead. -->
+<style>
+img.still { display: none; }
+@media print {
+  img.animation { display: none; }
+  img.still { display: inline; }
+}
+</style>
+
 # The transformer model
 
-![height:500](animations/gifs/transformerfunc.gif)
+<p><img class="animation" src="animations/gifs/transformerfunc.gif" height="500" alt="Animation: transformerfunc"><img class="still" src="animations/stills/transformerfunc.png" height="500" alt=""></p>
 
 ---
 
@@ -77,7 +86,7 @@ We can think of the transformer as a function: $\text{Transformer}(X, \theta) \r
 
 <div class="note-box" data-title="Why tokenize?">
 
-The transformer operates on sequences of *numbers*. So first we need to **tokenize** the input text into discrete units (tokens) and map those tokens to unique IDs.  The model doesn't understand tokens directly—it identifies them using unique numbers from a vocabulary.
+The transformer operates on sequences of *numbers*. So first we need to **tokenize** the input text: we split it into pieces (tokens), and then look up each token's ID number in the vocabulary.
 
 </div>
 
@@ -85,7 +94,7 @@ The transformer operates on sequences of *numbers*. So first we need to **tokeni
 
 "the robots will bring" → [1169, 14193, 481, 2222]
 
-Each word maps to a unique ID in the vocabulary. These are GPT-2's real IDs; the ones in the animations (3206, 2736, 3657, 400) are made up. (In practice, tokenization is more complex—subword units, punctuation, etc.—but this simplified example suffices for our purposes.)
+Each word maps to a unique ID in the vocabulary. These are GPT-2's real IDs; the ones in the animations (3206, 2736, 3657, 400) are made up. (Real tokenizers also split up long words, handle punctuation, and so on, but we'll keep it simple here.)
 
 </div>
 
@@ -101,7 +110,7 @@ The transformer maintains **embeddings** of each token in its vocabulary. These 
 
 <div class="tip-box" data-title="Recall from Lectures 10 and 11...">
 
-This is the same idea as LSA, LDA, Word2Vec, GloVe, FastText, etc.- but here the embeddings are learned jointly with the rest of the model.
+This is the same idea as LSA, LDA, Word2Vec, GloVe, FastText, etc., but here the embeddings are learned along with the rest of the model.
 
 </div>
 
@@ -109,7 +118,7 @@ This is the same idea as LSA, LDA, Word2Vec, GloVe, FastText, etc.- but here the
 
 # Token embeddings
 
-![height:500](animations/gifs/wordembeddings.gif)
+<p><img class="animation" src="animations/gifs/wordembeddings.gif" height="500" alt="Animation: wordembeddings"><img class="still" src="animations/stills/wordembeddings.png" height="500" alt=""></p>
 
 ---
 
@@ -131,7 +140,7 @@ Each *row* of this matrix corresponds to a token in the input sequence, and each
 
 # Position embeddings
 
-![height:500](animations/gifs/positionembeddings.gif)
+<p><img class="animation" src="animations/gifs/positionembeddings.gif" height="500" alt="Animation: positionembeddings"><img class="still" src="animations/stills/positionembeddings.png" height="500" alt=""></p>
 
 ---
 
@@ -145,17 +154,15 @@ Each position in the input sequence (1st, 2nd, 3rd, etc.) also has a learned emb
 
 <div class="note-box" data-title="Why positions matter">
 
-In order to capture the significance of the **position** of a token within a sequence, the transformer also maintains embeddings for each position.
-
 Without position information, "cat sat" and "sat cat" would look identical to the model!
 
-Each *row* of this matrix corresponds to a position in the input sequence, and each *column* corresponds to a dimension in the embedding space.
+Each *row* of this matrix is a position in the input sequence, and each *column* is a dimension in the embedding space.
 
 </div>
 
 <div class="tip-box" data-title="Token vs. position embeddings">
 
-Notice that both token and position embeddings have the same shape: $T \times C$. This allows the model to capture both the identity of the token and its position in the sequence within compatible embedding spaces.
+Both matrices have the same shape: $T \times C$. That means that we can add them together!
 
 </div>
 
@@ -163,7 +170,7 @@ Notice that both token and position embeddings have the same shape: $T \times C$
 
 # Combined embeddings
 
-![height:500](animations/gifs/preparingembeddings.gif)
+<p><img class="animation" src="animations/gifs/preparingembeddings.gif" height="500" alt="Animation: preparingembeddings"><img class="still" src="animations/stills/preparingembeddings.png" height="500" alt=""></p>
 
 ---
 
@@ -179,7 +186,7 @@ The token and position embeddings are all part of $\theta$, meaning they are tun
 
 <div class="tip-box" data-title="Why is this useful?">
 
-Adding the embeddings allows the model to consider both the identity of the token and its position in the sequence simultaneously.
+Now each row tells the model *which* token it's looking at and *where* that token is in the sequence.
 
 </div>
 
@@ -207,7 +214,7 @@ The $W_Q$, $W_K$, and $W_V$ matrices each have shape $C \times C$. Multiplying t
 
 # Queries, keys, and values
 
-![height:500](animations/gifs/querykeyvalue.gif)
+<p><img class="animation" src="animations/gifs/querykeyvalue.gif" height="500" alt="Animation: querykeyvalue"><img class="still" src="animations/stills/querykeyvalue.png" height="500" alt=""></p>
 
 ---
 
@@ -227,7 +234,7 @@ Only those images (values) whose descriptions (keys) best match the search (quer
 
 <div class="tip-box" data-title="Self-attention intuition">
 
-Self-attention works similarly—tokens "query" other tokens to find which ones they should "pay attention" to. In this context, "paying attention" means incorporating information from relevant tokens into their own representation (i.e., their row in the output matrix).
+Tokens "query" other tokens to find out which ones they should "pay attention" to. Here, "paying attention" to a token means mixing some of its information into your own representation (your row in the output matrix).
 
 </div>
 
@@ -251,7 +258,7 @@ Different heads can specialize in different patterns: syntax, co-reference, sema
 
 # Splitting into heads
 
-![height:500](animations/gifs/splittingheads.gif)
+<p><img class="animation" src="animations/gifs/splittingheads.gif" height="500" alt="Animation: splittingheads"><img class="still" src="animations/stills/splittingheads.png" height="500" alt=""></p>
 
 ---
 <!-- _class: scale-80 -->
@@ -290,53 +297,46 @@ For each head:
 
 # Computing attention scores
 
-![height:500](animations/gifs/selfattn.gif)
+<p><img class="animation" src="animations/gifs/selfattn.gif" height="500" alt="Animation: selfattn"><img class="still" src="animations/stills/selfattn.png" height="500" alt=""></p>
 
 ---
-<!-- _class: scale-70 -->
+<!-- _class: scale-85 -->
 
-# Applying attention
+# From scores to weights
 
-<div class="warning-box" data-title="Causal masking">
+![width:830px](figs/masking-steps.svg)
 
-The attention score for a token needs to be **masked** if it occurs later in the sequence. In our example, "bring" can pay attention to "robots", but not vice-versa—a token shouldn't look at future tokens when predicting its next token.
+<div class="definition-box" data-title="Mask, then softmax">
 
-</div>
-
-<div class="note-box" data-title="Bringing back V">
-
-To get the final output, we need to apply the attention scores to the value matrix $V$ by multiplying $A$ and $V$.
-
-</div>
-
-<div class="tip-box" data-title="Intuition">
-
-$V$ contains the information we want to aggregate, while $A$ tells us *how much* of each token's value to include in the output for each token. For each head, we end up with a new $T \times H$ matrix where each token's representation is a weighted sum of the value vectors of all tokens.
-
-</div>
-
-<div class="important-box" data-title="Implementation details">
-
-1. **Mask** future tokens (set upper triangle to $-\infty$)
-2. **Softmax** each row (normalize to probabilities)
-3. **Multiply by V** (weighted sum of value vectors)
-
-</div>
-
-<div class="definition-box" data-title="Softmax definition">
-
-The softmax function converts raw scores into probabilities (note: $-\infty$ becomes 0 after softmax):
+"Bring" can look back at "robots," but "robots" can't look ahead: that would be cheating! So we set those scores to $-\infty$. The **softmax** turns each row into probabilities, and every $-\infty$ becomes 0:
 
 $$\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_{j} e^{z_j}}$$
 
 </div>
 
+---
+
+# Applying attention
+
+<div class="note-box" data-title="3. Bring back V">
+
+Now we multiply $A$ by the value matrix $V$. $V$ holds the information in each token, and $A$ says *how much* of it to use.
+
+</div>
+
+<div class="example-box" data-title="What does &quot;robots&quot; get?">
+
+$$Y_1(\text{robots}) = 0.47 \cdot V_1(\text{the}) + 0.53 \cdot V_1(\text{robots})$$
+
+Each token's new representation is a weighted sum of the value vectors for that token and the ones before it. For each head, we end up with a new $T \times H$ matrix.
+
+</div>
 
 ---
 
 # Applying attention
 
-![height:500](animations/gifs/selfattnpt2.gif)
+<p><img class="animation" src="animations/gifs/selfattnpt2.gif" height="500" alt="Animation: selfattnpt2"><img class="still" src="animations/stills/selfattnpt2.png" height="500" alt=""></p>
 
 ---
 
@@ -359,30 +359,21 @@ The "Real heads" tab shows every attention head in GPT-2 at once. Can you guess 
 </div>
 
 ---
+<!-- _class: scale-95 -->
 
 # Merging heads
 
-<div class="definition-box" data-title="Combining heads">
+![width:840px](figs/merging-heads.svg)
 
-After computing attention outputs for each head, we **concatenate** the outputs from all heads along the feature dimension to form a single $T \times C$ matrix.
+<div class="definition-box" data-title="Put the heads side by side">
 
-</div>
-
-<div class="note-box" data-title="Why concatenate?">
-
-Each head captures different aspects of the input sequence. By concatenating them, we preserve the diverse information learned by each head.
+We **concatenate** the outputs from all of the heads into a single $T \times C$ matrix. Each head noticed something different about the input, and this way we keep all of it.
 
 </div>
 
-<div class="tip-box" data-title="Intuition 1">
+<div class="tip-box" data-title="Remember ELIZA?">
 
-Remember how in ELIZA our text processing function computed the *output* (response) by combining various features of the input? The effect of applying attention and merging heads is similar: we get a rich representation of the input sequence that informs us about *future* tokens. This will be used in the next step to make predictions about the *next* token in the sequence.
-
-</div>
-
-<div class="tip-box" data-title="Intuition 2">
-
-The effect of adding in positional information and applying attention is that each token's representation now encodes not just its identity, but also its context within the sequence. This "sneaks in" more learnable parameters that enable the model to capture rich temporal structure in the data.
+ELIZA combined features of the input to come up with a response. Here, each row combines a token with its *context*, and we'll use that to predict the next token.
 
 </div>
 
@@ -390,7 +381,7 @@ The effect of adding in positional information and applying attention is that ea
 
 # Merging heads
 
-![height:500](animations/gifs/selfattnpt3.gif)
+<p><img class="animation" src="animations/gifs/selfattnpt3.gif" height="500" alt="Animation: selfattnpt3"><img class="still" src="animations/stills/selfattnpt3.png" height="500" alt=""></p>
 
 ---
 
@@ -425,7 +416,7 @@ Attention uses softmax to choose its weights, but what comes out is just a **wei
 
 # Feed-forward network
 
-![height:500](animations/gifs/feedfwd.gif)
+<p><img class="animation" src="animations/gifs/feedfwd.gif" height="500" alt="Animation: feedfwd"><img class="still" src="animations/stills/feedfwd.png" height="500" alt=""></p>
 
 ---
 
@@ -433,13 +424,13 @@ Attention uses softmax to choose its weights, but what comes out is just a **wei
 
 <div class="note-box" data-title="Why it matters">
 
-All the weight matrices in the FFN are part of $\theta$ (i.e., the model parameters) and are learned during training. The FFN allows the model to transform the attention outputs into richer representations before passing them to the next layer.
+All of the weight matrices in the FFN are part of $\theta$ (i.e., the model parameters), so they're learned during training. Attention *gathers* information from other tokens, and the FFN lets each token *do something* with it.
 
 </div>
 
 <div class="tip-box" data-title="Intuition">
 
-The expansion to $4C$ dimensions allows the model to capture more complex patterns, while the projection back to $C$ ensures that the output remains compatible with the rest of the model.
+The $4C$ dimensions in the middle give the model more room to work. Then we go back to $C$ so that the output fits into the next part of the model.
 
 </div>
 
@@ -449,7 +440,7 @@ The expansion to $4C$ dimensions allows the model to capture more complex patter
 
 <div class="definition-box" data-title="Transformer block">
 
-All the steps thus constitute a *single* **transformer block**. Each block takes a $T \times C$ matrix as input and outputs a $T \times C$ matrix.
+All of those steps make up a *single* **transformer block**. Each block takes a $T \times C$ matrix as input and outputs a $T \times C$ matrix.
 
 </div>
 
@@ -457,7 +448,7 @@ All the steps thus constitute a *single* **transformer block**. Each block takes
 
 - GPT-2: 12–48 blocks
 - GPT-3: 96 blocks
-- GPT-4+: 100+ blocks (exact architecture not public)
+- GPT-4 and later: not public
 
 </div>
 
@@ -465,7 +456,7 @@ All the steps thus constitute a *single* **transformer block**. Each block takes
 
 # Stacking transformer blocks
 
-![height:500](animations/gifs/goingdeeper.gif)
+<p><img class="animation" src="animations/gifs/goingdeeper.gif" height="500" alt="Animation: goingdeeper"><img class="still" src="animations/stills/goingdeeper.png" height="500" alt=""></p>
 
 ---
 
@@ -495,7 +486,7 @@ We only care about predicting the *next* token after the entire input sequence, 
 
 # Making a prediction
 
-![height:400](animations/gifs/prediction.gif)
+<p><img class="animation" src="animations/gifs/prediction.gif" height="400" alt="Animation: prediction"><img class="still" src="animations/stills/prediction.png" height="400" alt=""></p>
 
 <div class="note-box" data-title="Note">
 
@@ -507,7 +498,7 @@ The probabilities in this animation are made up (they add up to more than 100%).
 
 # Text generator go brrr
 
-![height:500](animations/gifs/generatingtext.gif)
+<p><img class="animation" src="animations/gifs/generatingtext.gif" height="500" alt="Animation: generatingtext"><img class="still" src="animations/stills/generatingtext.png" height="500" alt=""></p>
 
 ---
 
@@ -527,7 +518,7 @@ Transformers have a maximum context length (N tokens). As generation continues, 
 
 <div class="tip-box" data-title="Impact of context length">
 
-Remember that $A$ matrix? Its size grows quadratically with context length ($N \times N$). Longer contexts require more memory and computation, which can be a bottleneck. This limits how far back the model can "remember" during generation: **tokens prior to the start of the context window are completely invisible to the model!**
+Remember that $A$ matrix? It's $N \times N$, so doubling the context length makes it 4 times as big. That limits how far back the model can "remember": **the model can't see anything from before the start of the context window!**
 
 </div>
 
@@ -591,13 +582,13 @@ See [nanoGPT](https://github.com/karpathy/nanoGPT/blob/master/model.py) for a co
 
 <div class="note-box" data-title="Further reading">
 
-[**Vaswani et al. (2017, *arXiv*)**](https://arxiv.org/abs/1706.03762) "Attention Is All You Need" — The original transformer paper.
+[**Vaswani et al. (2017, *arXiv*)**](https://arxiv.org/abs/1706.03762) "Attention Is All You Need." The original transformer paper.
 
-[**The Animated Transformer**](https://prvnsmpth.github.io/animated-transformer/) — Visual walkthrough that inspired this lecture.
+[**The Animated Transformer**](https://prvnsmpth.github.io/animated-transformer/): the visual walkthrough that inspired this lecture.
 
-[**The Illustrated Transformer**](https://jalammar.github.io/illustrated-transformer/) — Jay Alammar's detailed visual guide.
+[**The Illustrated Transformer**](https://jalammar.github.io/illustrated-transformer/): Jay Alammar's detailed visual guide.
 
-[**nanoGPT**](https://github.com/karpathy/nanoGPT) — Andrej Karpathy's minimal GPT implementation.
+[**nanoGPT**](https://github.com/karpathy/nanoGPT): Andrej Karpathy's minimal GPT implementation.
 
 </div>
 

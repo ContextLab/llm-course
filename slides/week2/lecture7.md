@@ -20,7 +20,7 @@ Winter 2027
 <div class="note-box" data-title="By the end of this session, you will">
 
 1. Build text classifiers from scratch using scikit-learn
-2. Understand different text representation methods (BoW, TF-IDF, embeddings)
+2. Understand different text representation methods (BoW and TF-IDF)
 3. Compare Naive Bayes, Logistic Regression, and Neural Network classifiers
 4. Evaluate classifier performance using appropriate metrics
 5. Debug common issues in text classification pipelines
