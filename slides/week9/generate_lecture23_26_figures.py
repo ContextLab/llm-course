@@ -16,7 +16,10 @@ matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.font_manager import FontProperties
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
+from matplotlib.textpath import text_to_path
+from matplotlib.transforms import ScaledTranslation
 
 SLIDES = Path(__file__).resolve().parents[1]
 W7, W9 = SLIDES / "week7" / "figs", SLIDES / "week9" / "figs"
@@ -58,8 +61,41 @@ def tint(color, amount=0.16):
     return tuple(1 - amount * (1 - rgb))
 
 
+def metrics(size, **kw):
+    """In points: height of a capital letter, height of a line, and depth of a "p"."""
+    prop = FontProperties(size=size, **{k: kw[k] for k in ("weight", "style", "family") if k in kw})
+    measure = text_to_path.get_text_width_height_descent
+    _, tall, deep = measure("lp", prop, False)
+    return measure("H", prop, False)[1], tall - deep, deep
+
+
 def text(ax, x, y, s, size=14, color=INK, ha="center", va="center", **kw):
-    ax.text(x, y, s, fontsize=size, color=color, ha=ha, va=va, **kw)
+    """Text at (x, y). Centering uses capital letters, so labels with and without a "g" line up."""
+    if va not in ("center", "top", "bottom") or kw.get("rotation"):
+        ax.text(x, y, s, fontsize=size, color=color, ha=ha, va=va, **kw)
+        return
+    spacing = kw.pop("linespacing", 1.2)
+    cap, pitch, deep = metrics(size, **kw)
+    lines = s.split("\n")
+    step = pitch * spacing + deep
+    first = (len(lines) - 1) * step   # how far the first line is above the last
+    last = {"center": -(cap + first) / 2, "top": -cap - first, "bottom": deep}[va]
+    for i, line in enumerate(lines):
+        ax.annotate(line, (x, y), (0, last + first - i * step), textcoords="offset points", fontsize=size, color=color,
+                    ha=ha, va="baseline", annotation_clip=False, **kw)
+
+
+def level(fig):
+    """Before saving: center chart labels on their bars by capital letters, as text() does."""
+    fig.canvas.draw()
+    for ax in fig.axes:
+        for label in [*ax.texts, *ax.get_yticklabels()]:
+            if label.get_va() not in ("center", "center_baseline") or label.get_rotation() or not label.get_text():
+                continue
+            cap, pitch, deep = metrics(label.get_fontsize(), weight=label.get_weight())
+            down = cap / 2 + label.get_text().count("\n") * (pitch * 1.2 + deep) / 2
+            label.set_verticalalignment("baseline")
+            label.set_transform(label.get_transform() + ScaledTranslation(0, -down / 72, fig.dpi_scale_trans))
 
 
 def box(ax, x, y, w, h, title="", sub="", color=GREEN, size=15, subsize=12.5, fill=None, **kw):
@@ -68,13 +104,17 @@ def box(ax, x, y, w, h, title="", sub="", color=GREEN, size=15, subsize=12.5, fi
                                 boxstyle="round,pad=0.06,rounding_size=0.1", lw=2,
                                 ec=color, fc=fill or tint(color), **kw))
     cx, cy = x + w / 2, y + h / 2
-    if sub:
-        gap = (title.count("\n") + 1) * size / 72 * .72
-        sgap = (sub.count("\n") + 1) * subsize / 72 * .72
-        text(ax, cx, cy + sgap, title, size, weight="bold", linespacing=1.1)
-        text(ax, cx, cy - gap, sub, subsize, linespacing=1.15)
-    else:
+    if not sub:
         text(ax, cx, cy, title, size, weight="bold", linespacing=1.15)
+        return
+    # Center the title and the smaller text below it as one block, with even line spacing
+    (cap, pitch, deep), (subcap, subpitch, subdeep) = metrics(size, weight="bold"), metrics(subsize)
+    top = cap + title.count("\n") * (pitch * 1.15 + deep)
+    bottom = subcap + sub.count("\n") * (subpitch * 1.2 + subdeep)
+    gap = subpitch * 1.45 + subdeep - subcap
+    half = (top + gap + bottom) / 2
+    text(ax, cx, cy + (half - top / 2) / 72, title, size, weight="bold", linespacing=1.15)
+    text(ax, cx, cy - (half - bottom / 2) / 72, sub, subsize, linespacing=1.2)
 
 
 def arrow(ax, a, b, color=GRAY, lw=2.2, rad=0, style="-|>", ls="-"):
@@ -108,9 +148,10 @@ def frames(ax, x, y, w, h, n, color, step=.13):
     """A stack of video frames showing a ball rolling to the right."""
     for i in reversed(range(n)):
         ox, oy = x + i * step, y + i * step * .6
-        ax.add_patch(Rectangle((ox, oy), w, h, fc="white", ec=color, lw=1.5))
-        ax.plot([ox + .08, ox + w - .08], [oy + h * .28] * 2, color=GRAY, lw=1.2)
-        ax.add_patch(Circle((ox + w * (.25 + .5 * (n - 1 - i) / max(n - 1, 1)), oy + h * .42), h * .13, color=ORANGE))
+        ax.add_patch(Rectangle((ox, oy), w, h, fc="white", ec=color, lw=1.5, zorder=3 - .1 * i))
+        ax.plot([ox + .08, ox + w - .08], [oy + h * .28] * 2, color=GRAY, lw=1.2, zorder=3.03 - .1 * i)
+        ax.add_patch(Circle((ox + w * (.25 + .5 * (n - 1 - i) / max(n - 1, 1)), oy + h * .42), h * .13, color=ORANGE,
+                            zorder=3.06 - .1 * i))
 
 
 def chart(height=4.4, width=10):
@@ -215,11 +256,11 @@ def video_elo():
             ("PixVerse V7", 1207, 0), ("MiniMax H3", 1161, 1), ("Veo 3.1 (Jan 2026)", 960, 0)]
     fig, ax = plt.subplots(figsize=(10, 3.7))
     y = np.arange(len(rows))[::-1]
-    ax.hlines(y, 900, 1400, color=LIGHT, lw=1.5, zorder=0)
+    ax.hlines(y, 900, [r[1] for r in rows], color=LIGHT, lw=2.5, zorder=0)
     ax.scatter([r[1] for r in rows], y, s=230, color=[ORANGE if r[2] else BLUE for r in rows])
     for yi, (_, v, is_open) in zip(y, rows):
         ax.text(v + 12, yi, f"{v}" + ("  (best open-weight model)" if is_open else ""), va="center", fontsize=16,
-                weight="bold", color=TUCK if is_open else INK, bbox=dict(fc="#f7f7f7", ec="none", pad=1))
+                weight="bold", color=TUCK if is_open else INK)
     ax.set_yticks(y, [r[0] for r in rows], fontsize=16)
     ax.tick_params(axis="y", length=0)
     ax.spines["left"].set_visible(False)
@@ -342,6 +383,9 @@ def deepfake_timeline():
         s = 1 if up else -1
         text(ax, x, 1.65 - s * .38, when, 15, c, weight="bold")
         text(ax, x, 1.65 + s * .3, what, 14, va="bottom" if up else "top", linespacing=1.2)
+    for x, c, label in ((.45, RED, "harm"), (1.45, GREEN, "law")):
+        ax.add_patch(Circle((x, .2), .1, color=c))
+        text(ax, x + .2, .2, label, 14, ha="left")
 
 
 @figure(W7)
@@ -418,7 +462,7 @@ def serial_steps():
         arrow(ax, (x + .37, 2.85), (x + .37, 3.2), GREEN)
         text(ax, x + .37, 3.42, nme, 14, weight="bold")
         if j < 4:
-            arrow(ax, (x + .78, 3.12), (x + 1.3, 1.0), GRAY, 1.8, rad=-.15)
+            arrow(ax, (x + .85, 2.78), (x + 1.22, 1.05), GRAY, 1.8)
     text(ax, 6.4, .6, "L layers, run N times", 15, weight="bold")
     text(ax, 6.4, .25, "L × N steps in a row, and each run sees every earlier thought", 14.5, GREEN)
     ax.plot([2.55, 2.55], [.2, 3.5], color=LIGHT, lw=2)
@@ -452,7 +496,7 @@ def grpo_advantage():
         text(ax, 6.75, y, str(r), 18, c, weight="bold")
         adv = r - .75
         ax.add_patch(Rectangle((8.5 if adv > 0 else 8.5 + adv, y - .2), abs(adv), .4, color=c))
-        text(ax, 8.85 if adv > 0 else 8.6, y, f"{adv:+.2f}".replace("-", "−"), 15.5, c, ha="left", weight="bold")
+        text(ax, 8.85 if adv > 0 else 7.65, y, f"{adv:+.2f}".replace("-", "−"), 15.5, c, ha="left" if adv > 0 else "right", weight="bold")
     text(ax, 5, .22, "group average = 3/4 = 0.75, so all three correct answers get the same small push up", 14.5)
 
 
@@ -583,7 +627,7 @@ def mcp_downloads():
     ax.set_ylabel("Downloads per month\n(millions)")
     ax.annotate("Anthropic\nreleases MCP", (0, 5), (1.3, 120), ha="center", fontsize=14, weight="bold", arrowprops=dict(arrowstyle="-|>", color=GRAY))
     ax.annotate("given to the\nLinux Foundation", (13, 42), (11, 170), ha="center", fontsize=14, weight="bold", arrowprops=dict(arrowstyle="-|>", color=GRAY))
-    ax.text(23.4, 385, "379 million", ha="right", va="center", fontsize=15, weight="bold", color=GREEN)
+    ax.text(24.4, 384, "379 million", ha="right", va="bottom", fontsize=15, weight="bold", color=GREEN)
     ax.set_xlim(-1.8, 24.6)
 
 
@@ -634,9 +678,11 @@ def multi_agent_patterns():
         text(ax, x, y, s, 14, weight="bold", zorder=7)
     dot(1.25, 2.55, ORANGE, "S")
     for x in (.45, 1.25, 2.05):
-        dot(x, 1.35, BLUE, "W"); arrow(ax, (1.25, 2.28), (x, 1.62), style="<|-|>", lw=1.8)
+        dot(x, 1.35, BLUE, "W")
+        d = np.array([x - 1.25, -1.2]); d *= .3 / np.hypot(*d)
+        arrow(ax, (1.25 + d[0], 2.55 + d[1]), (x - d[0], 1.35 - d[1]), lw=1.8)
     dot(3.35, 1.95, VIOLET, "A"); dot(4.75, 1.95, VIOLET, "B"); arrow(ax, (3.62, 1.95), (4.48, 1.95), style="<|-|>")
-    rng = [(5.7, 2.5), (6.3, 1.4), (6.9, 2.5), (5.7, 1.4), (6.9, 1.4), (6.3, 2.5)]
+    rng = [(x, y) for y in (2.3, 1.6) for x in (5.6, 6.3, 7.0)]
     for p in rng:
         dot(*p, GREEN)
     for i, s in enumerate("123"):
@@ -745,8 +791,8 @@ def attribution_graph():
 def copyright_timeline():
     ax = canvas(3.2)
     ax.plot([.3, 9.8], [1.6, 1.6], color=GRAY, lw=3)
-    ev = [(1.3, "Jun 2025", "judge: training on\nbought books is fair;\npirating them isn't", BLUE, 1), (3.8, "Jul 2026", "$1.5B Bartz v.\nAnthropic settlement\napproved", ORANGE, 0),
-          (6.3, "Sep 2026", "first US appeals ruling:\nROSS's copying was\nnot fair use", GREEN, 1), (8.8, "Dec 2026", "Getty loses its UK\nappeal against\nStability AI", RED, 0)]
+    ev = [(1.3, "Jun 2025", "judge: training on\nbought books is fair;\npirating them isn't", BLUE, 1), (3.8, "Jul 2026", "$1.5B Bartz v.\nAnthropic settlement\napproved", BLUE, 0),
+          (6.3, "Sep 2026", "first US appeals ruling:\nROSS's copying was\nnot fair use", BLUE, 1), (8.8, "Dec 2026", "Getty loses its UK\nappeal against\nStability AI", BLUE, 0)]
     for x, when, what, c, up in ev:
         ax.add_patch(Circle((x, 1.6), .13, color=c, zorder=6))
         s = 1 if up else -1
@@ -779,7 +825,7 @@ def regulation_timeline():
         ax.add_patch(Circle((X(t), y), .11, color=c, zorder=6))
         text(ax, X(t) + dx, y + (.22 if up else -.22), what, 13.5, va="bottom" if up else "top", ha=ha, linespacing=1.15)
     ev(2025.09, 2.55, "Feb 2025\nfirst bans", BLUE, 1); ev(2026.59, 2.55, "Aug 2026\ntransparency\nrules", BLUE, 1, -.15)
-    ev(2026.92, 2.55, "Dec 2026\n“nudifier” ban", BLUE, 0); ev(2027.92, 2.55, "Dec 2027\nhigh-risk rules\n(was Aug 2026)", BLUE, 1); ev(2028.59, 2.55, "Aug 2028\n…in products", BLUE, 0, -.25)
+    ev(2026.92, 2.55, "Dec 2026\n“nudifier” ban", BLUE, 0, -.25); ev(2027.92, 2.55, "Dec 2027\nhigh-risk rules\n(was Aug 2026)", BLUE, 1); ev(2028.59, 2.55, "Aug 2028\n…in products", BLUE, 0, -.25)
     ev(2025.05, 1.05, "Jan 2025\nBiden's order\nrevoked", RED, 0, .1); ev(2025.95, 1.05, "Dec 2025\norder targets\nstate AI laws", RED, 0); ev(2026.42, 1.05, "Jun 2026\nvoluntary early\naccess for testing", RED, 0, .6)
     ax.plot([X(2027.2)] * 2, [.15, 3.5], color=GRAY, lw=2, ls=":"); text(ax, X(2027.2) + .08, .3, "today", 15, GRAY, ha="left", weight="bold")
 
@@ -811,6 +857,7 @@ if __name__ == "__main__":
         fn()
         fig = plt.gcf()
         extra = {} if len(fig.axes) == 1 and not fig.axes[0].axison else {"bbox_inches": "tight", "pad_inches": .05}
+        level(fig)
         fig.savefig(folder / f"{name}.svg", transparent=True, metadata={"Date": None}, **extra)
         plt.close(fig)
         print(folder.parent.name, name)

@@ -590,7 +590,7 @@ L 716.4 235.8
    </g>
    <g id="text_1">
     <!-- “low” × 5 -->
-    <g style="fill: #0a2518" transform="translate(183.6 22.438) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(183.6 22.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -744,7 +744,7 @@ z
    </g>
    <g id="text_2">
     <!-- “lower” × 2 -->
-    <g style="fill: #0a2518" transform="translate(270 22.438) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(270 22.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-48" d="M 2605 1958 
 Q 2605 2208 2448 2387 
@@ -846,7 +846,7 @@ z
    </g>
    <g id="text_3">
     <!-- “newest” × 6 -->
-    <g style="fill: #0a2518" transform="translate(403.2 22.438) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(403.2 22.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-51" d="M 2502 0 
 L 2502 1741 
@@ -988,7 +988,7 @@ z
    </g>
    <g id="text_4">
     <!-- “widest” × 3 -->
-    <g style="fill: #0a2518" transform="translate(561.6 22.438) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(561.6 22.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-4c" d="M 1549 4205 
 Q 1549 4083 1501 3977 
@@ -1119,7 +1119,7 @@ z
    </g>
    <g id="text_5">
     <!-- Start -->
-    <g style="fill: #0a2518" transform="translate(7.2 60.195) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(7.2 60.749766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-36" d="M 2861 3354 
 Q 2720 3533 2493 3638 
@@ -1219,7 +1219,7 @@ z
    </g>
    <g id="text_6">
     <!-- 10 characters -->
-    <g style="fill: #0a2518" transform="translate(7.2 81.0025) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(7.2 81.464805) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-14" d="M 2291 0 
 L 1830 0 
@@ -1514,7 +1514,7 @@ z
    </g>
    <g id="text_7">
     <!-- l -->
-    <g style="fill: #0a2518" transform="translate(189.586797 68.915742) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(189.586797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-4f" d="M 2247 1266 
 Q 2247 878 2389 681 
@@ -1537,7 +1537,7 @@ z
    </g>
    <g id="text_8">
     <!-- o -->
-    <g style="fill: #0a2518" transform="translate(212.986797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(212.986797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-52" d="M 1925 3097 
 Q 1488 3097 1263 2756 
@@ -1566,7 +1566,7 @@ z
    </g>
    <g id="text_9">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(236.386797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(236.386797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-5a" d="M 0 3500 
 L 569 3500 
@@ -1590,25 +1590,25 @@ z
    </g>
    <g id="text_10">
     <!-- l -->
-    <g style="fill: #0a2518" transform="translate(275.986797 68.915742) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(275.986797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4f"/>
     </g>
    </g>
    <g id="text_11">
     <!-- o -->
-    <g style="fill: #0a2518" transform="translate(299.386797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(299.386797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-52"/>
     </g>
    </g>
    <g id="text_12">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(322.786797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(322.786797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_13">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(346.186797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(346.186797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-48" d="M 3500 2038 
 L 3500 1756 
@@ -1642,7 +1642,7 @@ z
    </g>
    <g id="text_14">
     <!-- r -->
-    <g style="fill: #0a2518" transform="translate(369.586797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(369.586797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-55" d="M 3609 2778 
 Q 3425 2922 3234 2987 
@@ -1667,7 +1667,7 @@ z
    </g>
    <g id="text_15">
     <!-- n -->
-    <g style="fill: #0a2518" transform="translate(409.186797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(409.186797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-51" d="M 3284 2169 
 L 3284 0 
@@ -1694,25 +1694,25 @@ z
    </g>
    <g id="text_16">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(432.586797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(432.586797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_17">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(455.986797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(455.986797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_18">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(479.386797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(479.386797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_19">
     <!-- s -->
-    <g style="fill: #0a2518" transform="translate(502.786797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(502.786797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-56" d="M 3041 3378 
 L 3041 2816 
@@ -1751,7 +1751,7 @@ z
    </g>
    <g id="text_20">
     <!-- t -->
-    <g style="fill: #0a2518" transform="translate(526.186797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(526.186797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-57" d="M 1919 4494 
 L 1919 3500 
@@ -1780,13 +1780,13 @@ z
    </g>
    <g id="text_21">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(567.586797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(567.586797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_22">
     <!-- i -->
-    <g style="fill: #0a2518" transform="translate(590.986797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(590.986797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-4c" d="M 988 3488 
 L 2459 3488 
@@ -1813,7 +1813,7 @@ z
    </g>
    <g id="text_23">
     <!-- d -->
-    <g style="fill: #0a2518" transform="translate(614.386797 68.897461) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(614.386797 70.258906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Regular-47" d="M 2681 3053 
 L 2681 4863 
@@ -1847,25 +1847,25 @@ z
    </g>
    <g id="text_24">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(637.786797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(637.786797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_25">
     <!-- s -->
-    <g style="fill: #0a2518" transform="translate(661.186797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(661.186797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-56"/>
     </g>
    </g>
    <g id="text_26">
     <!-- t -->
-    <g style="fill: #0a2518" transform="translate(684.586797 68.896953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(684.586797 70.258906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-57"/>
     </g>
    </g>
    <g id="text_27">
     <!-- 1. Merge e + s -->
-    <g style="fill: #d94415" transform="translate(7.2 128.595) scale(0.15 -0.15)">
+    <g style="fill: #d94415" transform="translate(7.2 129.149766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 
@@ -1995,7 +1995,7 @@ z
    </g>
    <g id="text_28">
     <!-- seen 9 times; 11 tokens -->
-    <g style="fill: #0a2518" transform="translate(7.2 149.4025) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(7.2 149.864805) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-51" d="M 966 2995 
 Q 979 2874 985 2726 
@@ -2223,73 +2223,73 @@ z
    </g>
    <g id="text_29">
     <!-- l -->
-    <g style="fill: #0a2518" transform="translate(189.586797 137.315742) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(189.586797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4f"/>
     </g>
    </g>
    <g id="text_30">
     <!-- o -->
-    <g style="fill: #0a2518" transform="translate(212.986797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(212.986797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-52"/>
     </g>
    </g>
    <g id="text_31">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(236.386797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(236.386797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_32">
     <!-- l -->
-    <g style="fill: #0a2518" transform="translate(275.986797 137.315742) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(275.986797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4f"/>
     </g>
    </g>
    <g id="text_33">
     <!-- o -->
-    <g style="fill: #0a2518" transform="translate(299.386797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(299.386797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-52"/>
     </g>
    </g>
    <g id="text_34">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(322.786797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(322.786797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_35">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(346.186797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(346.186797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_36">
     <!-- r -->
-    <g style="fill: #0a2518" transform="translate(369.586797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(369.586797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-55"/>
     </g>
    </g>
    <g id="text_37">
     <!-- n -->
-    <g style="fill: #0a2518" transform="translate(409.186797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(409.186797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-51"/>
     </g>
    </g>
    <g id="text_38">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(432.586797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(432.586797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_39">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(455.986797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(455.986797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_40">
     <!-- es -->
-    <g style="fill: #0a2518" transform="translate(483.213594 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(483.213594 138.658906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Bold-48" d="M 3444 172 
 Q 3125 41 2794 -25 
@@ -2354,44 +2354,44 @@ z
    </g>
    <g id="text_41">
     <!-- t -->
-    <g style="fill: #0a2518" transform="translate(518.266797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(518.266797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-57"/>
     </g>
    </g>
    <g id="text_42">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(567.586797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(567.586797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_43">
     <!-- i -->
-    <g style="fill: #0a2518" transform="translate(590.986797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(590.986797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4c"/>
     </g>
    </g>
    <g id="text_44">
     <!-- d -->
-    <g style="fill: #0a2518" transform="translate(614.386797 137.297461) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(614.386797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-47"/>
     </g>
    </g>
    <g id="text_45">
     <!-- es -->
-    <g style="fill: #0a2518" transform="translate(641.613594 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(641.613594 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Bold-48"/>
      <use xlink:href="#Menlo-Bold-56" transform="translate(60.203125 0)"/>
     </g>
    </g>
    <g id="text_46">
     <!-- t -->
-    <g style="fill: #0a2518" transform="translate(676.666797 137.296953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(676.666797 138.658906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-57"/>
     </g>
    </g>
    <g id="text_47">
     <!-- 2. Merge es + t -->
-    <g style="fill: #d94415" transform="translate(7.2 196.995) scale(0.15 -0.15)">
+    <g style="fill: #d94415" transform="translate(7.2 197.549766) scale(0.15 -0.15)">
      <use xlink:href="#AvenirNext-Bold-15"/>
      <use xlink:href="#AvenirNext-Bold-11" transform="translate(64.59375 0)"/>
      <use xlink:href="#AvenirNext-Bold-3" transform="translate(91.59375 0)"/>
@@ -2411,7 +2411,7 @@ z
    </g>
    <g id="text_48">
     <!-- seen 9 times; 12 tokens -->
-    <g style="fill: #0a2518" transform="translate(7.2 217.8025) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(7.2 218.264805) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-15" d="M 3226 0 
 L 326 0 
@@ -2473,73 +2473,73 @@ z
    </g>
    <g id="text_49">
     <!-- l -->
-    <g style="fill: #0a2518" transform="translate(189.586797 205.715742) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(189.586797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4f"/>
     </g>
    </g>
    <g id="text_50">
     <!-- o -->
-    <g style="fill: #0a2518" transform="translate(212.986797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(212.986797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-52"/>
     </g>
    </g>
    <g id="text_51">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(236.386797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(236.386797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_52">
     <!-- l -->
-    <g style="fill: #0a2518" transform="translate(275.986797 205.715742) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(275.986797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4f"/>
     </g>
    </g>
    <g id="text_53">
     <!-- o -->
-    <g style="fill: #0a2518" transform="translate(299.386797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(299.386797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-52"/>
     </g>
    </g>
    <g id="text_54">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(322.786797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(322.786797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_55">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(346.186797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(346.186797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_56">
     <!-- r -->
-    <g style="fill: #0a2518" transform="translate(369.586797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(369.586797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-55"/>
     </g>
    </g>
    <g id="text_57">
     <!-- n -->
-    <g style="fill: #0a2518" transform="translate(409.186797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(409.186797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-51"/>
     </g>
    </g>
    <g id="text_58">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(432.586797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(432.586797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_59">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(455.986797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(455.986797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_60">
     <!-- est -->
-    <g style="fill: #0a2518" transform="translate(487.040391 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(487.040391 207.058906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Bold-57" d="M 2156 4494 
 L 2156 3500 
@@ -2570,25 +2570,25 @@ z
    </g>
    <g id="text_61">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(567.586797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(567.586797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_62">
     <!-- i -->
-    <g style="fill: #0a2518" transform="translate(590.986797 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(590.986797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4c"/>
     </g>
    </g>
    <g id="text_63">
     <!-- d -->
-    <g style="fill: #0a2518" transform="translate(614.386797 205.697461) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(614.386797 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-47"/>
     </g>
    </g>
    <g id="text_64">
     <!-- est -->
-    <g style="fill: #0a2518" transform="translate(645.440391 205.696953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(645.440391 207.058906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Bold-48"/>
      <use xlink:href="#Menlo-Bold-56" transform="translate(60.203125 0)"/>
      <use xlink:href="#Menlo-Bold-57" transform="translate(120.40625 0)"/>
@@ -2596,7 +2596,7 @@ z
    </g>
    <g id="text_65">
     <!-- 3. Merge l + o -->
-    <g style="fill: #d94415" transform="translate(7.2 265.395) scale(0.15 -0.15)">
+    <g style="fill: #d94415" transform="translate(7.2 265.949766) scale(0.15 -0.15)">
      <use xlink:href="#AvenirNext-Bold-16"/>
      <use xlink:href="#AvenirNext-Bold-11" transform="translate(64.59375 0)"/>
      <use xlink:href="#AvenirNext-Bold-3" transform="translate(91.59375 0)"/>
@@ -2615,7 +2615,7 @@ z
    </g>
    <g id="text_66">
     <!-- seen 7 times; 13 tokens -->
-    <g style="fill: #0a2518" transform="translate(7.2 286.2025) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(7.2 286.664805) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-1a" d="M 3187 4109 
 L 1363 0 
@@ -2700,7 +2700,7 @@ z
    </g>
    <g id="text_67">
     <!-- lo -->
-    <g style="fill: #0a2518" transform="translate(193.413594 274.097461) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(193.413594 275.458906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Bold-4f" d="M 1209 1459 
 L 1209 4159 
@@ -2745,56 +2745,56 @@ z
    </g>
    <g id="text_68">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(228.466797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(228.466797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_69">
     <!-- lo -->
-    <g style="fill: #0a2518" transform="translate(279.813594 274.097461) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(279.813594 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Bold-4f"/>
      <use xlink:href="#Menlo-Bold-52" transform="translate(60.203125 0)"/>
     </g>
    </g>
    <g id="text_70">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(314.866797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(314.866797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_71">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(338.266797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(338.266797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_72">
     <!-- r -->
-    <g style="fill: #0a2518" transform="translate(361.666797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(361.666797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-55"/>
     </g>
    </g>
    <g id="text_73">
     <!-- n -->
-    <g style="fill: #0a2518" transform="translate(409.186797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(409.186797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-51"/>
     </g>
    </g>
    <g id="text_74">
     <!-- e -->
-    <g style="fill: #0a2518" transform="translate(432.586797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(432.586797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-48"/>
     </g>
    </g>
    <g id="text_75">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(455.986797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(455.986797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_76">
     <!-- est -->
-    <g style="fill: #0a2518" transform="translate(487.040391 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(487.040391 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Bold-48"/>
      <use xlink:href="#Menlo-Bold-56" transform="translate(60.203125 0)"/>
      <use xlink:href="#Menlo-Bold-57" transform="translate(120.40625 0)"/>
@@ -2802,25 +2802,25 @@ z
    </g>
    <g id="text_77">
     <!-- w -->
-    <g style="fill: #0a2518" transform="translate(567.586797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(567.586797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-5a"/>
     </g>
    </g>
    <g id="text_78">
     <!-- i -->
-    <g style="fill: #0a2518" transform="translate(590.986797 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(590.986797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-4c"/>
     </g>
    </g>
    <g id="text_79">
     <!-- d -->
-    <g style="fill: #0a2518" transform="translate(614.386797 274.097461) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(614.386797 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Regular-47"/>
     </g>
    </g>
    <g id="text_80">
     <!-- est -->
-    <g style="fill: #0a2518" transform="translate(645.440391 274.096953) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(645.440391 275.458906) scale(0.13 -0.13)">
      <use xlink:href="#Menlo-Bold-48"/>
      <use xlink:href="#Menlo-Bold-56" transform="translate(60.203125 0)"/>
      <use xlink:href="#Menlo-Bold-57" transform="translate(120.40625 0)"/>

@@ -54,9 +54,9 @@ def self_attention():
     xs = np.linspace(1, 9, 6)
     weight = [1.2, 3.2, 1.6, 1.2, 8]
     for x, lw, w in zip(xs, weight, words):
-        h = .55 + .27 * (xs[5] - x)
+        h = .38 + .17 * (xs[5] - x)
         t = np.linspace(0, np.pi, 80)
-        ax.plot((x + xs[5]) / 2 - (xs[5] - x) / 2 * np.cos(t), .75 + min(h, 1.75) * np.sin(t),
+        ax.plot((x + xs[5]) / 2 - (xs[5] - x) / 2 * np.cos(t), .75 + h * np.sin(t),
                 color=BLUE if w != "river" else ORANGE, lw=lw, alpha=.75, solid_capstyle="round")
     for x, w in zip(xs, words):
         c = GREEN if w == "bank" else (ORANGE if w == "river" else GRAY)

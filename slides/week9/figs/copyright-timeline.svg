@@ -36,7 +36,7 @@ L 705.6 115.2
    </g>
    <g id="text_1">
     <!-- Jun 2025 -->
-    <g style="fill: #267aba" transform="translate(59.153906 145.875) scale(0.15 -0.15)">
+    <g style="fill: #267aba" transform="translate(59.153906 146.429766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-2d" d="M 2944 1549 
 Q 2944 1280 2883 985 
@@ -222,7 +222,7 @@ z
    </g>
    <g id="text_2">
     <!-- judge: training on -->
-    <g style="fill: #0a2518" transform="translate(36.495313 41.279562) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(36.495313 59.5605) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-4d" d="M -109 -1126 
 Q -45 -1146 28 -1155 
@@ -630,8 +630,10 @@ z
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(696.59375 0)"/>
      <use xlink:href="#AvenirNext-Regular-51" transform="translate(757.6875 0)"/>
     </g>
+   </g>
+   <g id="text_3">
     <!-- bought books is fair; -->
-    <g style="fill: #0a2518" transform="translate(28.142344 64.312581) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(28.142344 75.62025) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-45" d="M 1024 506 
 L 1024 0 
@@ -817,8 +819,10 @@ z
      <use xlink:href="#AvenirNext-Regular-55" transform="translate(869.109375 0)"/>
      <use xlink:href="#AvenirNext-Regular-1e" transform="translate(905.109375 0)"/>
     </g>
+   </g>
+   <g id="text_4">
     <!-- pirating them isn't -->
-    <g style="fill: #0a2518" transform="translate(35.891563 87.177162) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(35.891563 91.68) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-53" d="M 1011 -1536 
 L 576 -1536 
@@ -932,9 +936,9 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(792.703125 0)"/>
     </g>
    </g>
-   <g id="text_3">
+   <g id="text_5">
     <!-- Jul 2026 -->
-    <g style="fill: #ffa00f" transform="translate(241.538672 94.035) scale(0.15 -0.15)">
+    <g style="fill: #267aba" transform="translate(241.538672 94.589766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-4f" d="M 422 0 
 L 422 4838 
@@ -987,9 +991,9 @@ z
      <use xlink:href="#AvenirNext-Bold-19" transform="translate(362.890625 0)"/>
     </g>
    </g>
-   <g id="text_4">
+   <g id="text_6">
     <!-- $1.5B Bartz v. -->
-    <g style="fill: #0a2518" transform="translate(230.809219 151.790181) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(230.809219 145.271563) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-7" d="M 1683 4250 
 Q 1350 4237 1120 4016 
@@ -1185,8 +1189,10 @@ z
      <use xlink:href="#AvenirNext-Regular-59" transform="translate(541.296875 0)"/>
      <use xlink:href="#AvenirNext-Regular-11" transform="translate(585.296875 0)"/>
     </g>
+   </g>
+   <g id="text_7">
     <!-- Anthropic settlement -->
-    <g style="fill: #0a2518" transform="translate(206.511562 173.394763) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(206.511562 161.331313) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-24" d="M 570 0 
 L 64 0 
@@ -1262,8 +1268,10 @@ z
      <use xlink:href="#AvenirNext-Regular-51" transform="translate(868.609375 0)"/>
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(926.703125 0)"/>
     </g>
+   </g>
+   <g id="text_8">
     <!-- approved -->
-    <g style="fill: #0a2518" transform="translate(242.421562 196.343562) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(242.421562 177.391063) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Regular-44"/>
      <use xlink:href="#AvenirNext-Regular-53" transform="translate(53.40625 0)"/>
      <use xlink:href="#AvenirNext-Regular-53" transform="translate(116.90625 0)"/>
@@ -1274,9 +1282,9 @@ z
      <use xlink:href="#AvenirNext-Regular-47" transform="translate(381.703125 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_9">
     <!-- Sep 2026 -->
-    <g style="fill: #00693e" transform="translate(418.517578 145.875) scale(0.15 -0.15)">
+    <g style="fill: #267aba" transform="translate(418.517578 146.429766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-36" d="M 2861 3354 
 Q 2720 3533 2493 3638 
@@ -1410,9 +1418,9 @@ z
      <use xlink:href="#AvenirNext-Bold-19" transform="translate(403.171875 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_10">
     <!-- first US appeals ruling: -->
-    <g style="fill: #0a2518" transform="translate(381.881719 41.363781) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(381.881719 59.5605) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-193" d="M 2893 0 
 L 2458 0 
@@ -1552,8 +1560,10 @@ z
      <use xlink:href="#AvenirNext-Regular-4a" transform="translate(931.34375 0)"/>
      <use xlink:href="#AvenirNext-Regular-1d" transform="translate(994.546875 0)"/>
     </g>
+   </g>
+   <g id="text_11">
     <!-- ROSS's copying was -->
-    <g style="fill: #0a2518" transform="translate(389.184687 64.018362) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(389.184687 75.62025) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-35" d="M 1062 0 
 L 602 0 
@@ -1679,8 +1689,10 @@ z
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(822.40625 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(875.8125 0)"/>
     </g>
+   </g>
+   <g id="text_12">
     <!-- not fair use -->
-    <g style="fill: #0a2518" transform="translate(418.285 88.857162) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(418.285 91.68) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Regular-51"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(58.09375 0)"/>
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(119.1875 0)"/>
@@ -1695,9 +1707,9 @@ z
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(447.296875 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_13">
     <!-- Dec 2026 -->
-    <g style="fill: #9d162e" transform="translate(598.299609 94.035) scale(0.15 -0.15)">
+    <g style="fill: #267aba" transform="translate(598.299609 94.589766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-27" d="M 4698 2278 
 Q 4698 1683 4477 1251 
@@ -1768,9 +1780,9 @@ z
      <use xlink:href="#AvenirNext-Bold-19" transform="translate(406.078125 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_14">
     <!-- Getty loses its UK -->
-    <g style="fill: #0a2518" transform="translate(578.417031 150.445963) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(578.417031 145.271563) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-2a" d="M 4038 3718 
 Q 3802 3968 3475 4105 
@@ -1841,8 +1853,10 @@ z
      <use xlink:href="#AvenirNext-Regular-38" transform="translate(654.53125 0)"/>
      <use xlink:href="#AvenirNext-Regular-2e" transform="translate(725.53125 0)"/>
     </g>
+   </g>
+   <g id="text_15">
     <!-- appeal against -->
-    <g style="fill: #0a2518" transform="translate(586.710938 173.394763) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(586.710938 161.331313) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Regular-44"/>
      <use xlink:href="#AvenirNext-Regular-53" transform="translate(53.40625 0)"/>
      <use xlink:href="#AvenirNext-Regular-53" transform="translate(116.90625 0)"/>
@@ -1858,8 +1872,10 @@ z
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(593.734375 0)"/>
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(638.140625 0)"/>
     </g>
+   </g>
+   <g id="text_16">
     <!-- Stability AI -->
-    <g style="fill: #0a2518" transform="translate(600.032812 196.343562) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(600.032812 177.391063) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-2c" d="M 1062 0 
 L 602 0 
@@ -1907,7 +1923,7 @@ C 265.226229 110.336732 264.24 112.717699 264.24 115.2
 C 264.24 117.682301 265.226229 120.063268 266.981481 121.818519 
 C 268.736732 123.573771 271.117699 124.56 273.6 124.56 
 z
-" clip-path="url(#p453b3fe4f0)" style="fill: #ffa00f; stroke: #ffa00f; stroke-linejoin: miter"/>
+" clip-path="url(#p453b3fe4f0)" style="fill: #267aba; stroke: #267aba; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 453.6 124.56 
@@ -1920,7 +1936,7 @@ C 445.226229 110.336732 444.24 112.717699 444.24 115.2
 C 444.24 117.682301 445.226229 120.063268 446.981481 121.818519 
 C 448.736732 123.573771 451.117699 124.56 453.6 124.56 
 z
-" clip-path="url(#p453b3fe4f0)" style="fill: #00693e; stroke: #00693e; stroke-linejoin: miter"/>
+" clip-path="url(#p453b3fe4f0)" style="fill: #267aba; stroke: #267aba; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 633.6 124.56 
@@ -1933,7 +1949,7 @@ C 625.226229 110.336732 624.24 112.717699 624.24 115.2
 C 624.24 117.682301 625.226229 120.063268 626.981481 121.818519 
 C 628.736732 123.573771 631.117699 124.56 633.6 124.56 
 z
-" clip-path="url(#p453b3fe4f0)" style="fill: #9d162e; stroke: #9d162e; stroke-linejoin: miter"/>
+" clip-path="url(#p453b3fe4f0)" style="fill: #267aba; stroke: #267aba; stroke-linejoin: miter"/>
    </g>
   </g>
  </g>

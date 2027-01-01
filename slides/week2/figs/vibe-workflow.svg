@@ -30,66 +30,66 @@ z
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 14.4 190.8 
-L 158.4 190.8 
-Q 165.6 190.8 165.6 183.6 
-L 165.6 18 
-Q 165.6 10.8 158.4 10.8 
-L 14.4 10.8 
-Q 7.2 10.8 7.2 18 
-L 7.2 183.6 
-Q 7.2 190.8 14.4 190.8 
+    <path d="M 9.36 190.8 
+L 157.68 190.8 
+Q 164.88 190.8 164.88 183.6 
+L 164.88 18 
+Q 164.88 10.8 157.68 10.8 
+L 9.36 10.8 
+Q 2.16 10.8 2.16 18 
+L 2.16 183.6 
+Q 2.16 190.8 9.36 190.8 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #d6e7e0; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
-    <path d="M 196.56 190.8 
-L 340.56 190.8 
-Q 347.76 190.8 347.76 183.6 
-L 347.76 18 
-Q 347.76 10.8 340.56 10.8 
-L 196.56 10.8 
-Q 189.36 10.8 189.36 18 
-L 189.36 183.6 
-Q 189.36 190.8 196.56 190.8 
+    <path d="M 193.68 190.8 
+L 342 190.8 
+Q 349.2 190.8 349.2 183.6 
+L 349.2 18 
+Q 349.2 10.8 342 10.8 
+L 193.68 10.8 
+Q 186.48 10.8 186.48 18 
+L 186.48 183.6 
+Q 186.48 190.8 193.68 190.8 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #dceaf4; stroke: #267aba; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
-    <path d="M 378.72 190.8 
-L 522.72 190.8 
-Q 529.92 190.8 529.92 183.6 
-L 529.92 18 
-Q 529.92 10.8 522.72 10.8 
-L 378.72 10.8 
-Q 371.52 10.8 371.52 18 
-L 371.52 183.6 
-Q 371.52 190.8 378.72 190.8 
+    <path d="M 378 190.8 
+L 526.32 190.8 
+Q 533.52 190.8 533.52 183.6 
+L 533.52 18 
+Q 533.52 10.8 526.32 10.8 
+L 378 10.8 
+Q 370.8 10.8 370.8 18 
+L 370.8 183.6 
+Q 370.8 190.8 378 190.8 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #fff0d9; stroke: #ffa00f; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
-    <path d="M 560.88 190.8 
-L 704.88 190.8 
-Q 712.08 190.8 712.08 183.6 
-L 712.08 18 
-Q 712.08 10.8 704.88 10.8 
-L 560.88 10.8 
-Q 553.68 10.8 553.68 18 
-L 553.68 183.6 
-Q 553.68 190.8 560.88 190.8 
+    <path d="M 562.32 190.8 
+L 710.64 190.8 
+Q 717.84 190.8 717.84 183.6 
+L 717.84 18 
+Q 717.84 10.8 710.64 10.8 
+L 562.32 10.8 
+Q 555.12 10.8 555.12 18 
+L 555.12 183.6 
+Q 555.12 190.8 562.32 190.8 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #ece7ee; stroke: #8a6996; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_1">
-    <path d="M 632.88 190.8 
-L 632.88 223.2 
-L 268.56 223.2 
+    <path d="M 636.48 190.8 
+L 636.48 223.2 
+L 267.84 223.2 
 " clip-path="url(#pcaac56917d)" style="fill: none; stroke: #9d162e; stroke-width: 2.2; stroke-linecap: square"/>
    </g>
    <g id="text_1">
     <!-- 1. Describe -->
-    <g style="fill: #0a2518" transform="translate(37.279688 45.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(34.399687 45.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 
@@ -347,7 +347,7 @@ z
    </g>
    <g id="text_2">
     <!-- What goes in and out? -->
-    <g style="fill: #0a2518" transform="translate(23.491266 86.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(23.679984 86.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-3a" d="M 1696 634 
 L 1709 634 
@@ -813,7 +813,7 @@ z
    </g>
    <g id="text_3">
     <!-- What are the edge cases? -->
-    <g style="fill: #0a2518" transform="translate(14.410406 122.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(15.042094 122.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-55" d="M 576 2336 
 Q 576 2458 569 2650 
@@ -897,7 +897,7 @@ z
    </g>
    <g id="text_4">
     <!-- Give examples! -->
-    <g style="fill: #0a2518" transform="translate(43.120336 158.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(42.351539 158.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-2a" d="M 4038 3718 
 Q 3802 3968 3475 4105 
@@ -1084,7 +1084,7 @@ z
    </g>
    <g id="text_5">
     <!-- 2. Design -->
-    <g style="fill: #0a2518" transform="translate(227.359688 45.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(226.639687 45.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-15" d="M 435 0 
 L 435 896 
@@ -1206,7 +1206,7 @@ z
    </g>
    <g id="text_6">
     <!-- Have AI draft the design -->
-    <g style="fill: #0a2518" transform="translate(201.148313 86.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(203.716687 86.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-2b" d="M 602 4531 
 L 1062 4531 
@@ -1300,7 +1300,7 @@ z
    </g>
    <g id="text_7">
     <!-- Revise until you’re happy -->
-    <g style="fill: #0a2518" transform="translate(198.84975 122.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(201.53025 122.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-35" d="M 1062 0 
 L 602 0 
@@ -1387,7 +1387,7 @@ z
    </g>
    <g id="text_8">
     <!-- Include skeleton code -->
-    <g style="fill: #0a2518" transform="translate(206.789016 158.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(209.082234 158.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-4e" d="M 1024 1645 
 L 1043 1645 
@@ -1431,7 +1431,7 @@ z
    </g>
    <g id="text_9">
     <!-- 3. Plan -->
-    <g style="fill: #0a2518" transform="translate(421.147969 45.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(422.587969 45.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-16" d="M 3731 1318 
 Q 3731 947 3580 675 
@@ -1573,7 +1573,7 @@ z
    </g>
    <g id="text_10">
     <!-- Break it into small tasks -->
-    <g style="fill: #0a2518" transform="translate(386.006625 86.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(390.603375 86.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-25" d="M 602 4531 
 L 1952 4531 
@@ -1648,7 +1648,7 @@ z
    </g>
    <g id="text_11">
     <!-- Say how to check each one -->
-    <g style="fill: #0a2518" transform="translate(374.976984 122.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(380.111766 122.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-36" d="M 2797 3802 
 Q 2650 4006 2419 4131 
@@ -1746,7 +1746,7 @@ z
    </g>
    <g id="text_12">
     <!-- Fit each in the context -->
-    <g style="fill: #0a2518" transform="translate(389.38432 158.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(393.816305 158.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-29" d="M 1062 0 
 L 602 0 
@@ -1789,7 +1789,7 @@ z
    </g>
    <g id="text_13">
     <!-- 4. Build -->
-    <g style="fill: #0a2518" transform="translate(599.608125 45.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(603.208125 45.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-17" d="M 3296 883 
 L 3296 0 
@@ -1931,7 +1931,7 @@ z
    </g>
    <g id="text_14">
     <!-- Let AI write the code -->
-    <g style="fill: #0a2518" transform="translate(575.315039 86.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(581.723086 86.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-2f" d="M 1062 410 
 L 3174 410 
@@ -1968,7 +1968,7 @@ z
    </g>
    <g id="text_15">
     <!-- Test each piece -->
-    <g style="fill: #0a2518" transform="translate(589.710844 122.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(595.416656 122.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-37" d="M 2054 0 
 L 1594 0 
@@ -2001,7 +2001,7 @@ z
    </g>
    <g id="text_16">
     <!-- Then try to break it! -->
-    <g style="fill: #0a2518" transform="translate(578.359289 158.6991) scale(0.123 -0.123)">
+    <g style="fill: #0a2518" transform="translate(584.618836 158.941617) scale(0.117 -0.117)">
      <defs>
       <path id="AvenirNext-Regular-45" d="M 1024 506 
 L 1024 0 
@@ -2069,7 +2069,7 @@ z
    </g>
    <g id="text_17">
     <!-- Something broke? Fix the design and the plan, too -->
-    <g style="fill: #9d162e" transform="translate(279.315156 244.198) scale(0.14 -0.14)">
+    <g style="fill: #9d162e" transform="translate(280.755156 244.715781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-36" d="M 2861 3354 
 Q 2720 3533 2493 3638 
@@ -2435,42 +2435,42 @@ z
     </g>
    </g>
    <g id="patch_6">
-    <path d="M 167.598369 100.8 
-Q 177.479031 100.8 184.900019 100.8 
+    <path d="M 166.88127 100.8 
+Q 175.682994 100.8 182.025044 100.8 
 " clip-path="url(#pcaac56917d)" style="fill: none; stroke: #424141; stroke-width: 2.2; stroke-linecap: round"/>
-    <path d="M 177.700019 97.2 
-L 184.900019 100.8 
-L 177.700019 104.4 
+    <path d="M 174.825044 97.2 
+L 182.025044 100.8 
+L 174.825044 104.4 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #424141; stroke: #424141; stroke-width: 2.2; stroke-linecap: round"/>
    </g>
    <g id="patch_7">
-    <path d="M 349.758369 100.8 
-Q 359.639031 100.8 367.060019 100.8 
+    <path d="M 351.20127 100.8 
+Q 360.002994 100.8 366.345044 100.8 
 " clip-path="url(#pcaac56917d)" style="fill: none; stroke: #424141; stroke-width: 2.2; stroke-linecap: round"/>
-    <path d="M 359.860019 97.2 
-L 367.060019 100.8 
-L 359.860019 104.4 
+    <path d="M 359.145044 97.2 
+L 366.345044 100.8 
+L 359.145044 104.4 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #424141; stroke: #424141; stroke-width: 2.2; stroke-linecap: round"/>
    </g>
    <g id="patch_8">
-    <path d="M 531.918369 100.8 
-Q 541.799031 100.8 549.220019 100.8 
+    <path d="M 535.52127 100.8 
+Q 544.322994 100.8 550.665044 100.8 
 " clip-path="url(#pcaac56917d)" style="fill: none; stroke: #424141; stroke-width: 2.2; stroke-linecap: round"/>
-    <path d="M 542.020019 97.2 
-L 549.220019 100.8 
-L 542.020019 104.4 
+    <path d="M 543.465044 97.2 
+L 550.665044 100.8 
+L 543.465044 104.4 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #424141; stroke: #424141; stroke-width: 2.2; stroke-linecap: round"/>
    </g>
    <g id="patch_9">
-    <path d="M 268.56 221.91873 
-Q 268.56 207.360316 268.56 195.261576 
+    <path d="M 267.84 221.91873 
+Q 267.84 207.360316 267.84 195.261576 
 " clip-path="url(#pcaac56917d)" style="fill: none; stroke: #9d162e; stroke-width: 2.2; stroke-linecap: round"/>
-    <path d="M 264.96 202.461576 
-L 268.56 195.261576 
-L 272.16 202.461576 
+    <path d="M 264.24 202.461576 
+L 267.84 195.261576 
+L 271.44 202.461576 
 z
 " clip-path="url(#pcaac56917d)" style="fill: #9d162e; stroke: #9d162e; stroke-width: 2.2; stroke-linecap: round"/>
    </g>

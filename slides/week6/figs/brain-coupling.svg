@@ -808,7 +808,7 @@ z
    </g>
    <g id="text_1">
     <!-- Speaker -->
-    <g style="fill: #8a6996" transform="translate(38.231094 167.389) scale(0.17 -0.17)">
+    <g style="fill: #8a6996" transform="translate(38.231094 168.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-36" d="M 2861 3354 
 Q 2720 3533 2493 3638 
@@ -1022,7 +1022,7 @@ z
    </g>
    <g id="text_2">
     <!-- Listener -->
-    <g style="fill: #00693e" transform="translate(615.107656 167.389) scale(0.17 -0.17)">
+    <g style="fill: #00693e" transform="translate(615.107656 168.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-2f" d="M 467 0 
 L 467 4531 
@@ -1159,7 +1159,7 @@ z
    </g>
    <g id="text_3">
     <!-- “So there I was...” -->
-    <g style="fill: #0a2518" transform="translate(282.592969 103.841719) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(282.592969 103.571719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -1314,7 +1314,7 @@ z
    </g>
    <g id="text_4">
     <!-- squeeze -->
-    <g style="fill: #0a2518" transform="translate(162.164062 83.955) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(162.164062 84.509766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-56" d="M 2170 2285 
 Q 2074 2470 1878 2588 
@@ -1483,7 +1483,7 @@ z
    </g>
    <g id="text_5">
     <!-- unpack -->
-    <g style="fill: #0a2518" transform="translate(496.942969 83.955) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(496.942969 84.509766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-51" d="M 966 2995 
 Q 979 2874 985 2726 
@@ -1656,7 +1656,7 @@ z
    </g>
    <g id="text_6">
     <!-- brain activity over time (the listener usually lags a little) -->
-    <g style="fill: #0a2518" transform="translate(174.798047 244.515) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(174.798047 245.069766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-45" d="M 1024 506 
 L 1024 0 
@@ -2067,7 +2067,7 @@ z
    </g>
    <g id="text_7">
     <!-- same story, similar activity -->
-    <g style="fill: #0a2518" transform="translate(251.473594 26.989) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(251.473594 27.617734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 

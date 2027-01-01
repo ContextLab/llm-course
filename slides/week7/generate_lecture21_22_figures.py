@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "week9"))
 from generate_lecture23_26_figures import (  # noqa: E402
     BLUE, GRAY, GREEN, INK, LIGHT, ORANGE, RED, TUCK, VIOLET,
-    Circle, Polygon, Rectangle, arrow, box, canvas, np, plt, text, tint)
+    Circle, Polygon, Rectangle, arrow, box, canvas, level, np, plt, text, tint)
 
 FIGS = Path(__file__).resolve().parent / "figs"
 FIGURES = {}
@@ -159,20 +159,20 @@ def latent_diffusion_pipeline():
 def vae_architecture():
     ax = canvas(3.2)
     y = 1.75
-    cat_picture(ax, .1, y - .7, 1.4)
-    coder(ax, 1.95, y, 1.45, 1.0, .5, "Encoder")
-    box(ax, 3.85, y + .05, 1.0, .8, "μ", color=VIOLET, size=22)
-    box(ax, 3.85, y - .85, 1.0, .8, "σ", color=VIOLET, size=22)
-    box(ax, 5.5, y - .45, 1.0, .9, "z", color=ORANGE, size=22)
-    coder(ax, 6.95, y, 1.45, 1.0, .5, "Decoder", False)
-    cat_picture(ax, 8.5, y - .7, 1.4, noise=.06)
-    for a, b in (((1.52, y), (1.95, y)), ((3.4, y + .15), (3.88, y + .45)), ((3.4, y - .15), (3.88, y - .45)),
-                 ((4.85, y + .45), (5.5, y + .12)), ((4.85, y - .45), (5.5, y - .12)), ((6.5, y), (6.95, y))):
+    cat_picture(ax, .15, y - .7, 1.4)
+    coder(ax, 2.0, y, 1.35, 1.0, .5, "Encoder")
+    box(ax, 3.8, y + .05, 1.0, .8, "μ", color=VIOLET, size=22)
+    box(ax, 3.8, y - .85, 1.0, .8, "σ", color=VIOLET, size=22)
+    box(ax, 5.25, y - .45, .95, .9, "z", color=ORANGE, size=22)
+    coder(ax, 6.65, y, 1.35, 1.0, .5, "Decoder", False)
+    cat_picture(ax, 8.45, y - .7, 1.4, noise=.06)
+    for a, b in (((1.57, y), (2.0, y)), ((3.35, y + .15), (3.82, y + .45)), ((3.35, y - .15), (3.82, y - .45)),
+                 ((4.8, y + .45), (5.25, y + .12)), ((4.8, y - .45), (5.25, y - .12)), ((6.2, y), (6.65, y)), ((8.0, y), (8.43, y))):
         arrow(ax, a, b)
-    text(ax, .8, .6, "image", 16)
-    text(ax, 4.35, .42, "average and\nspread", 15.5, VIOLET)
-    text(ax, 6.0, .85, "random draw", 15.5, TUCK)
-    text(ax, 9.2, .6, "rebuilt image", 16)
+    text(ax, .85, .6, "image", 16)
+    text(ax, 4.3, .42, "average and\nspread", 15.5, VIOLET)
+    text(ax, 5.75, .85, "random draw", 15.5, TUCK)
+    text(ax, 9.15, .6, "rebuilt image", 16)
 
 
 @figure
@@ -212,7 +212,8 @@ def convolution_downsampling():
 @figure
 def clip_matching():
     # Schematic: the diagonal pairs belong together
-    ax = canvas(3.5)
+    ax = canvas(3.85)
+    ax.set_xlim(.85, 10.85)
     caps = ["a cat in a hat", "a red car", "a sailboat"]
     for j in range(3):
         x = 5.05 + j * 1.6
@@ -234,8 +235,8 @@ def clip_matching():
             on = i == j
             ax.add_patch(Rectangle((4.3 + j * 1.6, y), 1.5, .68, fc=tint(GREEN, .75) if on else "white", ec=GREEN if on else LIGHT, lw=1.5))
             text(ax, 5.05 + j * 1.6, y + .34, "close" if on else "far", 17, "white" if on else GRAY, weight="bold" if on else "normal")
-    text(ax, 4.45, 3.1, "photos", 17, BLUE, ha="right", weight="bold")
-    text(ax, 4.05, 2.62, "captions", 17, VIOLET, ha="right", weight="bold")
+    text(ax, 6.65, 3.65, "photos", 17, BLUE, weight="bold")
+    text(ax, 2.3, 1.39, "captions", 17, VIOLET, rotation=90, weight="bold")
 
 
 @figure
@@ -348,6 +349,7 @@ if __name__ == "__main__":
         FIGURES[name]()
         fig = plt.gcf()
         extra = {} if len(fig.axes) == 1 and not fig.axes[0].axison else {"bbox_inches": "tight", "pad_inches": .05}
+        level(fig)
         fig.savefig(FIGS / f"{name}.svg", transparent=True, metadata={"Date": None}, **extra)
         plt.close(fig)
         print(name)

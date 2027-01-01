@@ -122,7 +122,7 @@ z
    </g>
    <g id="text_1">
     <!-- Question -->
-    <g style="fill: #0a2518" transform="translate(34.1325 99.814297) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(34.1325 99.617734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-34" d="M 2650 0 
 Q 2112 0 1664 153 
@@ -390,7 +390,7 @@ z
    </g>
    <g id="text_2">
     <!-- Thinking tokens (the long part!) -->
-    <g style="fill: #d94415" transform="translate(233.755 41.072) scale(0.16 -0.16)">
+    <g style="fill: #d94415" transform="translate(233.755 41.66375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-37" d="M 2406 3597 
 L 2406 0 
@@ -692,7 +692,7 @@ z
    </g>
    <g id="text_3">
     <!-- try -->
-    <g style="fill: #0a2518" transform="translate(215.295 101.723437) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(215.295 103.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-5c" d="M 2208 -480 
 Q 2112 -730 1993 -925 
@@ -724,7 +724,7 @@ z
    </g>
    <g id="text_4">
     <!-- check -->
-    <g style="fill: #0a2518" transform="translate(292.782656 104.18) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(292.782656 103.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-46" d="M 2605 2157 
 Q 2515 2272 2361 2342 
@@ -767,7 +767,7 @@ z
    </g>
    <g id="text_5">
     <!-- back up -->
-    <g style="fill: #0a2518" transform="translate(373.411563 102.611562) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(373.411563 103.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-45" d="M 3962 1606 
 Q 3962 1274 3859 966 
@@ -821,7 +821,7 @@ z
    </g>
    <g id="text_6">
     <!-- try again -->
-    <g style="fill: #0a2518" transform="translate(458.152969 102.549219) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(458.152969 103.955781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-57"/>
      <use xlink:href="#AvenirNext-Bold-55" transform="translate(37.203125 0)"/>
      <use xlink:href="#AvenirNext-Bold-5c" transform="translate(76.796875 0)"/>
@@ -835,7 +835,7 @@ z
    </g>
    <g id="text_7">
     <!-- you pay for these, even when you can't see them -->
-    <g style="fill: #0a2518" transform="translate(207.354727 155.4795) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(207.354727 155.978789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-5c" d="M 1606 467 
 L 1619 467 
@@ -1378,7 +1378,7 @@ z
    </g>
    <g id="text_8">
     <!-- Answer -->
-    <g style="fill: #0a2518" transform="translate(616.721328 99.482266) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(616.721328 99.617734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-24" d="M 3539 0 
 L 3187 890 

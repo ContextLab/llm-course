@@ -52,16 +52,16 @@ def vibe_workflow():
              ("2. Design", BLUE, ["Have AI draft the design", "Revise until you’re happy", "Include skeleton code"]),
              ("3. Plan", ORANGE, ["Break it into small tasks", "Say how to check each one", "Fit each in the context"]),
              ("4. Build", VIOLET, ["Let AI write the code", "Test each piece", "Then try to break it!"])]
-    w, gap = 2.2, .33
+    w, gap = 2.26, .3
     for i, (title, c, lines) in enumerate(steps):
-        x = .1 + i * (w + gap)
+        x = .03 + i * (w + gap)
         box(ax, x, .85, w, 2.5, color=c)
         text(ax, x + w / 2, 2.95, title, 18, weight="bold")
         for j, s in enumerate(lines):
-            text(ax, x + w / 2, 2.35 - .5 * j, s, 12.3)
+            text(ax, x + w / 2, 2.35 - .5 * j, s, 11.7)
         if i:
             arrow(ax, (x - gap, 2.1), (x, 2.1))
-    a, b = .1 + 3 * (w + gap) + w / 2, .1 + (w + gap) + w / 2
+    a, b = .03 + 3 * (w + gap) + w / 2, .03 + (w + gap) + w / 2
     ax.plot([a, a, b], [.85, .4, .4], color=RED, lw=2.2)
     arrow(ax, (b, .39), (b, .85), RED)
     text(ax, (a + b) / 2, .17, "Something broke? Fix the design and the plan, too", 14, RED, weight="bold")
@@ -91,12 +91,15 @@ def lsa_squeeze():
     text(ax, 7.8, 3.35, "2 numbers per word", 15, weight="bold")
     x1, y1, k = 6.2, 1.5, .42
     arrow(ax, (x1, .55), (x1, 3.15)); arrow(ax, (5.9, y1), (9.8, y1))
-    text(ax, 9.2, 1.27, "dimension 1", 13); text(ax, 5.93, 2.45, "dimension 2", 13, rotation=90)
+    text(ax, 9.3, 1.7, "dimension 1", 13); text(ax, 5.93, 2.45, "dimension 2", 13, rotation=90)
     for w, (a, b) in zip(words, E):
         c = ORANGE if w in ("apple", "banana") else BLUE
         px, py = x1 + a * k, y1 + b * .45
         ax.add_patch(Circle((px, py), .08, color=c, zorder=6))
-        text(ax, px + .15, py + {"data": -.1, "algorithm": .12}.get(w, 0), w, 14, ha="left", weight="bold")
+        if w == "algorithm":   # its dot is just left of "data", so the label goes underneath
+            text(ax, px, py - .24, w, 14, weight="bold")
+        else:
+            text(ax, px + .15, py, w, 14, ha="left", weight="bold")
 
 
 @figure
@@ -124,6 +127,6 @@ def lda_recipe():
 if __name__ == "__main__":
     for name in sys.argv[1:] or FIGURES:
         FIGURES[name]()
-        plt.gcf().savefig(HERE / "figs" / f"{name}.svg", transparent=True, metadata={"Date": None})
+        plt.gcf().savefig((HERE.parent / "week2" if name == "vibe-workflow" else HERE) / "figs" / f"{name}.svg", transparent=True, metadata={"Date": None})
         plt.close()
         print(HERE.name, name)

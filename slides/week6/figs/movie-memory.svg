@@ -415,7 +415,7 @@ z
    </g>
    <g id="text_1">
     <!-- Person A -->
-    <g style="fill: #8a6996" transform="translate(78.964766 172.429) scale(0.17 -0.17)">
+    <g style="fill: #8a6996" transform="translate(78.964766 173.057734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-33" d="M 3904 3136 
 Q 3904 2739 3757 2467 
@@ -634,7 +634,7 @@ z
    </g>
    <g id="text_2">
     <!-- watches the movie -->
-    <g style="fill: #0a2518" transform="translate(47.50375 198.032) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(47.50375 198.62375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-5a" d="M 634 2995 
 L 1357 563 
@@ -989,7 +989,7 @@ z
    </g>
    <g id="text_3">
     <!-- similar -->
-    <g style="fill: #0a2518" transform="translate(211.6175 82.832) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(211.6175 83.42375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-4c" d="M 1549 4205 
 Q 1549 4083 1501 3977 
@@ -1115,7 +1115,7 @@ z
    </g>
    <g id="text_4">
     <!-- Person A -->
-    <g style="fill: #8a6996" transform="translate(323.764766 172.429) scale(0.17 -0.17)">
+    <g style="fill: #8a6996" transform="translate(323.764766 173.057734) scale(0.17 -0.17)">
      <use xlink:href="#AvenirNext-Bold-33"/>
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(59 0)"/>
      <use xlink:href="#AvenirNext-Bold-55" transform="translate(118.59375 0)"/>
@@ -1128,7 +1128,7 @@ z
    </g>
    <g id="text_5">
     <!-- tells the story -->
-    <g style="fill: #0a2518" transform="translate(311.76625 198.032) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(311.76625 198.62375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-4f" d="M 1024 0 
 L 589 0 
@@ -1199,7 +1199,7 @@ z
    </g>
    <g id="text_6">
     <!-- similar -->
-    <g style="fill: #0a2518" transform="translate(456.4175 82.832) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(456.4175 83.42375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Bold-56"/>
      <use xlink:href="#AvenirNext-Bold-4c" transform="translate(47.203125 0)"/>
      <use xlink:href="#AvenirNext-Bold-50" transform="translate(76.796875 0)"/>
@@ -1211,7 +1211,7 @@ z
    </g>
    <g id="text_7">
     <!-- Person B -->
-    <g style="fill: #00693e" transform="translate(568.956563 172.429) scale(0.17 -0.17)">
+    <g style="fill: #00693e" transform="translate(568.956563 173.057734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-25" d="M 4000 1318 
 Q 4000 947 3853 694 
@@ -1267,7 +1267,7 @@ z
    </g>
    <g id="text_8">
     <!-- hears it and imagines it -->
-    <g style="fill: #0a2518" transform="translate(520.645 198.032) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(520.645 198.62375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-51" d="M 966 2995 
 Q 979 2874 985 2726 
@@ -1417,7 +1417,7 @@ z
    </g>
    <g id="text_9">
     <!-- brain activity for the same scene -->
-    <g style="fill: #0a2518" transform="translate(227.199453 26.989) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(227.199453 27.617734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-45" d="M 3962 1606 
 Q 3962 1274 3859 966 
@@ -1637,7 +1637,7 @@ z
    </g>
    <g id="text_10">
     <!-- (cartoon, not real data) -->
-    <g style="fill: #424141" transform="translate(287.919688 229.078) scale(0.14 -0.14)">
+    <g style="fill: #424141" transform="translate(287.919688 229.595781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-b" d="M 627 1843 
 Q 627 1472 691 1107 

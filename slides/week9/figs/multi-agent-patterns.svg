@@ -31,7 +31,7 @@ z
   <g id="axes_1">
    <g id="text_1">
     <!-- Supervisor -->
-    <g style="fill: #0a2518" transform="translate(45.656562 23.389) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(45.656562 24.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-36" d="M 2861 3354 
 Q 2720 3533 2493 3638 
@@ -323,7 +323,7 @@ z
    </g>
    <g id="text_2">
     <!-- one agent hands -->
-    <g style="fill: #0a2518" transform="translate(34.326797 199.893) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(34.326797 202.016117) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-52" d="M 3552 1498 
 Q 3552 1158 3433 870 
@@ -673,8 +673,10 @@ z
      <use xlink:href="#AvenirNext-Regular-47" transform="translate(659.796875 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(723.5 0)"/>
     </g>
+   </g>
+   <g id="text_3">
     <!-- out the work -->
-    <g style="fill: #0a2518" transform="translate(48.618359 219.7) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(48.618359 218.64943) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-58" d="M 2752 0 
 Q 2739 122 2732 269 
@@ -777,9 +779,9 @@ z
      <use xlink:href="#AvenirNext-Regular-4e" transform="translate(519.78125 0)"/>
     </g>
    </g>
-   <g id="text_3">
+   <g id="text_4">
     <!-- Peers -->
-    <g style="fill: #0a2518" transform="translate(269.076328 23.389) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(269.076328 24.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-33" d="M 3904 3136 
 Q 3904 2739 3757 2467 
@@ -818,9 +820,9 @@ z
      <use xlink:href="#AvenirNext-Bold-56" transform="translate(217.78125 0)"/>
     </g>
    </g>
-   <g id="text_4">
+   <g id="text_5">
     <!-- agents debate or -->
-    <g style="fill: #0a2518" transform="translate(234.975234 199.893) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(234.975234 202.016117) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-45" d="M 1024 506 
 L 1024 0 
@@ -880,8 +882,10 @@ z
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(683.9375 0)"/>
      <use xlink:href="#AvenirNext-Regular-55" transform="translate(745.03125 0)"/>
     </g>
+   </g>
+   <g id="text_6">
     <!-- check each other -->
-    <g style="fill: #0a2518" transform="translate(235.11457 219.7) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(235.11457 218.64943) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-46" d="M 2733 2310 
 Q 2624 2483 2416 2595 
@@ -931,9 +935,9 @@ z
      <use xlink:href="#AvenirNext-Regular-55" transform="translate(743.109375 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_7">
     <!-- Swarm -->
-    <g style="fill: #0a2518" transform="translate(425.143594 23.389) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(425.143594 24.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-5a" d="M 4467 0 
 L 3411 0 
@@ -1044,9 +1048,9 @@ z
      <use xlink:href="#AvenirNext-Bold-50" transform="translate(242.375 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_8">
     <!-- many agents -->
-    <g style="fill: #0a2518" transform="translate(411.43332 199.893) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(411.43332 202.016117) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-50" d="M 1005 2483 
 Q 1133 2746 1398 2909 
@@ -1122,8 +1126,10 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(505.5 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(537.203125 0)"/>
     </g>
+   </g>
+   <g id="text_9">
     <!-- in parallel -->
-    <g style="fill: #0a2518" transform="translate(421.263867 219.7) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(421.263867 218.64943) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-4c" d="M 1018 0 
 L 582 0 
@@ -1203,9 +1209,9 @@ z
      <use xlink:href="#AvenirNext-Regular-4f" transform="translate(420.8125 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_10">
     <!-- Pipeline -->
-    <g style="fill: #0a2518" transform="translate(599.849688 23.389) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(599.849688 24.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-4f" d="M 422 0 
 L 422 4838 
@@ -1253,9 +1259,9 @@ z
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(337.46875 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_11">
     <!-- each agent passes -->
-    <g style="fill: #0a2518" transform="translate(572.754375 199.893) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(572.754375 202.016117) scale(0.145 -0.145)">
      <use xlink:href="#AvenirNext-Regular-48"/>
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(56.609375 0)"/>
      <use xlink:href="#AvenirNext-Regular-46" transform="translate(110.015625 0)"/>
@@ -1274,8 +1280,10 @@ z
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(737.640625 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(794.84375 0)"/>
     </g>
+   </g>
+   <g id="text_12">
     <!-- its work along -->
-    <g style="fill: #0a2518" transform="translate(587.577227 219.7) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(587.577227 218.64943) scale(0.145 -0.145)">
      <use xlink:href="#AvenirNext-Regular-4c"/>
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(25 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(56.703125 0)"/>
@@ -1293,47 +1301,32 @@ z
     </g>
    </g>
    <g id="patch_2">
-    <path d="M 86.904282 83.193967 
-Q 61.199852 104.400122 35.495422 125.606277 
+    <path d="M 76.907783 80.838326 
+Q 61.19953 104.400706 46.607589 126.288617 
 " clip-path="url(#p3155de57ff)" style="fill: none; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 79.059416 84.998981 
-L 86.904282 83.193967 
-L 83.641373 90.552869 
-z
-" clip-path="url(#p3155de57ff)" style="fill: #424141; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 43.340288 123.801264 
-L 35.495422 125.606277 
-L 38.758331 118.247376 
+    <path d="M 53.596811 122.294775 
+L 46.607589 126.288617 
+L 47.606049 118.300934 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #424141; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
    <g id="patch_3">
-    <path d="M 90 84.65083 
-Q 90 104.400343 90 124.149855 
+    <path d="M 90 84.80127 
+Q 90 104.401093 90 121.988455 
 " clip-path="url(#p3155de57ff)" style="fill: none; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 86.4 91.85083 
-L 90 84.65083 
-L 93.6 91.85083 
-z
-" clip-path="url(#p3155de57ff)" style="fill: #424141; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 93.6 116.949855 
-L 90 124.149855 
-L 86.4 116.949855 
+    <path d="M 93.6 114.788455 
+L 90 121.988455 
+L 86.4 114.788455 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #424141; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
    <g id="patch_4">
-    <path d="M 93.095718 83.193967 
-Q 118.800148 104.400122 144.504578 125.606277 
+    <path d="M 103.092217 80.838326 
+Q 118.80047 104.400706 133.392411 126.288617 
 " clip-path="url(#p3155de57ff)" style="fill: none; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 96.358627 90.552869 
-L 93.095718 83.193967 
-L 100.940584 84.998981 
-z
-" clip-path="url(#p3155de57ff)" style="fill: #424141; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 141.241669 118.247376 
-L 144.504578 125.606277 
-L 136.659712 123.801264 
+    <path d="M 132.393951 118.300934 
+L 133.392411 126.288617 
+L 126.403189 122.294775 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #424141; stroke: #424141; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
@@ -1451,80 +1444,80 @@ z
 " clip-path="url(#p3155de57ff)" style="fill: #d0c3d5; stroke: #8a6996; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
-    <path d="M 410.4 84.24 
-C 415.555548 84.24 420.500633 82.191679 424.146156 78.546156 
-C 427.791679 74.900633 429.84 69.955548 429.84 64.8 
-C 429.84 59.644452 427.791679 54.699367 424.146156 51.053844 
-C 420.500633 47.408321 415.555548 45.36 410.4 45.36 
-C 405.244452 45.36 400.299367 47.408321 396.653844 51.053844 
-C 393.008321 54.699367 390.96 59.644452 390.96 64.8 
-C 390.96 69.955548 393.008321 74.900633 396.653844 78.546156 
-C 400.299367 82.191679 405.244452 84.24 410.4 84.24 
+    <path d="M 403.2 98.64 
+C 408.355548 98.64 413.300633 96.591679 416.946156 92.946156 
+C 420.591679 89.300633 422.64 84.355548 422.64 79.2 
+C 422.64 74.044452 420.591679 69.099367 416.946156 65.453844 
+C 413.300633 61.808321 408.355548 59.76 403.2 59.76 
+C 398.044452 59.76 393.099367 61.808321 389.453844 65.453844 
+C 385.808321 69.099367 383.76 74.044452 383.76 79.2 
+C 383.76 84.355548 385.808321 89.300633 389.453844 92.946156 
+C 393.099367 96.591679 398.044452 98.64 403.2 98.64 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #99c3b2; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
-    <path d="M 453.6 163.44 
-C 458.755548 163.44 463.700633 161.391679 467.346156 157.746156 
-C 470.991679 154.100633 473.04 149.155548 473.04 144 
-C 473.04 138.844452 470.991679 133.899367 467.346156 130.253844 
-C 463.700633 126.608321 458.755548 124.56 453.6 124.56 
-C 448.444452 124.56 443.499367 126.608321 439.853844 130.253844 
-C 436.208321 133.899367 434.16 138.844452 434.16 144 
-C 434.16 149.155548 436.208321 154.100633 439.853844 157.746156 
-C 443.499367 161.391679 448.444452 163.44 453.6 163.44 
+    <path d="M 453.6 98.64 
+C 458.755548 98.64 463.700633 96.591679 467.346156 92.946156 
+C 470.991679 89.300633 473.04 84.355548 473.04 79.2 
+C 473.04 74.044452 470.991679 69.099367 467.346156 65.453844 
+C 463.700633 61.808321 458.755548 59.76 453.6 59.76 
+C 448.444452 59.76 443.499367 61.808321 439.853844 65.453844 
+C 436.208321 69.099367 434.16 74.044452 434.16 79.2 
+C 434.16 84.355548 436.208321 89.300633 439.853844 92.946156 
+C 443.499367 96.591679 448.444452 98.64 453.6 98.64 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #99c3b2; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
-    <path d="M 496.8 84.24 
-C 501.955548 84.24 506.900633 82.191679 510.546156 78.546156 
-C 514.191679 74.900633 516.24 69.955548 516.24 64.8 
-C 516.24 59.644452 514.191679 54.699367 510.546156 51.053844 
-C 506.900633 47.408321 501.955548 45.36 496.8 45.36 
-C 491.644452 45.36 486.699367 47.408321 483.053844 51.053844 
-C 479.408321 54.699367 477.36 59.644452 477.36 64.8 
-C 477.36 69.955548 479.408321 74.900633 483.053844 78.546156 
-C 486.699367 82.191679 491.644452 84.24 496.8 84.24 
+    <path d="M 504 98.64 
+C 509.155548 98.64 514.100633 96.591679 517.746156 92.946156 
+C 521.391679 89.300633 523.44 84.355548 523.44 79.2 
+C 523.44 74.044452 521.391679 69.099367 517.746156 65.453844 
+C 514.100633 61.808321 509.155548 59.76 504 59.76 
+C 498.844452 59.76 493.899367 61.808321 490.253844 65.453844 
+C 486.608321 69.099367 484.56 74.044452 484.56 79.2 
+C 484.56 84.355548 486.608321 89.300633 490.253844 92.946156 
+C 493.899367 96.591679 498.844452 98.64 504 98.64 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #99c3b2; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
-    <path d="M 410.4 163.44 
-C 415.555548 163.44 420.500633 161.391679 424.146156 157.746156 
-C 427.791679 154.100633 429.84 149.155548 429.84 144 
-C 429.84 138.844452 427.791679 133.899367 424.146156 130.253844 
-C 420.500633 126.608321 415.555548 124.56 410.4 124.56 
-C 405.244452 124.56 400.299367 126.608321 396.653844 130.253844 
-C 393.008321 133.899367 390.96 138.844452 390.96 144 
-C 390.96 149.155548 393.008321 154.100633 396.653844 157.746156 
-C 400.299367 161.391679 405.244452 163.44 410.4 163.44 
+    <path d="M 403.2 149.04 
+C 408.355548 149.04 413.300633 146.991679 416.946156 143.346156 
+C 420.591679 139.700633 422.64 134.755548 422.64 129.6 
+C 422.64 124.444452 420.591679 119.499367 416.946156 115.853844 
+C 413.300633 112.208321 408.355548 110.16 403.2 110.16 
+C 398.044452 110.16 393.099367 112.208321 389.453844 115.853844 
+C 385.808321 119.499367 383.76 124.444452 383.76 129.6 
+C 383.76 134.755548 385.808321 139.700633 389.453844 143.346156 
+C 393.099367 146.991679 398.044452 149.04 403.2 149.04 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #99c3b2; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
-    <path d="M 496.8 163.44 
-C 501.955548 163.44 506.900633 161.391679 510.546156 157.746156 
-C 514.191679 154.100633 516.24 149.155548 516.24 144 
-C 516.24 138.844452 514.191679 133.899367 510.546156 130.253844 
-C 506.900633 126.608321 501.955548 124.56 496.8 124.56 
-C 491.644452 124.56 486.699367 126.608321 483.053844 130.253844 
-C 479.408321 133.899367 477.36 138.844452 477.36 144 
-C 477.36 149.155548 479.408321 154.100633 483.053844 157.746156 
-C 486.699367 161.391679 491.644452 163.44 496.8 163.44 
+    <path d="M 453.6 149.04 
+C 458.755548 149.04 463.700633 146.991679 467.346156 143.346156 
+C 470.991679 139.700633 473.04 134.755548 473.04 129.6 
+C 473.04 124.444452 470.991679 119.499367 467.346156 115.853844 
+C 463.700633 112.208321 458.755548 110.16 453.6 110.16 
+C 448.444452 110.16 443.499367 112.208321 439.853844 115.853844 
+C 436.208321 119.499367 434.16 124.444452 434.16 129.6 
+C 434.16 134.755548 436.208321 139.700633 439.853844 143.346156 
+C 443.499367 146.991679 448.444452 149.04 453.6 149.04 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #99c3b2; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_19">
-    <path d="M 453.6 84.24 
-C 458.755548 84.24 463.700633 82.191679 467.346156 78.546156 
-C 470.991679 74.900633 473.04 69.955548 473.04 64.8 
-C 473.04 59.644452 470.991679 54.699367 467.346156 51.053844 
-C 463.700633 47.408321 458.755548 45.36 453.6 45.36 
-C 448.444452 45.36 443.499367 47.408321 439.853844 51.053844 
-C 436.208321 54.699367 434.16 59.644452 434.16 64.8 
-C 434.16 69.955548 436.208321 74.900633 439.853844 78.546156 
-C 443.499367 82.191679 448.444452 84.24 453.6 84.24 
+    <path d="M 504 149.04 
+C 509.155548 149.04 514.100633 146.991679 517.746156 143.346156 
+C 521.391679 139.700633 523.44 134.755548 523.44 129.6 
+C 523.44 124.444452 521.391679 119.499367 517.746156 115.853844 
+C 514.100633 112.208321 509.155548 110.16 504 110.16 
+C 498.844452 110.16 493.899367 112.208321 490.253844 115.853844 
+C 486.608321 119.499367 484.56 124.444452 484.56 129.6 
+C 484.56 134.755548 486.608321 139.700633 490.253844 143.346156 
+C 493.899367 146.991679 498.844452 149.04 504 149.04 
 z
 " clip-path="url(#p3155de57ff)" style="fill: #99c3b2; stroke: #00693e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
@@ -1567,15 +1560,15 @@ C 681.099367 121.791679 686.044452 123.84 691.2 123.84
 z
 " clip-path="url(#p3155de57ff)" style="fill: #d8a2ab; stroke: #9d162e; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_9">
+   <g id="text_13">
     <!-- S -->
-    <g style="fill: #0a2518" transform="translate(85.863438 65.638) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(85.863438 66.155781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-36"/>
     </g>
    </g>
-   <g id="text_10">
+   <g id="text_14">
     <!-- W -->
-    <g style="fill: #0a2518" transform="translate(25.225 152.038) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(25.225 152.555781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-3a" d="M 5267 0 
 L 4186 0 
@@ -1600,21 +1593,21 @@ z
      <use xlink:href="#AvenirNext-Bold-3a"/>
     </g>
    </g>
-   <g id="text_11">
+   <g id="text_15">
     <!-- W -->
-    <g style="fill: #0a2518" transform="translate(82.825 152.038) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(82.825 152.555781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-3a"/>
     </g>
    </g>
-   <g id="text_12">
+   <g id="text_16">
     <!-- W -->
-    <g style="fill: #0a2518" transform="translate(140.425 152.038) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(140.425 152.555781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-3a"/>
     </g>
    </g>
-   <g id="text_13">
+   <g id="text_17">
     <!-- A -->
-    <g style="fill: #0a2518" transform="translate(236.096563 108.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(236.096563 109.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-24" d="M 3539 0 
 L 3187 890 
@@ -1636,9 +1629,9 @@ z
      <use xlink:href="#AvenirNext-Bold-24"/>
     </g>
    </g>
-   <g id="text_14">
+   <g id="text_18">
     <!-- B -->
-    <g style="fill: #0a2518" transform="translate(337.345 108.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(337.345 109.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-25" d="M 4000 1318 
 Q 4000 947 3853 694 
@@ -1685,9 +1678,9 @@ z
      <use xlink:href="#AvenirNext-Bold-25"/>
     </g>
    </g>
-   <g id="text_15">
+   <g id="text_19">
     <!-- 1 -->
-    <g style="fill: #0a2518" transform="translate(571.478438 108.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(571.478438 109.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 
@@ -1703,9 +1696,9 @@ z
      <use xlink:href="#AvenirNext-Bold-14"/>
     </g>
    </g>
-   <g id="text_16">
+   <g id="text_20">
     <!-- 2 -->
-    <g style="fill: #0a2518" transform="translate(629.078438 108.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(629.078438 109.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-15" d="M 435 0 
 L 435 896 
@@ -1739,9 +1732,9 @@ z
      <use xlink:href="#AvenirNext-Bold-15"/>
     </g>
    </g>
-   <g id="text_17">
+   <g id="text_21">
     <!-- 3 -->
-    <g style="fill: #0a2518" transform="translate(686.678437 108.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(686.678437 109.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-16" d="M 3731 1318 
 Q 3731 947 3580 675 

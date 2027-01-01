@@ -198,7 +198,7 @@ z
    </g>
    <g id="text_1">
     <!-- activation -->
-    <g style="fill: #0a2518" transform="translate(22.975586 177.3965) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(22.975586 177.932773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-44" d="M 2291 1389 
 L 2157 1389 
@@ -413,7 +413,7 @@ z
    </g>
    <g id="text_2">
     <!-- rebuilt activation -->
-    <g style="fill: #0a2518" transform="translate(595.469062 177.3965) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(595.469062 177.932773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-55" d="M 2477 2330 
 Q 2406 2349 2339 2355 
@@ -568,7 +568,7 @@ z
    </g>
    <g id="text_3">
     <!-- Model 1 -->
-    <g style="fill: #0a2518" transform="translate(142.538672 92.67) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(142.538672 93.157) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-30" d="M 4576 0 
 L 4602 3206 
@@ -651,7 +651,7 @@ z
    </g>
    <g id="text_4">
     <!-- explains -->
-    <g style="fill: #0a2518" transform="translate(146.57625 111.611563) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(146.57625 111.862531) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-48" d="M 2861 1728 
 Q 2842 2150 2589 2428 
@@ -895,7 +895,7 @@ z
    </g>
    <g id="text_5">
     <!-- Plain English -->
-    <g style="fill: #0a2518" transform="translate(313.7625 80.4475) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(313.7625 84.860301) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-33" d="M 3904 3136 
 Q 3904 2739 3757 2467 
@@ -1070,7 +1070,7 @@ z
    </g>
    <g id="text_6">
     <!-- “planning a rhyme -->
-    <g style="fill: #0a2518" transform="translate(303.040977 101.071522) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(303.040977 104.233887) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-14f" d="M 787 4531 
 L 1152 4531 
@@ -1266,8 +1266,10 @@ z
      <use xlink:href="#AvenirNext-Regular-50" transform="translate(689.796875 0)"/>
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(778.09375 0)"/>
     </g>
+   </g>
+   <g id="text_7">
     <!-- with ‘rabbit’” -->
-    <g style="fill: #0a2518" transform="translate(322.099414 125.502345) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(322.099414 120.867199) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-5a" d="M 634 2995 
 L 1357 563 
@@ -1399,9 +1401,9 @@ z
      <use xlink:href="#AvenirNext-Regular-150" transform="translate(533.71875 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_8">
     <!-- Model 2 -->
-    <g style="fill: #0a2518" transform="translate(524.138672 92.67) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(524.138672 93.157) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-15" d="M 435 0 
 L 435 896 
@@ -1441,9 +1443,9 @@ z
      <use xlink:href="#AvenirNext-Bold-15" transform="translate(338.890625 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_9">
     <!-- rebuilds -->
-    <g style="fill: #0a2518" transform="translate(528.393906 113.207344) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(528.393906 111.862531) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-58" d="M 2752 0 
 Q 2739 122 2732 269 
@@ -1523,9 +1525,9 @@ z
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(327.109375 0)"/>
     </g>
    </g>
-   <g id="text_9">
+   <g id="text_10">
     <!-- a close match suggests that the English captured the activation -->
-    <g style="fill: #00693e" transform="translate(132.198047 22.755) scale(0.15 -0.15)">
+    <g style="fill: #00693e" transform="translate(132.198047 23.309766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 

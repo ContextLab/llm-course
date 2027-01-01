@@ -703,7 +703,7 @@ z
    </g>
    <g id="text_1">
     <!-- slide by 2 -->
-    <g style="fill: #0a2518" transform="translate(229.35875 152.672) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(229.35875 153.26375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-56" d="M 2170 2285 
 Q 2074 2470 1878 2588 
@@ -950,7 +950,7 @@ z
    </g>
    <g id="text_2">
     <!-- do it again -->
-    <g style="fill: #0a2518" transform="translate(481.07125 152.672) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(481.07125 153.26375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-52" d="M 3552 1498 
 Q 3552 1158 3433 870 
@@ -1159,7 +1159,7 @@ z
    </g>
    <g id="text_3">
     <!-- 8 × 8 -->
-    <g style="fill: #0a2518" transform="translate(85.879688 225.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(85.879688 225.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-1b" d="M 3770 1293 
 Q 3770 934 3629 668 
@@ -1240,7 +1240,7 @@ z
    </g>
    <g id="text_4">
     <!-- 4 × 4 -->
-    <g style="fill: #0a2518" transform="translate(360.919688 225.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(360.919688 225.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-17" d="M 3296 883 
 L 3296 0 
@@ -1272,7 +1272,7 @@ z
    </g>
    <g id="text_5">
     <!-- 2 × 2 -->
-    <g style="fill: #0a2518" transform="translate(612.919688 225.306) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(612.919688 225.971719) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-15" d="M 435 0 
 L 435 896 
@@ -1312,7 +1312,7 @@ z
    </g>
    <g id="text_6">
     <!-- 9 pixels in, 1 number out -->
-    <g style="fill: #d94415" transform="translate(264.878594 23.389) scale(0.17 -0.17)">
+    <g style="fill: #d94415" transform="translate(264.878594 24.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-1c" d="M 3853 3034 
 Q 3853 2630 3712 2300 

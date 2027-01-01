@@ -977,7 +977,7 @@ z
      <g id="line2d_7"/>
      <g id="text_8">
       <!-- 2025 -->
-      <g style="fill: #0a2518" transform="translate(82.905469 35.268) scale(0.15 -0.15)">
+      <g style="fill: #0a2518" transform="translate(82.905469 33.077766) scale(0.15 -0.15)">
        <defs>
         <path id="AvenirNext-Regular-18" d="M 3040 4122 
 L 1152 4122 
@@ -1024,7 +1024,7 @@ z
      <g id="line2d_8"/>
      <g id="text_9">
       <!-- 2030 (projected) -->
-      <g style="fill: #0a2518" transform="translate(3.6 92.268) scale(0.15 -0.15)">
+      <g style="fill: #0a2518" transform="translate(3.6 90.077766) scale(0.15 -0.15)">
        <defs>
         <path id="AvenirNext-Regular-16" d="M 1370 2573 
 L 1568 2573 
@@ -1168,7 +1168,7 @@ L 679.205469 108.936
    </g>
    <g id="text_10">
     <!--  485 TWh -->
-    <g style="fill: #0a2518" transform="translate(356.535904 32.84) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(356.535904 33.43175) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-3" transform="scale(0.015625)"/>
       <path id="AvenirNext-Bold-17" d="M 3296 883 
@@ -1344,7 +1344,7 @@ z
    </g>
    <g id="text_11">
     <!--  950 TWh -->
-    <g style="fill: #0a2518" transform="translate(582.16199 89.84) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(582.16199 90.43175) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-1c" d="M 3853 3034 
 Q 3853 2630 3712 2300 

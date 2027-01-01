@@ -70,7 +70,7 @@ z
    </g>
    <g id="text_1">
     <!-- “What is the -->
-    <g style="fill: #0a2518" transform="translate(66.990234 105.36825) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(66.990234 108.589805) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -307,8 +307,10 @@ z
      <use xlink:href="#AvenirNext-Bold-4b" transform="translate(473.5 0)"/>
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(535.203125 0)"/>
     </g>
+   </g>
+   <g id="text_2">
     <!-- capital of France?” -->
-    <g style="fill: #0a2518" transform="translate(43.907813 127.39425) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(43.907813 125.229727) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-46" d="M 2605 2157 
 Q 2515 2272 2361 2342 
@@ -598,9 +600,9 @@ z
      <use xlink:href="#AvenirNext-Bold-150" transform="translate(851.859375 0)"/>
     </g>
    </g>
-   <g id="text_2">
+   <g id="text_3">
     <!-- Foundation -->
-    <g style="fill: #0a2518" transform="translate(296.04125 50.9528) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(296.04125 54.389125) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-58" d="M 2509 0 
 L 2509 442 
@@ -680,8 +682,10 @@ z
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(427.1875 0)"/>
      <use xlink:href="#AvenirNext-Bold-51" transform="translate(490.390625 0)"/>
     </g>
+   </g>
+   <g id="text_4">
     <!-- model -->
-    <g style="fill: #0a2518" transform="translate(315.33625 76.0872) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(315.33625 72.138375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 
@@ -730,9 +734,9 @@ z
      <use xlink:href="#AvenirNext-Bold-4f" transform="translate(281 0)"/>
     </g>
    </g>
-   <g id="text_3">
+   <g id="text_5">
     <!-- “What is the capital of Spain? -->
-    <g style="fill: #0a2518" transform="translate(494.883984 39.15) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(494.883984 41.346328) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-14f" d="M 787 4531 
 L 1152 4531 
@@ -1246,8 +1250,10 @@ z
      <use xlink:href="#AvenirNext-Regular-51" transform="translate(1215.25 0)"/>
      <use xlink:href="#AvenirNext-Regular-22" transform="translate(1273.34375 0)"/>
     </g>
+   </g>
+   <g id="text_6">
     <!-- What is the capital of Italy?” -->
-    <g style="fill: #0a2518" transform="translate(500.366016 59.64) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(500.366016 58.553203) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-2c" d="M 1062 0 
 L 602 0 
@@ -1320,9 +1326,9 @@ z
      <use xlink:href="#AvenirNext-Regular-150" transform="translate(1209.75 0)"/>
     </g>
    </g>
-   <g id="text_4">
+   <g id="text_7">
     <!-- keeps writing the quiz -->
-    <g style="fill: #267aba" transform="translate(515.578789 90.9965) scale(0.145 -0.145)">
+    <g style="fill: #267aba" transform="translate(515.578789 91.532773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-4e" d="M 3834 0 
 L 2534 0 
@@ -1487,9 +1493,9 @@ z
      <use xlink:href="#AvenirNext-Bold-5d" transform="translate(1030.46875 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_8">
     <!-- Instruct -->
-    <g style="fill: #0a2518" transform="translate(310.89625 158.56905) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(310.89625 162.389125) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-2c" d="M 467 0 
 L 467 4531 
@@ -1508,8 +1514,10 @@ z
      <use xlink:href="#AvenirNext-Bold-46" transform="translate(278.796875 0)"/>
      <use xlink:href="#AvenirNext-Bold-57" transform="translate(329.09375 0)"/>
     </g>
+   </g>
+   <g id="text_9">
     <!-- model -->
-    <g style="fill: #0a2518" transform="translate(315.33625 184.0872) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(315.33625 180.138375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Bold-50"/>
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(92.40625 0)"/>
      <use xlink:href="#AvenirNext-Bold-47" transform="translate(155.609375 0)"/>
@@ -1517,9 +1525,9 @@ z
      <use xlink:href="#AvenirNext-Bold-4f" transform="translate(281 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_10">
     <!-- “The capital of France -->
-    <g style="fill: #0a2518" transform="translate(519.980859 147.15) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(519.980859 149.346328) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-37" d="M 2054 0 
 L 1594 0 
@@ -1593,8 +1601,10 @@ z
      <use xlink:href="#AvenirNext-Regular-46" transform="translate(879.71875 0)"/>
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(929.71875 0)"/>
     </g>
+   </g>
+   <g id="text_11">
     <!-- is Paris.” -->
-    <g style="fill: #0a2518" transform="translate(566.796094 167.64) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(566.796094 166.553203) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-33" d="M 602 4531 
 L 1882 4531 
@@ -1645,9 +1655,9 @@ z
      <use xlink:href="#AvenirNext-Regular-150" transform="translate(324.015625 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_12">
     <!-- answers you -->
-    <g style="fill: #00693e" transform="translate(550.123906 198.9965) scale(0.145 -0.145)">
+    <g style="fill: #00693e" transform="translate(550.123906 199.532773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-5c" d="M 2208 -480 
 Q 2112 -730 1993 -925 

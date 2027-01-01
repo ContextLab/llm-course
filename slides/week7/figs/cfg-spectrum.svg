@@ -60,7 +60,7 @@ L 651.6 90
    </g>
    <g id="text_1">
     <!-- more variety -->
-    <g style="fill: #0a2518" transform="translate(36 34.189) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(36 34.817734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 
@@ -336,7 +336,7 @@ z
    </g>
    <g id="text_2">
     <!-- sticks closer to the prompt -->
-    <g style="fill: #0a2518" transform="translate(466.227344 34.189) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(466.227344 34.817734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-56" d="M 2285 2246 
 Q 2157 2368 1984 2451 
@@ -525,7 +525,7 @@ z
    </g>
    <g id="text_3">
     <!-- w = 0 -->
-    <g style="fill: #0a2518" transform="translate(45.596094 120.589) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(45.596094 121.217734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-5a" d="M 4467 0 
 L 3411 0 
@@ -606,7 +606,7 @@ z
    </g>
    <g id="text_4">
     <!-- ignores -->
-    <g style="fill: #0a2518" transform="translate(40.94375 148.944) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(40.94375 151.28675) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-4c" d="M 1018 0 
 L 582 0 
@@ -849,8 +849,10 @@ z
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(241.59375 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(298.796875 0)"/>
     </g>
+   </g>
+   <g id="text_5">
     <!-- your prompt -->
-    <g style="fill: #0a2518" transform="translate(22.6975 170.8) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(22.6975 169.64075) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-5c" d="M 1606 467 
 L 1619 467 
@@ -1022,9 +1024,9 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(539.578125 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_6">
     <!-- w = 1 -->
-    <g style="fill: #0a2518" transform="translate(189.596094 120.589) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(189.596094 121.217734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 
@@ -1044,9 +1046,9 @@ z
      <use xlink:href="#AvenirNext-Bold-14" transform="translate(203.6875 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_7">
     <!-- no extra -->
-    <g style="fill: #0a2518" transform="translate(182.87125 148.944) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(182.87125 151.28675) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-5b" d="M 1280 1549 
 L 173 2995 
@@ -1121,8 +1123,10 @@ z
      <use xlink:href="#AvenirNext-Regular-55" transform="translate(280.90625 0)"/>
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(315.703125 0)"/>
     </g>
+   </g>
+   <g id="text_8">
     <!-- push -->
-    <g style="fill: #0a2518" transform="translate(194.45625 170.8) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(194.45625 169.64075) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-4b" d="M 1037 2502 
 Q 1158 2765 1440 2918 
@@ -1155,9 +1159,9 @@ z
      <use xlink:href="#AvenirNext-Regular-4b" transform="translate(166 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_9">
     <!-- w = 7–10 -->
-    <g style="fill: #0a2518" transform="translate(322.815156 120.589) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(322.815156 121.217734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-1a" d="M 1958 0 
 L 710 0 
@@ -1187,9 +1191,9 @@ z
      <use xlink:href="#AvenirNext-Bold-13" transform="translate(372.875 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_10">
     <!-- usually -->
-    <g style="fill: #0a2518" transform="translate(334.94375 148.944) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(334.94375 151.28675) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-4f" d="M 1024 0 
 L 589 0 
@@ -1207,8 +1211,10 @@ z
      <use xlink:href="#AvenirNext-Regular-4f" transform="translate(239.203125 0)"/>
      <use xlink:href="#AvenirNext-Regular-5c" transform="translate(264.40625 0)"/>
     </g>
+   </g>
+   <g id="text_11">
     <!-- works well -->
-    <g style="fill: #0a2518" transform="translate(322.10375 170.8) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(322.10375 169.64075) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-5a" d="M 634 2995 
 L 1357 563 
@@ -1258,9 +1264,9 @@ z
      <use xlink:href="#AvenirNext-Regular-4f" transform="translate(448.5 0)"/>
     </g>
    </g>
-   <g id="text_9">
+   <g id="text_12">
     <!-- w = 15–20 -->
-    <g style="fill: #0a2518" transform="translate(468.524687 120.589) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(468.524687 121.217734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-18" d="M 3725 1498 
 Q 3725 1082 3577 778 
@@ -1335,9 +1341,9 @@ z
      <use xlink:href="#AvenirNext-Bold-13" transform="translate(437.46875 0)"/>
     </g>
    </g>
-   <g id="text_10">
+   <g id="text_13">
     <!-- colors look -->
-    <g style="fill: #0a2518" transform="translate(471.105 148.944) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(471.105 151.28675) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-46" d="M 2733 2310 
 Q 2624 2483 2416 2595 
@@ -1381,8 +1387,10 @@ z
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(389.09375 0)"/>
      <use xlink:href="#AvenirNext-Regular-4e" transform="translate(450.1875 0)"/>
     </g>
+   </g>
+   <g id="text_14">
     <!-- too strong -->
-    <g style="fill: #0a2518" transform="translate(473.4725 170.8) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(473.4725 169.64075) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Regular-57"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(31.703125 0)"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(92.796875 0)"/>
@@ -1395,9 +1403,9 @@ z
      <use xlink:href="#AvenirNext-Regular-4a" transform="translate(408.390625 0)"/>
     </g>
    </g>
-   <g id="text_11">
+   <g id="text_15">
     <!-- w = 50+ -->
-    <g style="fill: #0a2518" transform="translate(617.645156 120.589) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(617.645156 121.217734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-e" d="M 2554 1536 
 L 2554 198 
@@ -1424,9 +1432,9 @@ z
      <use xlink:href="#AvenirNext-Bold-e" transform="translate(332.875 0)"/>
     </g>
    </g>
-   <g id="text_12">
+   <g id="text_16">
     <!-- falls -->
-    <g style="fill: #0a2518" transform="translate(637.3825 148.944) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(637.3825 151.28675) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-49" d="M 1843 2630 
 L 1139 2630 
@@ -1460,8 +1468,10 @@ z
      <use xlink:href="#AvenirNext-Regular-4f" transform="translate(108.109375 0)"/>
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(133.3125 0)"/>
     </g>
+   </g>
+   <g id="text_17">
     <!-- apart -->
-    <g style="fill: #0a2518" transform="translate(632.655 170.8) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(632.655 169.64075) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Regular-44"/>
      <use xlink:href="#AvenirNext-Regular-53" transform="translate(53.40625 0)"/>
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(116.90625 0)"/>

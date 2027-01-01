@@ -31,7 +31,7 @@ z
   <g id="axes_1">
    <g id="text_1">
     <!-- Training compute (spent once, before anyone uses the model) -->
-    <g style="fill: #0a2518" transform="translate(164.583984 263.955) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(164.583984 264.509766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-37" d="M 2406 3597 
 L 2406 0 
@@ -849,7 +849,7 @@ z
    </g>
    <g id="text_3">
     <!-- bigger models: GPT-2, GPT-3, GPT-4 -->
-    <g style="fill: #267aba" transform="translate(168.226914 184.9135) scale(0.155 -0.155)">
+    <g style="fill: #267aba" transform="translate(168.226914 185.486758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-1d" d="M 1690 2624 
 Q 1690 2496 1638 2384 
@@ -1087,7 +1087,7 @@ z
    </g>
    <g id="text_4">
     <!-- longer thinking: s1, tree-of-thought -->
-    <g style="fill: #00693e" transform="translate(140.4 44.5135) scale(0.155 -0.155)">
+    <g style="fill: #00693e" transform="translate(140.4 45.086758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-4e" d="M 3834 0 
 L 2534 0 
@@ -1156,7 +1156,7 @@ z
    </g>
    <g id="text_5">
     <!-- both at once: -->
-    <g style="fill: #8a6996" transform="translate(518.4 34.1405) scale(0.155 -0.155)">
+    <g style="fill: #8a6996" transform="translate(518.4 38.10632) scale(0.155 -0.155)">
      <use xlink:href="#AvenirNext-Bold-45"/>
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(65.90625 0)"/>
      <use xlink:href="#AvenirNext-Bold-57" transform="translate(129.109375 0)"/>
@@ -1171,8 +1171,10 @@ z
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(545.90625 0)"/>
      <use xlink:href="#AvenirNext-Bold-1d" transform="translate(605.5 0)"/>
     </g>
+   </g>
+   <g id="text_6">
     <!-- o1, DeepSeek-R1, -->
-    <g style="fill: #8a6996" transform="translate(518.4 55.3135) scale(0.155 -0.155)">
+    <g style="fill: #8a6996" transform="translate(518.4 55.886758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-27" d="M 4698 2278 
 Q 4698 1683 4477 1251 
@@ -1294,8 +1296,10 @@ z
      <use xlink:href="#AvenirNext-Bold-14" transform="translate(776.359375 0)"/>
      <use xlink:href="#AvenirNext-Bold-f" transform="translate(840.953125 0)"/>
     </g>
+   </g>
+   <g id="text_7">
     <!-- today's frontier models -->
-    <g style="fill: #8a6996" transform="translate(518.4 76.4865) scale(0.155 -0.155)">
+    <g style="fill: #8a6996" transform="translate(518.4 73.667195) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-a" d="M 550 2797 
 L 550 4531 

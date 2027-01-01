@@ -122,7 +122,7 @@ z
    </g>
    <g id="text_1">
     <!-- Context window -->
-    <g style="fill: #00693e" transform="translate(79.279922 47.149) scale(0.17 -0.17)">
+    <g style="fill: #00693e" transform="translate(79.279922 47.777734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-26" d="M 4454 627 
 Q 4154 282 3712 80 
@@ -397,7 +397,7 @@ z
    </g>
    <g id="text_2">
     <!-- instructions -->
-    <g style="fill: #0a2518" transform="translate(105.173438 92.603203) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(105.173438 92.429766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-56" d="M 2285 2246 
 Q 2157 2368 1984 2451 
@@ -530,7 +530,7 @@ z
    </g>
    <g id="text_3">
     <!-- summary of old steps -->
-    <g style="fill: #0a2518" transform="translate(69.672656 137.2125) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(69.672656 138.509766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 
@@ -735,7 +735,7 @@ z
    </g>
    <g id="text_4">
     <!-- recent steps -->
-    <g style="fill: #0a2518" transform="translate(103.501172 182.197969) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(103.501172 184.589766) scale(0.15 -0.15)">
      <use xlink:href="#AvenirNext-Bold-55"/>
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(37.796875 0)"/>
      <use xlink:href="#AvenirNext-Bold-46" transform="translate(97.390625 0)"/>
@@ -752,7 +752,7 @@ z
    </g>
    <g id="text_5">
     <!-- Notes file -->
-    <g style="fill: #0a2518" transform="translate(543.400234 44.762734) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(543.400234 45.06802) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-31" d="M 3347 0 
 L 1523 2963 
@@ -832,7 +832,7 @@ z
    </g>
    <g id="text_6">
     <!-- plans, running totals -->
-    <g style="fill: #0a2518" transform="translate(517.385039 63.242578) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(517.385039 63.105496) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-53" d="M 1011 -1536 
 L 576 -1536 
@@ -1213,7 +1213,7 @@ z
    </g>
    <g id="text_7">
     <!-- Vector database -->
-    <g style="fill: #0a2518" transform="translate(518.888438 113.015) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(518.888438 113.46802) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-39" d="M 2714 0 
 L 1619 0 
@@ -1286,7 +1286,7 @@ z
    </g>
    <g id="text_8">
     <!-- facts to look up (Lecture 17) -->
-    <g style="fill: #0a2518" transform="translate(494.522578 131.723789) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(494.522578 131.505496) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-49" d="M 1843 2630 
 L 1139 2630 
@@ -1499,7 +1499,7 @@ z
    </g>
    <g id="text_9">
     <!-- Logs -->
-    <g style="fill: #0a2518" transform="translate(562.0075 179.306758) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(562.0075 181.86802) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-2f" d="M 467 0 
 L 467 4531 
@@ -1569,7 +1569,7 @@ z
    </g>
    <g id="text_10">
     <!-- what worked last time -->
-    <g style="fill: #0a2518" transform="translate(512.726484 201.581367) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(512.726484 199.905496) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-5a" d="M 634 2995 
 L 1357 563 
@@ -1723,7 +1723,7 @@ z
    </g>
    <g id="text_11">
     <!-- read and write -->
-    <g style="fill: #0a2518" transform="translate(324.250313 34.5195) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(324.250313 35.018789) scale(0.135 -0.135)">
      <use xlink:href="#AvenirNext-Regular-55"/>
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(34.203125 0)"/>
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(90.8125 0)"/>
