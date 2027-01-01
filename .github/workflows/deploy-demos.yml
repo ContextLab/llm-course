@@ -8,6 +8,7 @@ on:
       - 'demos/**'
       - 'slides/**'
       - 'syllabus/**'
+      - 'coding-agents/**'
       - 'assignments/**'
       - 'figures/**'
       - 'fonts/**'
@@ -84,6 +85,7 @@ jobs:
           cp -r demos/* _site/demos/
           cp -rL slides/* _site/slides/
           cp -r syllabus/* _site/syllabus/
+          cp -r coding-agents _site/
           cp -r assignments/*.html _site/assignments/ 2>/dev/null || true
           cp -r assignments/*.md _site/assignments/ 2>/dev/null || true
           for dir in assignments/assignment-* assignments/final-project; do
@@ -187,6 +189,14 @@ jobs:
           echo ""
           echo "Demos available:"
           find _site/demos -mindepth 1 -maxdepth 1 -type d | sort
+
+      - name: Check that every page is included
+        run: |
+          missing=0
+          for page in $(git ls-files index.html '*/index.html' ':!demos/**' ':!tests/**'); do
+            test -f "_site/$page" || { echo "Not in the site: $page"; missing=1; }
+          done
+          exit $missing
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
