@@ -16,8 +16,8 @@ import nbformat
 from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
-DAVOS = "git+https://github.com/jeremymanning/davos@bba8edbb0fa1fc44a2a24086bc7c2e68492352b4"
-CLUSTRIX = "git+https://github.com/ContextLab/clustrix@8b2168b6"
+DAVOS = "git+https://github.com/jeremymanning/davos@eb777a7f4a77eaee9f3ee6dffdf748abaaa0bf41"
+CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@8b2168b6"
 # (package for pip, module, name in the notebook)
 PACKAGES = {
     "a2": [("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
@@ -46,7 +46,9 @@ x = rng.normal(size=(60, 12))
 print("umap:", umap.UMAP(n_neighbors=5).fit_transform(x).shape, "svd:", TruncatedSVD(2).fit_transform(x).shape)
 print("word2vec:", Word2Vec([["a", "b", "c"]] * 20, vector_size=8, min_count=1).wv["a"].shape)
 print("sentence-transformers:", SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2").encode(["hello"]).shape)
-print("clustrix:", clustrix.cluster)""",
+import ipywidgets
+from importlib.metadata import distribution
+print("clustrix:", clustrix.cluster, distribution("clustrix").read_text("direct_url.json"), "ipywidgets", ipywidgets.__version__, ipywidgets.__file__)""",
 }
 
 
