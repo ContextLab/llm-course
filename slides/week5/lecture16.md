@@ -422,7 +422,7 @@ Take a pre-trained (or instruct-tuned) model and train it further on task-specif
 
 <div class="tip-box" data-title="Why does it work?">
 
-The pre-trained model already knows a lot about language and facts. Fine-tuning just teaches it the *format* and *focus* of your task, like an expert learning a new specialty. Fine-tuning on 1,000 labeled examples typically outperforms training from scratch on 100,000 examples.
+The pre-trained model already knows a lot about language and facts. Fine-tuning just teaches it the *format* and *focus* of your task, like an expert learning a new specialty. For example, [Howard & Ruder (2018)](https://aclanthology.org/P18-1031/) fine-tuned a model on just 100 labeled movie reviews, and it did as well as a model trained from scratch on 10 times as many.
 
 </div>
 

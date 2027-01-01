@@ -72,7 +72,7 @@ Models like LSA, LDA, and Word2Vec learn meaning purely from co-occurrence patte
 
 <div class="example-box" data-title="For consideration...">
 
-Word2Vec predicts human relatedness judgments with ρ ≈ 0.70–0.75 on benchmarks like WordSim-353 ([Finkelstein et al., 2002](https://doi.org/10.1145/503104.503110)) and MEN ([Bruni et al., 2014](https://doi.org/10.1613/jair.4135)), matching human inter-rater agreement (~0.68). **What does this say about the nature of human meaning?**
+Word2Vec does a good job of predicting which words people think are related: ρ ≈ 0.75 on WordSim-353 ([Finkelstein et al., 2002](https://doi.org/10.1145/503104.503110)) and ρ ≈ 0.80 on MEN ([Bruni et al., 2014](https://doi.org/10.1613/jair.4135)), as measured by [Baroni et al. (2014)](https://aclanthology.org/P14-1023/). For comparison, when two of MEN's authors rated all of its word pairs, they agreed with each other at ρ = 0.68. **What does this say about the nature of human meaning?**
 
 </div>
 

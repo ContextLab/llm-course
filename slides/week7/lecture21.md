@@ -313,7 +313,7 @@ BERT was never trained to generate text. Hide 100% of the words in our [BERT dem
 
 <div class="note-box" data-title="Which blanks get filled in first?">
 
-The model can fill in the blanks in any order. If it goes with whatever it's most sure of:
+The model can fill in the blanks in any order. If it goes with whatever it's most sure of, you might expect something like this:
 
 - **Early**: function words ("the," "is," "of") and other easy guesses
 - **Later**: nouns, verbs, and other words that are harder to guess
