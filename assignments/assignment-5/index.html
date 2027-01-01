@@ -332,6 +332,34 @@ Your model should be trainable on Google Colab with a GPU (you can use gradient 
 <p>Train for enough steps to see your loss fall and then level off (how many depends on your dataset and model size). The loss and perplexity that you report should come from held-out text (i.e., text that your model never got to see during training).</p>
 <p>Tell me what you chose for each of your hyperparameters, and why: your model's size (number of layers, hidden dimension, and number of heads), batch size, sequence length, learning rate and schedule, dropout rates, and training steps or epochs.</p>
 <p>Then try an experiment (e.g., pick two different settings and compare them). What you test is up to you.</p>
+<h3 id="training-a-bigger-model-optional">Training a Bigger Model (Optional)</h3>
+<p>You can do this whole assignment on Colab, and that's what I'd recommend starting with. If you'd like to train a bigger model than Colab can handle, you can also use clustrix and your Hugging Face seat, like you did in <a href="https://contextlab.github.io/llm-course/assignments/assignment-3/#running-it-on-hugging-face" target="_blank">Assignment 3</a>. Using it won't change your grade. Install clustrix and log in the same way as before, and then choose a computer with a GPU:</p>
+<pre><code class="language-python">import clustrix
+from clustrix import cluster
+
+clustrix.configure(
+    cluster_type="huggingface",
+    hf_namespace="contextlab",
+    hf_resource_group_id="auto",
+    hf_flavor="t4-small",        # about 40 cents per hour
+    hf_allow_gpu_flavors=True,
+    hf_job_timeout="2h",         # stops the job if something goes wrong
+)
+
+@cluster(async_submit=True)
+def train(settings):
+    ...                          # import what you need, build your model, and train it
+    weights = {name: w.cpu() for name, w in model.state_dict().items()}
+    return weights, losses
+
+job = train(settings)
+weights, losses = job.get_result()</code></pre>
+<ul>
+<li><strong>Put everything inside the function.</strong> The other computer starts out empty, so your function needs to do its own imports, and download its own data.</li>
+<li><strong>Test it on Colab first</strong>, using a tiny model and a few training steps. Then try a short job before you start a long one.</li>
+<li><strong>Return your weights and losses</strong>, like in the example. Then you can save your model and plot your training curves in your notebook.</li>
+<li><strong>Keep an eye on your spending.</strong> You can spend up to $2 on this assignment, which is about 5 hours of training. <code>clustrix.huggingface_spending()</code> tells you about how much you've used. If you reach your limit, Hugging Face will stop your jobs and won't start new ones.</li>
+</ul>
 <h3 id="checkpoints">Checkpoints</h3>
 <p>If your notebook trains your model from start to finish, you don't need to turn in a checkpoint. If training takes too long for that, you can train your model separately and load the checkpoint in your notebook. In that case your notebook still needs to include all of your training code, the training results, and an explanation of how you trained the model. The checkpoint also needs a public link, because I can't open files that are private to you. You can put it on Google Drive, using <a href="#sharing-your-demo">the same steps as for your demo</a>.</p>
 <p>Please don't push checkpoints to your repository. GitHub refuses files that are over 100 MB, and one large file can block your whole submission. The <code>.gitignore</code> file in your repository skips the most common kinds of checkpoint files (e.g., <code>.pt</code> and <code>.safetensors</code>) and anything in a folder called <code>checkpoints</code>.</p>

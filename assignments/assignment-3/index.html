@@ -263,7 +263,7 @@ for article in stream:
 <p>For Parts 1 and 2, you'll use a small set of 1,500 articles, so that everything runs quickly on the free version of Colab. For Part 3, you'll use many more.</p>
 <hr>
 <h2 id="part-1-embeddings-40-points">Part 1: Embeddings (40 points)</h2>
-<p>For each method, I've written the code around the edges, and you'll write the part that does the real work.</p>
+<p>For each method, I've written the code around the edges, and you'll write the part that does the real work. The notebook gives you the math for each step and explains what it does, and you'll turn that into code.</p>
 <table>
 <thead><tr>
 <th>Method</th>
@@ -358,13 +358,83 @@ For your accuracy, report:
 </ul>
 Why don't we test on the training articles? Because then we couldn't tell whether a method has learned something about language in general, or only about those articles.
 <h3 id="running-it-on-hugging-face">Running It on Hugging Face</h3>
-<p>Get everything working on a few thousand articles in Colab first. After that, you'll run the same code on up to a million articles as a Hugging Face <em>job</em>. You have a seat in our course's group, which pays for this.</p>
+<p>Get everything working on a few thousand articles in Colab first. After that, you'll run the same code on up to a million articles, using one of Hugging Face's computers. You have a seat in our course's group, which pays for this.</p>
+<h4 id="what-is-clustrix">What Is clustrix?</h4>
+<p><a href="https://clustrix.readthedocs.io/en/latest/" target="_blank">clustrix</a> is a Python package written by the <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a>. It lets you run a function on somebody else's computer, without changing how you write (or call) the function. You tell clustrix which computer to use, and then add one line above your function (called a <em>decorator</em>):</p>
+<pre><code class="language-python">@cluster(async_submit=True)
+def add(a, b):
+    return a + b
+
+job = add(2, 3)     # starts running on Hugging Face's computer
+job.get_result()    # waits for it to finish, and then gives you 5</code></pre>
+<p>When you call <code>add</code>, clustrix packs up the function and its inputs, sends them to a computer at Hugging Face, runs the function there, and sends back whatever it returns. We call this a <em>job</em>. The <code>async_submit=True</code> part lets you keep using your notebook while the job runs.</p>
+<p>The other computer starts out empty. It doesn't have your files, so your function needs to get its data through its inputs (or download it).</p>
+<h4 id="choosing-your-settings">Choosing Your Settings</h4>
+<p>There are two ways to tell clustrix which computer to use. They do the same thing, so pick whichever one you like better.</p>
+<p><strong>Option 1: Use the widget.</strong> Run this cell, and a form will appear in your notebook. I've saved the settings for this assignment <a href="https://github.com/ContextLab/llm-course/blob/main/assignments/assignment-3/assignment-3.yml" target="_blank">here</a>, so the form will already be filled in:</p>
+<pre><code class="language-python">import clustrix
+
+clustrix.configurator(
+    url="https://raw.githubusercontent.com/ContextLab/llm-course/main/assignments/assignment-3/assignment-3.yml",
+    sha256="4ac4cfde7072c38a7cd18f9d05deabc1691d049d52a9acfe0668068f32586742",
+)</code></pre>
+<p>(The <code>sha256</code> part is a fingerprint of the file. If the file isn't exactly the one that I wrote, clustrix won't use it.)</p>
+<p>Look over the settings, and click <strong>Apply</strong>. The top of the form should now say that <code>@cluster</code> runs on <strong>Hugging Face (contextlab)</strong>. Leave <strong>Token</strong> blank, since you'll log in separately (below).</p>
+<p>!<a href="https://contextlab.github.io/llm-course/assignments/assignment-3/clustrix-widget.png" target="_blank">The clustrix widget, set up for this assignment</a></p>
+<p><strong>Option 2: Use code.</strong> This does the same thing without the form:</p>
+<pre><code class="language-python">import clustrix
+
+clustrix.configure(
+    cluster_type="huggingface",
+    hf_namespace="contextlab",
+    hf_resource_group_id="auto",
+    hf_flavor="cpu-upgrade",
+    hf_job_timeout="3h",
+    cluster_packages=["datasets", "gensim", "scikit-learn", "sentence-transformers"],
+)</code></pre>
+<p>Here's what the settings mean:</p>
+<table>
+<thead><tr>
+<th>Widget</th>
+<th>Code</th>
+<th>What it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td><code>hf_namespace</code></td>
+<td>The organization that your group belongs to</td>
+</tr>
+<tr>
+<td>Resource group ID</td>
+<td><code>hf_resource_group_id</code></td>
+<td>The group that pays for your jobs. <code>auto</code> finds yours for you.</td>
+</tr>
+<tr>
+<td>Hardware</td>
+<td><code>hf_flavor</code></td>
+<td>The kind of computer to use. <code>cpu-upgrade</code> costs about 3 cents per hour.</td>
+</tr>
+<tr>
+<td>Time limit per job</td>
+<td><code>hf_job_timeout</code></td>
+<td>Stops the job if something goes wrong, so please don't leave it out</td>
+</tr>
+<tr>
+<td>Packages to install for the job (under <strong>Advanced settings</strong>)</td>
+<td><code>cluster_packages</code></td>
+<td>The Python packages that your job needs</td>
+</tr>
+</tbody>
+</table>
+<h4 id="running-your-job">Running Your Job</h4>
 <ol>
-<li>Go to <a href="https://huggingface.co/settings/tokens" target="_blank">huggingface.co/settings/tokens</a>, and make a <strong>Fine-grained</strong> token. Choose <strong>Custom</strong>, scroll down to <strong>Org permissions</strong>, pick <code>contextlab</code>, and check <strong>Start and manage Jobs in selected orgs</strong>. That's the only box you need.</li>
-<li>Run the <code>notebook_login()</code> cell in your notebook, and paste your token into the box. Never put your token in a cell! Anybody who can see your notebook could use it.</li>
-<li>Start a job with 10,000 articles, to make sure that everything works. Then start one with 1,000,000.</li>
+<li>Accept your invitation to join <code>contextlab</code> first, if you haven't already. Then open <a href="https://huggingface.co/settings/tokens/new?tokenType=fineGrained&displayName=llm-course&orgs=contextlab&orgPermissions=job.write&orgPermissions=repo.write" target="_blank">this link</a>, which fills in the form for you. Make sure that <code>contextlab</code> is listed under <strong>Org permissions</strong>, and click <strong>Create token</strong>. Your token lets you run jobs and store their results. Hugging Face only shows it once, so copy it before you close the page. (If you lose it, you can make a new one the same way.)</li>
+<li>Run the login cell in your notebook, and paste your token into the box that appears. (The box won't show what you paste.) The cell should print your own Hugging Face username. Never put your token in a cell! Anybody who can see your notebook could use it.</li>
+<li>Try the small <code>add</code> example first, to make sure that you're connected.</li>
+<li>Start a job with 10,000 articles, to make sure that your code works there too. Then start one with 1,000,000.</li>
 </ol>
-One full run takes about 45 minutes, and costs less than 5 cents. <strong>Please don't spend more than 50 cents in total on this assignment.</strong> You can close your notebook while your job is running. If you do, write down the job's web address, so that you can find your results later.
+One full run usually takes between 25 minutes and an hour, and costs less than 5 cents. Some of these computers are slower than others, so yours might take longer. Your job will stop after 3 hours, which would cost about 9 cents. You can spend up to 50 cents in total on this assignment. To check your limit and what you've spent so far, run the cell in the notebook that calls <code>clustrix.huggingface_spending()</code>. (Your limit is part of your group's name.) If you reach your limit, Hugging Face will stop your jobs and won't start new ones. If that happens, please let me know. Your job keeps going even if Colab disconnects, and the notebook shows you how to get your results afterward.
 <h3 id="deliverables-for-part-3">Deliverables for Part 3</h3>
 <ul>
 <li>Your code, and the results from your Hugging Face job, for LSA, LDA, and Word2Vec (with at least three different numbers of training articles), plus MiniLM</li>
@@ -421,7 +491,7 @@ git push</code></pre>
 <li><input type="checkbox" class="task-checkbox"> Your essay is written (300-500 words)</li>
 <li><input type="checkbox" class="task-checkbox"> Your Hugging Face token isn't anywhere in your notebook</li>
 <li><input type="checkbox" class="task-checkbox"> The code is commented and organized</li>
-<li><input type="checkbox" class="task-checkbox"> The "Live demo" section works</li>
+<li><input type="checkbox" class="task-checkbox"> The "Live demo" section works by itself, in a fresh session</li>
 <li><input type="checkbox" class="task-checkbox"> The AI disclaimer is filled in</li>
 </ul>
 <hr>
@@ -429,19 +499,26 @@ git push</code></pre>
 <p>You'll present this assignment during the X-hour on <strong>Thursday, February 11 (12:15–1:05)</strong>. That's the day after this assignment is due, so please set up your demo before then. You'll have about 10 minutes:</p>
 <ol>
 <li><strong>Run your embeddings live</strong> (about 3 minutes, 10 points). Type in a few words, and show us which articles are closest, using the "Live demo" section of your notebook. Please also share a link, so that the whole class can try their own searches.</li>
-<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your full notebook open and already run before class starts (the copy that you share for the demo won't have everything in it).</li>
+<li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
 <li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
 </ol>
 The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!
 <h3 id="sharing-your-demo">Sharing Your Demo</h3>
-<p>Your repository is private, so your classmates can't open it. To make a link that they can use:</p>
+<p>You'll share the same notebook that you turn in, so you don't need to make a separate version. Your classmates will only run the "Live demo" section, since the rest takes too long to run in class. That section loads the titles and embeddings of your articles from a file, which you'll put on Google Drive.</p>
+<p><strong>Before you turn in your notebook, upload your file:</strong></p>
 <ol>
-<li>In Colab, choose <strong>File > Save a copy in Drive</strong>.</li>
-<li>In your full notebook, save the titles and embeddings of your articles, using one of your methods. (The "Live demo" section has code for this. The rest of the notebook takes too long to run in class.) Put the file somewhere with a public link (e.g., on the HuggingFace Hub, or on Google Drive with sharing set to "Anyone with the link").</li>
-<li>In the copy, delete everything except the "Live demo" section. It should have its own imports, and it should load your file from its public link.</li>
-<li>Uncomment the last line of the demo.</li>
-<li>Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
-<li>Open the link in a private browser window to make sure that it opens. Then run the whole copy in a fresh session. It should be ready to use in less than 2 minutes.</li>
+<li>Run your notebook through the end of Part 2. The last cell there makes a file called <code>demo.npz</code>.</li>
+<li>In Colab, click the folder icon on the left side of the page. Find <code>demo.npz</code>, click the three dots next to it, and choose <strong>Download</strong>.</li>
+<li>Go to <a href="https://drive.google.com" target="_blank">drive.google.com</a>, choose <strong>New > File upload</strong>, and pick the file you just downloaded.</li>
+<li>In Google Drive, right-click <code>demo.npz</code> and choose <strong>Share > Share</strong>. Under <strong>General access</strong>, change "Restricted" to "Anyone with the link". (If you only see the name of your school or organization there, upload the file to a personal Google account instead.)</li>
+<li>Click <strong>Copy link</strong>. You'll get something like <code>https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing</code>. The ID is the part between <code>/d/</code> and <code>/view</code>. Here, that's <code>1AbCdEfGhIjKlMnOp</code>.</li>
+<li>In the "Live demo" section of your notebook, paste the ID between the quotation marks: <code>DEMO_FILE_ID = "1AbCdEfGhIjKlMnOp"</code>.</li>
+</ol>
+If you change your articles or embeddings later, you'll need to do this again with the new file.
+<p><strong>Then share your notebook:</strong></p>
+<ol>
+<li>Open your copy of the notebook in Colab (the one in your Google Drive). Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
+<li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Click on the first cell in the "Live demo" section, and choose <strong>Runtime > Run cell and below</strong>. It should be ready to use in less than 2 minutes.</li>
 <li>Post your link on Discord on the day of the session, before 12:15.</li>
 </ol>
 If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.
@@ -526,7 +603,7 @@ Bonus points are capped at +5 on every problem set, but since there are only fou
 </tr>
 </tbody>
 </table>
-<p>We won't talk about transformers in class until Lecture 15 (February 8), so the notebook explains what you need for MiniLM. If you'd rather wait until after that lecture to do that part, that's fine too.</p>
+<p>We won't talk about transformers in class until Lecture 15 (February 8), so the notebook explains what you need for MiniLM. Please don't wait for that lecture to get started! It's only two days before the assignment is due.</p>
 <hr>
 <h2 id="using-ai">Using AI</h2>
 You're encouraged to use ChatGPT, Claude, or Copilot to:
@@ -549,10 +626,11 @@ The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">sylla
 <li><a href="https://www.sbert.net/" target="_blank">Sentence Transformers</a></li>
 <li><a href="https://umap-learn.readthedocs.io/" target="_blank">UMAP</a></li>
 <li><a href="https://hypertools.readthedocs.io/" target="_blank">HyperTools</a></li>
-<li><a href="https://github.com/TutteInstitute/datamapplot" target="_blank">DataMapPlot</a></li>
+<li><a href="https://datamapplot.readthedocs.io/" target="_blank">DataMapPlot</a></li>
 <li><a href="https://radimrehurek.com/gensim/" target="_blank">Gensim</a></li>
 <li><a href="https://scikit-learn.org/" target="_blank">Scikit-learn</a></li>
 <li><a href="https://huggingface.co/docs/datasets/stream" target="_blank">Datasets</a> (how streaming works)</li>
+<li><a href="https://clustrix.readthedocs.io/en/latest/" target="_blank">clustrix</a></li>
 <li><a href="https://huggingface.co/docs/huggingface_hub/guides/jobs" target="_blank">Jobs</a> (how to run code on Hugging Face)</li>
 </ul>
 <h3 id="papers">Papers</h3>
