@@ -705,6 +705,14 @@
             return 1;
         }
 
+        // The date of a class, like "January 6", from its week and its day's name
+        function lectureDate(week, dayName) {
+            const offset = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].findIndex(d => dayName.startsWith(d));
+            const date = new Date(COURSE_WEEK_STARTS[week]);
+            date.setDate(date.getDate() + offset);
+            return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+        }
+
         // [text](address), where the address can have (parentheses) in it
         const MARKDOWN_LINK = /\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g;
 
@@ -833,7 +841,7 @@
                                    (dayPart.toLowerCase().includes('thursday') && !dayPart.includes('March'));
 
                     currentLecture = {
-                        day: lectureNum ? dayName + ' - Lecture ' + lectureNum : dayName,
+                        day: dayName.split(',')[0] + ', ' + lectureDate(weekNumber, dayName) + (lectureNum ? ' - Lecture ' + lectureNum : ''),
                         title: titlePart || 'TBD',
                         topics: [],
                         xhour: isXhour

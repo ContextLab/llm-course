@@ -1,6 +1,6 @@
 # Tokenization explorer
 
-Shows how real tokenizers cut text into tokens. Used in Lecture 6.
+Shows how real tokenizers cut text into tokens. Used in Lecture 7.
 
 ## Views
 

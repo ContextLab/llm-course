@@ -1,6 +1,6 @@
 # Sentiment analysis: four methods, side by side
 
-Used in Lecture 8. Type a sentence and compare four real methods, each with the words behind its answer:
+Used in Lecture 9. Type a sentence and compare four real methods, each with the words behind its answer:
 
 | Method | What it is | Per-word reasons |
 |-|-|-|

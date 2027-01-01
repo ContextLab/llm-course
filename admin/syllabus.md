@@ -163,16 +163,16 @@ We strive to create an inclusive learning environment where all students feel su
 
 ## Course Schedule
 
-**Note:** Classes meet MWF 10:10--11:15. We'll also use six X-hours (Th 12:15--1:05). On Thursday, January 21, we'll have class during the X-hour, because there is no class on Monday, January 18 (Martin Luther King Jr. Day). On January 28, February 4, February 11, February 18, and February 25, you'll present your problem sets. Other X-hours may be used if we need to catch up.
+**Note:** Classes meet MWF 10:10--11:15. We'll also use six X-hours (Th 12:15--1:05). On Thursday, January 14, we'll have class during the X-hour, because there is no class on Monday, January 18 (Martin Luther King Jr. Day). On January 28, February 4, February 11, February 18, and February 25, you'll present your problem sets. Other X-hours may be used if we need to catch up.
 
 All assignments are due at 11:59 PM EST.
 
 | Week | Dates | Topics | Assignments |
 |------|-------|--------|-------------|
 | 1 | Jan 6--8 | Introduction, Pattern Matching, ELIZA | [GitHub and Hugging Face username survey](https://canvas.dartmouth.edu/courses/83995/quizzes/91218) due (Jan 8) |
-| 2 | Jan 11--15 | ELIZA Implementation, Rules-Based Chatbots, Data Cleaning | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) released (Jan 13) |
-| 3 | Jan 18--22 | Tokenization, Text Classification, POS Tagging & Sentiment Analysis | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) released (Jan 21) |
-| 4 | Jan 25--29 | Vibe Coding, Classical Embeddings, Word Embeddings | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) due (Jan 25), [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) released (Jan 27) |
+| 2 | Jan 11--15 | ELIZA Implementation, Rules-Based Chatbots, Vibe Coding, Data Cleaning | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) released (Jan 13) |
+| 3 | Jan 18--22 | Tokenization, Text Classification | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) released (Jan 22) |
+| 4 | Jan 25--29 | POS Tagging & Sentiment Analysis, Classical Embeddings, Word Embeddings | [Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) due (Jan 25), [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) released (Jan 27) |
 | 5 | Feb 1--5 | Contextual Embeddings, Dimensionality Reduction, Cognitive Models | [Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) due (Feb 1), [Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) released (Feb 5) |
 | 6 | Feb 8--12 | Transformer Architecture, Training, RAG | [Assignment 5](https://contextlab.github.io/llm-course/assignments/assignment-5/) released (Feb 8), [Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) due (Feb 10) |
 | 7 | Feb 15--19 | BERT, Encoder Variants, Language & Thought | [Assignment 4](https://contextlab.github.io/llm-course/assignments/assignment-4/) due (Feb 15), [Final Project](https://contextlab.github.io/llm-course/assignments/final-project/) released (Feb 15) |
@@ -192,13 +192,14 @@ All assignments are due at 11:59 PM EST.
 | Fri Jan 8 | Lecture 2 | Pattern Matching & ELIZA | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture2.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture2.pdf) | [Weizenbaum (1966)](https://web.stanford.edu/class/cs124/p36-weizenabaum.pdf), **[Username survey](https://canvas.dartmouth.edu/courses/83995/quizzes/91218) Due** |
 
 \needspace{3in}
-### Week 2: Rules-Based Chatbots & Data Cleaning (January 11--15)
+### Week 2: Rules-Based Chatbots, Vibe Coding & Data Cleaning (January 11--15)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
 | Mon Jan 11 | Lecture 3 | ELIZA Implementation | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | |
 | Wed Jan 13 | Lecture 4 | Rules-Based Chatbots | [HTML](https://contextlab.github.io/llm-course/slides/week1/lecture4.html), [PDF](https://contextlab.github.io/llm-course/slides/week1/lecture4.pdf) | [Colby et al. (1971)](https://courses.cs.umbc.edu/graduate/671/fall20/resources/colby_71.pdf), [Chomsky (1956)](https://ieeexplore.ieee.org/abstract/document/1056813), **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Released** |
-| Fri Jan 15 | Lecture 5 | Data Cleaning & Preprocessing | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | [Porter (1980)](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) |
+| Thu Jan 14 (X-hour) | Lecture 5 | Vibe Coding Tips & Tricks | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | [OpenCode](https://opencode.ai), [oh-my-opencode](https://github.com/code-yeongyu/oh-my-opencode), [Ollama](https://ollama.com), [GitHub Copilot for Students](https://github.com/education/students), [Google Gemini for Students](https://gemini.google/students/) |
+| Fri Jan 15 | Lecture 6 | Data Cleaning & Preprocessing | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | [Porter (1980)](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) |
 
 \needspace{3in}
 ### Week 3: Computational Linguistics (January 18--22)
@@ -206,16 +207,15 @@ All assignments are due at 11:59 PM EST.
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
 | Mon Jan 18 | -- | Martin Luther King Jr. Day (No Class) | -- | |
-| Wed Jan 20 | Lecture 6 | Tokenization | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | [Sennrich et al. (2016)](https://aclanthology.org/P16-1162/), [Kudo & Richardson (2018)](https://aclanthology.org/D18-2012/) |
-| Thu Jan 21 (X-hour) | Lecture 7 | Text Classification Workshop | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | **[Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) Released** |
-| Fri Jan 22 | Lecture 8 | POS Tagging & Sentiment Analysis | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture8.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture8.pdf) | [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) |
+| Wed Jan 20 | Lecture 7 | Tokenization | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | [Sennrich et al. (2016)](https://aclanthology.org/P16-1162/), [Kudo & Richardson (2018)](https://aclanthology.org/D18-2012/) |
+| Fri Jan 22 | Lecture 8 | Text Classification Workshop | [HTML](https://contextlab.github.io/llm-course/slides/week2/lecture8.html), [PDF](https://contextlab.github.io/llm-course/slides/week2/lecture8.pdf) | **[Assignment 2](https://contextlab.github.io/llm-course/assignments/assignment-2/) Released** |
 
 \needspace{3in}
-### Week 4: Vibe Coding & Word Embeddings (January 25--29)
+### Week 4: Sentiment & Word Embeddings (January 25--29)
 
 | Day | Lecture | Topics | Slides | Materials |
 |-----|---------|--------|--------|-----------|
-| Mon Jan 25 | Lecture 9 | Vibe Coding Tips & Tricks | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | [OpenCode](https://opencode.ai), [oh-my-opencode](https://github.com/code-yeongyu/oh-my-opencode), [Ollama](https://ollama.com), [GitHub Copilot for Students](https://github.com/education/students), [Google Gemini for Students](https://gemini.google/students/), **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Due (Jan 25, 11:59 PM EST)** |
+| Mon Jan 25 | Lecture 9 | POS Tagging & Sentiment Analysis | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf), **[Assignment 1](https://contextlab.github.io/llm-course/assignments/assignment-1/) Due (Jan 25, 11:59 PM EST)** |
 | Wed Jan 27 | Lecture 10 | Classical Embeddings (LSA, LDA) | [HTML](https://contextlab.github.io/llm-course/slides/week3/lecture10.html), [PDF](https://contextlab.github.io/llm-course/slides/week3/lecture10.pdf) | [Miller (1995)](https://dl.acm.org/doi/abs/10.1145/219717.219748), [Deerwester et al. (1990)](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9), [Blei et al. (2003)](https://www.jmlr.org/papers/volume3/blei03a/blei03a.pdf), **[Assignment 3](https://contextlab.github.io/llm-course/assignments/assignment-3/) Released** |
 | Thu Jan 28 (X-hour) | -- | Problem Set 1 Presentations | -- | |
 | Fri Jan 29 | Lecture 11 | Word Embeddings (Word2Vec, GloVe, FastText) | [HTML](https://contextlab.github.io/llm-course/slides/week4/lecture11.html), [PDF](https://contextlab.github.io/llm-course/slides/week4/lecture11.pdf) | [Mikolov et al. (2013)](https://arxiv.org/abs/1301.3781), [Pennington et al. (2014)](https://aclanthology.org/D14-1162/), [Bojanowski et al. (2017)](https://aclanthology.org/Q17-1010/) |

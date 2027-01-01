@@ -1,6 +1,6 @@
 name: Test Laptop Setup
 
-# Runs the students' setup script for Lecture 9 on real macOS, Windows and Ubuntu
+# Runs the students' setup script for Lecture 5 on real macOS, Windows and Ubuntu
 # machines, twice each: the second run must change nothing.
 on:
   push:

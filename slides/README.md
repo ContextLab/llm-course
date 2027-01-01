@@ -2,7 +2,7 @@
 
 This directory contains slides for the 27 lectures of the 10-week course. We normally meet three times per week (M/W/F). Slides are provided in both PDF and web-viewable HTML formats. Folder names (`week1/`, `week2/`, ...) do not always match the calendar week in which a lecture is given; use the outline below to find each lecture.
 
-**📅 Schedule:** MWF 10:10-11:15 | **📍 X-Hour:** Thursday 12:15-1:05 (January 21, plus five presentation sessions)
+**📅 Schedule:** MWF 10:10-11:15 | **📍 X-Hour:** Thursday 12:15-1:05 (January 14, plus five presentation sessions)
 
 ---
 
@@ -57,12 +57,12 @@ These demos run in your browser, in the order of the course. Some download a neu
 ---
 
 ## Week 2: Rules-Based Chatbots & Data Cleaning
-*ELIZA implementation, rules-based chatbots, data cleaning*
+*ELIZA implementation, rules-based chatbots, vibe coding, data cleaning*
 
 **Monday (Lecture 3):** ELIZA Implementation
 - ELIZA algorithm pipeline: pre-substitutions, pattern match, decompose, reassemble, post-substitutions
 - Keywords, synonyms, patterns, memory, and rankings
-- Assignment 1 tips and vibe coding best practices
+- Assignment 1 tips
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week1/xhour_eliza_demo.ipynb) | [HTML version](https://contextlab.github.io/llm-course/slides/week1/xhour_eliza_demo.html)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture3.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture3.html)
 
@@ -80,21 +80,29 @@ These demos run in your browser, in the order of the course. Some download a neu
 - **Assignment 1 Released:** [Building the ELIZA Chatbot](https://contextlab.github.io/llm-course/assignments/assignment-1/) (Due: Jan 25, 11:59 PM EST)
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week1/lecture4.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week1/lecture4.html)
 
-**Friday (Lecture 5):** Data Cleaning & Preprocessing
+**Thursday X-hour (Lecture 5):** Vibe Coding Tips & Tricks
+- Setting up VS Code and AI coding tools
+- Installing OpenCode and oh-my-opencode
+- Running a Qwen model on your own laptop with Ollama
+- Live demo: building something together
+- Free AI tools for students: [GitHub Copilot](https://github.com/education/students), [Google Gemini](https://gemini.google/students/)
+- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html)
+
+**Friday (Lecture 6):** Data Cleaning & Preprocessing
 - Data cleaning pipeline: regex, web scraping (Beautiful Soup, Requests, Scrapy, Selenium)
 - Stemming vs. lemmatization; spaCy vs. NLTK; stop words and preprocessing trade-offs
 - Reading: [Porter (1980)](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) - An algorithm for suffix stripping
 - Reading: [Liang et al. (2020)](https://arxiv.org/pdf/2007.08100) - Towards Debiasing Sentence Representations
-- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture5.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture5.html)
+- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html)
 
 ---
 
 ## Week 3: Computational Linguistics
-*Tokenization, text classification, POS tagging, sentiment analysis*
+*Tokenization, text classification*
 
-**Monday (MLK Day)**: NO CLASS - Martin Luther King Jr. Day (we meet during the Thursday X-hour instead)
+**Monday (MLK Day)**: NO CLASS - Martin Luther King Jr. Day (we met during the Thursday X-hour last week instead)
 
-**Wednesday (Lecture 6):** Tokenization
+**Wednesday (Lecture 7):** Tokenization
 - Tokenization spectrum: character, subword, word-level; the OOV problem
 - Byte-Pair Encoding (BPE), WordPiece, SentencePiece
 - Special tokens, tokenization pitfalls, connection to infant statistical learning
@@ -105,36 +113,28 @@ These demos run in your browser, in the order of the course. Some download a neu
 - Reading: [Saffran et al. (1996)](https://www.science.org/doi/10.1126/science.274.5294.1926) - Statistical Learning by 8-Month-Old Infants
 - HuggingFace: [Chapter 2.4: Tokenizers](https://huggingface.co/learn/nlp-course/chapter2/4) | [Chapter 6: Tokenizers](https://huggingface.co/learn/nlp-course/chapter6)
 - 🎮 **Try it:** [Tokenization explorer](https://contextlab.github.io/llm-course/demos/tokenization/)
-- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture6.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture6.html)
+- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html)
 
-**Thursday X-hour (Lecture 7):** Text Classification Workshop
+**Friday (Lecture 8):** Text Classification Workshop
 - Feature engineering for text classification (bag-of-words, TF-IDF)
 - Classifiers: Naive Bayes, Logistic Regression, Neural Network (PyTorch)
 - Evaluation metrics: accuracy, precision, recall, F1, confusion matrix, error analysis
 - Hands-on: text classification with the 20 Newsgroups dataset
 - 📓 [Companion Notebook](https://colab.research.google.com/github/ContextLab/llm-course/blob/main/slides/week2/xhour_classification_demo.ipynb)
 - **Assignment 2 Released:** [SPAM Classifier](https://contextlab.github.io/llm-course/assignments/assignment-2/) (Due: Feb 1, 11:59 PM EST)
-- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture7.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture7.html)
+- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week2/lecture8.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week2/lecture8.html)
 
-**Friday (Lecture 8):** POS Tagging & Sentiment Analysis
+---
+
+## Week 4: Sentiment & Word Embeddings
+*POS tagging, sentiment analysis, LSA & LDA, Word2Vec, GloVe, FastText*
+
+**Monday (Lecture 9):** POS Tagging & Sentiment Analysis
 - POS tagging: Universal and Penn Treebank tagsets, ambiguity, spaCy POS, HMMs/CRFs vs. neural approaches
 - Sentiment analysis: lexicon-based (AFINN, VADER, SentiWordNet) and neural; sarcasm and negation challenges
 - Reading: [Linzen et al. (2016)](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) - Assessing LSTMs on Syntax-Sensitive Dependencies
 - HuggingFace: [Chapter 7.2: Token Classification](https://huggingface.co/learn/nlp-course/chapter7/2)
 - 🎮 **Try it:** [Part-of-speech tagging and parsing](https://contextlab.github.io/llm-course/demos/pos-tagging/) | [Sentiment analysis](https://contextlab.github.io/llm-course/demos/sentiment/)
-- 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture8.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture8.html)
-
----
-
-## Week 4: Vibe Coding & Word Embeddings
-*Vibe coding, LSA & LDA, Word2Vec, GloVe, FastText*
-
-**Monday (Lecture 9):** Vibe Coding Tips & Tricks
-- Setting up VS Code and AI coding tools
-- Installing OpenCode and oh-my-opencode
-- Running a Qwen model on your own laptop with Ollama
-- Live demo: building something together
-- Free AI tools for students: [GitHub Copilot](https://github.com/education/students), [Google Gemini](https://gemini.google/students/)
 - **📝 Assignment 1 Due (Jan 25, 11:59 PM EST)**
 - 📊 [Slides PDF](https://contextlab.github.io/llm-course/slides/week3/lecture9.pdf) | 🌐 [Slides HTML](https://contextlab.github.io/llm-course/slides/week3/lecture9.html)
 
@@ -532,7 +532,7 @@ For detailed usage instructions, see:
 
 We'll use six X-hours this term:
 
-- **Thursday, January 21 (Lecture 7):** Text Classification Workshop. We meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). The notebook and slides are listed under Week 3 above.
+- **Thursday, January 14 (Lecture 5):** Vibe Coding Tips & Tricks. We meet during the X-hour because there is no class on Monday, January 18 (Martin Luther King Jr. Day). The slides are listed under Week 2 above.
 - **Thursday, January 28:** Problem Set 1 presentations
 - **Thursday, February 4:** Problem Set 2 presentations
 - **Thursday, February 11:** Problem Set 3 presentations

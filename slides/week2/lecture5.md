@@ -6,7 +6,7 @@ transition: fade 0.25s
 author: Contextual Dynamics Lab
 ---
 
-# Lecture 5: Data cleaning & preprocessing
+# Lecture 5: Vibe coding tips and tricks
 ### PSYC 51.17: Models of language and communication
 
 Jeremy R. Manning
@@ -15,626 +15,323 @@ Winter 2027
 
 ---
 
-# Learning objectives
+# Today's agenda
 
-<div class="note-box" data-title="By the end of this lecture, you will be able to...">
+<div class="definition-box" data-title="Vibe coding">
 
-1. Understand why data cleaning is critical for NLP tasks
-2. Apply common preprocessing techniques to raw text
-3. Use web scraping to collect text data
-4. Implement lemmatization and stemming
-5. Make informed decisions about preprocessing strategies
+Vibe coding means using "AI" coding agents to rapidly prototype and implement software by describing what you want in natural language, then iterating on the output.
 
 </div>
 
-<div class="tip-box" data-title="Key theme">
+<div class="note-box" data-title="Topics we'll cover">
 
-Garbage in, garbage out!
+1. **Free AI coding tools for students:** GitHub Copilot, Google Gemini
+2. **Setting up your environment:** VS Code, OpenCode, oh-my-opencode
+3. **Your own coding agent:** run a model on your laptop, for free
+4. **Live demo:** build something together!
 
-</div> 
+</div>
+
+<div class="tip-box" data-title="Follow along!">
+
+Install the tools (and *try using them*) as we go, and ask questions as they arise!
+
+</div>
 
 ---
-
 <!-- _class: scale-80 -->
 
-# Remember: follow along with [Google Colab](https://colab.research.google.com/)!
+# Free coding models: use them!
 
-<div style="display: flex; gap: 0.25em;">
-<div>
-
-![width:580px](../../figures/colab_screenshot.png)
-
-</div>
-<div class="inline-note">
-
-- Go to [colab.research.google.com](https://colab.research.google.com/)
-- Click "New notebook"
-- Click to create new `text` or `code` cells
-- Copy and paste code from slides
-- Press `Shift + Enter` to run cells
-- *Doing* is the best way to learn!
-- **Experiment! Break stuff!**
-
-</div>
-</div>
+- [**GitHub Copilot:**](https://github.com/education/students) great at code completion, chat assistance, moderate coding tasks
+- [**Google Gemini:**](https://gemini.google/students/) very long context windows, and models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a [free year of Google AI Pro](https://one.google.com/ai-student?plans=1%2C2). It asks for a payment method, so remember to cancel before it renews!
+- [**Dartmouth GenAI:**](https://chat.dartmouth.edu) free access to many models (Claude, ChatGPT, Mistral, etc.)
+- [**Ollama**](https://ollama.com) and [**LM Studio:**](https://lmstudio.ai) run LLMs directly on your laptop (today we'll use Qwen)
+- [**Hugging Face**](https://huggingface.co) hosts many open models you can try in your browser, download, or use from your coding agent. You have a seat in our course's group!
 
 ---
-
 <!-- _class: scale-80 -->
 
-# Real-world text is messy
+# My favorite paid options
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
+- [**Anthropic Claude:**](https://claude.com/product/overview) fantastic coding model (this is what I use most of the time!).
+- [**OpenAI ChatGPT:**](https://openai.com) has a different feel from Claude. When one model gets stuck, sometimes the other can help.
 
-**Common problems:**
-- HTML/XML tags: `<p>text</p>`
-- Special characters: &amp;nbsp; &amp;amp;
-- Inconsistent formatting
-- Extra whitespace
-- Mixed encodings (UTF-8, ASCII...)
-- Emoji and Unicode characters
+<div class="note-box" data-title="Student discounts">
+
+Most paid LLM services offer student discounts and/or free tiers.
 
 </div>
-<div style="flex: 1;">
 
-**Consequences of dirty data:**
-- Models learn noise, not signal
-- Reduced accuracy and consistency
-- Poor generalization to new data
-- Wasted computation on junk
-- Unpredictable model behavior
-- Difficulty debugging issues
-
-</div>
-</div>
-
-<div class="tip-box" data-title="Remember">
-
-*"Quality of input $\propto$ quality of output"*
-
-</div>
- 
 
 ---
 
-# The data cleaning pipeline
+# Setting up your environment: two(ish) options
+
+1. **Integrated Development Environment (IDE):** full-featured environment with syntax highlighting, debugging, Git integration, extensions (e.g., VS Code, PyCharm)
+2. **Terminal-based coding agent:** lightweight, fast, scriptable (e.g., Claude Code, ChatGPT Codex CLI, OpenCode)
+
+<div class="note-box" data-title="Some other options to try out">
+
+- OpenCode, Claude, and OpenAI all have native desktop apps that combine terminal-based coding agents with IDE-like features (file browsing, syntax highlighting, etc.)
+- Some IDEs are explicitly designed for AI coding (e.g., [Antigravity](https://antigravity.google/), [Cursor](https://cursor.com/))
+- Google Colab now builds in AI coding assistance directly into notebooks (similar to VS Code's Copilot extension); no installation required!
+
+</div>
+
+---
+
+# Setting up VS Code
+
+![width:1000px](img/vscode.png)
+
+---
+
+# Setting up VS Code
+
+- Download and install from [code.visualstudio.com](https://code.visualstudio.com)
+- Install essential extensions:
+  - GitHub Copilot
+  - Jupyter
+  - Python
+  - OpenCode
+- Activate Copilot with your GitHub account (click the Accounts icon in bottom left)
+
+---
+
+# Your own coding agent, running on your laptop
 
 ```flow
-[Raw Text:blue] --> [Remove Tags:teal] --> [Normalize:green] --> [Tokenize:orange] --> [Lemmatize:violet] --> [Clean Text:teal]
+[You:green] --> [OpenCode:blue] --> [Ollama:orange] --> [Qwen:violet]
 ```
-<!-- caption: A typical data cleaning pipeline -->
+<!-- caption: You type a request in OpenCode. OpenCode sends it to Ollama, which runs the Qwen model on your laptop. Qwen writes code and asks OpenCode to edit files and run commands. -->
 
-<div class="warning-box" data-title="Important">
+<div class="note-box" data-title="Why run a model yourself?">
 
-The pipeline varies by task. You won't always need every step...and sometimes you'll need *additional* steps!
-
-</div>
-
-<div class="tip-box" data-title="Rule of thumb">
-
-Think about: what are you trying to *get* out of your dataset? If something in your dataset is **informative**, keep it; otherwise normalize or remove it to cut down on how much explanatory power is eaten up by the stuff you don't think matters.
+- It's **free**, with no usage limits
+- It's **private:** the model reads your code on your laptop, not on a company's server
+- It works **offline**
+- You get to see what a language model really needs to run!
 
 </div>
 
 ---
-<!-- _class: scale-85 -->
+<!-- _class: scale-90 -->
 
-# Regular expressions are often useful for cleaning
+# Which model will your laptop run?
 
-```python
-import re
-raw = "<p>I LOVE this!!! https://ex.com a@b.com</p>"
+| Memory (Mac) | Memory (Windows, Ubuntu) | Model | Download |
+|-|-|-|-|
+| 36 GB or more | 48 GB or more | Qwen4 35B | 37 GB |
+| 16 GB or more | 32 GB or more | Qwen3.5 9B | 8 GB |
+| Less | Less | Qwen3.5 4B | 4 GB |
 
-text = re.sub(r'<.*?>', '', raw)     # Remove HTML tags
-text = re.sub(r'http\S+', '', text)  # Remove URLs
-text = re.sub(r'\S+@\S+', '', text)  # Remove emails
-text = ' '.join(text.split())        # Normalize whitespace
+<div class="tip-box" data-title="You don't need to choose">
 
-print(text)  # "I LOVE this!!!"
+The setup script checks your laptop and picks for you. If yours can't run Qwen4, you can still use it through Hugging Face (coming up!).
+
+</div>
+
+---
+
+# Set it up with one command
+
+<div class="note-box" data-title="Mac or Ubuntu: paste into Terminal" style="font-size: 22px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.5em 0 !important;">
+
+```bash
+curl -fsSL https://context-lab.com/llm-course/slides/week3/setup/setup.sh | bash
 ```
 
-<div class="tip-box" data-title="Test it!">
+</div>
+<div class="note-box" data-title="Windows: paste into PowerShell" style="font-size: 22px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.5em 0 !important;">
 
-Try your patterns on some example inputs, including weird ones. You can make them up, or use a package like [Faker](https://faker.readthedocs.io/en/master/).
+```powershell
+irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
+```
+
+</div>
+<div style="display: flex; gap: 1.5em; align-items: center;">
+<div style="flex: 1; min-width: 0;">
+<div class="tip-box" data-title="Good to know" style="font-size: 27px !important; width: 100% !important; max-width: 100% !important; margin: 0 !important;">
+
+- Start before class: it's a big download!
+- You don't need to download anything else first
+- If it stops, run it again: it skips what's done
+- Still stuck? It prints a report to paste into a [GitHub issue](https://github.com/ContextLab/llm-course/issues)
+
+</div>
+</div>
+<div style="flex: 0 0 300px; text-align: center;">
+<img src="../../figures/qr_lecture5.svg" alt="QR code for https://context-lab.com/llm-course/slides/week2/lecture5.html" style="width: 200px; height: 200px; margin: 0 auto; display: block;">
+<div style="font-size: 24px !important; line-height: 1.4;">To copy the commands, open <a href="https://context-lab.com/llm-course/slides/week2/lecture5.html"><strong>these slides</strong></a></div>
+</div>
+</div>
+
+---
+
+# When it's done, you'll see this
+
+![width:950px](img/setup_done.png)
+
+---
+
+# Launch OpenCode
+
+<div style="display: flex; gap: 1.5em; align-items: flex-start;">
+<div style="flex: 1; min-width: 0;">
+<div class="note-box" data-title="Steps" style="font-size: 28px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+1. Open a **new** terminal window
+2. Go to your project's folder
+3. Type `opencode` and press Enter
+   (smaller laptop? `opencode --pure`)
+4. Look for your model's name under the text box
+5. Ask for something!
+
+</div>
+</div>
+<div style="flex: 1.35; min-width: 0;">
+<img src="img/opencode_local.png" alt="OpenCode's start screen, with Qwen4 35B (this computer) under the text box" style="width: 100%; height: auto; margin: 0 0 0.8em 0;">
+<div class="tip-box" data-title="What does --pure do?" style="font-size: 28px !important; width: auto !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+It leaves out the plugin, whose long instructions slow down smaller laptops. The setup script tells you which one to use.
+
+</div>
+</div>
+</div>
+
+---
+
+# Want the bigger model? Use your Hugging Face seat
+
+<div style="display: flex; gap: 1.5em; align-items: flex-start;">
+<div style="flex: 1.25; min-width: 0;">
+<div class="note-box" data-title="Connect it once" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+1. Make a **Fine-grained** token, and check **Make calls to Inference Providers**
+2. In OpenCode, type `/connect`, choose **Hugging Face**, and paste your token
+3. Type `/models` and pick **Qwen4 35B (Hugging Face)**
+
+</div>
+<div class="warning-box" data-title="Treat your token like a password" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+
+Never put it in your code, on GitHub, or in a message. If it gets out, delete it and make a new one.
+
+</div>
+</div>
+<div style="flex: 1; min-width: 0;">
+<div style="display: flex; align-items: center; gap: 0.8em;">
+<img src="../../figures/qr_hf_tokens.svg" alt="QR code for https://huggingface.co/settings/tokens" style="width: 170px; height: 170px; flex-shrink: 0; margin: 0;">
+<div style="font-size: 24px !important; line-height: 1.4;">Scan the code, or go to<br><a href="https://huggingface.co/settings/tokens"><strong>huggingface.co/<br>settings/tokens</strong></a></div>
+</div>
+<div class="tip-box" data-title="We share the credits" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0.8em 0 0 0 !important;">
+
+The class shares one monthly pool, about $2 per person. That's plenty for coding, but please don't leave an agent running on its own!
+
+</div>
+</div>
+</div>
+
+---
+
+# Adding other models
+
+- Use `/connect` to add your Copilot and Gemini accounts (and OpenAI or Anthropic, if you have them)
+- Use `/models` to switch between models whenever you like
+- Small models are great for short, clear tasks. Switch to a bigger one when yours gets stuck
+
+---
+<!-- _class: scale-80 -->
+
+
+# Oh-my-opencode highlights
+
+- The setup script already installed it! (Its new name is oh-my-openagent.)
+- It lets a team of AI agents split up complex tasks: one plans, others explore your code, and others write and check. You don't have to do anything special to make this happen.
+- If you include the keyword "`ultrawork`" in any prompt, the agents follow much stricter rules to make sure they finish the task fully and correctly.
+- It needs a bigger model: either Qwen4 on your laptop, or the one on Hugging Face. Be patient with the first reply, since the agents read a lot of instructions before they start!
+- The OpenCode extension for VS Code lets you run OpenCode commands directly inside the IDE (super convenient!)
+
+---
+<!-- _class: scale-80 -->
+
+# Initializing OpenCode projects
+
+<div class="note-box" data-title="Start here!">
+
+First clone (download) your project's GitHub repository to your computer:
+
+```bash
+git clone <your-repo-url>
+cd <your-repo-name>
+```
 
 </div>
 
-<div class="warning-box" data-title="Be careful...">
+- Then launch opencode (run the `opencode` command inside the project folder)
+- Then initialize the project using the `/init` command (in opencode)
+  - This reads through your code and writes an `AGENTS.md` file: notes on how the project is organized and how to run it
+  - Agents read that file at the start of every session, so they don't have to re-analyze everything from scratch
 
-Text that *starts out* different can end up the *same* after you clean it. That can be tricky to debug!
+---
+<!-- _class: scale-90 -->
+
+# A four-step vibe coding workflow
+
+![width:1040px](figs/vibe-workflow.svg)
+
+<div class="note-box" data-title="When do I need this?">
+
+Use it for serious projects that are too big to build with a single prompt.
 
 </div>
 
 ---
 
-<!-- _class: scale-85 -->
+# Testing and verification
 
-# Example: multi-step text cleaning
+<div class="important-box" data-title="Don't skip this!">
 
-| Stage | Text |
-|-------|------|
-| **Raw** | `<p>I LOVE this product 😁!!! https://ex.com</p>` |
-| **Remove HTML** | `I LOVE this product 😁!!! https://ex.com` |
-| **Remove URLs** | `I LOVE this product 😁!!!` |
-| **Remove emojis** | `I LOVE this product  !!!` |
-| **Normalize spaces** | `I LOVE this product !!!` |
-| **Lowercase** | `i love this product !!!` |
-| **Remove extra punctuation** | `i love this product !` |
-
-
-<div class="note-box" data-title="Example decision points">
-
-- Keep emoji? **Yes** for sentiment analysis (conveys emotion)
-- Keep punctuation!!!? **Maybe** (emphasis, but noisy)
-- Lowercase? **Depends** on task (lose "LOVE" emphasis)
+Even if you were careful in planning out your design and tasks, things can still go wrong during implementation. Always test each piece as you complete it, and stress-test the final product to ensure it meets all acceptance criteria. You will likely need to iterate a few times to get everything working perfectly!
 
 </div>
-
----
-
-<!-- _class: scale-95 -->
-
-# Different tasks need different preprocessing
-
-| Task | Keep | Remove |
-|------|------|--------|
-| Sentiment analysis | Emoji, punctuation (style matters) | Extra whitespace, special chars |
-| Named entity recognition | Case (proper nouns important) | Extra whitespace |
-| Topic modeling (we'll learn about this in Lecture 10!) | Content words only | Punctuation, case (lowercase all) |
-| Text classification | Depends on domain | HTML tags, URLs, special chars |
-| Training LLMs | As much raw text as possible (let model learn patterns) | Broken encodings, invalid chars |
 
 <div class="tip-box" data-title="Pro tip">
 
-When in doubt, keep it! If your dataset is large enough, modern models can often learn to ignore irrelevant noise.
+When you find something broken, it's tempting to vibe code a quick fix without updating the design or plan. But this is a *very* bad idea: you (and your coding agent helpers!) will quickly find yourselves lost and confused about what the code is supposed to do. Always go back and update the design and plan to reflect any changes you make during implementation.
+
+</div>
+
+<div class="note-box">
+
+*You* don't necessarily need to be the one to update your design and plan. You can have your coding agents do it for you! Just be sure to review and verify the changes they make.
 
 </div>
 
 ---
 <!-- _class: scale-90 -->
 
-# The web is a massive source of text data
+# Guiding principles
 
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
+<div class="definition-box" data-title="Simplicity">
 
-**What you can collect:**
-- News articles and blog posts
-- Product reviews and ratings
-- Social media and forum discussions
-- Domain-specific technical content
+Simplicity is the art of maximizing the amount of work not done.
 
 </div>
-<div style="flex: 1;">
 
-**Popular tools:**
-- **Beautiful Soup:** Parse HTML/XML
-- **Requests:** Fetch web pages
-- **Scrapy:** Full scraping framework
-- **Selenium:** JavaScript-heavy sites
+<div class="note-box" data-title="What this means for vibe coding">
 
-</div>
-</div>
-
-<div class="warning-box" data-title="Scrape ethically!">
-
-Honor terms of service and copyright, respect rate limits, and check [robots.txt](https://en.wikipedia.org/wiki/Robots.txt) files.
+1. Spend time at the start of your project carefully figuring out what you really want to build.
+2. Ambiguities in your initial idea(s) are OK at first, but then you should work with your coding agents to clarify and refine your vision before you start implementing.
+3. Always be on the lookout for opportunities to simplify your design, plan, and implementation.
+4. Use the "single source of truth" principle whereby each function or module is coded once and reused as needed.
+5. Make sure your project remains clean: continually remove unused files, functions, and dependencies as you go.
 
 </div>
 
 ---
 
-<!-- _class: scale-70 -->
-
-# Basic web scraping with Beautiful Soup
-
-```python
-from bs4 import BeautifulSoup
-import requests
-
-# Fetch webpage
-url = "https://example.com/article"
-response = requests.get(url)
-html_content = response.content
-
-# Parse HTML
-soup = BeautifulSoup(html_content, 'html.parser')
-
-# Extract text from specific elements
-title = soup.find('h1').get_text()
-article = soup.find('article').get_text()
-clean_text = ' '.join(article.split())  # Remove extra whitespace
-print(f"Title: {title}\nArticle: {clean_text[:200]}...")
-```
-
----
-
-<!-- _class: scale-60 -->
-
-# Advanced Beautiful Soup techniques
-
-```python
-from bs4 import BeautifulSoup
-
-html = """<div class="article">
- <h2>Breaking News</h2>
- <p class="content">First paragraph.</p>
- <p class="content">Second paragraph.</p>
- <div class="ads">Advertisement</div>
-</div>"""
-
-soup = BeautifulSoup(html, 'html.parser')
-
-paragraphs = soup.find_all('p', class_='content')  # Find content paragraphs
-text = ' '.join([p.get_text() for p in paragraphs])
-
-for ad in soup.find_all('div', class_='ads'):      # Remove unwanted sections
-    ad.decompose()
-
-article_text = soup.get_text(separator=' ', strip=True)
-print(article_text)
-```
-
----
-
-<!-- _class: scale-80 -->
-
-# Normalizing individual words: *stemming* is fast but crude; *lemmatization* is accurate
-
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-
-**Stemming**
-- Rule-based crude chopping
-- Fast and simple
-- May produce non-words
-- No additional context needed
-- Example: "running" &rarr; "run"
-
-</div>
-<div style="flex: 1;">
-
-**Lemmatization**
-- Uses vocabulary + morphology
-- Slower but more accurate
-- Always produces real words
-- Requires POS context
-- Example: "better" &rarr; "good"
-
-</div>
-</div>
-
-<div class="tip-box" data-title="When to use which?">
-
-- **Stemming:** Speed matters, approximate matching OK
-- **Lemmatization:** Need interpretable, real words
-- There are several variants of each of these approaches
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# Lemmatization produces real words; stemming produces fragments
-
-| Word | Porter Stemmer | Lemmatizer | Notes |
-|------|---------------|------------|-------|
-| ran | ran | run | Lemma recognizes irregular verb |
-| running | run | run | Both work well |
-| runner | runner | runner | Both keep as-is |
-| better | better | good | Lemma handles irregular adjective |
-| best | best | good | Lemma handles superlative |
-| geese | gees | goose | Stemmer produces non-word! |
-| studies | studi | study | Stemmer produces non-word! |
-| organizing | organ | organize | Stemmer too aggressive! |
-
----
-
-<!-- _class: scale-70 -->
-
-# Stemming with NLTK
-
-```python
-from nltk.stem import PorterStemmer, SnowballStemmer
-porter = PorterStemmer()
-snowball = SnowballStemmer('english')
-
-words = ['running', 'runs', 'runner', 'ran', 'easily', 'fairly']
-
-print("Word         Porter       Snowball")
-for word in words:
-    print(f"{word:12} {porter.stem(word):12} {snowball.stem(word)}")
-
-# Output:
-# running      run          run
-# runs         run          run
-# runner       runner       runner
-# ran          ran          ran
-# easily       easili       easili
-# fairly       fairli       fair
-```
-
-
----
-
-<!-- _class: scale-70 -->
-
-# Lemmatization with spaCy
-
-```python
-import spacy
-nlp = spacy.load("en_core_web_sm")
-
-text = "The cats are running faster than dogs ran yesterday"
-doc = nlp(text)
-
-print(f"{'Word':<12} {'Lemma':<12} {'POS'}")
-print("-" * 36)
-for token in doc:
-    print(f"{token.text:<12} {token.lemma_:<12} {token.pos_}")
-
-# Output:
-# Word         Lemma        POS
-# cats         cat          NOUN
-# running      run          VERB
-# dogs         dog          NOUN
-# ran          run          VERB
-```
-
----
-<!-- _class: scale-90 -->
-
-# spaCy vs. NLTK for lemmatization
-
-| Feature | spaCy | NLTK |
-|---------|-------|------|
-| Accuracy | High | Good |
-| Setup | Easy | Requires data download |
-| POS tagging | Built-in | Separate step |
-| Dependencies | Included | Manual WordNet |
-| Use case | Production | Research/Teaching |
-
-<div class="tip-box" data-title="Recommendation">
-
-Use spaCy for most tasks! It's faster, more accurate, and easier to use in production.
-
-</div>
-
----
-
-<!-- _class: scale-80 -->
-
-# Stop words: common words with little semantic value
-
-<div class="example-box" data-title="Take out the stop words, and...">
-
-"The movie was good" &rarr; "movie good"
-"The movie was **not** good" &rarr; "movie good" (uh oh!)
-
-</div>
-
-| Usually take them out | Usually leave them in |
-|-|-|
-| Topic modeling | Sentiment analysis ("not good" &ne; "good") |
-| Text classification | Machine translation |
-| Search engines | Text generation |
-| Information retrieval | Neural models (they learn what to ignore!) |
-
-<div class="definition-box" data-title="There's that term again!">
-
-**Topic modeling** finds groups of words that often appear together across lots of documents. Stop words are in nearly *every* document, so they don't help tell topics apart.
-
-</div>
-
-<div class="tip-box" data-title="Where do I get a list?">
-
-NLTK, spaCy, and scikit-learn (among others) have them: "the", "a", "is", "in", "and", "or"... Each language needs its own.
-
-</div>
-
----
-<!-- _class: scale-70 -->
-
-# Stop words in practice
-
-```python
-import nltk, spacy
-from nltk.corpus import stopwords
-nltk.download('stopwords')  # only needed once
-
-stop_words_nltk = set(stopwords.words('english'))  # NLTK approach
-text = "This is an example showing stop word removal"
-filtered_nltk = [w for w in text.lower().split() if w not in stop_words_nltk]
-print("NLTK:", filtered_nltk)  # ['example', 'showing', 'stop', 'word', 'removal']
-
-nlp = spacy.load("en_core_web_sm")  # spaCy approach
-doc = nlp(text)
-filtered_spacy = [token.text for token in doc if not token.is_stop]
-print("spaCy:", filtered_spacy)  # ['example', 'showing', 'stop', 'word', 'removal']
-```
-
----
-<!-- _class: scale-90 -->
-
-# Discussion: preprocessing trade-offs
-
-<div class="note-box" data-title="What do you think?">
-
-1. *Information loss:* What do we lose when we lowercase everything?
-   - Think: "US" (United States) vs. "us" (pronoun)
-2. *Task dependency:* why might we use different preprocessing steps for different tasks?
-   - Hint: which signals matter for sentiment vs. topic modeling?
-3. *Modern models:* when might we skip preprocessing entirely?
-   - Consider: size and quality of source data, model architecture
-4. *Bias introduction:* can preprocessing introduce bias?
-   - Example: Removing slang, intentional misspellings, or dialectal variations
-
-</div>
-
-<div class="example-box" data-title="Can you think of other examples?">
-
-What other aspects of text preprocessing do you think might be important to consider?  Have you ever encountered a situation where you had to preprocess text data in a specific way to achieve better results? How did you decide on the best approach?
-
-</div>
-
-
----
-
-# Practical tips for data cleaning
-
-<div class="tip-box" data-title="Best practices">
-
-1. **Inspect your data first!** Look at samples before deciding on preprocessing
-2. **Keep raw data separate:** never overwrite the originals. You might need them!
-3. **Document your pipeline:** track what preprocessing you applied and why
-4. **Experiment!** Try a few approaches, and measure which one helps
-5. **Validate as you go:** check the results after each step
-6. **Consider automation:** use libraries like spaCy, NLTK, Hugging Face tokenizers
-
-</div>
-
----
-
-<!-- _class: scale-60 -->
-
-# Libraries and resources for text preprocessing
-
-<div style="display: flex; gap: 1.5em;">
-<div class="examples-col">
-
-<div class="inline-example">
-<span class="example-title">Web scraping</span>
-<span class="example-text">
-
-- [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/): Parse HTML/XML
-- [Requests](https://docs.python-requests.org/en/latest/): Fetch web pages
-- [Scrapy](https://scrapy.org/): Full scraping framework
-- [Selenium](https://www.selenium.dev/): JavaScript-heavy sites
-
-</span>
-</div>
-
-<div class="inline-example">
-<span class="example-title">Text processing</span>
-<span class="example-text">
-
-- [spaCy](https://spacy.io/): Industrial-strength NLP
-- [NLTK](https://www.nltk.org/): Natural Language Toolkit
-- [TextBlob](https://textblob.readthedocs.io/): Simple text processing
-- [Gensim](https://radimrehurek.com/gensim/): Topic modeling and more
-- [Scikit-learn](https://scikit-learn.org/stable/): ML with text features
-
-</span>
-</div>
-
-</div>
-
-<div class="examples-col">
-
-<div class="inline-example">
-<span class="example-title">Character encoding</span>
-<span class="example-text">
-
-- [chardet](https://pypi.org/project/chardet/): Character encoding detection
-- [ftfy](https://ftfy.readthedocs.io/en/latest/): Fixes broken Unicode
-
-</span>
-</div>
-
-<div class="inline-example">
-<span class="example-title">Hugging Face Resources</span>
-<span class="example-text">
-
-- [Chapter 3.2: Processing Data](https://huggingface.co/learn/nlp-course/chapter3/2)
-- [Chapter 2.4: Tokenizers](https://huggingface.co/learn/nlp-course/chapter2/4)
-- [Tokenizers library](https://huggingface.co/docs/tokenizers/index)
-
-</span>
-</div>
-
-<div class="inline-example">
-<span class="example-title">Other useful libraries</span>
-<span class="example-text">
-
-- [regex](https://pypi.org/project/regex/): Enhanced regex capabilities
-- [Faker](https://faker.readthedocs.io/en/master/): Generate fake data for testing
-
-</span>
-</div>
-
-</div>
-</div>
-
----
-
-# Further reading
-
-<div class="note-box" data-title="Classic papers">
-
-- [**Porter, M. F. (1980, *Program*).**](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) An algorithm for suffix stripping.
-- [**Manning, C. D. et al. (2008, *Introduction to information retrieval*).**](https://doi.org/10.1017/CBO9780511809071) Text preprocessing fundamentals.
-
-</div>
-
-<div class="example-box" data-title="Ethical considerations">
-
-[**Liang et al. (2020, *arXiv*).**](https://arxiv.org/pdf/2007.08100) Towards Debiasing Sentence Representations.
-
-</div>
-
----
-
-# Let's try it out!
-
-<div class="example-box" data-title="Time to get your hands dirty...">
-
-1. Choose *any* website (news, blog, Reddit...)
-2. Scrape 10-20 articles/posts
-3. Apply different preprocessing pipelines:
-   - **Minimal:** Just remove HTML
-   - **Moderate:** + normalize whitespace, lowercase
-   - **Heavy:** + lemmatize, remove stop words
-4. Compare the results:
-   - How does vocabulary size change?
-   - What information is lost/preserved?
-   - What'd you get stuck on?
-
-</div>
-
-<div class="note-box" data-title="Bonus">
-
-Share what you learn with the class, live or on our [Discord](https://discord.gg/sftEk9Ygdw)!
-
-</div> 
-
----
-
-<!-- _class: scale-85 -->
-
-# Key takeaways
-
-1. **Preprocessing matters**, but it depends on the task: there's no universal pipeline
-2. **Balance cleaning vs. information loss**: more preprocessing does not always mean better
-3. **Stemming vs. lemmatization**: the correct answer is "lemmatization"
-4. **Big datasets and complex models** can handle messy text better than older models fit to small datasets
-5. **Always validate**: inspect your data before and after preprocessing
-
----
-
-# What's next?
-
-<div class="note-box" data-title="Coming up next week (no class on Monday: MLK Day)">
-
-- **Wednesday**: tokenization (carving text into useful pieces)
-- **Thursday (X-hour)**: text classification (automatically labeling text data)
-- **Friday**: POS tagging and sentiment analysis (working out word roles and emotions)
-
-</div> 
-
----
-
-# Questions? Want to chat more?
+# Questions?
 
 <div class="emoji-figure">
   <div class="emoji-col">
@@ -651,9 +348,8 @@ Share what you learn with the class, live or on our [Discord](https://discord.gg
   </div>
 </div>
 
-<div class="tip-box" data-title="Remember">
+<div class="note-box" data-title="Next up">
 
-- Assignment 1 is due on Monday, January 25; ask questions early and often!
-- Feeling lost or stuck? Let me know; I'm here to help!
+Lecture 6 (tomorrow): data cleaning and preprocessing
 
 </div>

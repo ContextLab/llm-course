@@ -7,6 +7,7 @@ markdown is left showing, and that every link in the schedule can be clicked.
     pip install playwright        (it uses the Chrome that is already installed)
     python scripts/check-homepage.py
 """
+from datetime import datetime
 import functools
 import http.server
 import re
@@ -61,6 +62,11 @@ def main():
     for text in shown["text"]:
         if re.search(r"\]\(|\*\*|`|(^|\s)\*\S", text):
             problems.append(f"markdown showing: {text.strip()[:150]}")
+    for day, number in re.findall(r"^\| \w{3} (\w{3} \d+)[^|]*\| Lecture (\d+) \|", (ROOT / "admin/syllabus.md").read_text(), re.M):
+        date = datetime.strptime(f"2027 {day}", "%Y %b %d")
+        label = [t for t in shown["text"] if re.search(rf" - Lecture {number}$", t.strip())]
+        if len(label) != 1 or not label[0].startswith(f"{date:%A}") or f", {date:%B} {date.day} - " not in label[0]:
+            problems.append(f"Lecture {number} should be on {date:%A, %B} {date.day}, but the page says {label}")
     links = list(schedule_links())
     if len(links) < 100:
         problems.append(f"only {len(links)} links found in slides/README.md")
