@@ -257,7 +257,7 @@
 <li><strong>spam/</strong>: 12,956 spam emails</li>
 <li><strong>ham/</strong>: 12,331 legitimate ("ham") emails</li>
 </ul>
-<p>Much of the ham was sent or received by people at Enron (a large energy company) in the early 2000s, and the spam is from around the same time. Here are a few things to know before you start designing features:</p>
+<p>Much of the ham was sent or received by people at Enron (a large energy company) around 2000 and 2001. The spam comes from other places, and a lot of it looks like it's a few years newer. That means your classifiers might learn shortcuts, like the word "enron" or the year, that wouldn't help with anybody else's email. Keep an eye out for those when you look at which features matter! Here are a few things to know before you start designing features:</p>
 <ul>
 <li>Somebody has already preprocessed the emails. The text is all lowercase (other than the word "Subject:" at the start of each email), and there are spaces around most of the punctuation marks.</li>
 <li>There aren't any headers other than the subject line, so you can't tell who sent an email or which servers it passed through. (Some of the emails do have forwarded messages in them, though.)</li>
@@ -266,6 +266,12 @@
 <p>There's also a second file, <a href="../spam-classifier-llm-course/unseen_emails.zip"><code>unseen_emails.zip</code></a>, with 2,000 emails that don't have labels. You'll <a href="#classifying-the-unseen-emails">classify those</a> once your classifiers are working.</p>
 <p>You may split the data however you like (e.g., train/validation/test), but always test on emails that you didn't use for training. Consider using stratified splits, so that each set has about the same proportion of spam.</p>
 <p>You may also add emails from <a href="#other-datasets-optional">other spam datasets</a>, as long as you cite your sources. If you do, check whether the classes are still balanced, and handle any imbalance appropriately. Please don't use any datasets with emails from Enron, since they might include some of the unseen emails.</p>
+<h3 id="try-it-first">Try It First</h3>
+<p>There isn't a spam demo, but two of my other demos will give you some intuitions before you start:</p>
+<ul>
+<li>The <a href="https://context-lab.com/llm-course/demos/sentiment/" target="_blank">sentiment demo</a> is a text classifier too (it sorts text into positive and negative, rather than spam and ham). Type "This movie was terrible." and look at how each word votes in the Naive Bayes box. Then change it to "This movie was terr1ble." What happened to that word's vote? Next, try "The movie was good." Why does Naive Bayes get it wrong?</li>
+<li>In the <a href="https://context-lab.com/llm-course/demos/tokenization/" target="_blank">tokenization demo</a>, type "viagra v1agra money m0ney" and look at how BERT cuts up each word. What might that mean for a spammer who swaps characters?</li>
+</ul>
 <hr>
 <h2 id="part-1-classifiers-40-points">Part 1: Classifiers (40 points)</h2>
 <p>You'll train two traditional classifiers and one neural one, and then build an ensemble that combines all three.</p>
@@ -273,7 +279,7 @@
 <p>Implement <strong>two</strong> of these:</p>
 <ul>
 <li><strong>Naive Bayes</strong> with TF-IDF features</li>
-<li><strong>Support Vector Machine (SVM)</strong> with TF-IDF features</li>
+<li><strong>Support Vector Machine (SVM)</strong> with TF-IDF features (<code>LinearSVC</code> is much faster than <code>SVC</code> here. It gives scores rather than probabilities, but you can use <code>decision_function</code> for the ROC curves.)</li>
 <li><strong>Logistic Regression</strong> with engineered features</li>
 <li><strong>Random Forest</strong> with custom feature extraction</li>
 </ul>
@@ -302,8 +308,8 @@
 <p>Combine the predictions of your three classifiers. For example, you could use:</p>
 <ul>
 <li><strong>Voting</strong> (a majority vote or weighted average)</li>
-<li><strong>Stacking</strong> (training another classifier on the outputs of your models)</li>
-<li><strong>Boosting</strong> (if you're using multiple traditional classifiers)</li>
+<li><strong>Stacking</strong> (training another classifier on the outputs of your models). Train it on their predictions for emails that they weren't trained on, like your validation set.</li>
+<li><strong>A cascade</strong> (using a fast classifier first, and only sending the emails that it isn't sure about to a slower one)</li>
 </ul>
 <p>Describe your strategy. Then run the ensemble and each of the individual models on the same emails, and compare how they do. If the ensemble doesn't come out on top, that's OK! Your individual models will probably be so good that there isn't much left to improve.</p>
 <h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
@@ -358,7 +364,7 @@
 <h2 id="part-3-error-analysis-20-points">Part 3: Error Analysis (20 points)</h2>
 <h3 id="systematic-error-categorization">Systematic Error Categorization</h3>
 <ol>
-<li><strong>Find some mistakes</strong>: Read through at least 20 misclassified emails (10 false positives and 10 false negatives). If your models made fewer mistakes than that, just look at all of them. Show me the relevant part of each email, rather than printing the whole thing (some of them are very long!).</li>
+<li><strong>Find some mistakes</strong>: Read through at least 20 misclassified emails (from any of your models), with about 10 false positives and 10 false negatives. If there aren't 10 of one kind, look at all of those, and make up the difference with the other kind. If your models made fewer than 20 mistakes in total, just look at all of them. Show me the relevant part of each email, rather than printing the whole thing (some of them are very long!).</li>
 <li><strong>Categorize them</strong>: Sort the mistakes into patterns. For example, false positives (ham that was classified as spam) might include promotional emails or newsletters, and false negatives (spam that slipped through) might include sophisticated phishing.</li>
 <li><strong>Look for what they have in common</strong> (e.g., words that show up in both spam and ham, short emails with little context, unusual formatting, or text that isn't in English).</li>
 </ol>
@@ -383,6 +389,7 @@
 <h2 id="part-4-adversarial-testing-10-points">Part 4: Adversarial Testing (10 points)</h2>
 <h3 id="create-adversarial-examples-5-points">Create Adversarial Examples (5 points)</h3>
 <p>Write at least <strong>5 emails</strong> of your own that should be classified as spam, but that try to avoid getting caught. Use techniques that real spammers use (e.g., swapping characters, as in "V1agra", or adding legitimate text). Test them on all of your classifiers. Which models hold up best?</p>
+<p>Put your emails through the same preprocessing as the training data (e.g., lowercase, with a "Subject:" line) before you classify them. Try a few ordinary emails, too! Your classifiers learned what "ham" looks like from one company's email about 25 years ago, so they might be suspicious of yours.</p>
 <h3 id="robustness-analysis-5-points">Robustness Analysis (5 points)</h3>
 <p>Next, take some emails from your test set and change them in each of these ways:</p>
 <ul>
@@ -606,7 +613,7 @@ git push</code></pre>
 </table>
 <hr>
 <h2 id="using-ai">Using AI</h2>
-You're encouraged to use ChatGPT, Claude, or Copilot to:
+You're encouraged to use Claude, ChatGPT, Gemini, or any other AI tool (including models that run on your own computer) (<a href="https://context-lab.com/llm-course/coding-agents/" target="_blank">here's how to set one up</a>) to:
 <ul>
 <li>Write code for loading the data, training the models, and making figures</li>
 <li>Debug errors</li>

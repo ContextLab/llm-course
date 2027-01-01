@@ -774,6 +774,41 @@ def build_syllabus():
     print(f"Built: {dest}")
 
 
+COPY_BUTTONS = """
+<style>
+    .content pre { position: relative; }
+    .copy-button {
+        position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.2rem 0.7rem;
+        font: inherit; font-size: 0.8rem; cursor: pointer; border-radius: 6px;
+        border: 1px solid currentColor; background: var(--surface-color); color: inherit;
+    }
+    .content img { display: block; margin: 1rem auto; }
+</style>
+<script>
+    document.querySelectorAll('.content pre').forEach((block) => {
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = 'Copy';
+        button.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(block.querySelector('code').textContent);
+            button.textContent = 'Copied!';
+            setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+        });
+        block.appendChild(button);
+    });
+</script>"""
+
+
+def build_coding_agents():
+    """Build the page on setting up a coding agent. Its screenshots are in coding-agents/images."""
+    source = REPO_ROOT / "admin" / "coding-agents.md"
+    dest = REPO_ROOT / "coding-agents" / "index.html"
+    title, markdown = source.read_text().split("\n", 1)
+    content = parse_markdown_to_html(markdown) + COPY_BUTTONS
+    dest.write_text(get_page_template(title.lstrip("# "), "coding-agents", content, depth=1))
+    print(f"Built: {dest}")
+
+
 def build_assignment_hub():
     """Build the main assignments hub page."""
     source = REPO_ROOT / "assignments" / "README.md"
@@ -912,6 +947,7 @@ def main():
     (REPO_ROOT / "assignments").mkdir(exist_ok=True)
 
     build_syllabus()
+    build_coding_agents()
     build_assignment_hub()
     build_individual_assignments()
 

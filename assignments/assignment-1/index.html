@@ -239,7 +239,7 @@
 <h2 id="overview">Overview</h2>
 <p>In this assignment you'll build a simplified version of ELIZA, one of the first chatbots. Joseph Weizenbaum created it at MIT between 1964 and 1966. ELIZA plays the part of a (Rogerian) psychotherapist, and it does this by matching patterns in what you type and rearranging your words. There's no learning involved.</p>
 <p>Once your chatbot is working, you'll try to figure out why something so simple can feel like a conversation. You'll also compare it to a modern chatbot, and reflect on the "ELIZA effect" (i.e., our tendency to think that a computer program understands us like another person would).</p>
-<p>I designed this to be about a week of work, and you'll have a bit longer than that to do it (January 13 to January 25). I'd strongly recommend using a coding agent to help with the code, and there's a description of <a href="#vibe-coding-is-encouraged">what works well for me</a> under the tips.</p>
+<p>I designed this to be about a week of work, and you'll have a bit longer than that to do it (January 13 to January 25). I'd strongly recommend using a coding agent to help with the code, and there are <a href="https://context-lab.com/llm-course/coding-agents/" target="_blank">instructions for setting one up</a> on the course website.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
 <p>By the end of this assignment, you will be able to:</p>
 <ul>
@@ -254,8 +254,17 @@
 <h3 id="the-eliza-effect">The ELIZA Effect</h3>
 <p>Weizenbaum's secretary watched him build ELIZA, so she knew (roughly) what it was. She still asked him to leave the room so that she could talk to it in private! Other people told it intimate details about their lives, and some of them wouldn't believe that it was "just" following rules. Weizenbaum was shocked by all of this. We now call it the ELIZA effect, and it comes up a lot with today's chatbots, too. You may have even felt it yourself.</p>
 <h3 id="how-eliza-works">How ELIZA Works</h3>
-<p>ELIZA looks for keywords and patterns in what the user types, and swaps some words for others (both before and after matching). It builds its replies by filling in templates that somebody wrote ahead of time. It has one simple memory rule (the patterns marked with <code>$</code>), and otherwise it treats every message as though it were the first one.</p>
+<p>ELIZA looks for keywords and patterns in what the user types, and swaps some words for others (both before and after matching). It builds its replies by filling in templates that somebody wrote ahead of time. It has one simple memory rule (the patterns marked with <code>$</code>), and it keeps track of which replies it has already used. Other than that, it treats every message as though it were the first one.</p>
 <p>This works surprisingly well for a therapist, since turning your own words back into a question is something that a Rogerian therapist might really do.</p>
+<h3 id="try-it-first">Try It First</h3>
+<p>Before you write any code, spend 10 minutes or so with my <a href="https://context-lab.com/llm-course/demos/eliza/" target="_blank">ELIZA demo</a>. It uses the same rules file that you'll be using. Here are some things to try (press "Start over" in between):</p>
+<ul>
+<li>Say "I am feeling sad." Then press "How ELIZA got this" (under the reply) to see each step.</li>
+<li>Say "I am sad about my computer." Why does ELIZA ask about computers, and ignore that you're sad?</li>
+<li>Say "My roommate never sleeps", and then "Blah blah". Where did the second reply come from?</li>
+<li>Say "I need a break" seven times in a row. When does ELIZA start repeating itself?</li>
+</ul>
+<p>Then open the "Live Rule Editor" tab, change a rule, and see what happens.</p>
 <hr>
 <h2 id="part-1-implementation">Part 1: Implementation</h2>
 <p>Your chatbot needs to do each of the following things.</p>
@@ -311,7 +320,7 @@
 <tbody>
 <tr>
 <td><code>*</code></td>
-<td>Any sequence of words, including no words at all</td>
+<td>Any sequence of words, including no words at all. If there's more than one way to match, make the earlier <code>*</code>s as short as you can. (In "My dog hates my cat", <code>* my *</code> captures "dog hates my cat", not "cat".)</td>
 </tr>
 <tr>
 <td><code>@sad</code></td>
@@ -319,7 +328,7 @@
 </tr>
 <tr>
 <td><code>(2)</code></td>
-<td>In a reply, the words that were captured by the second numbered part of the pattern. Every <code>*</code> and every <code>@</code> word counts as a part, from left to right, starting with <code>(1)</code>.</td>
+<td>In a reply, the words that were captured by the second numbered part of the pattern. Every <code>*</code> and every <code>@</code> word counts as a part, from left to right, starting with <code>(1)</code>. (Weizenbaum's paper counts the plain words too, and writes <code>0</code> in place of <code>*</code>, so his numbers are different.)</td>
 </tr>
 <tr>
 <td><code>$</code></td>
@@ -327,18 +336,19 @@
 </tr>
 <tr>
 <td><code>goto what</code></td>
-<td>In place of a reply, use the rules for the keyword <code>what</code> instead</td>
+<td>In place of a reply, use the rules for the keyword <code>what</code> instead. Start over with that keyword's patterns, and split up the message again (the numbered parts might be different).</td>
 </tr>
 </tbody>
 </table>
 <h3 id="2-run-the-conversation">2. Run the Conversation</h3>
-<p>When the chatbot starts, it should display one of the <code>initial</code> lines from the rules file (e.g., "Welcome. What brings you here today?"). Then it should keep asking for input and responding to it, until the user types one of the quit words from the rules file (e.g., <code>bye</code> or <code>quit</code>). At that point, print one of the <code>final</code> lines (e.g., "See you again next week.") and stop.</p>
+<p>When the chatbot starts, it should display one of the <code>initial</code> lines from the rules file (e.g., "Welcome. What brings you here today?"). Then it should keep asking for input and responding to it, until the user types one of the quit words from the rules file (e.g., <code>bye</code> or <code>quit</code>). At that point, print one of the <code>final</code> lines (e.g., "See you again next week.") and stop. "Bye!" should work too, not just "bye".</p>
 <p>The rules file puts a space before some of its punctuation marks. You can take those spaces out or leave them in.</p>
 <h3 id="3-pre-substitutions">3. Pre-Substitutions</h3>
-Before looking for keywords, convert the user's message to lowercase and take out the punctuation. Then apply the <strong>pre-substitutions</strong>, which replace some words with others that are easier for the rules to handle. For example:
+Before looking for keywords, convert the user's message to lowercase and take out the punctuation. Keep the apostrophes inside of words, though! Some of the rules need them (e.g., <code>i'm</code> → <code>i am</code>). Phones often type curly apostrophes (’), so change those to straight ones (') first. Then apply the <strong>pre-substitutions</strong>, which replace some words with others that are easier for the rules to handle. For example:
 <ul>
 <li><code>dont</code> → <code>don't</code></li>
 <li><code>recollect</code> → <code>remember</code></li>
+<li><code>i'm</code> → <code>i am</code></li>
 </ul>
 <h3 id="4-synonym-handling">4. Synonym Handling</h3>
 <p>The rules file lists groups of words that should be treated as equivalent. For example, "sad", "unhappy", "depressed", and "sick" are all in the "sad" group, so <code>@sad</code> in a pattern matches any one of them.</p>
@@ -349,9 +359,10 @@ Before looking for keywords, convert the user's message to lowercase and take ou
 <li>Find all of the keywords in the message, and start with the one that has the highest rank. If two keywords have the same rank, use whichever one comes first in the message.</li>
 <li>Try that keyword's patterns in order. If none of them match, move on to the next keyword.</li>
 <li>When a pattern matches, split the message into the pattern's numbered parts, and use one of its replies. Weizenbaum's ELIZA works through each pattern's replies in order (and then starts over), so that it doesn't repeat itself right away. You can do it that way, or pick a reply at random.</li>
-<li>If the matching pattern starts with <code>$</code>, save its reply and then keep looking for one to use now. When a later message doesn't match anything, use a saved reply if you have one.</li>
+<li>If the matching pattern starts with <code>$</code>, save its reply, and then keep going with that keyword's next pattern to find a reply to use now. When a later message doesn't match anything, use the oldest saved reply (and then take it off of the list). For example, "My roommate never sleeps" matches <code>$ * my *</code>, which saves "Your roommate never sleeps." Then it matches <code>* my *</code>, so the chatbot asks, "Your roommate never sleeps?" If the next message is "Blah blah", the chatbot uses the reply that it saved.</li>
 </ol>
-<p>For example, suppose the user says, "I am feeling sad." The decomposition rule <code>* i am * @sad *</code> matches. Part 1 is empty, part 2 is "feeling", and part 3 is "sad". The first reassembly rule is <code>I am sorry to hear that you are (3) .</code>, so the reply is "I am sorry to hear that you are sad."</p>
+<p>These steps treat the whole message as one long string of words. Weizenbaum's ELIZA (and my demo) only respond to one sentence or phrase at a time, so if you type several at once, the demo's reply might be different from yours. For example, if you say "Hello. I use a computer.", these steps would choose the keyword "computer" (it has a higher rank), but the demo replies to "Hello." You can do it either way. Just tell me which one you chose.</p>
+<p>For example, suppose the user says, "I am feeling sad." Both "i" and "am" are keywords with a rank of 0, so we start with "i", since it comes first. Its first pattern (<code>* i @desire *</code>) doesn't match, because "am" isn't in the "desire" group. Its second pattern, <code>* i am * @sad *</code>, does match. Part 1 is empty, part 2 is "feeling", part 3 is "sad", and part 4 is empty. The first reassembly rule is <code>I am sorry to hear that you are (3) .</code>, so the reply is "I am sorry to hear that you are sad."</p>
 <h3 id="6-post-substitutions">6. Post-Substitutions</h3>
 If the chatbot repeated the user's words back exactly, "me" and "you" would be the wrong way around. <strong>Post-substitutions</strong> fix this by swapping words like these:
 <ul>
@@ -536,7 +547,7 @@ Chatbot: That will be $200.</code></pre>
 <ol>
 <li>Go to your repository on GitHub and click on <code>Assignment1_ELIZA.ipynb</code>. Then click the "Open in Colab" badge at the top.</li>
 <li>Click <strong>Copy to Drive</strong> (at the top of the page). The badge opens the class template, which you can't save changes to, so do this <em>before</em> you start working.</li>
-<li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
+<li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors. The "Live demo" cell will wait for you to type something. Say <code>bye</code> to finish it, and then save.</li>
 <li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment1_ELIZA.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
 <p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
@@ -627,15 +638,9 @@ git push</code></pre>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="start-small">Start Small</h3>
 <p>Read Weizenbaum's paper first, since it'll help you understand why ELIZA was designed the way it was. Then look through <code>instructions.txt</code> before you write your parser. Get 2-3 patterns working before you try the full rules file, and test each piece as you go.</p>
-<p>It also helps to play with the class demo. My <a href="https://context-lab.com/llm-course/demos/eliza/" target="_blank">reference implementation</a> has a rule breakdown tab that shows you what happens to your message at each step, and a rule editor tab where you can change the rules.</p>
-<h3 id="vibe-coding-is-encouraged">Vibe coding is encouraged!</h3>
-<p>It's <em>possible</em> to code everything from scratch in the time you have. However, I strongly recommend that you use a coding agent to help you implement the core components. There are some suggestions <a href="#coding-tools">below</a>. If you're already familiar with vibe coding, then feel free to use whatever approach you're comfortable with. If you're new to it, or if you'd like to try something different, what works well for me is:</p>
-<ol>
-<li>Start with a <strong>highly detailed description</strong> of <em>exactly</em> what you want your coding agent to make. I would suggest including the assignment as a reference file. But to increase the chances of getting <em>working</em> code (and to avoid hallucinations and other quality issues), you should also explain as clearly as possible what the core algorithms are, and how the work should be approached. You don't necessarily need to know how to <em>code</em> it yourself (LLMs are fantastic at writing code), but you <em>do</em> need to know exactly what each function will do (i.e., what are the inputs, what are the outputs, and how can you convince yourself that it's working, including tricky edge cases). It helps to include examples.</li>
-<li>Next, pass your description to your coding agent, and ask it to come up with a detailed <strong>technical design document</strong>. Review it closely, edit carefully, and iterate (with help from the coding agent, other LLMs, web searches, and your own intuitions) until you are 100% happy with the design. Ideally it should contain skeleton code and/or code snippets showing exactly how each component will be implemented.</li>
-<li>Then ask your coding agent to draft a detailed <strong>implementation plan</strong>, using the assignment instructions and your technical design document as context. These plans can get lengthy, so you may push up against the context limits of your coding agent of choice. A nice "trick" is to break your task into smaller sub-tasks, and then use agents to do each one, so that no single agent needs to keep the full code base and plan in its context. As before, iterate until you are 100% happy with the plan. Importantly, it should include a way of verifying that everything is working correctly.</li>
-<li>Then let your model "loose" on the problem and have it <strong>draft a solution</strong>, with all of those documents as context. It's highly likely that the first solution will be wrong in important ways: it might not run, it might not do what you asked, or you might have had a conceptual bug in your understanding that propagated to the model's solution. That's where you should turn to the verification checks from your plan. In addition to making sure those checks "pass," you should also <em>use it yourself</em>. Pretend you're me, and you're trying to stress test the implementation. Does the code behave like you expect? Does it break down in unexpected ways? Does it break down in <em>expected</em> ways? Are there any pieces that you don't understand fully?</li>
-</ol>
+<p>If you get a confusing reply, try the same message in <a href="#try-it-first">the demo</a> to see what should happen at each step.</p>
+<h3 id="use-a-coding-agent">Use a Coding Agent</h3>
+<p>It's <em>possible</em> to code everything from scratch in the time you have, but I strongly recommend that you use a coding agent to help. My page on <a href="https://context-lab.com/llm-course/coding-agents/" target="_blank">coding agents</a> shows you how to set one up, and we'll go over how to get good results from them in the <a href="https://context-lab.com/llm-course/slides/week3/lecture9.html" target="_blank">vibe coding lecture</a>. Whichever one you use, make sure that you understand what it wrote. You'll be explaining it to the class!</p>
 <h3 id="if-something-isnt-working">If Something Isn't Working</h3>
 <p>Print out which keyword, pattern, and reply your chatbot chose. Then work through the same message by hand and see where the two disagree. It also helps to try some edge cases (e.g., an empty message, a really long one, or lots of special characters), and to compare your responses to the demo's. The most common mistakes I'd look for are checking the keywords in the wrong order (higher ranks go first), forgetting that <code>*</code> can match nothing at all, and losing the captured words on the way to the reply. Captured words can stay in lowercase, but the rest of the reply should keep the capital letters from the rules file.</p>
 <h3 id="making-your-analysis-stand-out">Making Your Analysis Stand Out</h3>
@@ -668,10 +673,10 @@ git push</code></pre>
 <p>You don't need to finish each step before starting the next one. For example, your test conversations will probably turn up some bugs that you'll want to go back and fix.</p>
 <hr>
 <h2 id="using-ai">Using AI</h2>
-You're encouraged to use ChatGPT, Claude, or Copilot to:
+You're encouraged to use Claude, ChatGPT, Gemini, or any other AI tool (including models that run on your own computer) (<a href="https://context-lab.com/llm-course/coding-agents/" target="_blank">here's how to set one up</a>) to:
 <ul>
 <li>Help you write and debug code</li>
-<li>Draft and improve your design document and implementation plan (see <a href="#vibe-coding-is-encouraged">the tips above</a>)</li>
+<li>Plan out how your chatbot will work</li>
 </ul>
 You must:
 <ul>
@@ -699,10 +704,8 @@ You must:
 <h3 id="coding-tools">Coding Tools</h3>
 <ul>
 <li><a href="https://colab.research.google.com/" target="_blank">Google Colab</a> (write and run code on Google's computers, without any setup)</li>
+<li><a href="https://context-lab.com/llm-course/coding-agents/" target="_blank">Setting up a coding agent</a> (Claude Code, Codex, Antigravity, or OpenCode, including free options)</li>
 <li><a href="https://chat.dartmouth.edu/" target="_blank">Dartmouth GenAI</a> (free access to LLMs that can help with coding; you'll need a Dartmouth NetID)</li>
-<li><a href="https://opencode.ai/" target="_blank">OpenCode</a> (command line interface for vibe coding; it supports many providers and models, including local ones). I'd suggest the <a href="https://github.com/code-yeongyu/oh-my-opencode" target="_blank">oh-my-opencode</a> plugin.</li>
-<li><a href="https://lmstudio.ai/" target="_blank">LM Studio</a> (run open models on your own computer). Depending on your machine's power, try <a href="https://lmstudio.ai/models/gpt-oss" target="_blank">gpt-oss</a>.</li>
-<li><a href="https://antigravity.google/" target="_blank">Antigravity</a> (a code development environment that's designed for working with AI agents)</li>
 </ul>
 <h3 id="chatbots-to-compare">Chatbots to Compare</h3>
 <ul>

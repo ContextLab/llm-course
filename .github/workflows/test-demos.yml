@@ -21,8 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install pypdf playwright
+      - run: pip install pypdf playwright markdown-it-py beautifulsoup4
       - run: python scripts/check-links.py --local
+      - run: python scripts/check-page-text.py
       - run: python scripts/check-homepage.py
 
   test:

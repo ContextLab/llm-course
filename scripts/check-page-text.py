@@ -44,12 +44,12 @@ def compare(name, ours, standard):
 
 
 def main():
-    sources = {"syllabus": ROOT / "admin/syllabus.md", "assignments": ROOT / "assignments/README.md"}
+    sources = {"syllabus": ROOT / "admin/syllabus.md", "assignments": ROOT / "assignments/README.md", "coding-agents": ROOT / "admin/coding-agents.md"}
     sources |= {dest: ROOT / "assignments" / sub / "README.md" for _, dest, sub in build.ASSIGNMENT_DIRS}
     bad = 0
     for name, path in sources.items():
         text = path.read_text().replace("- [ ] ", "- ")  # the pages show checklists as plain lists
-        if name not in ("syllabus", "assignments"):
+        if name not in ("syllabus", "assignments", "coding-agents"):
             text = build.strip_submission_box(text)  # the page has its own box at the top
         text = build.strip_latex_preamble(text)
         text = build.convert_latex_table(build.convert_latex_href(text))

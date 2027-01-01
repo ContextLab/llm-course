@@ -20,7 +20,7 @@ const { values: args } = parseArgs({
 if (!args.model) throw new Error("--model is required");
 
 const HOSTED = "Qwen/Qwen4-35B-A3B";
-const HF_ORG = "contextlab"; // pays for the hosted model, from the course's seats
+const OLD_BILLING = "contextlab"; // what an earlier version of this script set
 const ours = `ollama/${args.model}`;
 const isCourseModel = (m) => typeof m === "string" && m.startsWith("ollama/course-");
 
@@ -95,7 +95,8 @@ local.models[args.model] = {
 const hosted = (config.provider.huggingface ??= {});
 hosted.options ??= {};
 hosted.options.headers ??= {};
-hosted.options.headers["X-HF-Bill-To"] ??= HF_ORG;
+// Students pay for the hosted model with their own credits.
+if (hosted.options.headers["X-HF-Bill-To"] === OLD_BILLING) delete hosted.options.headers["X-HF-Bill-To"];
 hosted.models ??= {};
 hosted.models[HOSTED] ??= { name: "Qwen4 35B (Hugging Face)" };
 
