@@ -280,7 +280,7 @@
 <pre><code class="language-bash">claude</code></pre>
 <p>If your Mac says "command not found", <a href="#command-not-found">fix your path</a> and try again.</p>
 <p><strong>3. Log in.</strong> Pick your colors, and then choose "Claude account with subscription" (or "Anthropic Console account" if you're paying for what you use). Your browser will open so that you can log in.</p>
-<p><img src="images/claude.png" alt="Claude Code asks how you'd like to log in" style="max-width: 100%; border-radius: 8px;"></p>
+<p><img src="../coding-agents/images/claude.png" alt="Claude Code asks how you'd like to log in" style="max-width: 100%; border-radius: 8px;"></p>
 <p>There's more in the <a href="https://code.claude.com/docs" target="_blank">Claude Code documentation</a>.</p>
 <h2 id="codex">Codex</h2>
 <p>Codex is made by OpenAI. You'll need a <a href="https://chatgpt.com/pricing" target="_blank">paid ChatGPT plan</a> (Plus is enough).</p>
@@ -291,7 +291,7 @@
 <p><strong>2. Start it</strong> from your project's folder. (Open a new terminal window first, so that it can find Codex.)</p>
 <pre><code class="language-bash">codex</code></pre>
 <p><strong>3. Log in.</strong> Choose "Sign in with ChatGPT", and log in when your browser opens.</p>
-<p><img src="images/codex.png" alt="Codex asks how you'd like to sign in" style="max-width: 100%; border-radius: 8px;"></p>
+<p><img src="../coding-agents/images/codex.png" alt="Codex asks how you'd like to sign in" style="max-width: 100%; border-radius: 8px;"></p>
 <p>There's more in the <a href="https://developers.openai.com/codex/cli" target="_blank">Codex documentation</a>.</p>
 <h2 id="antigravity">Antigravity</h2>
 <p>Antigravity is made by Google, and it runs Gemini. You'll need a personal Google account. (Your Dartmouth account probably won't work, since the plans only cover personal accounts.) The free plan has a weekly limit, and the <a href="https://one.google.com/about/google-ai-plans/" target="_blank">paid plans</a> give you more. If you signed up for the student deal that I announced, log in with the same Google account that you used for that.</p>
@@ -303,7 +303,7 @@
 <pre><code class="language-bash">agy</code></pre>
 <p>If your Mac says "command not found", <a href="#command-not-found">fix your path</a> and try again.</p>
 <p><strong>3. Log in.</strong> Choose "Continue with Google", and log in when your browser opens.</p>
-<p><img src="images/antigravity.png" alt="Antigravity asks how you'd like to log in" style="max-width: 100%; border-radius: 8px;"></p>
+<p><img src="../coding-agents/images/antigravity.png" alt="Antigravity asks how you'd like to log in" style="max-width: 100%; border-radius: 8px;"></p>
 <p>There's more in the <a href="https://antigravity.google/docs/cli/install" target="_blank">Antigravity documentation</a>.</p>
 <h2 id="opencode">OpenCode</h2>
 <p>OpenCode is free and open source, and it works with almost any model. The model can run on somebody else's computers (<a href="#opencode-with-hugging-face">Hugging Face</a>) or on your own (<a href="#opencode-with-a-local-model">a local model</a>).</p>
@@ -320,7 +320,7 @@
 <p><strong>2. Add some credits</strong> on your <a href="https://huggingface.co/settings/billing" target="_blank">billing page</a>. A few dollars will last a while with a small model: Qwen4 35B costs around 6 cents for every million tokens that it reads, and around 35 cents for every million that it writes. Bigger models can cost 50 times as much, so check the price before you switch.</p>
 <p><strong>3. Make a token.</strong> <a href="https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained" target="_blank">This link</a> fills in the right settings for you. Give your token a name, press "Create token", and copy it. Anybody who has your token can spend your credits, so treat it like a password. Don't put it in your code, or anywhere on GitHub.</p>
 <p><strong>4. Connect it.</strong> Start OpenCode, type <code>/connect</code>, search for "Hugging Face", and paste your token.</p>
-<p><img src="images/opencode-connect.png" alt="Connecting Hugging Face in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
+<p><img src="../coding-agents/images/opencode-connect.png" alt="Connecting Hugging Face in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
 <p><strong>5. Choose a model.</strong> Type <code>/models</code>, and search for "qwen4". Pick the one that says "Hugging Face" next to it.</p>
 <p>If you see a message about adding a card or buying credits, go back to step 2.</p>
 <h3 id="opencode-with-a-local-model">OpenCode with a local model</h3>
@@ -361,16 +361,68 @@
 <pre><code class="language-bash">lms get "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF@iq2_xxs"</code></pre>
 <p>For 16 GB:</p>
 <pre><code class="language-bash">lms get qwen/qwen3.5-9b</code></pre>
-<p><strong>3. Start it.</strong> Coding agents read a lot of text, so the model needs more room than it gets by default. (That's what the number is for.)</p>
+<p><strong>3. Start it.</strong> The number at the end is the <a href="#choosing-a-context-length">context length</a>, or how much text the model can keep track of at once.</p>
 <pre><code class="language-bash">lms server start
 lms load qwen/qwen4-35b-a3b --context-length 65536</code></pre>
 <p>If you downloaded a different model, use its name in place of <code>qwen/qwen4-35b-a3b</code>. To see the names of your models, run <code>lms ls</code>.</p>
 <p><strong>4. Choose it in OpenCode.</strong> Start OpenCode from your project's folder, type <code>/models</code>, and pick the one that says "LM Studio" next to it.</p>
-<p><img src="images/opencode-models.png" alt="Choosing a model in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
+<p><img src="../coding-agents/images/opencode-models.png" alt="Choosing a model in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
 <p>If your model isn't on the list, quit OpenCode, run <code>opencode service restart</code>, and try again.</p>
 <p><strong>5. Try it out.</strong> Ask it to write something small:</p>
-<p><img src="images/opencode-session.png" alt="Qwen4 writes and runs a short program in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
+<p><img src="../coding-agents/images/opencode-session.png" alt="Qwen4 writes and runs a short program in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
 <p>When you're finished, you can free up your memory by running <code>lms unload --all</code>.</p>
+<h4 id="choosing-a-context-length">Choosing a context length</h4>
+<p>The context length is how many tokens your model can keep track of at once. (A token is about three quarters of a word.) That includes your messages, the files that it reads, the output of anything that it runs, and its own replies. When it fills up, the agent has to summarize or forget what came earlier.</p>
+<p>I used 65,536 above because that's about the least that works well for a coding agent. You can go higher if you have enough memory, since each increase uses more. Here's what I'd try:</p>
+<table>
+<thead><tr>
+<th>Your computer's memory</th>
+<th>Model</th>
+<th>Context length</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>16 GB</td>
+<td>Qwen3.5 9B</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>24 GB</td>
+<td>Qwen4 35B (Unsloth)</td>
+<td>32768 to 65536</td>
+</tr>
+<tr>
+<td>32 GB</td>
+<td>Qwen4 35B (Unsloth)</td>
+<td>65536 to 131072</td>
+</tr>
+<tr>
+<td>36 GB</td>
+<td>Qwen4 35B</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>48 GB</td>
+<td>Qwen4 35B</td>
+<td>131072 to 262144</td>
+</tr>
+<tr>
+<td>64 GB</td>
+<td>Qwen4 35B</td>
+<td>262144 to 524288</td>
+</tr>
+<tr>
+<td>96 GB or more</td>
+<td>Qwen4 35B</td>
+<td>up to 1048576</td>
+</tr>
+</tbody>
+</table>
+<p>Here's as high as each model goes: 262,144 for Qwen3.5 9B, and 1,048,576 for Qwen4 35B. The table is for Macs, which share their memory with the graphics card. If you have a PC, the model runs fastest when it fits in your graphics card's own memory, so start low.</p>
+<p>To see how much memory you'd need before you load anything, add <code>--estimate-only</code>:</p>
+<pre><code class="language-bash">lms load qwen/qwen4-35b-a3b --context-length 131072 --estimate-only</code></pre>
+<p>On a Mac, try to keep that number under about three quarters of your total memory. To switch to a new length, run <code>lms unload --all</code>, and then load the model again with the number you want.</p>
+<p>Bigger isn't always better! Long conversations are slower, and models tend to lose track of details as they fill up. Starting a new conversation for each task usually helps more than a longer context does.</p>
 <h4 id="option-b-our-setup-script-ollama-and-oh-my-opencode">Option B: our setup script (Ollama and oh-my-opencode)</h4>
 <p>We have a script that sets up everything for you. It installs <a href="https://ollama.com/" target="_blank">Ollama</a> (another way of running models), downloads a model that fits your computer, and installs OpenCode along with <a href="https://github.com/code-yeongyu/oh-my-openagent" target="_blank">oh-my-opencode</a>, which adds a team of extra agents. You can run it again any time, and it'll skip whatever you already have.</p>
 <p>On a Mac or Linux:</p>

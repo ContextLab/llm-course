@@ -56,7 +56,7 @@ If your Mac says "command not found", [fix your path](#command-not-found) and tr
 
 **3. Log in.** Pick your colors, and then choose "Claude account with subscription" (or "Anthropic Console account" if you're paying for what you use). Your browser will open so that you can log in.
 
-![Claude Code asks how you'd like to log in](images/claude.png)
+![Claude Code asks how you'd like to log in](../coding-agents/images/claude.png)
 
 There's more in the [Claude Code documentation](https://code.claude.com/docs).
 
@@ -84,7 +84,7 @@ codex
 
 **3. Log in.** Choose "Sign in with ChatGPT", and log in when your browser opens.
 
-![Codex asks how you'd like to sign in](images/codex.png)
+![Codex asks how you'd like to sign in](../coding-agents/images/codex.png)
 
 There's more in the [Codex documentation](https://developers.openai.com/codex/cli).
 
@@ -114,7 +114,7 @@ If your Mac says "command not found", [fix your path](#command-not-found) and tr
 
 **3. Log in.** Choose "Continue with Google", and log in when your browser opens.
 
-![Antigravity asks how you'd like to log in](images/antigravity.png)
+![Antigravity asks how you'd like to log in](../coding-agents/images/antigravity.png)
 
 There's more in the [Antigravity documentation](https://antigravity.google/docs/cli/install).
 
@@ -154,7 +154,7 @@ Hugging Face runs open models on its computers, and charges you for what you use
 
 **4. Connect it.** Start OpenCode, type `/connect`, search for "Hugging Face", and paste your token.
 
-![Connecting Hugging Face in OpenCode](images/opencode-connect.png)
+![Connecting Hugging Face in OpenCode](../coding-agents/images/opencode-connect.png)
 
 **5. Choose a model.** Type `/models`, and search for "qwen4". Pick the one that says "Hugging Face" next to it.
 
@@ -200,7 +200,7 @@ For 16 GB:
 lms get qwen/qwen3.5-9b
 ```
 
-**3. Start it.** Coding agents read a lot of text, so the model needs more room than it gets by default. (That's what the number is for.)
+**3. Start it.** The number at the end is the [context length](#choosing-a-context-length), or how much text the model can keep track of at once.
 
 ```bash
 lms server start
@@ -211,15 +211,43 @@ If you downloaded a different model, use its name in place of `qwen/qwen4-35b-a3
 
 **4. Choose it in OpenCode.** Start OpenCode from your project's folder, type `/models`, and pick the one that says "LM Studio" next to it.
 
-![Choosing a model in OpenCode](images/opencode-models.png)
+![Choosing a model in OpenCode](../coding-agents/images/opencode-models.png)
 
 If your model isn't on the list, quit OpenCode, run `opencode service restart`, and try again.
 
 **5. Try it out.** Ask it to write something small:
 
-![Qwen4 writes and runs a short program in OpenCode](images/opencode-session.png)
+![Qwen4 writes and runs a short program in OpenCode](../coding-agents/images/opencode-session.png)
 
 When you're finished, you can free up your memory by running `lms unload --all`.
+
+#### Choosing a context length
+
+The context length is how many tokens your model can keep track of at once. (A token is about three quarters of a word.) That includes your messages, the files that it reads, the output of anything that it runs, and its own replies. When it fills up, the agent has to summarize or forget what came earlier.
+
+I used 65,536 above because that's about the least that works well for a coding agent. You can go higher if you have enough memory, since each increase uses more. Here's what I'd try:
+
+| Your computer's memory | Model | Context length |
+|-|-|-|
+| 16 GB | Qwen3.5 9B | 65536 |
+| 24 GB | Qwen4 35B (Unsloth) | 32768 to 65536 |
+| 32 GB | Qwen4 35B (Unsloth) | 65536 to 131072 |
+| 36 GB | Qwen4 35B | 65536 |
+| 48 GB | Qwen4 35B | 131072 to 262144 |
+| 64 GB | Qwen4 35B | 262144 to 524288 |
+| 96 GB or more | Qwen4 35B | up to 1048576 |
+
+Here's as high as each model goes: 262,144 for Qwen3.5 9B, and 1,048,576 for Qwen4 35B. The table is for Macs, which share their memory with the graphics card. If you have a PC, the model runs fastest when it fits in your graphics card's own memory, so start low.
+
+To see how much memory you'd need before you load anything, add `--estimate-only`:
+
+```bash
+lms load qwen/qwen4-35b-a3b --context-length 131072 --estimate-only
+```
+
+On a Mac, try to keep that number under about three quarters of your total memory. To switch to a new length, run `lms unload --all`, and then load the model again with the number you want.
+
+Bigger isn't always better! Long conversations are slower, and models tend to lose track of details as they fill up. Starting a new conversation for each task usually helps more than a longer context does.
 
 #### Option B: our setup script (Ollama and oh-my-opencode)
 
