@@ -147,7 +147,8 @@ def convert_code_blocks(text):
 
 def convert_inline_code(text):
     """Convert backtick inline code to HTML code tags."""
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    escape = lambda code: code.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return re.sub(r"`([^`\n]+)`", lambda m: f"<code>{escape(m.group(1))}</code>", text)
 
 
 def convert_links(html):
@@ -449,14 +450,24 @@ def parse_markdown_to_html(markdown_text):
 
     html = re.sub(r"(?<=\w)--(?=[\w ])", "–", html)  # as in the PDF: 10:10--11:15
     html = convert_headers(html)
-    html = convert_inline_formatting(html)
+
+    # The same goes for code in a sentence: the stars in `* my *` aren't italics
     html = convert_inline_code(html)
+    inline_code = []
+
+    def set_inline_aside(match):
+        inline_code.append(match.group(0))
+        return f"<code>{len(inline_code) - 1}</code>"
+
+    html = re.sub(r"<code>.*?</code>", set_inline_aside, html)
+    html = convert_inline_formatting(html)
     html = convert_tables(html)
     html = convert_lists(html)
     html = convert_horizontal_rules(html)
     html = convert_links(html)
     html = wrap_paragraphs(html)
 
+    html = re.sub(r"<code>(\d+)</code>", lambda m: inline_code[int(m.group(1))], html)
     return re.sub(r"<pre>(\d+)</pre>", lambda m: code_blocks[int(m.group(1))], html)
 
 

@@ -342,7 +342,7 @@ Before looking for keywords, convert the user's message to lowercase and take ou
 </ul>
 <h3 id="4-synonym-handling">4. Synonym Handling</h3>
 <p>The rules file lists groups of words that should be treated as equivalent. For example, "sad", "unhappy", "depressed", and "sick" are all in the "sad" group, so <code>@sad</code> in a pattern matches any one of them.</p>
-<p>Synonyms only affect matching. Don't change the user's message itself! If somebody types "I am unhappy", the pattern <code><em> i am </em> @sad *</code> should match, but the reply should still say "unhappy". (There's also a group that includes "am", "is", "are", and "was", so if you replaced every word with its group's name, "I am" would turn into "I be" and the pattern wouldn't match anymore.)</p>
+<p>Synonyms only affect matching. Don't change the user's message itself! If somebody types "I am unhappy", the pattern <code>* i am * @sad *</code> should match, but the reply should still say "unhappy". (There's also a group that includes "am", "is", "are", and "was", so if you replaced every word with its group's name, "I am" would turn into "I be" and the pattern wouldn't match anymore.)</p>
 <h3 id="5-pattern-matching">5. Pattern Matching</h3>
 <p>This is the core of the chatbot. For each message:</p>
 <ol>
@@ -351,7 +351,7 @@ Before looking for keywords, convert the user's message to lowercase and take ou
 <li>When a pattern matches, split the message into the pattern's numbered parts, and use one of its replies. Weizenbaum's ELIZA works through each pattern's replies in order (and then starts over), so that it doesn't repeat itself right away. You can do it that way, or pick a reply at random.</li>
 <li>If the matching pattern starts with <code>$</code>, save its reply and then keep looking for one to use now. When a later message doesn't match anything, use a saved reply if you have one.</li>
 </ol>
-<p>For example, suppose the user says, "I am feeling sad." The decomposition rule <code><em> i am </em> @sad *</code> matches. Part 1 is empty, part 2 is "feeling", and part 3 is "sad". The first reassembly rule is <code>I am sorry to hear that you are (3) .</code>, so the reply is "I am sorry to hear that you are sad."</p>
+<p>For example, suppose the user says, "I am feeling sad." The decomposition rule <code>* i am * @sad *</code> matches. Part 1 is empty, part 2 is "feeling", and part 3 is "sad". The first reassembly rule is <code>I am sorry to hear that you are (3) .</code>, so the reply is "I am sorry to hear that you are sad."</p>
 <h3 id="6-post-substitutions">6. Post-Substitutions</h3>
 If the chatbot repeated the user's words back exactly, "me" and "you" would be the wrong way around. <strong>Post-substitutions</strong> fix this by swapping words like these:
 <ul>
@@ -359,7 +359,7 @@ If the chatbot repeated the user's words back exactly, "me" and "you" would be t
 <li><code>your</code> → <code>my</code></li>
 </ul>
 <p>Only apply them to the words you captured from the user, <em>before</em> you put those words into the reassembly rule. The rest of the reply is already written from the chatbot's point of view, so swapping words there would break it. Also, swap each word just once (otherwise "me" could turn into "you" and then right back into "me").</p>
-<p>For example, if the user says, "My dog hates me," then the pattern <code><em> my </em></code> captures "dog hates me". The post-substitutions turn that into "dog hates you". The reassembly rule is <code>Your (2) ?</code>, so the chatbot responds with, "Your dog hates you?"</p>
+<p>For example, if the user says, "My dog hates me," then the pattern <code>* my *</code> captures "dog hates me". The post-substitutions turn that into "dog hates you". The reassembly rule is <code>Your (2) ?</code>, so the chatbot responds with, "Your dog hates you?"</p>
 <h3 id="7-default-responses">7. Default Responses</h3>
 <p>If nothing matches (and there isn't a saved reply to use), choose a default response. These are listed under the special keyword <code>xnone</code> (e.g., "I'm not sure I understand you fully.").</p>
 <h3 id="example-conversation">Example Conversation</h3>
