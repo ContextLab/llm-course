@@ -351,14 +351,14 @@ Before looking for keywords, convert the user's message to lowercase and take ou
 <li>When a pattern matches, split the message into the pattern's numbered parts, and use one of its replies. Weizenbaum's ELIZA works through each pattern's replies in order (and then starts over), so that it doesn't repeat itself right away. You can do it that way, or pick a reply at random.</li>
 <li>If the matching pattern starts with <code>$</code>, save its reply and then keep looking for one to use now. When a later message doesn't match anything, use a saved reply if you have one.</li>
 </ol>
-For example, suppose the user says, "I am feeling sad." The decomposition rule <code><em> i am </em> @sad *</code> matches. Part 1 is empty, part 2 is "feeling", and part 3 is "sad". The first reassembly rule is <code>I am sorry to hear that you are (3) .</code>, so the reply is "I am sorry to hear that you are sad."
+<p>For example, suppose the user says, "I am feeling sad." The decomposition rule <code><em> i am </em> @sad *</code> matches. Part 1 is empty, part 2 is "feeling", and part 3 is "sad". The first reassembly rule is <code>I am sorry to hear that you are (3) .</code>, so the reply is "I am sorry to hear that you are sad."</p>
 <h3 id="6-post-substitutions">6. Post-Substitutions</h3>
 If the chatbot repeated the user's words back exactly, "me" and "you" would be the wrong way around. <strong>Post-substitutions</strong> fix this by swapping words like these:
 <ul>
 <li><code>i</code> → <code>you</code></li>
 <li><code>your</code> → <code>my</code></li>
 </ul>
-Only apply them to the words you captured from the user, <em>before</em> you put those words into the reassembly rule. The rest of the reply is already written from the chatbot's point of view, so swapping words there would break it. Also, swap each word just once (otherwise "me" could turn into "you" and then right back into "me").
+<p>Only apply them to the words you captured from the user, <em>before</em> you put those words into the reassembly rule. The rest of the reply is already written from the chatbot's point of view, so swapping words there would break it. Also, swap each word just once (otherwise "me" could turn into "you" and then right back into "me").</p>
 <p>For example, if the user says, "My dog hates me," then the pattern <code><em> my </em></code> captures "dog hates me". The post-substitutions turn that into "dog hates you". The reassembly rule is <code>Your (2) ?</code>, so the chatbot responds with, "Your dog hates you?"</p>
 <h3 id="7-default-responses">7. Default Responses</h3>
 <p>If nothing matches (and there isn't a saved reply to use), choose a default response. These are listed under the special keyword <code>xnone</code> (e.g., "I'm not sure I understand you fully.").</p>
@@ -395,7 +395,7 @@ Chatbot: That will be $200.</code></pre>
 <li><strong>Adversarial testing</strong>: Try to "break" ELIZA using unusual inputs, edge cases, or nonsense</li>
 <li><strong>Emotional depth</strong>: Stay on a single topic across multiple turns</li>
 </ul>
-Come up with these conversations yourself, rather than asking AI for examples. For each one:
+<p>Come up with these conversations yourself, rather than asking AI for examples. For each one:</p>
 <ul>
 <li>Include the full transcript, using replies from your own chatbot</li>
 <li>Describe what worked and what didn't</li>
@@ -461,7 +461,7 @@ Come up with these conversations yourself, rather than asking AI for examples. F
 <li>Another student's enhanced ELIZA (if available)</li>
 <li>Another <a href="https://context-lab.com/llm-course/demos/chatbot-evolution/" target="_blank">demo model</a> from this course</li>
 </ul>
-Next, <strong>test them side by side</strong>. Use the same prompts with both systems, and compare the quality, coherence, and relevance of their responses. Include at least 3 example conversations (10+ turns each). If the other chatbot is on a website, you can paste its replies into your notebook. Try to really find the limits of each model and <em>also</em> find what each model does especially well.
+<p>Next, <strong>test them side by side</strong>. Use the same prompts with both systems, and compare the quality, coherence, and relevance of their responses. Include at least 3 example conversations (10+ turns each). If the other chatbot is on a website, you can paste its replies into your notebook. Try to really find the limits of each model and <em>also</em> find what each model does especially well.</p>
 <p>Then <strong>explain what you found</strong>:</p>
 <ul>
 <li>What can the modern system do that ELIZA can't?</li>
@@ -539,7 +539,7 @@ Next, <strong>test them side by side</strong>. Use the same prompts with both sy
 <li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
 <li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment1_ELIZA.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
-The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".
+<p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
 <p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
 <pre><code class="language-bash">git clone https://github.com/ContextLab/eliza-llm-course-YOUR_USERNAME.git
 cd eliza-llm-course-YOUR_USERNAME
@@ -574,7 +574,7 @@ git push</code></pre>
 <li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
 <li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
 </ol>
-The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!
+<p>The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!</p>
 <h3 id="sharing-your-demo">Sharing Your Demo</h3>
 <p>You'll share the same notebook that you turn in, so you don't need to make a separate version. (My grading tools skip the "Live demo" section, so it's fine for the last line to wait for somebody to type.)</p>
 <ol>
@@ -582,7 +582,7 @@ The best way to prepare is to make sure that you understand how <em>all</em> of 
 <li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Choose <strong>Runtime > Run all</strong>. It should take less than 2 minutes to get to the first greeting.</li>
 <li>Post your link on Discord on the day of the session, before 12:15.</li>
 </ol>
-If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.
+<p>If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.</p>
 <hr>
 <h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
 <p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
@@ -680,7 +680,7 @@ You must:
 <li>Cite any significant code snippets that you adapt from other sources</li>
 <li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
-That second rule covers everything that you write in Part 2 (your notes on the conversations, and the three analyses) and all of Part 3. You also can't use AI to come up with your conversation examples in Part 2, so please think of those yourself. (The modern chatbot's replies in your comparison are fine, of course!)
+<p>That second rule covers everything that you write in Part 2 (your notes on the conversations, and the three analyses) and all of Part 3. You also can't use AI to come up with your conversation examples in Part 2, so please think of those yourself. (The modern chatbot's replies in your comparison are fine, of course!)</p>
 <p>You're also welcome to discuss concepts and approaches with your classmates, search for online tutorials and ELIZA resources, and ask questions in class, in office hours, or on Discord.</p>
 <p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.</p>
 <hr>

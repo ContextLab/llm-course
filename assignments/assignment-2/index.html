@@ -257,13 +257,13 @@
 <li><strong>spam/</strong>: 12,956 spam emails</li>
 <li><strong>ham/</strong>: 12,331 legitimate ("ham") emails</li>
 </ul>
-Much of the ham was sent or received by people at Enron (a large energy company) in the early 2000s, and the spam is from around the same time. Here are a few things to know before you start designing features:
+<p>Much of the ham was sent or received by people at Enron (a large energy company) in the early 2000s, and the spam is from around the same time. Here are a few things to know before you start designing features:</p>
 <ul>
 <li>Somebody has already preprocessed the emails. The text is all lowercase (other than the word "Subject:" at the start of each email), and there are spaces around most of the punctuation marks.</li>
 <li>There aren't any headers other than the subject line, so you can't tell who sent an email or which servers it passed through. (Some of the emails do have forwarded messages in them, though.)</li>
 <li>1,848 of the emails are exact copies of other emails in the dataset. Remove the duplicates <em>before</em> you split up your data. Otherwise some of your test emails will also be in your training data, and your scores will look better than they should.</li>
 </ul>
-There's also a second file, <a href="../spam-classifier-llm-course/unseen_emails.zip"><code>unseen_emails.zip</code></a>, with 2,000 emails that don't have labels. You'll <a href="#classifying-the-unseen-emails">classify those</a> once your classifiers are working.
+<p>There's also a second file, <a href="../spam-classifier-llm-course/unseen_emails.zip"><code>unseen_emails.zip</code></a>, with 2,000 emails that don't have labels. You'll <a href="#classifying-the-unseen-emails">classify those</a> once your classifiers are working.</p>
 <p>You may split the data however you like (e.g., train/validation/test), but always test on emails that you didn't use for training. Consider using stratified splits, so that each set has about the same proportion of spam.</p>
 <p>You may also add emails from <a href="#other-datasets-optional">other spam datasets</a>, as long as you cite your sources. If you do, check whether the classes are still balanced, and handle any imbalance appropriately. Please don't use any datasets with emails from Enron, since they might include some of the unseen emails.</p>
 <hr>
@@ -277,13 +277,13 @@ There's also a second file, <a href="../spam-classifier-llm-course/unseen_emails
 <li><strong>Logistic Regression</strong> with engineered features</li>
 <li><strong>Random Forest</strong> with custom feature extraction</li>
 </ul>
-For each one, tell me what you chose and why:
+<p>For each one, tell me what you chose and why:</p>
 <ul>
 <li>Your features (e.g., TF-IDF parameters, n-grams, custom features)</li>
 <li>Your preprocessing (e.g., stemming, or removing stop words)</li>
 <li>Your hyperparameters. Compare at least some of the possible settings, rather than only using the defaults.</li>
 </ul>
-For example, your TF-IDF vectors could use unigrams, bigrams, or trigrams. Custom features could include the length of the email, the number of URLs, exclamation marks, or dollar signs, or phrases that show up in a lot of spam (e.g., "click here" or "free money"). Character-level features can catch disguised words.
+<p>For example, your TF-IDF vectors could use unigrams, bigrams, or trigrams. Custom features could include the length of the email, the number of URLs, exclamation marks, or dollar signs, or phrases that show up in a lot of spam (e.g., "click here" or "free money"). Character-level features can catch disguised words.</p>
 <h3 id="neuraltransformer-based-model-15-points">Neural/Transformer-Based Model (15 points)</h3>
 <p>Implement at least one of these:</p>
 <ul>
@@ -292,7 +292,7 @@ For example, your TF-IDF vectors could use unigrams, bigrams, or trigrams. Custo
 <li><strong>RoBERTa</strong> or another transformer variant</li>
 <li><strong>Custom neural architecture</strong> (LSTM/GRU with embeddings)</li>
 </ul>
-If you're using a pre-trained model, you'll need to fine-tune it on this dataset (using it "off the shelf" isn't enough). In your notebook:
+<p>If you're using a pre-trained model, you'll need to fine-tune it on this dataset (using it "off the shelf" isn't enough). In your notebook:</p>
 <ul>
 <li>Report your learning rate, number of epochs, and batch size</li>
 <li>Decide what to do about long emails (i.e., how to truncate or pad them), and explain your choice</li>
@@ -305,7 +305,7 @@ If you're using a pre-trained model, you'll need to fine-tune it on this dataset
 <li><strong>Stacking</strong> (training another classifier on the outputs of your models)</li>
 <li><strong>Boosting</strong> (if you're using multiple traditional classifiers)</li>
 </ul>
-Describe your strategy. Then run the ensemble and each of the individual models on the same emails, and compare how they do. If the ensemble doesn't come out on top, that's OK! Your individual models will probably be so good that there isn't much left to improve.
+<p>Describe your strategy. Then run the ensemble and each of the individual models on the same emails, and compare how they do. If the ensemble doesn't come out on top, that's OK! Your individual models will probably be so good that there isn't much left to improve.</p>
 <h3 id="deliverables-for-part-1">Deliverables for Part 1</h3>
 <ul>
 <li>Working code for all four classifiers (including the ensemble)</li>
@@ -332,7 +332,7 @@ Describe your strategy. Then run the ensemble and each of the individual models 
 <li><strong>Good performance</strong>: AUC > 0.92</li>
 <li><strong>Excellent performance</strong>: AUC > 0.96</li>
 </ul>
-If your AUC on the unseen emails is below 0.85, none of the three pieces of Part 1 can earn a "B" (even if everything else is there). The same is true if your ranks are missing.
+<p>If your AUC on the unseen emails is below 0.85, none of the three pieces of Part 1 can earn a "B" (even if everything else is there). The same is true if your ranks are missing.</p>
 <h3 id="computational-efficiency-5-points">Computational Efficiency (5 points)</h3>
 <ul>
 <li><strong>Training time</strong>: How long did it take to train on your full training set?</li>
@@ -340,13 +340,13 @@ If your AUC on the unseen emails is below 0.85, none of the three pieces of Part
 <li><strong>Model size</strong>: How much memory does the saved model take up?</li>
 <li><strong>Throughput</strong>: How many emails can it classify per second?</li>
 </ul>
-What are you trading off when you choose one model over another?
+<p>What are you trading off when you choose one model over another?</p>
 <h3 id="statistical-significance-5-points">Statistical Significance (5 points)</h3>
 <ul>
 <li>Use <strong>cross-validation</strong> (at least 5-fold) to see how much each model's performance varies. Report the means, standard deviations, and confidence intervals across folds.</li>
 <li>Use <strong>statistical tests</strong> to find out whether one model reliably does better than another</li>
 </ul>
-Cross-validating a neural model means training it five times, which can take a while. If you'd rather cross-validate only your traditional models, that's OK too, as long as you explain why.
+<p>Cross-validating a neural model means training it five times, which can take a while. If you'd rather cross-validate only your traditional models, that's OK too, as long as you explain why.</p>
 <h3 id="deliverables-for-part-2">Deliverables for Part 2</h3>
 <ul>
 <li><strong>One comparison table</strong>, with all of the metrics for all of your classifiers</li>
@@ -391,7 +391,7 @@ Cross-validating a neural model means training it five times, which can take a w
 <li><strong>Synonym replacement</strong>: Replace some of the words with synonyms</li>
 <li><strong>Content injection</strong>: Add harmless text to spam emails</li>
 </ul>
-How much does each model's performance drop? Which one holds up best?
+<p>How much does each model's performance drop? Which one holds up best?</p>
 <p>You might find that changing the case does nothing at all. The emails are already lowercase, and many models (e.g., <code>distilbert-base-uncased</code>, and anything that uses scikit-learn's default TF-IDF settings) convert their inputs to lowercase before they do anything else. If that's what happens with yours, just tell me why.</p>
 <h3 id="deliverables-for-part-4">Deliverables for Part 4</h3>
 <ul>
@@ -431,7 +431,7 @@ How much does each model's performance drop? Which one holds up best?
 <li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
 <li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment2_SPAM_Classifier.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
-The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".
+<p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
 <p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
 <pre><code class="language-bash">git clone https://github.com/ContextLab/spam-classifier-llm-course-YOUR_USERNAME.git
 cd spam-classifier-llm-course-YOUR_USERNAME
@@ -454,7 +454,7 @@ git push</code></pre>
 <li><strong>A reflection</strong>: What was challenging? What surprised you? What would you do differently if you had more time or resources?</li>
 <li><strong>References</strong>: any papers, datasets, code, or other resources that you used</li>
 </ul>
-Your notebook should run from top to bottom without errors in a clean Google Colab session, in under 60 minutes. (Using DistilBERT rather than BERT-base will help with this.) It should download any data and models that it needs, rather than assuming that the files are already there.
+<p>Your notebook should run from top to bottom without errors in a clean Google Colab session, in under 60 minutes. (Using DistilBERT rather than BERT-base will help with this.) It should download any data and models that it needs, rather than assuming that the files are already there.</p>
 <p>Set your random seeds (e.g., <code>np.random.seed(42)</code>), so that your results are reproducible. Training on a GPU can still give you slightly different numbers each time, so after your final "Run all", check that what you wrote still matches your results.</p>
 <p>Split your code into functions with clear names (rather than one giant cell), and add comments wherever the logic isn't obvious. Use a header for each section, and explain what you're doing before each chunk of code.</p>
 <p>I won't re-run your code for this assignment. Instead, I'll use the results and figures that are saved in your notebook, so <strong>please make sure that your outputs are there when you turn it in</strong>! Give your figures titles and labels, and save them as ordinary pictures (e.g., using matplotlib). Interactive figures (e.g., from plotly) won't show up when I look at your work.</p>
@@ -478,7 +478,7 @@ Your notebook should run from top to bottom without errors in a clean Google Col
 <li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
 <li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
 </ol>
-The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!
+<p>The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!</p>
 <h3 id="sharing-your-demo">Sharing Your Demo</h3>
 <p>You'll share the same notebook that you turn in, so you don't need to make a separate version. (My grading tools skip the "Live demo" section, so it won't affect your notebook's score.)</p>
 <ol>
@@ -486,7 +486,7 @@ The best way to prepare is to make sure that you understand how <em>all</em> of 
 <li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Then run only the setup, one of your traditional classifiers, and the "Live demo" section. (Your transformer takes too long to train in class. Please pick a traditional classifier that trains quickly.) It should be ready to use in less than 2 minutes.</li>
 <li>Post your link on Discord on the day of the session, before 12:15, and tell everybody which sections to run.</li>
 </ol>
-If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.
+<p>If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.</p>
 <hr>
 <h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
 <p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
@@ -555,7 +555,7 @@ If your notebook is late, or if you can't make it to the session, you'll present
 <li>Deployment-ready code, with an API endpoint or containerization</li>
 <li>An interactive demo or visualization tool</li>
 </ul>
-For one of these to count, it has to work, and you need to explain it. Bonus points are capped at +5, so the maximum score is 105/100.
+<p>For one of these to count, it has to work, and you need to explain it. Bonus points are capped at +5, so the maximum score is 105/100.</p>
 <hr>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="start-small">Start Small</h3>
@@ -618,7 +618,7 @@ You must:
 <li>Understand every line of code you submit. I might ask you to explain your choices in office hours, or while I'm grading.</li>
 <li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
-You're also welcome to talk about ideas with your classmates, but your submission needs to be your own work. Don't copy code from other students or from online sources without saying where it came from, and cite any papers, datasets, and significant code snippets that you use.
+<p>You're also welcome to talk about ideas with your classmates, but your submission needs to be your own work. Don't copy code from other students or from online sources without saying where it came from, and cite any papers, datasets, and significant code snippets that you use.</p>
 <p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.</p>
 <hr>
 <h2 id="resources">Resources</h2>

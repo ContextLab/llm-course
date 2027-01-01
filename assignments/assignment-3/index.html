@@ -356,7 +356,7 @@ For your accuracy, report:
 <li><strong>Accuracy@1</strong>: how often the correct late half is the best match</li>
 <li><strong>Accuracy@5</strong>: how often the correct late half is one of the five best matches</li>
 </ul>
-Why don't we test on the training articles? Because then we couldn't tell whether a method has learned something about language in general, or only about those articles.
+<p>Why don't we test on the training articles? Because then we couldn't tell whether a method has learned something about language in general, or only about those articles.</p>
 <h3 id="running-it-on-hugging-face">Running It on Hugging Face</h3>
 <p>Get everything working on a few thousand articles in Colab first. After that, you'll run the same code on up to a million articles, using one of Hugging Face's computers. You have a seat in our course's group, which pays for this.</p>
 <h4 id="what-is-clustrix">What Is clustrix?</h4>
@@ -380,7 +380,7 @@ clustrix.configurator(
 )</code></pre>
 <p>(The <code>sha256</code> part is a fingerprint of the file. If the file isn't exactly the one that I wrote, clustrix won't use it.)</p>
 <p>Look over the settings, and click <strong>Apply</strong>. The top of the form should now say that <code>@cluster</code> runs on <strong>Hugging Face (contextlab)</strong>. Leave <strong>Token</strong> blank, since you'll log in separately (below).</p>
-<p>!<a href="https://contextlab.github.io/llm-course/assignments/assignment-3/clustrix-widget.png" target="_blank">The clustrix widget, set up for this assignment</a></p>
+<p><img src="https://contextlab.github.io/llm-course/assignments/assignment-3/clustrix-widget.png" alt="The clustrix widget, set up for this assignment" style="max-width: 100%; border-radius: 8px;"></p>
 <p><strong>Option 2: Use code.</strong> This does the same thing without the form:</p>
 <pre><code class="language-python">import clustrix
 
@@ -434,7 +434,7 @@ clustrix.configure(
 <li>Try the small <code>add</code> example first, to make sure that you're connected.</li>
 <li>Start a job with 10,000 articles, to make sure that your code works there too. Then start one with 1,000,000.</li>
 </ol>
-One full run usually takes between 25 minutes and an hour, and costs less than 5 cents. Some of these computers are slower than others, so yours might take longer. Your job will stop after 3 hours, which would cost about 9 cents. You can spend up to 50 cents in total on this assignment. To check your limit and what you've spent so far, run the cell in the notebook that calls <code>clustrix.huggingface_spending()</code>. (Your limit is part of your group's name.) If you reach your limit, Hugging Face will stop your jobs and won't start new ones. If that happens, please let me know. Your job keeps going even if Colab disconnects, and the notebook shows you how to get your results afterward.
+<p>One full run usually takes between 25 minutes and an hour, and costs less than 5 cents. Some of these computers are slower than others, so yours might take longer. Your job will stop after 3 hours, which would cost about 9 cents. You can spend up to 50 cents in total on this assignment. To check your limit and what you've spent so far, run the cell in the notebook that calls <code>clustrix.huggingface_spending()</code>. (Your limit is part of your group's name.) If you reach your limit, Hugging Face will stop your jobs and won't start new ones. If that happens, please let me know. Your job keeps going even if Colab disconnects, and the notebook shows you how to get your results afterward.</p>
 <h3 id="deliverables-for-part-3">Deliverables for Part 3</h3>
 <ul>
 <li>Your code, and the results from your Hugging Face job, for LSA, LDA, and Word2Vec (with at least three different numbers of training articles), plus MiniLM</li>
@@ -464,7 +464,7 @@ One full run usually takes between 25 minutes and an hour, and costs less than 5
 <li>Work on your copy. When you're ready to turn it in, choose <strong>Runtime > Run all</strong>, and make sure that everything runs without any errors.</li>
 <li>Choose <strong>File > Save a copy in GitHub</strong>. Select your repository and the <code>main</code> branch, change the file path to <code>Assignment3_Wikipedia_Embeddings.ipynb</code> (Colab adds "Copy_of_" to the beginning), and click <strong>OK</strong>.</li>
 </ol>
-The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".
+<p>The first time you do this, Colab will ask to connect to your GitHub account. If your repository isn't in the list, open Colab's settings (the gear icon), click <strong>GitHub</strong>, and check "Access private repositories and organizations".</p>
 <p><strong>If you're working on your own computer</strong>, clone your repository, work on the notebook there, and then push it:</p>
 <pre><code class="language-bash">git clone https://github.com/ContextLab/embeddings-llm-course-YOUR_USERNAME.git
 cd embeddings-llm-course-YOUR_USERNAME
@@ -502,7 +502,7 @@ git push</code></pre>
 <li><strong>Walk us through part of your code</strong> (about 5 minutes, 25 points). I'll choose the part at random, and you'll find out what it is when it's your turn. Everyone will get a different part. You'll put your notebook on the screen, and tell us what the idea is, how <em>your</em> code carries it out, what you tested, and how we can see that it works. You can run your code and draw on the whiteboard, but you won't be able to use notes or AI. Have your notebook open and already run before class starts.</li>
 <li><strong>Answer questions</strong> from me and your classmates (about 2 minutes, 15 points).</li>
 </ol>
-The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!
+<p>The best way to prepare is to make sure that you understand how <em>all</em> of your notebook works. Try explaining each part out loud, without looking at your code!</p>
 <h3 id="sharing-your-demo">Sharing Your Demo</h3>
 <p>You'll share the same notebook that you turn in, so you don't need to make a separate version. Your classmates will only run the "Live demo" section, since the rest takes too long to run in class. That section loads the titles and embeddings of your articles from a file, which you'll put on Google Drive.</p>
 <p><strong>Before you turn in your notebook, upload your file:</strong></p>
@@ -514,14 +514,14 @@ The best way to prepare is to make sure that you understand how <em>all</em> of 
 <li>Click <strong>Copy link</strong>. You'll get something like <code>https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view?usp=sharing</code>. The ID is the part between <code>/d/</code> and <code>/view</code>. Here, that's <code>1AbCdEfGhIjKlMnOp</code>.</li>
 <li>In the "Live demo" section of your notebook, paste the ID between the quotation marks: <code>DEMO_FILE_ID = "1AbCdEfGhIjKlMnOp"</code>.</li>
 </ol>
-If you change your articles or embeddings later, you'll need to do this again with the new file.
+<p>If you change your articles or embeddings later, you'll need to do this again with the new file.</p>
 <p><strong>Then share your notebook:</strong></p>
 <ol>
 <li>Open your copy of the notebook in Colab (the one in your Google Drive). Click <strong>Share</strong>, change "Restricted" to "Anyone with the link", and copy the link.</li>
 <li>Test it the way your classmates will use it. Open the link in a private browser window, and sign in to Colab. Click on the first cell in the "Live demo" section, and choose <strong>Runtime > Run cell and below</strong>. It should be ready to use in less than 2 minutes.</li>
 <li>Post your link on Discord on the day of the session, before 12:15.</li>
 </ol>
-If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.
+<p>If your notebook is late, or if you can't make it to the session, you'll present to me during an office hour within 1 week of the X-hour. The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the details.</p>
 <hr>
 <h2 id="grading-rubric-100-points">Grading Rubric (100 points)</h2>
 <p>If you meet all of the requirements, you'll earn a solid "B." To move into (potential) "A" territory, you'll need to go above and beyond, or go especially deep into one or more parts of the assignment. If you're not sure what that might look like, please ask me!</p>
@@ -562,7 +562,7 @@ If your notebook is late, or if you can't make it to the session, you'll present
 <li>Another method, built from scratch and compared with a packaged version (e.g., GloVe or t-SNE)</li>
 <li>A harder matching test (e.g., more test articles, or halves that come from similar articles)</li>
 </ul>
-Bonus points are capped at +5 on every problem set, but since there are only four options here, the most you can earn on this one is +4.
+<p>Bonus points are capped at +5 on every problem set, but since there are only four options here, the most you can earn on this one is +4.</p>
 <hr>
 <h2 id="tips-for-success">Tips for Success</h2>
 <h3 id="start-small">Start Small</h3>
@@ -618,7 +618,7 @@ You must:
 <li>Write your own explanations, analyses, and essay, in your own words and without using AI</li>
 <li>Tell me what AI did, in your <a href="#ai-disclaimer-statement">AI disclaimer</a></li>
 </ul>
-The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.
+<p>The <a href="https://context-lab.com/llm-course/syllabus/" target="_blank">syllabus</a> has the full AI policy, including what happens if somebody doesn't follow it.</p>
 <hr>
 <h2 id="resources">Resources</h2>
 <h3 id="key-libraries">Key Libraries</h3>
