@@ -23,11 +23,10 @@ PACKAGES = {
     "a2": [("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
            ("seaborn", "seaborn", "sns"), ("scikit-learn", "sklearn", "sklearn"), ("torch", "torch", "torch"),
            ("datasets", "datasets", "datasets"), ("transformers", "transformers", "transformers")],
-    # umap goes first: it needs an older numpy than the newest one
-    "a3": [("umap-learn", "umap", "umap"), ("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
+    # datamapplot and umap go first: they need older versions of pandas and numpy than the newest ones
+    "a3": [("datamapplot", "datamapplot", "datamapplot"), ("umap-learn", "umap", "umap"), ("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
            ("scikit-learn", "sklearn", "sklearn"), ("torch", "torch", "torch"), ("datasets", "datasets", "datasets"),
            ("gensim", "gensim", "gensim"), ("sentence-transformers", "sentence_transformers", "sentence_transformers"),
-           ("datamapplot", "datamapplot", "datamapplot"),
            ("hypertools", "hypertools", "hyp"), (CLUSTRIX, "clustrix", "clustrix")],
 }
 USE = {
