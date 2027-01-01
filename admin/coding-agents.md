@@ -1,6 +1,6 @@
 # Setting up a coding agent
 
-A coding agent is a program that writes code with you. You describe what you want, and it reads your files, makes changes, runs your code, and fixes what went wrong. This page shows you how to set one up. My [vibe coding lecture](https://context-lab.com/llm-course/slides/week3/lecture9.html) covers how to get good results once you have one.
+A coding agent is a program that writes code with you. You describe what you want, and it reads your files, makes changes, runs your code, and fixes what went wrong. This page shows you how to set one up. My [vibe coding lecture](https://context-lab.com/llm-course/slides/week2/lecture5.html) covers how to get good results once you have one.
 
 You only need **one** of these. They all work in about the same way, so pick based on what you already have:
 
@@ -306,6 +306,6 @@ Copy the error message and ask about it in Discord, or come to office hours. Ple
 
 ## What's next?
 
-- Go through the [vibe coding lecture](https://context-lab.com/llm-course/slides/week3/lecture9.html), which covers how to get good results.
+- Go through the [vibe coding lecture](https://context-lab.com/llm-course/slides/week2/lecture5.html), which covers how to get good results.
 - Check the [course's AI policy](https://context-lab.com/llm-course/#ai-policy). You can use AI to help with your code, but the explanations in your assignments need to be your own.
 - Make sure you understand the code that your agent writes. You'll be explaining it to the class!

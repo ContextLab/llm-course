@@ -541,12 +541,12 @@ Even with **40,000+ hand-crafted patterns**, A.L.I.C.E. cannot:
 
 <div class="note-box" data-title="Coming up: Computational linguistics">
 
-We're leaving hand-crafted rules behind! Starting Friday, we explore how to **learn from data**:
+Tomorrow (Thursday X-hour), we'll set up **coding agents** that can help you with Assignment 1. Then we're leaving hand-crafted rules behind! Starting Friday, we explore how to **learn from data**:
 
-- **Lecture 5:** Data cleaning and preprocessing
-- **Lecture 6:** Tokenization (breaking text into meaningful units)
-- **Lecture 7:** Text classification
-- **Lecture 8:** POS tagging and sentiment analysis
+- **Lecture 6:** Data cleaning and preprocessing
+- **Lecture 7:** Tokenization (breaking text into meaningful units)
+- **Lecture 8:** Text classification
+- **Lecture 9:** POS tagging and sentiment analysis
 
 </div>
 

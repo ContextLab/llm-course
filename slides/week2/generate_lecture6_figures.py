@@ -1,4 +1,4 @@
-"""Draw the figures for Lecture 6 (slides/week2/figs).
+"""Draw the figures for Lecture 7 (slides/week2/figs).
 
 Run from anywhere:
 

@@ -6,7 +6,7 @@ transition: fade 0.25s
 author: Contextual Dynamics Lab
 ---
 
-# Lecture 6: Tokenization
+# Lecture 6: Data cleaning & preprocessing
 ### PSYC 51.17: Models of language and communication
 
 Jeremy R. Manning
@@ -19,245 +19,130 @@ Winter 2027
 
 <div class="note-box" data-title="By the end of this lecture, you will be able to...">
 
-1. Understand what tokenization is and why it matters
-2. Explain the limitations of word-level tokenization
-3. Describe how subword tokenization works (BPE, WordPiece, SentencePiece)
-4. Compare different tokenization methods and their trade-offs
-5. Implement and experiment with different tokenizers using Hugging Face
+1. Understand why data cleaning is critical for NLP tasks
+2. Apply common preprocessing techniques to raw text
+3. Use web scraping to collect text data
+4. Implement lemmatization and stemming
+5. Make informed decisions about preprocessing strategies
 
 </div>
 
-<div class="tip-box" data-title="Central question">
+<div class="tip-box" data-title="Key theme">
 
-How do we break text into meaningful units (for analyzing text, AI models, etc.)?
+Garbage in, garbage out!
 
+</div> 
+
+---
+
+<!-- _class: scale-80 -->
+
+# Remember: follow along with [Google Colab](https://colab.research.google.com/)!
+
+<div style="display: flex; gap: 0.25em;">
+<div>
+
+![width:580px](../../figures/colab_screenshot.png)
+
+</div>
+<div class="inline-note">
+
+- Go to [colab.research.google.com](https://colab.research.google.com/)
+- Click "New notebook"
+- Click to create new `text` or `code` cells
+- Copy and paste code from slides
+- Press `Shift + Enter` to run cells
+- *Doing* is the best way to learn!
+- **Experiment! Break stuff!**
+
+</div>
 </div>
 
 ---
+
 <!-- _class: scale-80 -->
 
-# What is tokenization?
-
-<div class="definition-box" data-title="Definition">
-
-**Tokenization** is the process of converting text into smaller units (tokens).
-
-</div>
-
-<div class="tip-box" data-title="Key idea">
-
-The granularity of tokenization determines *what a model can learn*
-
-</div>
+# Real-world text is messy
 
 <div style="display: flex; gap: 1.5em;">
 <div style="flex: 1;">
 
-**Why tokenize?**
-- Neural networks process numbers, not text
-- Need discrete units to create vocabulary
-- Represent text efficiently (compression!)
-- Enable learning patterns at different levels
-- First step in (nearly) any NLP pipeline
+**Common problems:**
+- HTML/XML tags: `<p>text</p>`
+- Special characters: &amp;nbsp; &amp;amp;
+- Inconsistent formatting
+- Extra whitespace
+- Mixed encodings (UTF-8, ASCII...)
+- Emoji and Unicode characters
 
 </div>
 <div style="flex: 1;">
 
-**What can tokens be?**
-- **Bytes:** 0-255 (most fine-grained)
-- **Characters:** a, b, c, ... (very fine-grained)
-- **Subwords:** "un", "happiness" (sweet spot!)
-- **Words:** "hello", "world" (intuitive but limited)
+**Consequences of dirty data:**
+- Models learn noise, not signal
+- Reduced accuracy and consistency
+- Poor generalization to new data
+- Wasted computation on junk
+- Unpredictable model behavior
+- Difficulty debugging issues
 
 </div>
 </div>
 
+<div class="tip-box" data-title="Remember">
 
+*"Quality of input $\propto$ quality of output"*
+
+</div>
+ 
 
 ---
-<!-- _class: scale-80 -->
 
-# The tokenization spectrum
+# The data cleaning pipeline
 
 ```flow
-[Character:blue] --> [Subword:green] --> [Word:orange] --> [Multi-word:red]
+[Raw Text:blue] --> [Remove Tags:teal] --> [Normalize:green] --> [Tokenize:orange] --> [Lemmatize:violet] --> [Clean Text:teal]
 ```
-<!-- caption: Fine-grained to coarse-grained tokenization -->
+<!-- caption: A typical data cleaning pipeline -->
 
-| Granularity | Vocabulary size | Sequence length |
-|-------------|-----------------|-----------------|
-| Character | ~100s | Very long |
-| Subword | 30k-50k | Medium |
-| Word | 100k+ | Short |
-| Multi-word | Millions | Very short (rarely used in practice) |
+<div class="warning-box" data-title="Important">
 
----
-
-# Splitting on spaces fails for three reasons
-
-<div class="note-box" data-title="1. Vocabulary explosion">
-
-English has ~170,000 commonly used words, where each inflection counts separately ("run", "runs", "running", "ran"), and compounds vary ("ice cream", "icecream", "ice-cream")
+The pipeline varies by task. You won't always need every step...and sometimes you'll need *additional* steps!
 
 </div>
 
-<div class="example-box" data-title="2. Unknown words">
+<div class="tip-box" data-title="Rule of thumb">
 
-New terms ("COVID-19", "selfie"), rare words ("supercalifragilisticexpialidocious"), and typos ("teh") may be missing from training data, leading to out-of-vocabulary (OOV) issues.
-
-</div>
-
-<div class="warning-box" data-title="3. Languages without spaces">
-
-Chinese: 没有空格 | Japanese: 日本語も同様 | Thai: เหมือนกัน | Emojis: 😊🚀
-
-</div>
-
-
----
-
-# Word-level limitations illustrated
-
-```flow
-[Word-level:red] --> [Subword-level:green] --> [Character-level:blue]
-```
-<!-- caption: Vocabulary growth as training data increases -->
-
-<div class="note-box" data-title="Observation">
-
-**Word-level vocabulary keeps growing!** Subword vocabulary stabilizes at a reasonable size.
+Think about: what are you trying to *get* out of your dataset? If something in your dataset is **informative**, keep it; otherwise normalize or remove it to cut down on how much explanatory power is eaten up by the stuff you don't think matters.
 
 </div>
 
 ---
+<!-- _class: scale-85 -->
 
-<!-- _class: scale-60 -->
-
-# The OOV problem in action
+# Regular expressions are often useful for cleaning
 
 ```python
-# Simple word-level vocabulary
-vocab = {"hello", "world", "the", "cat", "sat"}
+import re
+raw = "<p>I LOVE this!!! https://ex.com a@b.com</p>"
 
-def tokenize_word_level(text, vocab):
- tokens = text.lower().split()
- result = []
- for token in tokens:
-   if token in vocab:
-     result.append(token)
-   else:
-     result.append("<UNK>") # Unknown token
- return result
+text = re.sub(r'<.*?>', '', raw)     # Remove HTML tags
+text = re.sub(r'http\S+', '', text)  # Remove URLs
+text = re.sub(r'\S+@\S+', '', text)  # Remove emails
+text = ' '.join(text.split())        # Normalize whitespace
 
-# Example
-text = "Hello! The cat jumped"
-tokens = tokenize_word_level(text, vocab)
-print(tokens)
-# Output: ['<UNK>', 'the', 'cat', '<UNK>']
-# ^^^ "jumped" is unknown...and so is "hello!" (with its "!")
+print(text)  # "I LOVE this!!!"
 ```
 
----
-<!-- _class: scale-75 -->
+<div class="tip-box" data-title="Test it!">
 
-# Subword tokenization to the rescue: most words are made of smaller meaningful pieces
-
-<div style="display: flex; gap: 1.5em;">
-<div style="flex: 1;">
-
-**Examples (idealized):**
-- "unhappiness" = "un" + "happiness"
-- "preprocessing" = "pre" + "process" + "ing"
-- "antiestablishment" = "anti" + "establish" + "ment"
-- "running" = "run" + "ning"
-- "cats" = "cat" + "s"
-
-</div>
-<div style="flex: 1;">
-
-**Benefits:**
-- Fixed vocabulary (30k-50k tokens)
-- No OOV: break into known parts (at the character level if needed)
-- Captures morphology (prefixes, suffixes)
-- Language-agnostic (works for many languages)
-
-</div>
-</div>
-
-<div class="tip-box" data-title="Key insight">
-
-Learn common character sequences from data! Works for any language. (Real pieces follow frequency, not meaning: GPT-2 cuts "antiestablishment" into "ant" + "iest" + "ablishment", and keeps "running" and "cats" whole.)
+Try your patterns on some example inputs, including weird ones. You can make them up, or use a package like [Faker](https://faker.readthedocs.io/en/master/).
 
 </div>
 
----
-<!-- _class: scale-65 -->
+<div class="warning-box" data-title="Be careful...">
 
-# Subword tokenization solves the OOV problem
-
-```python
-# Word-level vocabulary (only words seen in training)
-vocab = {"the", "cat", "sat", "on", "mat", "dog", "ran"}
-
-# Trying to tokenize a new sentence:
-sentence = "The supercalifragilisticexpialidocious cat meowed"
-# Word-level result loses almost everything: ["<UNK>", "<UNK>", "cat", "<UNK>"]
-
-# The subword solution
-from transformers import AutoTokenizer
-tokenizer = AutoTokenizer.from_pretrained("gpt2")
-
-# Same difficult sentence:
-tokens = tokenizer.tokenize("supercalifragilisticexpialidocious")
-print(tokens)
-# ['super', 'cal', 'if', 'rag', 'il', 'ist', 'ice', 'xp', 'ial', 'id', 'ocious']
-
-# Every word can be tokenized! No information loss.
-# Model can learn that 'super-' often means "very/above"
-```
-
----
-
-# Visual: How "unhappiness" gets tokenized
-
-```flow
-[unhappiness:gray] --> [Word-level:red]
-[unhappiness:gray] --> [un:green] --> [h:green] --> [appiness:green]
-```
-<!-- caption: Word-level (1 token, may be OOV) vs. Subword BPE as in GPT-2 (3 tokens, always known) -->
-
-<div class="note-box" data-title="Trade-off">
-
-More tokens = longer sequences, but smaller vocabulary and no OOV!
-
-</div>
-
----
-
-# Byte-Pair Encoding (BPE)
-
-<div class="note-box" data-title="Further reading">
-
-[**Sennrich, Haddow, & Birch (2016, *ACL*):**](https://aclanthology.org/P16-1162/) Neural machine translation of rare words with subword units
-
-</div>
-
-- **Original use:** Data compression (1994)
-- **Adapted for NLP:** Sennrich et al. (2016)
-- **Used by:** GPT, GPT-2, GPT-3, RoBERTa, BART, many others!
-
-<div class="definition-box" data-title="Core idea">
-
-Iteratively merge the most frequent pair of characters/subwords.
-
-</div>
-
-<div class="tip-box" data-title="Algorithm">
-
-1. Start with character-level vocabulary
-2. Count all adjacent pairs in corpus
-3. Merge most frequent pair &rarr; create new token
-4. Repeat until desired vocabulary size
+Text that *starts out* different can end up the *same* after you clean it. That can be tricky to debug!
 
 </div>
 
@@ -265,225 +150,76 @@ Iteratively merge the most frequent pair of characters/subwords.
 
 <!-- _class: scale-85 -->
 
-# BPE example: step by step
+# Example: multi-step text cleaning
 
-![width:780px](figs/bpe-merges.svg)
+| Stage | Text |
+|-------|------|
+| **Raw** | `<p>I LOVE this product 😁!!! https://ex.com</p>` |
+| **Remove HTML** | `I LOVE this product 😁!!! https://ex.com` |
+| **Remove URLs** | `I LOVE this product 😁!!!` |
+| **Remove emojis** | `I LOVE this product  !!!` |
+| **Normalize spaces** | `I LOVE this product !!!` |
+| **Lowercase** | `i love this product !!!` |
+| **Remove extra punctuation** | `i love this product !` |
 
-<div class="note-box" data-title="What about ties?">
 
-In step 1, "s + t" also appears 9 times. We take whichever pair we saw first.
+<div class="note-box" data-title="Example decision points">
 
-</div>
-
-<div class="tip-box" data-title="Keep going!">
-
-Stop when you hit your target vocabulary size (e.g., 30,000) or run out of merges. [Step through it in the demo](https://contextlab.github.io/llm-course/demos/tokenization/#bpe): how does it cut "lowest", a word it has never seen?
-
-</div>
-
----
-<!-- _class: scale-75 -->
-
-# BPE in practice with Hugging Face
-
-```python
-from transformers import AutoTokenizer
-tokenizer = AutoTokenizer.from_pretrained("gpt2")  # GPT-2 uses BPE
-
-text = "I'm learning about tokenization!"
-tokens = tokenizer.tokenize(text)
-print("Tokens:", tokens)
-# ['I', "'m", 'Ġlearning', 'Ġabout', 'Ġtoken', 'ization', '!']
-# Note: 'Ġ' represents space
-
-token_ids = tokenizer.encode(text)  # Get token IDs
-print("Token IDs:", token_ids)  # [40, 1101, 4673, 546, 11241, 1634, 0]
-
-decoded = tokenizer.decode(token_ids)  # Decode back
-print("Decoded:", decoded)  # "I'm learning about tokenization!"
-```
-
-<div class="note-box" data-title="Try it out!">
-
-Use the [Tokenization Explorer Demo](https://contextlab.github.io/llm-course/demos/tokenization/) to experiment with different tokenizers interactively.
+- Keep emoji? **Yes** for sentiment analysis (conveys emotion)
+- Keep punctuation!!!? **Maybe** (emphasis, but noisy)
+- Lowercase? **Depends** on task (lose "LOVE" emphasis)
 
 </div>
 
 ---
 
-# WordPiece merges "surprisingly common" pairs
+<!-- _class: scale-95 -->
 
-<div class="note-box" data-title="Further reading">
+# Different tasks need different preprocessing
 
-[**Wu et al. (2016, *arXiv*):**](https://arxiv.org/abs/1609.08144) Google's neural machine translation system
+| Task | Keep | Remove |
+|------|------|--------|
+| Sentiment analysis | Emoji, punctuation (style matters) | Extra whitespace, special chars |
+| Named entity recognition | Case (proper nouns important) | Extra whitespace |
+| Topic modeling (we'll learn about this in Lecture 10!) | Content words only | Punctuation, case (lowercase all) |
+| Text classification | Depends on domain | HTML tags, URLs, special chars |
+| Training LLMs | As much raw text as possible (let model learn patterns) | Broken encodings, invalid chars |
 
-</div>
+<div class="tip-box" data-title="Pro tip">
 
-<div class="definition-box" data-title="Key difference from BPE">
-
-Instead of merging most *frequent* pair, merge pair that maximizes *likelihood*:
-$$\text{score}(x, y) = \frac{P(xy)}{P(x) P(y)}$$
-
-</div>
-
-- **Used by:** BERT, DistilBERT, Electra
-- **Special tokens:** `##` prefix for continuation
-
-"tokenization" → `["token", "##ization"]`
-
----
-<!-- _class: scale-60 -->
-
-# WordPiece example with BERT
-
-```python
-from transformers import AutoTokenizer
-
-# BERT uses WordPiece
-tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
-
-text = "I'm learning about tokenization!"
-
-tokens = tokenizer.tokenize(text)
-print("Tokens:", tokens)
-# Output: ['i', "'", 'm', 'learning', 'about', 'token', '##ization', '!']
-# ^^^ Note the ##. Also: BERT lowercases by default (unless using cased model)
-
-# Compare with longer word
-text2 = "unhappiness"
-tokens2 = tokenizer.tokenize(text2)
-print("Tokens:", tokens2)
-# Output: ['un', '##ha', '##pp', '##iness']
-# Pieces are frequent strings, not always meaningful parts!
-```
-
----
-# SentencePiece works for languages without spaces
-
-<div class="note-box" data-title="Further reading">
-
-[**Kudo & Richardson (2018, *EMNLP*):**](https://aclanthology.org/D18-2012/) SentencePiece: a simple and language independent subword tokenizer
-
-[**Provilkov, Emelianenko, & Voita (2019, *arXiv*):**](https://arxiv.org/abs/1910.13267) BPE-Dropout: simple and effective subword regularization
-
-</div>
-
-<div class="warning-box" data-title="Problems with BPE/WordPiece">
-
-- Assumes pre-tokenized text (spaces between words)
-- Fails on Chinese, Japanese, Thai...
-
-</div>
-
-<div class="example-box" data-title="SentencePiece solution">
-
-- Raw character stream input
-- Spaces are just "another character" (`▁`)
-
-**Used by:** T5, ALBERT, XLNet, mT5 (multilingual models)
-
-</div>
-
-
----
-<!-- _class: scale-65 -->
-
-# SentencePiece in action
-
-```python
-from transformers import AutoTokenizer
-
-# T5 uses SentencePiece
-tokenizer = AutoTokenizer.from_pretrained("t5-small")
-
-text = "I'm learning about tokenization!"
-
-tokens = tokenizer.tokenize(text)
-print("Tokens:", tokens)
-# Output: ['▁I', "'", 'm', '▁learning', '▁about', '▁token', 'ization', '!']
-# ^^^ Note the ▁ for spaces
-
-# Works with other languages too, if the vocabulary was learned from them
-mt5_tokenizer = AutoTokenizer.from_pretrained("google/mt5-small")
-print("Chinese:", mt5_tokenizer.tokenize("这是中文"))
-# Output: ['▁', '这是', '中文']
-# No pre-tokenization needed! (T5 never learned Chinese: it gives <unk>)
-```
-
----
-<!-- _class: scale-80 -->
-
-# Tokenization methods comparison
-
-| Method | Approach | Used By | Key Feature |
-|--------|----------|---------|-------------|
-| BPE | Frequency merging | GPT-2, RoBERTa | Bottom-up |
-| WordPiece | Likelihood merging | BERT, DistilBERT | Principled scoring |
-| SentencePiece (Unigram) | Top-down pruning | T5, mT5 | Multilingual |
-| SentencePiece (BPE) | Bottom-up | mBART | Works with raw text |
-
-<div class="note-box" data-title="Hugging Face Resources">
-
-- [Chapter 2.4: Behind the Pipeline - Tokenizers](https://huggingface.co/learn/nlp-course/chapter2/4)
-- [Chapter 6: Tokenizers (full chapter)](https://huggingface.co/learn/nlp-course/chapter6)
-
-</div>
-
-<div class="example-box" data-title="Try it out!">
-
-Use the [Tokenization Explorer Demo](https://contextlab.github.io/llm-course/demos/tokenization/) to compare tokenizers interactively:
-
-- Explore how different tokenizers split the same text (e.g., [how many more tokens](https://contextlab.github.io/llm-course/demos/tokenization/#cost) does GPT-2 need for Hindi than for English?)
-- Examine trade-offs between how different methods handle different types of text (e.g., how efficiently they tokenize different passages)
-- Look at each tokenizer's vocabulary and special tokens
-
-</div>
-
-
----
-
-<!-- _class: scale-80 -->
-
-# Comparing tokenizers side-by-side (in Python)
-
-```python
-from transformers import AutoTokenizer
-text = "The unhappiest researchers couldn't preprocess data!"
-
-models = {"GPT-2 (BPE)": "gpt2", "BERT (WordPiece)": "bert-base-uncased", "T5 (SentencePiece)": "t5-small"}
-
-for name, model_name in models.items():
-    tokenizer = AutoTokenizer.from_pretrained(model_name)
-    tokens = tokenizer.tokenize(text)
-    print(f"{name}: Tokens ({len(tokens)}): {tokens}")
-
-# Observe: Different handling of "unhappiest", spaces, and token counts!
-```
-
-<div class="tip-box" data-title="Check your predictions">
-
-How many tokens will each one need? Guess first, then [open this sentence in the demo](https://contextlab.github.io/llm-course/demos/tokenization/?text=The%20unhappiest%20researchers%20couldn%27t%20preprocess%20data!#compare).
+When in doubt, keep it! If your dataset is large enough, modern models can often learn to ignore irrelevant noise.
 
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-90 -->
 
-# Tokenizers add special tokens for model-specific purposes
+# The web is a massive source of text data
 
-| Token | Purpose | Used By |
-|-------|---------|---------|
-| [CLS] | Classification token (start) | BERT |
-| [SEP] | Separator between segments | BERT |
-| [PAD] | Padding to same length | Most models |
-| [UNK] | Unknown/rare tokens | Most models |
-| [MASK] | Masked token for training | BERT |
-| &lt;s&gt;, &lt;/s&gt; | Start/end of sequence | RoBERTa (T5 only has &lt;/s&gt;) |
-| &lt;\|endoftext\|&gt; | Document boundary | GPT-2 |
+<div style="display: flex; gap: 1.5em;">
+<div style="flex: 1;">
 
-<div class="example-box" data-title="Example usage">
+**What you can collect:**
+- News articles and blog posts
+- Product reviews and ratings
+- Social media and forum discussions
+- Domain-specific technical content
 
-`[CLS] The cat sat [SEP] The dog ran [SEP]`
+</div>
+<div style="flex: 1;">
+
+**Popular tools:**
+- **Beautiful Soup:** Parse HTML/XML
+- **Requests:** Fetch web pages
+- **Scrapy:** Full scraping framework
+- **Selenium:** JavaScript-heavy sites
+
+</div>
+</div>
+
+<div class="warning-box" data-title="Scrape ethically!">
+
+Honor terms of service and copyright, respect rate limits, and check [robots.txt](https://en.wikipedia.org/wiki/Robots.txt) files.
 
 </div>
 
@@ -491,123 +227,409 @@ How many tokens will each one need? Guess first, then [open this sentence in the
 
 <!-- _class: scale-70 -->
 
-# Working with special tokens
+# Basic web scraping with Beautiful Soup
 
 ```python
-from transformers import AutoTokenizer
-tokenizer = AutoTokenizer.from_pretrained("bert-base-uncased")
+from bs4 import BeautifulSoup
+import requests
 
-text = "Hello world"
-encoded = tokenizer(text, return_tensors="pt")
-print("Input IDs:", encoded['input_ids'])  # [101, 7592, 2088, 102]
-# ^^^ [CLS] and [SEP] added automatically!
+# Fetch webpage
+url = "https://example.com/article"
+response = requests.get(url)
+html_content = response.content
 
-full_decode = tokenizer.decode(encoded['input_ids'][0])
-print("With special:", full_decode)  # "[CLS] hello world [SEP]"
+# Parse HTML
+soup = BeautifulSoup(html_content, 'html.parser')
 
-clean_decode = tokenizer.decode(encoded['input_ids'][0], skip_special_tokens=True)
-print("Without special:", clean_decode)  # "hello world"
+# Extract text from specific elements
+title = soup.find('h1').get_text()
+article = soup.find('article').get_text()
+clean_text = ' '.join(article.split())  # Remove extra whitespace
+print(f"Title: {title}\nArticle: {clean_text[:200]}...")
 ```
 
 ---
-<!-- _class: scale-80 -->
 
-# Tokenization pitfalls and gotchas
+<!-- _class: scale-60 -->
 
+# Advanced Beautiful Soup techniques
 
-1. **Tokenizer-model mismatch:** Always use the tokenizer that matches your model! GPT-2 tokenizer &ne; BERT tokenizer
-2. **Maximum sequence length:** BERT: 512 tokens | GPT-2: 1024 | GPT-3: 2048. Text gets truncated if too long!
-3. **Case sensitivity:** `bert-base-uncased` lowercases everything; `bert-base-cased` preserves case
-4. **Rare words &rarr; many tokens:** "antidisestablishmentarianism" &rarr; 5 (GPT-2) to 9 (T5) tokens; can hit sequence limit faster than expected!
-5. **Special characters:** Emoji, Unicode, accents may be split unexpectedly
+```python
+from bs4 import BeautifulSoup
+
+html = """<div class="article">
+ <h2>Breaking News</h2>
+ <p class="content">First paragraph.</p>
+ <p class="content">Second paragraph.</p>
+ <div class="ads">Advertisement</div>
+</div>"""
+
+soup = BeautifulSoup(html, 'html.parser')
+
+paragraphs = soup.find_all('p', class_='content')  # Find content paragraphs
+text = ' '.join([p.get_text() for p in paragraphs])
+
+for ad in soup.find_all('div', class_='ads'):      # Remove unwanted sections
+    ad.decompose()
+
+article_text = soup.get_text(separator=' ', strip=True)
+print(article_text)
+```
 
 ---
+
 <!-- _class: scale-80 -->
 
-# Connection to human language learning
-
-<div class="note-box" data-title="Further reading">
-
-[**Saffran, Aslin, & Newport (1996, *Science*):**](https://www.science.org/doi/10.1126/science.274.5294.1926) Statistical learning by 8-month-old infants
-
-</div>
+# Normalizing individual words: *stemming* is fast but crude; *lemmatization* is accurate
 
 <div style="display: flex; gap: 1.5em;">
 <div style="flex: 1;">
 
-**Infant learning:**
-
-- Babies track statistical regularities in speech
-- Identify word boundaries from transitional probabilities
-- No built-in rules, just patterns learned through experience!
-- Online, incremental, multimodal
+**Stemming**
+- Rule-based crude chopping
+- Fast and simple
+- May produce non-words
+- No additional context needed
+- Example: "running" &rarr; "run"
 
 </div>
 <div style="flex: 1;">
 
-**BPE subword tokenization:**
-
-- Merge frequent character pairs, discover subwords
-- Tracks which sequences often co-occur in training data
-- No built-in rules, just patterns learned from data!
-- Offline batch processing, unimodal (text only)
+**Lemmatization**
+- Uses vocabulary + morphology
+- Slower but more accurate
+- Always produces real words
+- Requires POS context
+- Example: "better" &rarr; "good"
 
 </div>
+</div>
+
+<div class="tip-box" data-title="When to use which?">
+
+- **Stemming:** Speed matters, approximate matching OK
+- **Lemmatization:** Need interpretable, real words
+- There are several variants of each of these approaches
+
+</div>
+
+---
+<!-- _class: scale-70 -->
+
+# Lemmatization produces real words; stemming produces fragments
+
+| Word | Porter Stemmer | Lemmatizer | Notes |
+|------|---------------|------------|-------|
+| ran | ran | run | Lemma recognizes irregular verb |
+| running | run | run | Both work well |
+| runner | runner | runner | Both keep as-is |
+| better | better | good | Lemma handles irregular adjective |
+| best | best | good | Lemma handles superlative |
+| geese | gees | goose | Stemmer produces non-word! |
+| studies | studi | study | Stemmer produces non-word! |
+| organizing | organ | organize | Stemmer too aggressive! |
+
+---
+
+<!-- _class: scale-70 -->
+
+# Stemming with NLTK
+
+```python
+from nltk.stem import PorterStemmer, SnowballStemmer
+porter = PorterStemmer()
+snowball = SnowballStemmer('english')
+
+words = ['running', 'runs', 'runner', 'ran', 'easily', 'fairly']
+
+print("Word         Porter       Snowball")
+for word in words:
+    print(f"{word:12} {porter.stem(word):12} {snowball.stem(word)}")
+
+# Output:
+# running      run          run
+# runs         run          run
+# runner       runner       runner
+# ran          ran          ran
+# easily       easili       easili
+# fairly       fairli       fair
+```
+
+
+---
+
+<!-- _class: scale-70 -->
+
+# Lemmatization with spaCy
+
+```python
+import spacy
+nlp = spacy.load("en_core_web_sm")
+
+text = "The cats are running faster than dogs ran yesterday"
+doc = nlp(text)
+
+print(f"{'Word':<12} {'Lemma':<12} {'POS'}")
+print("-" * 36)
+for token in doc:
+    print(f"{token.text:<12} {token.lemma_:<12} {token.pos_}")
+
+# Output:
+# Word         Lemma        POS
+# cats         cat          NOUN
+# running      run          VERB
+# dogs         dog          NOUN
+# ran          run          VERB
+```
+
+---
+<!-- _class: scale-90 -->
+
+# spaCy vs. NLTK for lemmatization
+
+| Feature | spaCy | NLTK |
+|---------|-------|------|
+| Accuracy | High | Good |
+| Setup | Easy | Requires data download |
+| POS tagging | Built-in | Separate step |
+| Dependencies | Included | Manual WordNet |
+| Use case | Production | Research/Teaching |
+
+<div class="tip-box" data-title="Recommendation">
+
+Use spaCy for most tasks! It's faster, more accurate, and easier to use in production.
+
 </div>
 
 ---
 
 <!-- _class: scale-80 -->
 
-# Discussion questions
+# Stop words: common words with little semantic value
 
-<div class="note-box" data-title="Think about it...">
+<div class="example-box" data-title="Take out the stop words, and...">
 
-1. **Linguistics vs. Statistics:** BPE discovers morphemes (un-, -ing, -ness) without linguistic rules. Is this "learning" morphology, or just pattern matching?
+"The movie was good" &rarr; "movie good"
+"The movie was **not** good" &rarr; "movie good" (uh oh!)
 
-2. **Cross-lingual tokenization:** should we use the same tokenizer for all languages? What are the trade-offs?
+</div>
 
-3. **Semantic preservation:** does breaking "unhappy" into ["un", "happy"] preserve meaning? What about "butterfly"?
+| Usually take them out | Usually leave them in |
+|-|-|
+| Topic modeling | Sentiment analysis ("not good" &ne; "good") |
+| Text classification | Machine translation |
+| Search engines | Text generation |
+| Information retrieval | Neural models (they learn what to ignore!) |
 
-4. **Human vs. machine:** humans don't consciously tokenize words. Why do machines need to?
+<div class="definition-box" data-title="There's that term again!">
 
-5. **Future directions:** will we move toward character-level or byte-level models that don't need tokenization?
+**Topic modeling** finds groups of words that often appear together across lots of documents. Stop words are in nearly *every* document, so they don't help tell topics apart.
+
+</div>
+
+<div class="tip-box" data-title="Where do I get a list?">
+
+NLTK, spaCy, and scikit-learn (among others) have them: "the", "a", "is", "in", "and", "or"... Each language needs its own.
 
 </div>
 
 ---
-<!-- _class: scale-80 -->
+<!-- _class: scale-70 -->
+
+# Stop words in practice
+
+```python
+import nltk, spacy
+from nltk.corpus import stopwords
+nltk.download('stopwords')  # only needed once
+
+stop_words_nltk = set(stopwords.words('english'))  # NLTK approach
+text = "This is an example showing stop word removal"
+filtered_nltk = [w for w in text.lower().split() if w not in stop_words_nltk]
+print("NLTK:", filtered_nltk)  # ['example', 'showing', 'stop', 'word', 'removal']
+
+nlp = spacy.load("en_core_web_sm")  # spaCy approach
+doc = nlp(text)
+filtered_spacy = [token.text for token in doc if not token.is_stop]
+print("spaCy:", filtered_spacy)  # ['example', 'showing', 'stop', 'word', 'removal']
+```
+
+---
+<!-- _class: scale-90 -->
+
+# Discussion: preprocessing trade-offs
+
+<div class="note-box" data-title="What do you think?">
+
+1. *Information loss:* What do we lose when we lowercase everything?
+   - Think: "US" (United States) vs. "us" (pronoun)
+2. *Task dependency:* why might we use different preprocessing steps for different tasks?
+   - Hint: which signals matter for sentiment vs. topic modeling?
+3. *Modern models:* when might we skip preprocessing entirely?
+   - Consider: size and quality of source data, model architecture
+4. *Bias introduction:* can preprocessing introduce bias?
+   - Example: Removing slang, intentional misspellings, or dialectal variations
+
+</div>
+
+<div class="example-box" data-title="Can you think of other examples?">
+
+What other aspects of text preprocessing do you think might be important to consider?  Have you ever encountered a situation where you had to preprocess text data in a specific way to achieve better results? How did you decide on the best approach?
+
+</div>
+
+
+---
+
+# Practical tips for data cleaning
+
+<div class="tip-box" data-title="Best practices">
+
+1. **Inspect your data first!** Look at samples before deciding on preprocessing
+2. **Keep raw data separate:** never overwrite the originals. You might need them!
+3. **Document your pipeline:** track what preprocessing you applied and why
+4. **Experiment!** Try a few approaches, and measure which one helps
+5. **Validate as you go:** check the results after each step
+6. **Consider automation:** use libraries like spaCy, NLTK, Hugging Face tokenizers
+
+</div>
+
+---
+
+<!-- _class: scale-60 -->
+
+# Libraries and resources for text preprocessing
+
+<div style="display: flex; gap: 1.5em;">
+<div class="examples-col">
+
+<div class="inline-example">
+<span class="example-title">Web scraping</span>
+<span class="example-text">
+
+- [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/): Parse HTML/XML
+- [Requests](https://docs.python-requests.org/en/latest/): Fetch web pages
+- [Scrapy](https://scrapy.org/): Full scraping framework
+- [Selenium](https://www.selenium.dev/): JavaScript-heavy sites
+
+</span>
+</div>
+
+<div class="inline-example">
+<span class="example-title">Text processing</span>
+<span class="example-text">
+
+- [spaCy](https://spacy.io/): Industrial-strength NLP
+- [NLTK](https://www.nltk.org/): Natural Language Toolkit
+- [TextBlob](https://textblob.readthedocs.io/): Simple text processing
+- [Gensim](https://radimrehurek.com/gensim/): Topic modeling and more
+- [Scikit-learn](https://scikit-learn.org/stable/): ML with text features
+
+</span>
+</div>
+
+</div>
+
+<div class="examples-col">
+
+<div class="inline-example">
+<span class="example-title">Character encoding</span>
+<span class="example-text">
+
+- [chardet](https://pypi.org/project/chardet/): Character encoding detection
+- [ftfy](https://ftfy.readthedocs.io/en/latest/): Fixes broken Unicode
+
+</span>
+</div>
+
+<div class="inline-example">
+<span class="example-title">Hugging Face Resources</span>
+<span class="example-text">
+
+- [Chapter 3.2: Processing Data](https://huggingface.co/learn/nlp-course/chapter3/2)
+- [Chapter 2.4: Tokenizers](https://huggingface.co/learn/nlp-course/chapter2/4)
+- [Tokenizers library](https://huggingface.co/docs/tokenizers/index)
+
+</span>
+</div>
+
+<div class="inline-example">
+<span class="example-title">Other useful libraries</span>
+<span class="example-text">
+
+- [regex](https://pypi.org/project/regex/): Enhanced regex capabilities
+- [Faker](https://faker.readthedocs.io/en/master/): Generate fake data for testing
+
+</span>
+</div>
+
+</div>
+</div>
+
+---
+
+# Further reading
+
+<div class="note-box" data-title="Classic papers">
+
+- [**Porter, M. F. (1980, *Program*).**](http://www.cs.toronto.edu/~frank/csc2501/Readings/R2_Porter/Porter-1980.pdf) An algorithm for suffix stripping.
+- [**Manning, C. D. et al. (2008, *Introduction to information retrieval*).**](https://doi.org/10.1017/CBO9780511809071) Text preprocessing fundamentals.
+
+</div>
+
+<div class="example-box" data-title="Ethical considerations">
+
+[**Liang et al. (2020, *arXiv*).**](https://arxiv.org/pdf/2007.08100) Towards Debiasing Sentence Representations.
+
+</div>
+
+---
+
+# Let's try it out!
+
+<div class="example-box" data-title="Time to get your hands dirty...">
+
+1. Choose *any* website (news, blog, Reddit...)
+2. Scrape 10-20 articles/posts
+3. Apply different preprocessing pipelines:
+   - **Minimal:** Just remove HTML
+   - **Moderate:** + normalize whitespace, lowercase
+   - **Heavy:** + lemmatize, remove stop words
+4. Compare the results:
+   - How does vocabulary size change?
+   - What information is lost/preserved?
+   - What'd you get stuck on?
+
+</div>
+
+<div class="note-box" data-title="Bonus">
+
+Share what you learn with the class, live or on our [Discord](https://discord.gg/sftEk9Ygdw)!
+
+</div> 
+
+---
+
+<!-- _class: scale-85 -->
 
 # Key takeaways
 
-
-1. **Tokenization comes first:** it turns raw text into model-ready input
-2. **Word-level has major limitations:** OOV problem, vocabulary explosion, language-dependent
-3. **Subword tokenization is the sweet spot:** Balanced vocabulary size and sequence length
-4. **Different methods, similar principles:** BPE: frequency-based | WordPiece: likelihood | SentencePiece: language-agnostic
-5. **Statistical learning connects humans and machines:** both discover structure from distributional patterns
-6. **Always match tokenizer to model!** critical for correct predictions
-
+1. **Preprocessing matters**, but it depends on the task: there's no universal pipeline
+2. **Balance cleaning vs. information loss**: more preprocessing does not always mean better
+3. **Stemming vs. lemmatization**: the correct answer is "lemmatization"
+4. **Big datasets and complex models** can handle messy text better than older models fit to small datasets
+5. **Always validate**: inspect your data before and after preprocessing
 
 ---
 
-# Looking ahead
+# What's next?
 
-<div class="note-box" data-title="Next lecture (tomorrow's X-hour): Text Classification Workshop">
+<div class="note-box" data-title="Coming up next week (no class on Monday: MLK Day)">
 
-**How tokenization connects:**
-- POS tagging: Token-level classification
-- Sentiment: Sequence-level classification
-- Both depend on good tokenization!
+- **Wednesday**: tokenization (carving text into useful pieces)
+- **Friday**: text classification (automatically labeling text data)
 
-</div>
-
-<div class="tip-box" data-title="Prepare by...">
-
-- Playing more with the [Tokenization Explorer Demo](https://contextlab.github.io/llm-course/demos/tokenization/)
-- Experimenting with [Hugging Face tokenizers](https://github.com/huggingface/tokenizers)
-
-</div>
+</div> 
 
 ---
 
@@ -628,8 +650,9 @@ print("Without special:", clean_decode)  # "hello world"
   </div>
 </div>
 
-<div class="tip-box" data-title="Pro tip">
+<div class="tip-box" data-title="Remember">
 
-Remember that the ELIZA assignment is due on **Monday, January 25 at 11:59 PM**. Reach out if you have any questions or need help!
+- Assignment 1 is due on Monday, January 25; ask questions early and often!
+- Feeling lost or stuck? Let me know; I'm here to help!
 
 </div>

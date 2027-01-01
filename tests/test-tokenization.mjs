@@ -235,7 +235,7 @@ group('The same IDs from the Python library');
     }
 }
 
-group('Lecture 6');
+group('Lecture 7');
 same(gpt2.encode('supercalifragilisticexpialidocious').map((p) => p.raw), ['super', 'cal', 'if', 'rag', 'il', 'ist', 'ice', 'xp', 'ial', 'id', 'ocious'], 'GPT-2’s long word');
 same(bert.encode('unhappiness').map((p) => p.raw), ['un', '##ha', '##pp', '##iness'], 'BERT’s “unhappiness”');
 same(t5.encode("I'm learning about tokenization!").map((p) => p.raw), ['▁I', "'", 'm', '▁learning', '▁about', '▁token', 'ization', '!'], 'T5’s sentence');

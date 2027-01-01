@@ -23,7 +23,7 @@ Welcome!  This repository contains course materials for the Dartmouth undergradu
 | Assignment | Released | Due (11:59 PM EST) | Weight |
 |-|-|-|-|
 | [1: ELIZA Chatbot](https://context-lab.com/llm-course/assignments/assignment-1/) | Jan 13 | Jan 25 | 15% |
-| [2: SPAM Classifier](https://context-lab.com/llm-course/assignments/assignment-2/) | Jan 21 | Feb 1 | 15% |
+| [2: SPAM Classifier](https://context-lab.com/llm-course/assignments/assignment-2/) | Jan 22 | Feb 1 | 15% |
 | [3: Wikipedia Embeddings](https://context-lab.com/llm-course/assignments/assignment-3/) | Jan 27 | Feb 10 | 15% |
 | [4: Customer Service Chatbot](https://context-lab.com/llm-course/assignments/assignment-4/) | Feb 5 | Feb 15 | 15% |
 | [5: Build GPT](https://context-lab.com/llm-course/assignments/assignment-5/) | Feb 8 | Feb 22 | 15% |
@@ -101,4 +101,4 @@ We will use the following tools in this course:
 4. Create a free [Hugging Face account](https://huggingface.co/join) if you don't already have one.
 5. If you're enrolled in the course, tell me your GitHub and Hugging Face usernames in our [Canvas survey](https://canvas.dartmouth.edu/courses/83995/quizzes/91218) by Friday, January 8.  I'll make a private repository for you for each assignment, and GitHub will email you an invitation to each one.
 
-We'll also set up a coding agent on your laptop in [Lecture 9](https://context-lab.com/llm-course/slides/week3/lecture9.html) (January 25).
+We'll also set up a coding agent on your laptop in [Lecture 5](https://context-lab.com/llm-course/slides/week2/lecture5.html) (January 14).

@@ -1,4 +1,4 @@
-"""Draw the figures for Lectures 8-10 (slides/week3/figs).
+"""Draw the figures for Lectures 9-10 (slides/week3/figs).
 
 Run from anywhere:
 

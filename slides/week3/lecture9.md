@@ -6,7 +6,7 @@ transition: fade 0.25s
 author: Contextual Dynamics Lab
 ---
 
-# Lecture 9: Vibe coding tips and tricks
+# Lecture 9: POS tagging & sentiment analysis
 ### PSYC 51.17: Models of language and communication
 
 Jeremy R. Manning
@@ -15,323 +15,546 @@ Winter 2027
 
 ---
 
-# Today's agenda
+# Learning objectives
 
-<div class="definition-box" data-title="Vibe coding">
+<div class="note-box" data-title="By the end of this lecture, you will">
 
-Vibe coding means using "AI" coding agents to rapidly prototype and implement software by describing what you want in natural language, then iterating on the output.
-
-</div>
-
-<div class="note-box" data-title="Topics we'll cover">
-
-1. **Free AI coding tools for students:** GitHub Copilot, Google Gemini
-2. **Setting up your environment:** VS Code, OpenCode, oh-my-opencode
-3. **Your own coding agent:** run a model on your laptop, for free
-4. **Live demo:** build something together!
+1. Understand part-of-speech (POS) tagging and its applications
+2. Explore how neural networks learn grammatical structure
+3. Apply sentiment analysis to real-world text
+4. Fine-tune pre-trained models for domain-specific tasks
+5. Critically evaluate whether models "understand" language
 
 </div>
 
-<div class="tip-box" data-title="Follow along!">
+<div class="tip-box" data-title="Central questions">
 
-Install the tools (and *try using them*) as we go, and ask questions as they arise!
-
-</div>
-
----
-<!-- _class: scale-80 -->
-
-# Free coding models: use them!
-
-- [**GitHub Copilot:**](https://github.com/education/students) great at code completion, chat assistance, moderate coding tasks
-- [**Google Gemini:**](https://gemini.google/students/) very long context windows, and models that are good at reasoning-heavy tasks. If the offer is still open, U.S. college students (18+) can get a [free year of Google AI Pro](https://one.google.com/ai-student?plans=1%2C2). It asks for a payment method, so remember to cancel before it renews!
-- [**Dartmouth GenAI:**](https://chat.dartmouth.edu) free access to many models (Claude, ChatGPT, Mistral, etc.)
-- [**Ollama**](https://ollama.com) and [**LM Studio:**](https://lmstudio.ai) run LLMs directly on your laptop (today we'll use Qwen)
-- [**Hugging Face**](https://huggingface.co) hosts many open models you can try in your browser, download, or use from your coding agent. You have a seat in our course's group!
-
----
-<!-- _class: scale-80 -->
-
-# My favorite paid options
-
-- [**Anthropic Claude:**](https://claude.com/product/overview) fantastic coding model (this is what I use most of the time!).
-- [**OpenAI ChatGPT:**](https://openai.com) has a different feel from Claude. When one model gets stuck, sometimes the other can help.
-
-<div class="note-box" data-title="Student discounts">
-
-Most paid LLM services offer student discounts and/or free tiers.
-
-</div>
-
-
----
-
-# Setting up your environment: two(ish) options
-
-1. **Integrated Development Environment (IDE):** full-featured environment with syntax highlighting, debugging, Git integration, extensions (e.g., VS Code, PyCharm)
-2. **Terminal-based coding agent:** lightweight, fast, scriptable (e.g., Claude Code, ChatGPT Codex CLI, OpenCode)
-
-<div class="note-box" data-title="Some other options to try out">
-
-- OpenCode, Claude, and OpenAI all have native desktop apps that combine terminal-based coding agents with IDE-like features (file browsing, syntax highlighting, etc.)
-- Some IDEs are explicitly designed for AI coding (e.g., [Antigravity](https://antigravity.google/), [Cursor](https://cursor.com/))
-- Google Colab now builds in AI coding assistance directly into notebooks (similar to VS Code's Copilot extension); no installation required!
+- Can statistical patterns capture grammatical knowledge?
+- What does it mean for a model to "understand" emotion?
 
 </div>
 
 ---
 
-# Setting up VS Code
+# Part-of-speech (POS) tagging
 
-![width:1000px](img/vscode.png)
+<div class="definition-box" data-title="What is POS tagging?">
+
+- Assigning grammatical category to each word
+- Categories: noun, verb, adjective, adverb, pronoun, preposition, etc.
+- One of the oldest NLP tasks
+
+</div>
+
+<div class="example-box" data-title="Example">
+
+```
+The   cat   sat   on   the   mat
+DET   NOUN  VERB  ADP  DET   NOUN
+```
+
+</div>
+
+<div class="note-box" data-title="Why it matters">
+
+- Disambiguation: "book" as noun vs. verb
+- Syntax parsing and understanding
+- Information extraction, machine translation
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# POS tagsets: universal vs. fine-grained
+
+![width:820px](figs/tagsets.svg)
+
+<div class="note-box" data-title="Universal POS: 17 tags">
+
+ADJ, ADV, ADP, AUX, CCONJ, DET, NOUN, NUM, PRON, PROPN, VERB, and a few more. The same tags work for many languages.
+
+</div>
+
+<div class="tip-box" data-title="Penn Treebank: 45+ tags">
+
+These tell you more (was it *one* dog? did she *already* eat?), but there are more of them to learn and get wrong.
+
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# Context matters: ambiguous words
+
+| Sentence | Word | POS | Explanation |
+|----------|------|-----|-------------|
+| "I read a **book**" | book | NOUN | Object being read |
+| "Please **book** a table" | book | VERB | Action of reserving |
+| "She runs **fast**" | fast | ADV | Modifies "runs" |
+| "I will **fast** today" | fast | VERB | Action of not eating |
+| "Please **close** the door" | close | VERB | Action |
+| "Stay **close** to me" | close | ADV | Modifies position |
+
+<div class="tip-box" data-title="Key insight">
+
+Context determines POS! Models must look at surrounding words.
+
+</div>
+
+---
+<!-- _class: scale-65 -->
+
+# spaCy resolves ambiguity using context
+
+<div class="example-box" data-title="Code example">
+
+```python
+import spacy
+nlp = spacy.load("en_core_web_sm")
+
+sentences = [
+    "I need to book a flight",      # book = VERB
+    "I'm reading a great book",     # book = NOUN
+    "The record was broken",        # record = NOUN
+    "Please record the meeting",    # record = VERB
+]
+
+for sent in sentences:
+    doc = nlp(sent)
+    for token in doc:
+        if token.text.lower() in ["book", "record"]:
+            print(f'"{sent}"')
+            print(f'  "{token.text}" -> {token.pos_} ({spacy.explain(token.pos_)})\n')
+```
+
+</div>
+
+<div class="note-box" data-title="Context helps to disambiguate parts of speech">
+
+Examples: `"to book"` vs `"a book"`.  Preceding words tell us whether `"book"` is a verb or noun.
+
+</div>
+
+---
+<!-- _class: scale-85 -->
+
+# What methods are used for POS tagging?
+
+| Method | How it picks a tag |
+|-|-|
+| **Rules** | People write down grammar rules by hand |
+| **Hidden Markov Models (HMMs)** | Which tag is likely to come after the last one? |
+| **Conditional Random Fields (CRFs)** | Which *sequence* of tags fits the whole sentence best? |
+| **Recurrent networks (RNNs, LSTMs)** | Reads one word at a time and remembers what came before |
+| **Transformers (BERT, etc.)** | Looks at the words on both sides, all at once |
+
+<div class="note-box" data-title="Why neural networks took over">
+
+They learn from data, so nobody has to write the rules. They can also connect words that are far apart, and use context to sort out ambiguous words. The best ones get more than 97% of English tags right!
+
+</div>
+
+<div class="tip-box" data-title="Do it yourself">
+
+Start with a pre-trained model, and fine-tune it on sentences that already have POS tags.
+
+</div>
 
 ---
 
-# Setting up VS Code
+<!-- _class: scale-85 -->
 
-- Download and install from [code.visualstudio.com](https://code.visualstudio.com)
-- Install essential extensions:
-  - GitHub Copilot
-  - Jupyter
-  - Python
-  - OpenCode
-- Activate Copilot with your GitHub account (click the Accounts icon in bottom left)
+# POS tagging is tricky!
 
----
+<div class="note-box" data-title="Further reading...">
 
-# Your own coding agent, running on your laptop
+[**Linzen, Dupoux, & Goldberg (2016, *TACL*).**](https://direct.mit.edu/tacl/article-pdf/doi/10.1162/tacl_a_00115/1567418/tacl_a_00115.pdf) Assessing the ability of LSTMs to learn syntax-sensitive dependencies.
+
+</div>
 
 ```flow
-[You:green] --> [OpenCode:blue] --> [Ollama:orange] --> [Qwen:violet]
+[The key:green] --> [to the cabinets:gray] --> [is/are?:blue] --> [...:gray]
 ```
-<!-- caption: You type a request in OpenCode. OpenCode sends it to Ollama, which runs the Qwen model on your laptop. Qwen writes code and asks OpenCode to edit files and run commands. -->
+<!-- caption: Challenge: distractor nouns between subject and verb -->
 
-<div class="note-box" data-title="Why run a model yourself?">
+<div class="example-box" data-title="The challenge: which noun(s) go with the verb?">
 
-- It's **free**, with no usage limits
-- It's **private:** the model reads your code on your laptop, not on a company's server
-- It works **offline**
-- You get to see what a language model really needs to run!
-
-</div>
-
----
-<!-- _class: scale-90 -->
-
-# Which model will your laptop run?
-
-| Memory (Mac) | Memory (Windows, Ubuntu) | Model | Download |
-|-|-|-|-|
-| 36 GB or more | 48 GB or more | Qwen4 35B | 37 GB |
-| 16 GB or more | 32 GB or more | Qwen3.5 9B | 8 GB |
-| Less | Less | Qwen3.5 4B | 4 GB |
-
-<div class="tip-box" data-title="You don't need to choose">
-
-The setup script checks your laptop and picks for you. If yours can't run Qwen4, you can still use it through Hugging Face (coming up!).
+- Model must identify "key" (singular) as subject
+- Ignore "cabinets" (plural distractor)
+- Predict correct verb form "is" (not "are")
+- [Try it in the demo](https://context-lab.com/llm-course/demos/pos-tagging/?text=The+key+to+the+cabinets+is+on+the+table.&view=structure): load the neural tagger, then follow the "nsubj" arrow from "is"
 
 </div>
 
 ---
+<!-- _class: scale-70 -->
 
-# Set it up with one command
+# Token classification with Hugging Face
 
-<div class="note-box" data-title="Mac or Ubuntu: paste into Terminal" style="font-size: 22px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.5em 0 !important;">
+```python
+from transformers import pipeline
+pos_tagger = pipeline("token-classification",
+    model="vblagoje/bert-english-uncased-finetuned-pos",
+    aggregation_strategy="simple")
 
-```bash
-curl -fsSL https://context-lab.com/llm-course/slides/week3/setup/setup.sh | bash
+sentence = "Apple Inc. is looking at buying a UK startup"
+results = pos_tagger(sentence)
+
+for result in results:
+    print(f"{result['word']:<15} {result['entity_group']:<8} ({result['score']:.3f})")
+# apple inc       PROPN    (0.998)
+# .               PUNCT    (1.000)
+# is              AUX      (0.994)
+# looking         VERB     (1.000)
+# ...
 ```
 
-</div>
-<div class="note-box" data-title="Windows: paste into PowerShell" style="font-size: 22px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.5em 0 !important;">
+<div class="note-box" data-title="Further reading">
 
-```powershell
-irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex
+[Hugging Face Chapter 7.2: Token Classification](https://huggingface.co/learn/nlp-course/chapter7/2)
+
+</div>
+
+---
+<!-- _class: scale-80 -->
+
+# So what? Why is POS tagging important?
+
+<div style="display: flex; gap: 1.5em;">
+<div style="flex: 1;">
+
+**Applications**
+- Syntax parsing
+- Named entity recognition
+- Information extraction
+- Machine translation
+- Sentiment analysis (e.g., adjectives)
+
+</div>
+<div style="flex: 1;">
+
+**Studying language**
+- Study grammatical structure
+- Analyze language acquisition
+- Explore cross-linguistic patterns
+- Understand model "knowledge" of syntax
+- Stylometric analysis
+
+</div>
+</div>
+
+<div class="note-box" data-title="Think about it...">
+
+Consider how simple rule-based models like ELIZA parse user inputs versus what it means to explicitly model and identify parts of speech. Does POS tagging represent a deeper "understanding" of text? Or is it just another statistical pattern?
+
+</div>
+
+<div class="example-box" data-title="Try it out!">
+
+Check out the [POS tagging demo](https://context-lab.com/llm-course/demos/pos-tagging/) to explore POS tagging interactively.
+
+</div>
+
+---
+
+# Sentiment analysis overview
+
+<div class="definition-box" data-title="What is sentiment analysis?">
+
+- Identifying emotional tone in text
+- Classifying as positive, negative, neutral
+- Extracting subjective information
+
+</div>
+
+<div class="example-box" data-title="Example">
+
+```
+"I love this product!"           → Positive
+"This is the worst experience."  → Negative
+"It's okay, nothing special."    → Neutral
 ```
 
 </div>
-<div style="display: flex; gap: 1.5em; align-items: center;">
-<div style="flex: 1; min-width: 0;">
-<div class="tip-box" data-title="Good to know" style="font-size: 27px !important; width: 100% !important; max-width: 100% !important; margin: 0 !important;">
 
-- Start before class: it's a big download!
-- You don't need to download anything else first
-- If it stops, run it again: it skips what's done
-- Still stuck? It prints a report to paste into a [GitHub issue](https://github.com/ContextLab/llm-course/issues)
+<div class="note-box" data-title="Use of POS tagging">
+
+Sentiment is often linked to adjectives/adverbs (e.g., "great", "terrible"). POS tagging can help identify sentiment-bearing words. (Caveat: modern models often learn this implicitly!)
 
 </div>
+
+---
+<!-- _class: scale-80 -->
+
+# Sentiment analysis identifies emotional "tone"
+
+<div style="display: flex; gap: 1.5em;">
+<div style="flex: 1;">
+
+**Applications**
+- Social media monitoring
+- Customer feedback analysis
+- Market research
+- Review analysis
+- Political tracking
+- Psychological studies (mood/emotion)
+- Chatbots and virtual assistants
+
 </div>
-<div style="flex: 0 0 300px; text-align: center;">
-<img src="../../figures/qr_lecture9.svg" alt="QR code for https://context-lab.com/llm-course/slides/week3/lecture9.html" style="width: 200px; height: 200px; margin: 0 auto; display: block;">
-<div style="font-size: 24px !important; line-height: 1.4;">To copy the commands, open <a href="https://context-lab.com/llm-course/slides/week3/lecture9.html"><strong>these slides</strong></a></div>
+<div style="flex: 1;">
+
+**Granularity levels**
+- Binary: positive/negative
+- Ternary: positive/negative/neutral
+- Fine-grained: 1-5 stars
+- Continuous: sentiment score
+- Aspect-based: per-feature
+- Emotion detection: joy, anger, sadness, etc.
+
 </div>
 </div>
 
 ---
+<!-- _class: scale-100 -->
 
-# When it's done, you'll see this
+# Sentiment analysis challenges
 
-![width:950px](img/setup_done.png)
-
----
-
-# Launch OpenCode
-
-<div style="display: flex; gap: 1.5em; align-items: flex-start;">
-<div style="flex: 1; min-width: 0;">
-<div class="note-box" data-title="Steps" style="font-size: 28px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
-
-1. Open a **new** terminal window
-2. Go to your project's folder
-3. Type `opencode` and press Enter
-   (smaller laptop? `opencode --pure`)
-4. Look for your model's name under the text box
-5. Ask for something!
-
-</div>
-</div>
-<div style="flex: 1.35; min-width: 0;">
-<img src="img/opencode_local.png" alt="OpenCode's start screen, with Qwen4 35B (this computer) under the text box" style="width: 100%; height: auto; margin: 0 0 0.8em 0;">
-<div class="tip-box" data-title="What does --pure do?" style="font-size: 28px !important; width: auto !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
-
-It leaves out the plugin, whose long instructions slow down smaller laptops. The setup script tells you which one to use.
-
-</div>
-</div>
-</div>
+| Challenge | Example | What's the problem? |
+|-|-|-|
+| **Sarcasm** | "This is the best movie I've ever fallen asleep to" | "Best" is not a compliment here |
+| **Context** | "This movie is sick!" | Good (slang) or bad (literally)? |
+| **Mixed feelings** | "Great food but terrible service" | Food: positive. Service: negative |
+| **Negation** | "I don't dislike it" | Do two negatives make a positive? |
+| **Domain** | "Explosive growth" | Great for a business, bad for a safety report |
+| **Subtlety** | "It's okay, I guess" | Neutral, or a little negative? People disagree |
 
 ---
+<!-- _class: scale-65 -->
 
-# Want the bigger model? Use your Hugging Face seat
+# Sentiment analysis with Hugging Face
 
-<div style="display: flex; gap: 1.5em; align-items: flex-start;">
-<div style="flex: 1.25; min-width: 0;">
-<div class="note-box" data-title="Connect it once" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+<div class="example-box" data-title="Testing how models handle tricky cases">
 
-1. Make a **Fine-grained** token, and check **Make calls to Inference Providers**
-2. In OpenCode, type `/connect`, choose **Hugging Face**, and paste your token
-3. Type `/models` and pick **Qwen4 35B (Hugging Face)**
+```python
+from transformers import pipeline
+sentiment = pipeline("sentiment-analysis")
 
-</div>
-<div class="warning-box" data-title="Treat your token like a password" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0 0 0.6em 0 !important;">
+tricky_cases = [
+    ("Oh great, another Monday meeting", "NEGATIVE"),    # Sarcasm
+    ("This movie is not bad at all", "POSITIVE"),        # Negation
+    ("I don't dislike this product", "POSITIVE"),        # Double negative
+    ("Great camera but terrible battery life", "MIXED"), # Mixed sentiment
+]
 
-Never put it in your code, on GitHub, or in a message. If it gets out, delete it and make a new one.
-
-</div>
-</div>
-<div style="flex: 1; min-width: 0;">
-<div style="display: flex; align-items: center; gap: 0.8em;">
-<img src="../../figures/qr_hf_tokens.svg" alt="QR code for https://huggingface.co/settings/tokens" style="width: 170px; height: 170px; flex-shrink: 0; margin: 0;">
-<div style="font-size: 24px !important; line-height: 1.4;">Scan the code, or go to<br><a href="https://huggingface.co/settings/tokens"><strong>huggingface.co/<br>settings/tokens</strong></a></div>
-</div>
-<div class="tip-box" data-title="We share the credits" style="font-size: 25px !important; width: 100% !important; max-width: 100% !important; margin: 0.8em 0 0 0 !important;">
-
-The class shares one monthly pool, about $2 per person. That's plenty for coding, but please don't leave an agent running on its own!
+for text, expected in tricky_cases:
+    result = sentiment(text)[0]
+    print(f"{text}")
+    print(f"  Model: {result['label']} ({result['score']:.3f}) | Expected: {expected}\n")
+```
 
 </div>
+
+<div class="warning-box" data-title="An unsolved problem...">
+
+Even modern models still struggle with sarcasm and complex negation!
+
 </div>
+
+<div class="note-box" data-title="Further reading">
+
+[Hugging Face Chapter 1.3: Transformers, what can they do?](https://huggingface.co/learn/nlp-course/chapter1/3)
+
 </div>
 
 ---
 
-# Adding other models
+# There are essentially two types of sentiment analysis approaches
 
-- Use `/connect` to add your Copilot and Gemini accounts (and OpenAI or Anthropic, if you have them)
-- Use `/models` to switch between models whenever you like
-- Small models are great for short, clear tasks. Switch to a bigger one when yours gets stuck
+- Lexicon-based methods: predefined word sentiment scores
+- Machine learning methods: statistical models (traditional or neural)
+
+<div class="example-box" data-title="Try it out!">
+
+Compare two lexicons, Naive Bayes, and a neural network in the [sentiment analysis demo](https://context-lab.com/llm-course/demos/sentiment/). Start with "The movie was good." and then "The movie was not good." Which methods change their minds? Then grade all four on the 36 tricky sentences in part 2.
+
+</div>
 
 ---
 <!-- _class: scale-80 -->
 
 
-# Oh-my-opencode highlights
+# Sentiment lexicons: sum up words with predefined sentiment scores
 
-- The setup script already installed it! (Its new name is oh-my-openagent.)
-- It lets a team of AI agents split up complex tasks: one plans, others explore your code, and others write and check. You don't have to do anything special to make this happen.
-- If you include the keyword "`ultrawork`" in any prompt, the agents follow much stricter rules to make sure they finish the task fully and correctly.
-- It needs a bigger model: either Qwen4 on your laptop, or the one on Hugging Face. Be patient with the first reply, since the agents read a lot of instructions before they start!
-- The OpenCode extension for VS Code lets you run OpenCode commands directly inside the IDE (super convenient!)
+<div style="display: flex; gap: 1.5em;">
+<div style="flex: 1;">
+
+**Popular lexicons:**
+- **AFINN:** -5 to +5 ratings
+- **SentiWordNet:** pos/neg/neutral
+- **VADER:** Social media focused
+
+**Limitations:** Ignores context, word order, sarcasm
+
+</div>
+<div style="flex: 1;">
+
+**Example (AFINN):**
+
+| Word | Score |
+|------|-------|
+| great | +3 |
+| good | +3 |
+| hate | -3 |
+| terrible | -3 |
+| awful | -3 |
+
+</div>
+</div>
+
+<div class="note-box" data-title="Why use lexicon-based methods?">
+
+- Simple and interpretable
+- Fast!
+- No training data needed; "just works" out of the box
+
+</div>
+
+---
+
+# Neural network approaches for sentiment analysis
+
+<div class="note-box" data-title="Neural network advantages">
+
+- Learn context-dependent representations
+- Use word order and context, so they often handle negation better; sarcasm is still hard
+- Transfer learning: pre-train on large corpus, fine-tune for sentiment
+
+</div>
+
+```flow
+[Input Text:green] --> [Pre-trained Model (BERT):blue] --> [Classification Head:orange] --> [Sentiment Label:teal]
+```
+<!-- caption: Typical neural sentiment analysis architecture -->
+
+<div class="tip-box" data-title="Training">
+
+The pre-trained model learns general language patterns, and the classification head is trained specifically for sentiment analysis using labeled sentiment data (IMDb reviews, Amazon reviews, restaurant reviews, etc.).
+
+</div>
+
 
 ---
 <!-- _class: scale-80 -->
 
-# Initializing OpenCode projects
+# Discussion: understanding emotion or "just" patterns?
 
-<div class="note-box" data-title="Start here!">
+<div class="note-box" data-title="Philosophical questions">
 
-First clone (download) your project's GitHub repository to your computer:
+1. **Can models "feel" sentiment?**
+   - They predict labels, but do they understand emotion?
+2. **Is sentiment objective or subjective?**
+   - Different annotators may disagree on sentiment
+   - How do models handle ambiguity?
+3. **Cultural and linguistic variation:**
+   - Sentiment expressions vary across cultures
+   - Can models pick up on these differences?
+4. **Ethical considerations:**
+   - Automated sentiment analysis in hiring, lending...
+   - Risks of bias and discrimination
+   - Should we trust model judgments?
 
-```bash
-git clone <your-repo-url>
-cd <your-repo-name>
+</div>
+
+---
+<!-- _class: scale-90 -->
+
+# Looking back: the pipeline so far
+
+```flow
+[Data Cleaning:green] --> [Tokenization:teal] --> [POS Tagging:blue] --> [Sentiment Analysis:orange]
 ```
+<!-- caption: The NLP pipeline (so far!) -->
 
-</div>
-
-- Then launch opencode (run the `opencode` command inside the project folder)
-- Then initialize the project using the `/init` command (in opencode)
-  - This reads through your code and writes an `AGENTS.md` file: notes on how the project is organized and how to run it
-  - Agents read that file at the start of every session, so they don't have to re-analyze everything from scratch
-
----
-<!-- _class: scale-90 -->
-
-# A four-step vibe coding workflow
-
-![width:1040px](figs/vibe-workflow.svg)
-
-<div class="note-box" data-title="When do I need this?">
-
-Use it for serious projects that are too big to build with a single prompt.
-
-</div>
+- **Data cleaning:** reduces noise by removing unwanted elements
+- **Tokenization:** break text into units to enable more efficient processing
+- **POS tagging:** reveals grammatical structure
+- **Sentiment analysis:** extracts emotional valence and tone
 
 ---
+<!-- _class: scale-70 -->
 
-# Testing and verification
+# Assignment 2: SPAM email classifier
 
-<div class="important-box" data-title="Don't skip this!">
+<div style="display: flex; gap: 1.5em;">
+<div style="flex: 1;">
 
-Even if you were careful in planning out your design and tasks, things can still go wrong during implementation. Always test each piece as you complete it, and stress-test the final product to ensure it meets all acceptance criteria. You will likely need to iterate a few times to get everything working perfectly!
+**Apply what you've learned**
+- **Data cleaning:** remove HTML tags and special characters, normalize text and formatting
+- **Tokenization:** try different tokenizers (word, subword)
+- **Features:** extract useful signals (POS patterns, sentiment, keywords, etc.)
+- **Classification:** train a model to identify spam vs. legitimate emails
 
 </div>
+<div style="flex: 1;">
 
-<div class="tip-box" data-title="Pro tip">
-
-When you find something broken, it's tempting to vibe code a quick fix without updating the design or plan. But this is a *very* bad idea: you (and your coding agent helpers!) will quickly find yourselves lost and confused about what the code is supposed to do. Always go back and update the design and plan to reflect any changes you make during implementation.
+**Think about**
+- Intuitively, what makes spam different from legitimate emails? Can you codify these differences?
+- How does preprocessing affect accuracy?
+- Can you compute new features that improve performance?
+- Can you use POS patterns? (e.g., does spam tend to have more imperative verbs?)
+- Which model architectures work best for this task?
 
 </div>
+</div>
 
-<div class="note-box">
+<div class="tip-box" data-title="Link">
 
-*You* don't necessarily need to be the one to update your design and plan. You can have your coding agents do it for you! Just be sure to review and verify the changes they make.
+[Assignment 2: SPAM classifier](https://contextlab.github.io/llm-course/assignments/assignment-2/)
 
 </div>
 
 ---
-<!-- _class: scale-90 -->
+<!-- _class: scale-95 -->
 
-# Guiding principles
+# Key takeaways
 
-<div class="definition-box" data-title="Simplicity">
+- POS tagging assigns grammatical categories to words using context
+- Neural networks (RNNs, Transformers) excel at POS tagging
+- Sentiment analysis identifies emotional tone in text
+- Lexicon-based and neural network methods have different strengths
+- Challenges include sarcasm, negation, and context-dependence
+- Critical thinking about model "understanding" is essential
 
-Simplicity is the art of maximizing the amount of work not done.
+---
+
+# Looking ahead
+
+<div class="note-box" data-title="Coming up this week">
+
+- **Wednesday:** classic embeddings (LSA, LDA, topic modeling)
+- **Friday:** word embeddings (Word2Vec, GloVe, FastText)
 
 </div>
 
-<div class="note-box" data-title="What this means for vibe coding">
+<div class="definition-box" data-title="Central question">
 
-1. Spend time at the start of your project carefully figuring out what you really want to build.
-2. Ambiguities in your initial idea(s) are OK at first, but then you should work with your coding agents to clarify and refine your vision before you start implementing.
-3. Always be on the lookout for opportunities to simplify your design, plan, and implementation.
-4. Use the "single source of truth" principle whereby each function or module is coded once and reused as needed.
-5. Make sure your project remains clean: continually remove unused files, functions, and dependencies as you go.
+*"You shall know a word by the company it keeps"*
+
+How can we represent word *meaning* computationally?
+
+</div>
+
+<div class="tip-box" data-title="Prepare by">
+
+- Finishing Assignment 1 (due tonight!) and starting Assignment 2 (due February 1)
+- Thinking about what "meaning" is. How might you define it?
 
 </div>
 
 ---
 
-# Questions?
+# Questions? Want to chat more?
 
 <div class="emoji-figure">
   <div class="emoji-col">
@@ -348,8 +571,8 @@ Simplicity is the art of maximizing the amount of work not done.
   </div>
 </div>
 
-<div class="note-box" data-title="Next up">
+<div class="tip-box" data-title="See you Wednesday!">
 
-Lecture 10 (Wednesday): classic embeddings (LSA, LDA)
+We'll start turning words into numbers.
 
 </div>
