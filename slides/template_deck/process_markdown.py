@@ -271,20 +271,19 @@ def parse_flow_line(line: str) -> list:
 
 
 def calculate_text_width(text: str, font_size: int = 22) -> int:
-    """Estimate text width in pixels based on character count.
+    """Estimate the width of bold Avenir text in pixels, letter by letter.
 
-    Uses a conservative estimate to prevent text clipping. Wide characters
-    like 'W', 'M', and uppercase letters need extra space.
+    Rounds up: each width is a little more than the letter really takes, so that
+    text also fits in the fonts used when Avenir is missing.
     """
-    # Use 0.85 multiplier to account for:
-    # - Wide uppercase letters (W, M, S, etc.)
-    # - Hyphens and special characters
-    # - Variable-width font rendering
-    # - Font weight 600 (bold) which is significantly wider than normal weight
-    # - Avenir font's wide character proportions
-    # Previous values (0.55, 0.65, 0.72) were all too small
-    avg_char_width = font_size * 0.85
-    return int(len(text) * avg_char_width)
+    def width(ch):
+        if ch in "iljtfrI.,:;'|!()[] -":
+            return 0.38
+        if ch in "mwMW—@%":
+            return 0.98
+        return 0.78 if ch.isupper() else 0.63
+
+    return int(sum(width(ch) for ch in text) * font_size) + 1
 
 
 def generate_flow_svg(flow_lines: list, caption: str = None) -> str:
@@ -325,9 +324,9 @@ def generate_flow_svg(flow_lines: list, caption: str = None) -> str:
 
     # Calculate dimensions
     # Node dimensions
-    min_node_width = 120
-    node_height = 70
-    node_padding = 40  # Extra padding for text (increased from 35 to prevent clipping)
+    min_node_width = 90
+    node_height = 52
+    node_padding = 20  # Space on each side of the text
     node_spacing = 70  # Space between nodes (including arrow)
     arrow_width = 50  # Width of arrow
 
@@ -361,8 +360,10 @@ def generate_flow_svg(flow_lines: list, caption: str = None) -> str:
     content_height = len(all_elements) * row_height - 20  # Remove trailing spacing
 
     # Final SVG dimensions with tight border
-    svg_width = content_width + svg_border * 2
-    svg_height = content_height + svg_border * 2
+    # A short diagram keeps its text at the usual size, instead of growing to fill the slide
+    svg_width = max(content_width + svg_border * 2, 900)
+    top_border = 6  # Just enough for the outline; the slide adds its own space around the diagram
+    svg_height = content_height + top_border * 2
 
     # Start building SVG
     # Note: We omit explicit width/height attributes and inline styles to allow CSS to control sizing
@@ -381,7 +382,7 @@ def generate_flow_svg(flow_lines: list, caption: str = None) -> str:
   </defs>""")
 
     # Render each row
-    y_offset = svg_border + node_height // 2
+    y_offset = top_border + node_height // 2
     global_node_idx = 0
 
     for row_idx, row_elements in enumerate(all_elements):

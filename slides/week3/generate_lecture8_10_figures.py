@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib import pyplot as plt
+from matplotlib.patheffects import withStroke
 from matplotlib.patches import Circle, Rectangle
 
 HERE = Path(__file__).resolve().parent
@@ -122,6 +123,28 @@ def lda_recipe():
         arrow(ax, (5.9, y + .3), (7.25, y + .3), c)
         box(ax, 7.3, y, 1.7, .6, f"“{w}”", color=c, size=14, fill="white")
     text(ax, 6.55, .4, "repeat steps 2 and 3 for every word in the document", 14, GRAY, style="italic")
+
+
+@figure
+def thought_space():
+    """Words as points in a box. Each label has a light outline, so the box's edges don't cross it out."""
+    ax = canvas(7.9)
+    def at(px, py):   # positions are in the pixels of the original drawing (1250 x 985)
+        return px / 125, (985 - py) / 125
+    front = [(19, 129), (754, 12), (1232, 193), (494, 310)], [(19, 792), (754, 674), (1232, 856), (494, 973)]
+    for a, b in [*((f[i], f[(i + 1) % 4]) for f in front for i in range(4)), *zip(*front)]:
+        behind = (754, 674) in (a, b)
+        (xa, ya), (xb, yb) = at(*a), at(*b)
+        ax.plot([xa, xb], [ya, yb], color=GRAY, lw=1.5 if behind else 3, solid_capstyle="round", zorder=1)
+    for word, px, py, side in (
+            ("paint", 536, 236, 1), ("toy", 841, 336, 1), ("origami", 294, 403, 1), ("paper", 556, 462, 1),
+            ("book", 690, 511, 1), ("truck", 1124, 501, 1), ("duck", 182, 555, 1), ("goose", 292, 610, 1),
+            ("car", 960, 601, 1), ("horse", 668, 725, -1), ("hen", 209, 762, 1), ("kitten", 441, 783, -1)):
+        x, y = at(px, py)
+        ax.add_patch(Circle((x, y), .13, color=ORANGE, zorder=3))
+        x -= .3 if word == "kitten" else 0   # clear of the front corner
+        text(ax, x, y + side * .34, word, 21, weight="bold", zorder=4,
+             path_effects=[withStroke(linewidth=6, foreground="#dadada")])
 
 
 if __name__ == "__main__":
