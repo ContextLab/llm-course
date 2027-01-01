@@ -1,0 +1,12 @@
+# Settings for running Assignment 3 on Hugging Face with clustrix (https://github.com/ContextLab/clustrix).
+# The assignment notebook checks this file's SHA-256, so if you change anything here, update the notebook too.
+cluster_type: huggingface
+hf_namespace: contextlab        # the organization that your group belongs to
+hf_resource_group_id: auto      # find your own group
+hf_flavor: cpu-upgrade          # about 3 cents per hour
+hf_job_timeout: 3h              # stop the job if something goes wrong
+cluster_packages:               # what your job needs
+  - datasets
+  - gensim
+  - scikit-learn
+  - sentence-transformers
