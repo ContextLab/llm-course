@@ -366,7 +366,7 @@ class WordEmbeddings(BaseScene):
 
         embedding_obj = self.animate_embeddings(ids, self.sentence_tokens, WORD_EMB)
         emb_matrix = self._make_matrix(
-            [WORD_EMB[w] for w in self.sentence_tokens], actual_w=786
+            [WORD_EMB[w] for w in self.sentence_tokens], actual_w=768
         )
         emb_matrix.shift(DOWN * 0.5)
 
@@ -450,7 +450,7 @@ class PositionEmbeddings(WordEmbeddings):
         self.play(
             FadeOut(emb_obj),
             FadeIn(emb_matrix),
-            FadeIn(BraceLabel(emb_matrix, "C = 786", UP).set_color(BLUE_E)),
+            FadeIn(BraceLabel(emb_matrix, "C = 768", UP).set_color(BLUE_E)),
             FadeIn(
                 BraceLabel(
                     emb_matrix, f"T = {len(self.sentence_tokens)}", LEFT
@@ -556,7 +556,7 @@ class PreparingEmbeddings(BaseScene):
             .set_color(GREEN)
         )
         dim_brace = Brace(input_matrix, direction=UP).set_color(BLUE)
-        dim_label = dim_brace.get_text("C = 786").set_color(BLUE)
+        dim_label = dim_brace.get_text("C = 768").set_color(BLUE)
 
         token_embed = VGroup(input_matrix, word_brace, word_label, dim_brace, dim_label)
 
