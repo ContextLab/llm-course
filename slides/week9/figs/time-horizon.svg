@@ -442,7 +442,7 @@ L -3.5 0
      </g>
      <g id="text_5">
       <!-- 6 minutes -->
-      <g style="fill: #0a2518" transform="translate(53.968 210.743697) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(53.968 208.699479) scale(0.14 -0.14)">
        <defs>
         <path id="AvenirNext-Regular-50" d="M 1005 2483 
 Q 1133 2746 1398 2909 
@@ -632,7 +632,7 @@ L 681.379563 170.173846
      </g>
      <g id="text_6">
       <!-- 15 minutes -->
-      <g style="fill: #0a2518" transform="translate(45.848 177.173846) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(45.848 175.129627) scale(0.14 -0.14)">
        <defs>
         <path id="AvenirNext-Regular-14" d="M 2291 0 
 L 1830 0 
@@ -671,7 +671,7 @@ L 681.379563 119.384621
      </g>
      <g id="text_7">
       <!-- 1 hour -->
-      <g style="fill: #0a2518" transform="translate(74.87175 126.384621) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(74.87175 124.340402) scale(0.14 -0.14)">
        <defs>
         <path id="AvenirNext-Regular-4b" d="M 1037 2502 
 Q 1158 2765 1440 2918 
@@ -781,7 +781,7 @@ L 681.379563 68.595396
      </g>
      <g id="text_8">
       <!-- 4 hours -->
-      <g style="fill: #0a2518" transform="translate(68.654875 75.595396) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(68.654875 73.551178) scale(0.14 -0.14)">
        <use xlink:href="#AvenirNext-Regular-17"/>
        <use xlink:href="#AvenirNext-Regular-3" transform="translate(58 0)"/>
        <use xlink:href="#AvenirNext-Regular-4b" transform="translate(83 0)"/>
@@ -805,7 +805,7 @@ L 681.379563 28.345888
      </g>
      <g id="text_9">
       <!-- 12 hours -->
-      <g style="fill: #0a2518" transform="translate(60.534875 35.345888) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(60.534875 33.301669) scale(0.14 -0.14)">
        <use xlink:href="#AvenirNext-Regular-14"/>
        <use xlink:href="#AvenirNext-Regular-15" transform="translate(58 0)"/>
        <use xlink:href="#AvenirNext-Regular-3" transform="translate(116 0)"/>

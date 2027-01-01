@@ -133,7 +133,7 @@ z
    </g>
    <g id="text_1">
     <!-- 1. Pick a mix of topics -->
-    <g style="fill: #0a2518" transform="translate(29.190234 26.355) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(29.190234 26.909766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 
@@ -551,7 +551,7 @@ z
    </g>
    <g id="text_2">
     <!-- cooking -->
-    <g style="fill: #0a2518" transform="translate(22.119609 83.4795) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(22.119609 83.978789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-46" d="M 2733 2310 
 Q 2624 2483 2416 2595 
@@ -743,7 +743,7 @@ z
    </g>
    <g id="text_3">
     <!-- 60% -->
-    <g style="fill: #0a2518" transform="translate(180 83.4795) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(180 83.978789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-19" d="M 1286 2554 
 L 1299 2541 
@@ -910,7 +910,7 @@ z
    </g>
    <g id="text_4">
     <!-- science -->
-    <g style="fill: #0a2518" transform="translate(25.842656 135.3195) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(25.842656 135.818789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-56" d="M 2170 2285 
 Q 2074 2470 1878 2588 
@@ -999,7 +999,7 @@ z
    </g>
    <g id="text_5">
     <!-- 30% -->
-    <g style="fill: #0a2518" transform="translate(132.48 135.3195) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(132.48 135.818789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-16" d="M 1370 2573 
 L 1568 2573 
@@ -1054,7 +1054,7 @@ z
    </g>
    <g id="text_6">
     <!-- sports -->
-    <g style="fill: #0a2518" transform="translate(34.212656 187.1595) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(34.212656 187.658789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-53" d="M 1011 -1536 
 L 576 -1536 
@@ -1158,7 +1158,7 @@ z
    </g>
    <g id="text_7">
     <!-- 10% -->
-    <g style="fill: #0a2518" transform="translate(100.8 187.1595) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(100.8 187.658789) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-14" d="M 2291 0 
 L 1830 0 
@@ -1178,7 +1178,7 @@ z
    </g>
    <g id="text_8">
     <!-- 2. Draw a topic -->
-    <g style="fill: #0a2518" transform="translate(305.378906 26.355) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(305.378906 26.909766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-15" d="M 435 0 
 L 435 896 
@@ -1294,7 +1294,7 @@ z
    </g>
    <g id="text_9">
     <!-- 3. Draw a word from it -->
-    <g style="fill: #0a2518" transform="translate(505.591406 26.355) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(505.591406 26.909766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-16" d="M 3731 1318 
 Q 3731 947 3580 675 
@@ -1412,7 +1412,7 @@ z
    </g>
    <g id="text_10">
     <!-- cooking -->
-    <g style="fill: #0a2518" transform="translate(332.476875 82.811563) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(332.476875 84.155781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-51" d="M 2502 0 
 L 2502 1741 
@@ -1504,7 +1504,7 @@ z
    </g>
    <g id="text_11">
     <!-- “butter” -->
-    <g style="fill: #0a2518" transform="translate(558.638125 84.38) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(558.638125 84.155781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -1647,7 +1647,7 @@ z
    </g>
    <g id="text_12">
     <!-- science -->
-    <g style="fill: #0a2518" transform="translate(334.927969 138.317656) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(334.927969 138.155781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-56"/>
      <use xlink:href="#AvenirNext-Bold-46" transform="translate(47.203125 0)"/>
      <use xlink:href="#AvenirNext-Bold-4c" transform="translate(97.5 0)"/>
@@ -1659,7 +1659,7 @@ z
    </g>
    <g id="text_13">
     <!-- “energy” -->
-    <g style="fill: #0a2518" transform="translate(556.120313 136.475781) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(556.120313 138.155781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-5c" d="M 2208 -480 
 Q 2112 -730 1993 -925 
@@ -1696,7 +1696,7 @@ z
    </g>
    <g id="text_14">
     <!-- cooking -->
-    <g style="fill: #0a2518" transform="translate(332.476875 190.811563) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(332.476875 192.155781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-46"/>
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(50.296875 0)"/>
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(113.5 0)"/>
@@ -1708,7 +1708,7 @@ z
    </g>
    <g id="text_15">
     <!-- “oven” -->
-    <g style="fill: #0a2518" transform="translate(563.119219 192.044219) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(563.119219 192.155781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-59" d="M 2381 0 
 L 1248 0 
@@ -1732,7 +1732,7 @@ z
    </g>
    <g id="text_16">
     <!-- repeat steps 2 and 3 for every word in the document -->
-    <g style="fill: #424141" transform="translate(306.639531 242.038) scale(0.14 -0.14)">
+    <g style="fill: #424141" transform="translate(306.639531 242.555781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Italic-55" d="M 640 2336 
 Q 666 2458 694 2650 

@@ -75,7 +75,7 @@ iVBORw0KGgoAAAANSUhEUgAAAQQAAAEECAYAAADOCEoKAAADaElEQVR4nO3csU2bURiG0evIFQNQULMO
    </g>
    <g id="text_1">
     <!-- words in the prompt (keys and values) -->
-    <g style="fill: #8a6996" transform="translate(360 25.3905) scale(0.165 -0.165)">
+    <g style="fill: #8a6996" transform="translate(360 26.000742) scale(0.165 -0.165)">
      <defs>
       <path id="AvenirNext-Bold-5a" d="M 4467 0 
 L 3411 0 
@@ -639,7 +639,7 @@ z
    </g>
    <g id="text_2">
     <!-- a -->
-    <g style="fill: #0a2518" transform="translate(349.2475 64.472) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(349.2475 65.06375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-44" d="M 2464 1933 
 Q 2464 2323 2259 2515 
@@ -695,7 +695,7 @@ z
    </g>
    <g id="text_3">
     <!-- cat -->
-    <g style="fill: #0a2518" transform="translate(421.2725 64.472) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(421.2725 65.06375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-46" d="M 2605 2157 
 Q 2515 2272 2361 2342 
@@ -736,7 +736,7 @@ z
    </g>
    <g id="text_4">
     <!-- wearing -->
-    <g style="fill: #0a2518" transform="translate(485.319297 63.9965) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(485.319297 64.532773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-5a" d="M 634 2995 
 L 1357 563 
@@ -925,13 +925,13 @@ z
    </g>
    <g id="text_5">
     <!-- a -->
-    <g style="fill: #0a2518" transform="translate(586.8475 64.472) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(586.8475 65.06375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Regular-44"/>
     </g>
    </g>
    <g id="text_6">
     <!-- hat -->
-    <g style="fill: #0a2518" transform="translate(657.96 64.472) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(657.96 65.06375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Bold-4b"/>
      <use xlink:href="#AvenirNext-Bold-44" transform="translate(61.703125 0)"/>
      <use xlink:href="#AvenirNext-Bold-57" transform="translate(117.296875 0)"/>
@@ -948,7 +948,7 @@ z
    </g>
    <g id="text_7">
     <!-- image patches (queries) -->
-    <g style="fill: #267aba" transform="translate(33.704062 25.3905) scale(0.165 -0.165)">
+    <g style="fill: #267aba" transform="translate(33.704062 26.000742) scale(0.165 -0.165)">
      <defs>
       <path id="AvenirNext-Bold-4a" d="M 3789 301 
 Q 3789 -166 3654 -512 
@@ -1068,7 +1068,7 @@ z
    </g>
    <g id="text_8">
     <!-- each patch looks up the words that matter to it -->
-    <g style="fill: #0a2518" transform="translate(311.158242 224.8305) scale(0.165 -0.165)">
+    <g style="fill: #0a2518" transform="translate(311.158242 225.440742) scale(0.165 -0.165)">
      <use xlink:href="#AvenirNext-Bold-48"/>
      <use xlink:href="#AvenirNext-Bold-44" transform="translate(59 0)"/>
      <use xlink:href="#AvenirNext-Bold-46" transform="translate(115.59375 0)"/>

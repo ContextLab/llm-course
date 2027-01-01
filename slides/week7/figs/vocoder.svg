@@ -758,7 +758,7 @@ L 705.6 100.8
    </g>
    <g id="text_1">
     <!-- mel spectrogram -->
-    <g style="fill: #0a2518" transform="translate(18.158438 162.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(18.158438 163.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 
@@ -1146,7 +1146,7 @@ z
    </g>
    <g id="text_2">
     <!-- few time steps -->
-    <g style="fill: #0a2518" transform="translate(33.043281 184.121) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(33.043281 184.601797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-49" d="M 1843 2630 
 L 1139 2630 
@@ -1414,7 +1414,7 @@ z
    </g>
    <g id="text_3">
     <!-- more -->
-    <g style="fill: #0a2518" transform="translate(268.748203 162.521) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(268.748203 163.001797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-52" d="M 3552 1498 
 Q 3552 1158 3433 870 
@@ -1486,7 +1486,7 @@ z
    </g>
    <g id="text_4">
     <!-- even more -->
-    <g style="fill: #0a2518" transform="translate(421.938906 162.521) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(421.938906 163.001797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-59" d="M 1805 0 
 L 1325 0 
@@ -1540,7 +1540,7 @@ z
    </g>
    <g id="text_5">
     <!-- upsample -->
-    <g style="fill: #0a2518" transform="translate(150.515391 86.921) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(150.515391 87.401797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-58" d="M 2752 0 
 Q 2739 122 2732 269 
@@ -1637,7 +1637,7 @@ z
    </g>
    <g id="text_6">
     <!-- waveform -->
-    <g style="fill: #0a2518" transform="translate(599.188437 162.838) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(599.188437 163.355781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-5a" d="M 4467 0 
 L 3411 0 
@@ -1709,7 +1709,7 @@ z
    </g>
    <g id="text_7">
     <!-- 22,050 samples per second -->
-    <g style="fill: #0a2518" transform="translate(551.789375 184.121) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(551.789375 184.601797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-15" d="M 3226 0 
 L 326 0 
@@ -1919,7 +1919,7 @@ z
    </g>
    <g id="text_8">
     <!-- Generator: stretch time and fill in the missing phase -->
-    <g style="fill: #00693e" transform="translate(166.386836 33.7135) scale(0.155 -0.155)">
+    <g style="fill: #00693e" transform="translate(166.386836 34.286758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-2a" d="M 4493 275 
 Q 4160 102 3715 -6 

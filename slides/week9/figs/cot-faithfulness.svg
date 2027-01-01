@@ -992,7 +992,7 @@ z
      <g id="line2d_6"/>
      <g id="text_7">
       <!-- Claude 3.7 Sonnet (2025) -->
-      <g style="fill: #0a2518" transform="translate(63.030469 32.629565) scale(0.15 -0.15)">
+      <g style="fill: #0a2518" transform="translate(63.030469 30.439331) scale(0.15 -0.15)">
        <defs>
         <path id="AvenirNext-Regular-26" d="M 4416 730 
 Q 4301 557 4137 403 
@@ -1233,7 +1233,7 @@ z
      <g id="line2d_7"/>
      <g id="text_8">
       <!-- DeepSeek-R1 (2025) -->
-      <g style="fill: #0a2518" transform="translate(96.222656 73.716522) scale(0.15 -0.15)">
+      <g style="fill: #0a2518" transform="translate(96.222656 71.526287) scale(0.15 -0.15)">
        <defs>
         <path id="AvenirNext-Regular-27" d="M 602 4531 
 L 2106 4531 
@@ -1341,7 +1341,7 @@ z
      <g id="line2d_8"/>
      <g id="text_9">
       <!-- Lowest of 12 open models (2026) -->
-      <g style="fill: #0a2518" transform="translate(8.610937 114.803478) scale(0.15 -0.15)">
+      <g style="fill: #0a2518" transform="translate(8.610937 112.613244) scale(0.15 -0.15)">
        <defs>
         <path id="AvenirNext-Regular-2f" d="M 1062 410 
 L 3174 410 
@@ -1432,7 +1432,7 @@ z
      <g id="line2d_9"/>
      <g id="text_10">
       <!-- Highest of 12 open models (2026) -->
-      <g style="fill: #0a2518" transform="translate(3.6 155.890435) scale(0.15 -0.15)">
+      <g style="fill: #0a2518" transform="translate(3.6 153.7002) scale(0.15 -0.15)">
        <use xlink:href="#AvenirNext-Regular-2b"/>
        <use xlink:href="#AvenirNext-Regular-4c" transform="translate(71.796875 0)"/>
        <use xlink:href="#AvenirNext-Regular-4a" transform="translate(96.796875 0)"/>
@@ -1476,7 +1476,7 @@ L 798.710938 169.92
    </g>
    <g id="text_11">
     <!--  25% -->
-    <g style="fill: #0a2518" transform="translate(374.845553 30.201565) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(374.845553 30.793315) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-3" transform="scale(0.015625)"/>
       <path id="AvenirNext-Bold-15" d="M 435 0 
@@ -1616,7 +1616,7 @@ z
    </g>
    <g id="text_12">
     <!--  39% -->
-    <g style="fill: #0a2518" transform="translate(449.960938 71.288522) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(449.960938 71.880272) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-16" d="M 3731 1318 
 Q 3731 947 3580 675 
@@ -1709,7 +1709,7 @@ z
    </g>
    <g id="text_13">
     <!--  39.7% -->
-    <g style="fill: #0a2518" transform="translate(453.716707 112.375478) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(453.716707 112.967228) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-11" d="M 1606 563 
 Q 1606 294 1417 115 
@@ -1747,7 +1747,7 @@ z
    </g>
    <g id="text_14">
     <!--  89.9% -->
-    <g style="fill: #0a2518" transform="translate(723.059014 153.462435) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(723.059014 154.054185) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-1b" d="M 3770 1293 
 Q 3770 934 3629 668 

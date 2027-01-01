@@ -96,7 +96,7 @@ z
    </g>
    <g id="text_1">
     <!-- Chatbot -->
-    <g style="fill: #0a2518" transform="translate(48.119531 143.406563) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(48.119531 143.891027) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-26" d="M 4454 627 
 Q 4154 282 3712 80 
@@ -309,7 +309,7 @@ z
    </g>
    <g id="text_2">
     <!-- answers you -->
-    <g style="fill: #0a2518" transform="translate(39.526172 160.02) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(39.526172 161.928504) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-44" d="M 2464 1933 
 Q 2464 2323 2259 2515 
@@ -603,7 +603,7 @@ z
    </g>
    <g id="text_3">
     <!-- + tools -->
-    <g style="fill: #0a2518" transform="translate(192.884766 131.91) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(192.884766 132.371027) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-e" d="M 2554 1536 
 L 2554 198 
@@ -677,7 +677,7 @@ z
    </g>
    <g id="text_4">
     <!-- looks things up -->
-    <g style="fill: #0a2518" transform="translate(170.92125 150.362578) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(170.92125 150.408504) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-4f" d="M 1024 0 
 L 589 0 
@@ -882,7 +882,7 @@ z
    </g>
    <g id="text_5">
     <!-- + your files -->
-    <g style="fill: #0a2518" transform="translate(317.655469 118.8525) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(317.655469 120.851027) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-5c" d="M 2208 -480 
 Q 2112 -730 1993 -925 
@@ -1053,7 +1053,7 @@ z
    </g>
    <g id="text_6">
     <!-- edits your code -->
-    <g style="fill: #0a2518" transform="translate(310.41 138.842578) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(310.41 138.888504) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-47" d="M 3040 506 
 Q 2848 218 2541 70 
@@ -1144,7 +1144,7 @@ z
    </g>
    <g id="text_7">
     <!-- + your screen -->
-    <g style="fill: #0a2518" transform="translate(449.581641 105.8325) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(449.581641 109.331027) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-46" d="M 2605 2157 
 Q 2515 2272 2361 2342 
@@ -1223,7 +1223,7 @@ z
    </g>
    <g id="text_8">
     <!-- clicks for you -->
-    <g style="fill: #0a2518" transform="translate(458.802422 127.403789) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(458.802422 127.368504) scale(0.135 -0.135)">
      <defs>
       <path id="AvenirNext-Regular-49" d="M 1843 2630 
 L 1139 2630 
@@ -1269,7 +1269,7 @@ z
    </g>
    <g id="text_9">
     <!-- On its own -->
-    <g style="fill: #0a2518" transform="translate(599.806641 97.259766) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(599.806641 97.811027) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-32" d="M 5190 2285 
 Q 5190 1747 5004 1302 
@@ -1365,7 +1365,7 @@ z
    </g>
    <g id="text_10">
     <!-- works for hours -->
-    <g style="fill: #0a2518" transform="translate(591.683555 117.422578) scale(0.135 -0.135)">
+    <g style="fill: #0a2518" transform="translate(591.683555 115.848504) scale(0.135 -0.135)">
      <use xlink:href="#AvenirNext-Regular-5a"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(74.59375 0)"/>
      <use xlink:href="#AvenirNext-Regular-55" transform="translate(135.6875 0)"/>
@@ -1385,7 +1385,7 @@ z
    </g>
    <g id="text_11">
     <!-- more it can do, and more that can go wrong -->
-    <g style="fill: #0a2518" transform="translate(196.495586 230.9935) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(196.495586 231.566758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 

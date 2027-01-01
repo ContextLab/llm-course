@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "week9"))
 from generate_lecture23_26_figures import (  # noqa: E402
     BLUE, GRAY, GREEN, INK, LIGHT, ORANGE, RED, TUCK, VIOLET,
-    Circle, Rectangle, arrow, box, canvas, np, plt, text, tint)
+    Circle, Rectangle, arrow, box, canvas, level, np, plt, text, tint)
 
 FIGS = Path(__file__).resolve().parent / "figs"
 FIGURES = {}
@@ -70,14 +70,14 @@ def roberta_gains():
     # and the 94.5% ceiling in Lai et al. (2017) for RACE.
     rows = [("RACE", 72.0, 83.2, 94.5), ("SQuAD 2.0", 83.1, 89.4, 89.5), ("MNLI", 86.7, 90.2, 92.0),
             ("SST-2", 94.9, 96.4, 97.8)]
-    fig, ax = plt.subplots(figsize=(10, 3.5))
+    fig, ax = plt.subplots(figsize=(10, 4.0))
     for y, (_, b, r, h) in zip(range(3, -1, -1), rows):
         ax.annotate("", (r - .3, y), (b + .3, y), arrowprops=dict(arrowstyle="-|>", lw=3, color=GRAY))
         ax.scatter([b], [y], s=230, color=BLUE, zorder=3)
         ax.scatter([r], [y], s=230, color=ORANGE, zorder=4)
-        ax.plot([h, h], [y - .3, y + .3], color=GREEN, lw=4, zorder=2)
+        ax.plot([h, h], [y - .22, y + .22], color=GREEN, lw=4, zorder=2)
         ax.text(b - .6, y, f"{b:.1f}", ha="right", va="center", fontsize=16, color=BLUE, weight="bold")
-        ax.text((b + r) / 2, y + .2, f"+{r - b:.1f}", ha="center", va="bottom", fontsize=16, weight="bold")
+        ax.text((b + r) / 2, y + .17, f"+{r - b:.1f}", ha="center", va="bottom", fontsize=16, weight="bold")
     ax.set_yticks(range(3, -1, -1), [r[0] for r in rows], fontsize=17)
     ax.tick_params(axis="y", length=0)
     ax.tick_params(axis="x", labelsize=15)
@@ -255,8 +255,8 @@ def prediction_loop():
     box(ax, 7.1, .95, 2.6, 1.5, "Update", "guess better\nnext time", GREEN, size=18, subsize=16)
     arrow(ax, (2.9, 1.7), (3.7, 1.7))
     arrow(ax, (6.3, 1.7), (7.1, 1.7))
-    ax.plot([8.4, 8.4, 1.6], [.98, .5, .5], color=GRAY, lw=2.2)
-    arrow(ax, (1.6, .48), (1.6, 1.0))
+    ax.plot([8.4, 8.4, 1.6], [.95, .5, .5], color=GRAY, lw=2.2)
+    arrow(ax, (1.6, .48), (1.6, .97))
     text(ax, 5, .22, "repeat for every word", 16)
 
 
@@ -321,6 +321,7 @@ if __name__ == "__main__":
         FIGURES[name]()
         fig = plt.gcf()
         extra = {} if len(fig.axes) == 1 and not fig.axes[0].axison else {"bbox_inches": "tight", "pad_inches": .05}
+        level(fig)
         fig.savefig(FIGS / f"{name}.svg", transparent=True, metadata={"Date": None}, **extra)
         plt.close(fig)
         print(name)

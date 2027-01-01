@@ -103,7 +103,7 @@ We can learn word meaning from co-occurrence patterns alone!
 
 # From **words** to **vectors**: represent each word as a point in a high-dimensional space
 
-![width:600px](img/thought_space.png)
+![width:620px](figs/thought-space.svg)
 
 ---
 

@@ -796,7 +796,7 @@ z
      <g id="line2d_5"/>
      <g id="text_6">
       <!-- PNG -->
-      <g style="fill: #0a2518" transform="translate(3.6 54.431732) scale(0.17 -0.17)">
+      <g style="fill: #0a2518" transform="translate(3.6 51.949466) scale(0.17 -0.17)">
        <defs>
         <path id="AvenirNext-Regular-31" d="M 3814 672 
 L 3827 672 
@@ -857,7 +857,7 @@ z
      <g id="line2d_6"/>
      <g id="text_7">
       <!-- LLM -->
-      <g style="fill: #0a2518" transform="translate(7.292187 100.702268) scale(0.17 -0.17)">
+      <g style="fill: #0a2518" transform="translate(7.292187 98.220003) scale(0.17 -0.17)">
        <defs>
         <path id="AvenirNext-Regular-2f" d="M 1062 410 
 L 3174 410 
@@ -902,7 +902,7 @@ L 319.705 111.312
    </g>
    <g id="text_8">
     <!-- 58.5% -->
-    <g style="fill: #0a2518" transform="translate(262.559212 51.637732) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(262.559212 52.30345) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-18" d="M 3725 1498 
 Q 3725 1082 3577 778 
@@ -1082,7 +1082,7 @@ z
    </g>
    <g id="text_9">
     <!-- 43.4% -->
-    <g style="fill: #0a2518" transform="translate(206.888155 97.908268) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(206.888155 98.573987) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-17" d="M 3296 883 
 L 3296 0 
@@ -1703,7 +1703,7 @@ z
      <g id="line2d_11"/>
      <g id="text_16">
       <!-- FLAC -->
-      <g style="fill: #0a2518" transform="translate(362.742188 54.431732) scale(0.17 -0.17)">
+      <g style="fill: #0a2518" transform="translate(362.742188 51.949466) scale(0.17 -0.17)">
        <defs>
         <path id="AvenirNext-Regular-29" d="M 1062 0 
 L 602 0 
@@ -1781,7 +1781,7 @@ z
      <g id="line2d_12"/>
      <g id="text_17">
       <!-- LLM -->
-      <g style="fill: #0a2518" transform="translate(372.400313 100.702268) scale(0.17 -0.17)">
+      <g style="fill: #0a2518" transform="translate(372.400313 98.220003) scale(0.17 -0.17)">
        <use xlink:href="#AvenirNext-Regular-2f"/>
        <use xlink:href="#AvenirNext-Regular-2f" transform="translate(51 0)"/>
        <use xlink:href="#AvenirNext-Regular-30" transform="translate(102 0)"/>
@@ -1796,7 +1796,7 @@ L 684.813125 111.312
    </g>
    <g id="text_18">
     <!-- 30.3% -->
-    <g style="fill: #0a2518" transform="translate(523.698872 51.637732) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(523.698872 52.30345) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-13" d="M 3840 2278 
 Q 3840 1798 3744 1363 
@@ -1845,7 +1845,7 @@ z
    </g>
    <g id="text_19">
     <!-- 16.4% -->
-    <g style="fill: #0a2518" transform="translate(472.452005 97.908268) scale(0.18 -0.18)">
+    <g style="fill: #0a2518" transform="translate(472.452005 98.573987) scale(0.18 -0.18)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 

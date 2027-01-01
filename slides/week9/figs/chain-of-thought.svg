@@ -122,7 +122,7 @@ z
    </g>
    <g id="text_1">
     <!-- Roger has 5 balls. He buys 2 cans of 3 balls each. How many balls does he have now? -->
-    <g style="fill: #0a2518" transform="translate(72.360156 34.345) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(72.360156 35.555781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Bold-35" d="M 2893 0 
 L 1914 1798 
@@ -970,7 +970,7 @@ z
    </g>
    <g id="text_2">
     <!-- Answer right away -->
-    <g style="fill: #9d162e" transform="translate(107.29125 95.072) scale(0.16 -0.16)">
+    <g style="fill: #9d162e" transform="translate(107.29125 95.66375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-24" d="M 3539 0 
 L 3187 890 
@@ -1058,7 +1058,7 @@ z
    </g>
    <g id="text_3">
     <!-- Think step by step -->
-    <g style="fill: #00693e" transform="translate(469.14375 95.072) scale(0.16 -0.16)">
+    <g style="fill: #00693e" transform="translate(469.14375 95.66375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-37" d="M 2406 3597 
 L 2406 0 
@@ -1197,7 +1197,7 @@ z
    </g>
    <g id="text_5">
     <!-- one token: all of the arithmetic -->
-    <g style="fill: #0a2518" transform="translate(82.748125 232.476) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(82.748125 234.525906) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-52" d="M 3552 1498 
 Q 3552 1158 3433 870 
@@ -1615,8 +1615,10 @@ z
      <use xlink:href="#AvenirNext-Regular-4c" transform="translate(1314.3125 0)"/>
      <use xlink:href="#AvenirNext-Regular-46" transform="translate(1339.3125 0)"/>
     </g>
+   </g>
+   <g id="text_6">
     <!-- has to happen in one pass -->
-    <g style="fill: #0a2518" transform="translate(96.482344 251.6) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(96.482344 250.585656) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-56" d="M 2170 2285 
 Q 2074 2470 1878 2588 
@@ -1725,9 +1727,9 @@ z
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(1148.703125 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_7">
     <!-- “Roger started with 5 balls.” -->
-    <g style="fill: #0a2518" transform="translate(440.750898 132.620547) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(440.750898 134.012773) scale(0.145 -0.145)">
      <use xlink:href="#AvenirNext-Bold-14f"/>
      <use xlink:href="#AvenirNext-Bold-35" transform="translate(50.703125 0)"/>
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(115.796875 0)"/>
@@ -1759,9 +1761,9 @@ z
      <use xlink:href="#AvenirNext-Bold-150" transform="translate(1318.25 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_8">
     <!-- “2 cans of 3 is 6 balls.” -->
-    <g style="fill: #0a2518" transform="translate(460.845859 176.120547) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(460.845859 175.772773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-19" d="M 3846 1523 
 Q 3846 1139 3705 832 
@@ -1824,9 +1826,9 @@ z
      <use xlink:href="#AvenirNext-Bold-150" transform="translate(1041.078125 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_9">
     <!-- “5 + 6 = 11.” -->
-    <g style="fill: #0a2518" transform="translate(495.356992 217.39457) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(495.356992 217.532773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-e" d="M 2554 1536 
 L 2554 198 
@@ -1872,9 +1874,9 @@ z
      <use xlink:href="#AvenirNext-Bold-150" transform="translate(565.0625 0)"/>
     </g>
    </g>
-   <g id="text_9">
+   <g id="text_10">
     <!-- each step can build on the ones before it -->
-    <g style="fill: #0a2518" transform="translate(409.86125 256.438) scale(0.14 -0.14)">
+    <g style="fill: #0a2518" transform="translate(409.86125 256.955781) scale(0.14 -0.14)">
      <defs>
       <path id="AvenirNext-Regular-45" d="M 1024 506 
 L 1024 0 

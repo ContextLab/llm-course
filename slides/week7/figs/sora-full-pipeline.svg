@@ -102,6 +102,10 @@ Q 144 61.2 151.2 61.2
 z
 " clip-path="url(#p8849618a4f)" style="fill: #ece7ee; stroke: #8a6996; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
+   <g clip-path="url(#p8849618a4f)">
+    <image xlink:href="data:image/png;base64,
+iVBORw0KGgoAAAANSUhEUgAAAG4AAABpCAYAAADbXhZDAAAEsElEQVR4nO2dyyt8bxzHZ35NIiEyG3ILkWsuGZcdIUq5M6REzGqIpCyJZOMSmUQu5RJGYmMzZGWjlMUkokRIJEmNofg2f8B5n5qz+X3q/dq+5jnFq2d4Oud5jr6np+dPB+jq6kJat7e3B73FYlF0fn5+cGx9fT30VqsV+tfXV+hvb2+hDwsLg95kMim6s7MzOPbm5gZ6g8EA/X/Qkv8tDCcUhhMKwwmF4YTCcEIxfH19wQ+43W7o7XY79OHh4V4tFTxcX19D//7+Dv3S0hL0wcHB0GdnZ0O/uLio6MrLy+FYp9MJ/draGvy9ccYJZG5ujuGkwhknFIYTCsMJheGEwnBC0W9tbcHbOrm5ufACERER0MfHxyu6jo4OOLaxsRH6lJQU6MfGxqCfnZ2F3mazQZ+amgr/ZUcMDAxAHxgYCD1nnFAYTigMJxSGEwrDCYXhhKK3WCxwOVBUVAQvsL297fXTTA6HA46trKyE/vHxEfrY2Fjog4KCoL+7u4O+qqpK0XV2dsKxGRkZ0JeVlSm6jY0NzjiJmM1mhpMK/8YJheGEwnBCYTihMJxQDKGhofADOzs7mnbEtLa2Krr29navx3pwuVw6xMjICPQNDQ3QBwQEQJ+UlKToEhIS4Fij0ahppxBnnFAYTigMJxSGEwrDCYXhhKI3m83wts7fH9S6mJgYr3e09PX1aVoOrIEdLR7S0tI07cZ5eHiA/unpSdGFhITAsXq9Hvru7m54q40zTiCHh4cMJxXOOKEwnFAYTigMJxSGE4oB7abxsLKyomkd19vbq+gKCgo07WhZXl6GfmhoCPr+/n5Nu33W19cV3e/vLxw7OjoKfVxcHPSccUJhOKEwnFAYTigMJxSGE4re5XLB+zZHR0fwAoODg9DX1dUpusTERDi2qalJ03JgT+W8aLWDCdSexEJcXV1B7+vr6/Utq8zMTM44iXgO6uZXpVAYTigMJxSGEwrDCYXhhKKfn5+H67iWlhZ4gfPzc68fQ1M70QGdauDh4OBA5+1B3h58fHw0Pf5XXFys6JKTk+HYrKws6Jubm6HnjBMKwwmF4YTCcEJhOKEwnFD0ExMTcDlwcXEBL5CTk+P1ucff399w7PT0tKYdL+cqSxW120boIDS15UJ1dTUce3p6Cv3m5qaiy8/P54yTyMnJCcNJhX/jhMJwQmE4oTCcUBhOKIaoqCj4gcLCQugXFhagn5ycVHSRkZFwbF5eHvTHx8fQr66uQj8+Pq7pHayXl5de/2zPz8/Qew7MRnDGCYXhhMJwQmE4oTCcUBhOKAbP6z4Qdrsd+o+PD+hra2u9vm3jdDqhLykpgd5qtWp6L5Da6zJ/fn4U3dvbGxz7+fkJfVtbGzzYjjNOIJ6oDCcUhhMKwwmF4YTCcEJhOKHoHQ4HfDzPZDJ5faqC2m4ftXfX2Gw2Tbt13G439DU1NdAbDAbo0Tp0f38fjr2/v4e+oqICes44oTCcUBhOKAwnFIYTCsMJRW80GuFyQO2VkVNTU6obFJQYHh7W9CpMf39/6Hd3d6GfmZnR9G6f0tJSRRcdHQ3Hvry8QI8OqEtPT+eMk4hn+xi/KoXCcEJhOKEwnFAYTigMp5PJP2A4MP2hjQO6AAAAAElFTkSuQmCC" id="image7454fe378f" transform="scale(1 -1) translate(0 -75.6)" x="10.8" y="-115.2" width="79.2" height="75.6"/>
+   </g>
    <g id="patch_8">
     <path d="M 629.28 51.552 
 L 686.88 51.552 
@@ -109,6 +113,11 @@ L 686.88 11.952
 L 629.28 11.952 
 z
 " clip-path="url(#p8849618a4f)" style="fill: #ffffff; stroke: #00693e; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 635.04 40.464 
+L 681.12 40.464 
+" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
    </g>
    <g id="patch_9">
     <path d="M 643.68 40.068 
@@ -131,6 +140,11 @@ L 619.92 17.568
 z
 " clip-path="url(#p8849618a4f)" style="fill: #ffffff; stroke: #00693e; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
+   <g id="line2d_2">
+    <path d="M 625.68 46.08 
+L 671.76 46.08 
+" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
    <g id="patch_11">
     <path d="M 643.92 45.684 
 C 645.285266 45.684 646.594797 45.141574 647.560186 44.176186 
@@ -152,6 +166,11 @@ L 610.56 23.184
 z
 " clip-path="url(#p8849618a4f)" style="fill: #ffffff; stroke: #00693e; stroke-width: 1.5; stroke-linejoin: miter"/>
    </g>
+   <g id="line2d_3">
+    <path d="M 616.32 51.696 
+L 662.4 51.696 
+" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
    <g id="patch_13">
     <path d="M 644.16 51.3 
 C 645.525266 51.3 646.834797 50.757574 647.800186 49.792186 
@@ -165,54 +184,9 @@ C 641.485203 50.757574 642.794734 51.3 644.16 51.3
 z
 " clip-path="url(#p8849618a4f)" style="fill: #ffa00f; stroke: #ffa00f; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_14">
-    <path d="M 601.2 68.4 
-L 658.8 68.4 
-L 658.8 28.8 
-L 601.2 28.8 
-z
-" clip-path="url(#p8849618a4f)" style="fill: #ffffff; stroke: #00693e; stroke-width: 1.5; stroke-linejoin: miter"/>
-   </g>
-   <g id="patch_15">
-    <path d="M 644.4 56.916 
-C 645.765266 56.916 647.074797 56.373574 648.040186 55.408186 
-C 649.005574 54.442797 649.548 53.133266 649.548 51.768 
-C 649.548 50.402734 649.005574 49.093203 648.040186 48.127814 
-C 647.074797 47.162426 645.765266 46.62 644.4 46.62 
-C 643.034734 46.62 641.725203 47.162426 640.759814 48.127814 
-C 639.794426 49.093203 639.252 50.402734 639.252 51.768 
-C 639.252 53.133266 639.794426 54.442797 640.759814 55.408186 
-C 641.725203 56.373574 643.034734 56.916 644.4 56.916 
-z
-" clip-path="url(#p8849618a4f)" style="fill: #ffa00f; stroke: #ffa00f; stroke-linejoin: miter"/>
-   </g>
-   <g clip-path="url(#p8849618a4f)">
-    <image xlink:href="data:image/png;base64,
-iVBORw0KGgoAAAANSUhEUgAAAG4AAABpCAYAAADbXhZDAAAEsElEQVR4nO2dyyt8bxzHZ35NIiEyG3ILkWsuGZcdIUq5M6REzGqIpCyJZOMSmUQu5RJGYmMzZGWjlMUkokRIJEmNofg2f8B5n5qz+X3q/dq+5jnFq2d4Oud5jr6np+dPB+jq6kJat7e3B73FYlF0fn5+cGx9fT30VqsV+tfXV+hvb2+hDwsLg95kMim6s7MzOPbm5gZ6g8EA/X/Qkv8tDCcUhhMKwwmF4YTCcEIxfH19wQ+43W7o7XY79OHh4V4tFTxcX19D//7+Dv3S0hL0wcHB0GdnZ0O/uLio6MrLy+FYp9MJ/draGvy9ccYJZG5ujuGkwhknFIYTCsMJheGEwnBC0W9tbcHbOrm5ufACERER0MfHxyu6jo4OOLaxsRH6lJQU6MfGxqCfnZ2F3mazQZ+amgr/ZUcMDAxAHxgYCD1nnFAYTigMJxSGEwrDCYXhhKK3WCxwOVBUVAQvsL297fXTTA6HA46trKyE/vHxEfrY2Fjog4KCoL+7u4O+qqpK0XV2dsKxGRkZ0JeVlSm6jY0NzjiJmM1mhpMK/8YJheGEwnBCYTihMJxQDKGhofADOzs7mnbEtLa2Krr29navx3pwuVw6xMjICPQNDQ3QBwQEQJ+UlKToEhIS4Fij0ahppxBnnFAYTigMJxSGEwrDCYXhhKI3m83wts7fH9S6mJgYr3e09PX1aVoOrIEdLR7S0tI07cZ5eHiA/unpSdGFhITAsXq9Hvru7m54q40zTiCHh4cMJxXOOKEwnFAYTigMJxSGE4oB7abxsLKyomkd19vbq+gKCgo07WhZXl6GfmhoCPr+/n5Nu33W19cV3e/vLxw7OjoKfVxcHPSccUJhOKEwnFAYTigMJxSGE4re5XLB+zZHR0fwAoODg9DX1dUpusTERDi2qalJ03JgT+W8aLWDCdSexEJcXV1B7+vr6/Utq8zMTM44iXgO6uZXpVAYTigMJxSGEwrDCYXhhKKfn5+H67iWlhZ4gfPzc68fQ1M70QGdauDh4OBA5+1B3h58fHw0Pf5XXFys6JKTk+HYrKws6Jubm6HnjBMKwwmF4YTCcEJhOKEwnFD0ExMTcDlwcXEBL5CTk+P1ucff399w7PT0tKYdL+cqSxW120boIDS15UJ1dTUce3p6Cv3m5qaiy8/P54yTyMnJCcNJhX/jhMJwQmE4oTCcUBhOKIaoqCj4gcLCQugXFhagn5ycVHSRkZFwbF5eHvTHx8fQr66uQj8+Pq7pHayXl5de/2zPz8/Qew7MRnDGCYXhhMJwQmE4oTCcUBhOKAbP6z4Qdrsd+o+PD+hra2u9vm3jdDqhLykpgd5qtWp6L5Da6zJ/fn4U3dvbGxz7+fkJfVtbGzzYjjNOIJ6oDCcUhhMKwwmF4YTCcEJhOKHoHQ4HfDzPZDJ5faqC2m4ftXfX2Gw2Tbt13G439DU1NdAbDAbo0Tp0f38fjr2/v4e+oqICes44oTCcUBhOKAwnFIYTCsMJRW80GuFyQO2VkVNTU6obFJQYHh7W9CpMf39/6Hd3d6GfmZnR9G6f0tJSRRcdHQ3Hvry8QI8OqEtPT+eMk4hn+xi/KoXCcEJhOKEwnFAYTigMp5PJP2A4MP2hjQO6AAAAAElFTkSuQmCC" id="image7454fe378f" transform="scale(1 -1) translate(0 -75.6)" x="10.8" y="-115.2" width="79.2" height="75.6"/>
-   </g>
-   <g id="line2d_1">
-    <path d="M 635.04 40.464 
-L 681.12 40.464 
-" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_2">
-    <path d="M 625.68 46.08 
-L 671.76 46.08 
-" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_3">
-    <path d="M 616.32 51.696 
-L 662.4 51.696 
-" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
-   </g>
-   <g id="line2d_4">
-    <path d="M 606.96 57.312 
-L 653.04 57.312 
-" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
-   </g>
    <g id="text_1">
     <!-- noisy latent -->
-    <g style="fill: #0a2518" transform="translate(16.684297 209.321) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(16.684297 209.801797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-51" d="M 966 2995 
 Q 979 2874 985 2726 
@@ -488,7 +462,7 @@ z
    </g>
    <g id="text_2">
     <!-- Patchify -->
-    <g style="fill: #0a2518" transform="translate(149.190234 139.0125) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(149.190234 142.789551) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-33" d="M 3904 3136 
 Q 3904 2739 3757 2467 
@@ -727,7 +701,7 @@ z
    </g>
    <g id="text_3">
     <!-- cubes to -->
-    <g style="fill: #0a2518" transform="translate(153.749805 158.631289) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(153.749805 159.490918) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-46" d="M 2733 2310 
 Q 2624 2483 2416 2595 
@@ -835,8 +809,10 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(298.40625 0)"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(330.109375 0)"/>
     </g>
+   </g>
+   <g id="text_4">
     <!-- tokens -->
-    <g style="fill: #0a2518" transform="translate(159.343555 178.267539) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(159.343555 173.82998) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-4e" d="M 1024 1645 
 L 1043 1645 
@@ -863,9 +839,9 @@ z
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(257.296875 0)"/>
     </g>
    </g>
-   <g id="text_4">
+   <g id="text_5">
     <!-- Transformer -->
-    <g style="fill: #0a2518" transform="translate(287.453906 138.423469) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(287.453906 141.639121) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-37" d="M 2406 3597 
 L 2406 0 
@@ -1088,8 +1064,10 @@ z
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(484.09375 0)"/>
      <use xlink:href="#AvenirNext-Bold-55" transform="translate(543.6875 0)"/>
     </g>
+   </g>
+   <g id="text_6">
     <!-- (DiT) -->
-    <g style="fill: #0a2518" transform="translate(313.6875 159.627703) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(313.6875 158.279043) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-b" d="M 1126 -1062 
 Q 672 -435 429 310 
@@ -1152,9 +1130,9 @@ z
      <use xlink:href="#AvenirNext-Bold-c" transform="translate(199.296875 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_7">
     <!-- denoise -->
-    <g style="fill: #0a2518" transform="translate(308.281055 179.249414) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(308.281055 174.98041) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-47" d="M 3040 506 
 Q 2848 218 2541 70 
@@ -1206,9 +1184,9 @@ z
      <use xlink:href="#AvenirNext-Regular-48" transform="translate(309.5 0)"/>
     </g>
    </g>
-   <g id="text_6">
+   <g id="text_8">
     <!-- Unpatchify -->
-    <g style="fill: #0a2518" transform="translate(449.476953 138.87875) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(449.476953 142.612559) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Bold-38" d="M 4307 1709 
 Q 4307 1299 4169 963 
@@ -1289,9 +1267,9 @@ z
      <use xlink:href="#AvenirNext-Bold-5c" transform="translate(471.890625 0)"/>
     </g>
    </g>
-   <g id="text_7">
+   <g id="text_9">
     <!-- tokens to -->
-    <g style="fill: #0a2518" transform="translate(461.58125 158.271289) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(461.58125 159.313926) scale(0.125 -0.125)">
      <use xlink:href="#AvenirNext-Regular-57"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(31.703125 0)"/>
      <use xlink:href="#AvenirNext-Regular-4e" transform="translate(92.796875 0)"/>
@@ -1302,8 +1280,10 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(326.703125 0)"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(358.40625 0)"/>
     </g>
+   </g>
+   <g id="text_10">
     <!-- latent -->
-    <g style="fill: #0a2518" transform="translate(471.780469 177.907539) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(471.780469 173.652988) scale(0.125 -0.125)">
      <use xlink:href="#AvenirNext-Regular-4f"/>
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(25.203125 0)"/>
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(77.609375 0)"/>
@@ -1312,9 +1292,9 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(224.609375 0)"/>
     </g>
    </g>
-   <g id="text_8">
+   <g id="text_11">
     <!-- VAE decoder -->
-    <g style="fill: #0a2518" transform="translate(595.523438 140.55) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(595.523438 142.789551) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-39" d="M 2714 0 
 L 1619 0 
@@ -1413,9 +1393,9 @@ z
      <use xlink:href="#AvenirNext-Bold-55" transform="translate(588.09375 0)"/>
     </g>
    </g>
-   <g id="text_9">
+   <g id="text_12">
     <!-- latent to -->
-    <g style="fill: #0a2518" transform="translate(619.218164 158.631289) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(619.218164 159.490918) scale(0.125 -0.125)">
      <use xlink:href="#AvenirNext-Regular-4f"/>
      <use xlink:href="#AvenirNext-Regular-44" transform="translate(25.203125 0)"/>
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(77.609375 0)"/>
@@ -1426,8 +1406,10 @@ z
      <use xlink:href="#AvenirNext-Regular-57" transform="translate(281.3125 0)"/>
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(313.015625 0)"/>
     </g>
+   </g>
+   <g id="text_13">
     <!-- pixels -->
-    <g style="fill: #0a2518" transform="translate(626.154688 176.842734) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(626.154688 173.82998) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-53" d="M 1011 -1536 
 L 576 -1536 
@@ -1493,9 +1475,9 @@ z
      <use xlink:href="#AvenirNext-Regular-56" transform="translate(218.71875 0)"/>
     </g>
    </g>
-   <g id="text_10">
+   <g id="text_14">
     <!-- “a dog surfing at sunset” -->
-    <g style="fill: #0a2518" transform="translate(241.102734 41.8125) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(241.102734 43.109766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -1675,9 +1657,9 @@ z
      <use xlink:href="#AvenirNext-Bold-150" transform="translate(1150.59375 0)"/>
     </g>
    </g>
-   <g id="text_11">
+   <g id="text_15">
     <!-- cross-attention -->
-    <g style="fill: #8a6996" transform="translate(342 88.361) scale(0.13 -0.13)">
+    <g style="fill: #8a6996" transform="translate(342 88.841797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-55" d="M 576 2336 
 Q 576 2458 569 2650 
@@ -1727,6 +1709,32 @@ z
      <use xlink:href="#AvenirNext-Regular-52" transform="translate(552.71875 0)"/>
      <use xlink:href="#AvenirNext-Regular-51" transform="translate(613.8125 0)"/>
     </g>
+   </g>
+   <g id="patch_14">
+    <path d="M 601.2 68.4 
+L 658.8 68.4 
+L 658.8 28.8 
+L 601.2 28.8 
+z
+" clip-path="url(#p8849618a4f)" style="fill: #ffffff; stroke: #00693e; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 606.96 57.312 
+L 653.04 57.312 
+" clip-path="url(#p8849618a4f)" style="fill: none; stroke: #424141; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 644.4 56.916 
+C 645.765266 56.916 647.074797 56.373574 648.040186 55.408186 
+C 649.005574 54.442797 649.548 53.133266 649.548 51.768 
+C 649.548 50.402734 649.005574 49.093203 648.040186 48.127814 
+C 647.074797 47.162426 645.765266 46.62 644.4 46.62 
+C 643.034734 46.62 641.725203 47.162426 640.759814 48.127814 
+C 639.794426 49.093203 639.252 50.402734 639.252 51.768 
+C 639.252 53.133266 639.794426 54.442797 640.759814 55.408186 
+C 641.725203 56.373574 643.034734 56.916 644.4 56.916 
+z
+" clip-path="url(#p8849618a4f)" style="fill: #ffa00f; stroke: #ffa00f; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M 93.443906 153 

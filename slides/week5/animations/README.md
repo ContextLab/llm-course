@@ -60,6 +60,8 @@ for g in gifs/*.gif; do
 done
 ```
 
+The loop above doesn't quite work for `selfattnpt2`: by its last frame, two rows of numbers have moved out of the matrix. Its still has those rows pasted back in from frame 600 (the rectangle from (1050, 388) to (1550, 540)).
+
 ## Rendering Individual Scenes
 
 ```bash

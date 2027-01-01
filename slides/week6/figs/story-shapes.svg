@@ -443,7 +443,7 @@ L 446.4 57.076654
    </g>
    <g id="text_1">
     <!-- start -->
-    <g style="fill: #0a2518" transform="translate(20.4775 99.650036) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(20.4775 100.241786) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-56" d="M 2170 2285 
 Q 2074 2470 1878 2588 
@@ -593,7 +593,7 @@ z
    </g>
    <g id="text_2">
     <!-- end -->
-    <g style="fill: #0a2518" transform="translate(460.8 62.148654) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(460.8 62.740404) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Regular-48" d="M 2861 1728 
 Q 2842 2150 2589 2428 
@@ -706,7 +706,7 @@ z
    </g>
    <g id="text_3">
     <!-- what happened -->
-    <g style="fill: #8a6996" transform="translate(511.2 54.978) scale(0.17 -0.17)">
+    <g style="fill: #8a6996" transform="translate(511.2 57.467172) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-5a" d="M 4467 0 
 L 3411 0 
@@ -979,8 +979,10 @@ z
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(637.484375 0)"/>
      <use xlink:href="#AvenirNext-Bold-47" transform="translate(697.078125 0)"/>
     </g>
+   </g>
+   <g id="text_4">
     <!-- in the episode -->
-    <g style="fill: #8a6996" transform="translate(511.2 78.2) scale(0.17 -0.17)">
+    <g style="fill: #8a6996" transform="translate(511.2 76.968297) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-4c" d="M 1549 4205 
 Q 1549 4083 1501 3977 
@@ -1096,9 +1098,9 @@ z
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(630.78125 0)"/>
     </g>
    </g>
-   <g id="text_4">
+   <g id="text_5">
     <!-- how people -->
-    <g style="fill: #d94415" transform="translate(511.2 144.978) scale(0.17 -0.17)">
+    <g style="fill: #d94415" transform="translate(511.2 147.467172) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-4f" d="M 422 0 
 L 422 4838 
@@ -1119,8 +1121,10 @@ z
      <use xlink:href="#AvenirNext-Bold-4f" transform="translate(491.203125 0)"/>
      <use xlink:href="#AvenirNext-Bold-48" transform="translate(521 0)"/>
     </g>
+   </g>
+   <g id="text_6">
     <!-- retold it -->
-    <g style="fill: #d94415" transform="translate(511.2 168.2) scale(0.17 -0.17)">
+    <g style="fill: #d94415" transform="translate(511.2 166.968297) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-55" d="M 2477 2330 
 Q 2406 2349 2339 2355 
@@ -1154,9 +1158,9 @@ z
      <use xlink:href="#AvenirNext-Bold-57" transform="translate(347.984375 0)"/>
     </g>
    </g>
-   <g id="text_5">
+   <g id="text_7">
     <!-- each point = what the story is about at one moment -->
-    <g style="fill: #0a2518" transform="translate(74.010234 220.9135) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(74.010234 221.486758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Regular-46" d="M 2733 2310 
 Q 2624 2483 2416 2595 

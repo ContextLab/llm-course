@@ -52,7 +52,7 @@ L 532.8 28.8
    </g>
    <g id="text_1">
     <!-- Ages 22–25 -->
-    <g style="fill: #0a2518" transform="translate(103.38 66.272) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(103.38 66.86375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-24" d="M 3539 0 
 L 3187 890 
@@ -277,7 +277,7 @@ z
    </g>
    <g id="text_2">
     <!-- 19% below -->
-    <g style="fill: #9d162e" transform="translate(543.6 66.272) scale(0.16 -0.16)">
+    <g style="fill: #9d162e" transform="translate(543.6 66.86375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-14" d="M 1811 0 
 L 1811 3328 
@@ -506,7 +506,7 @@ z
    </g>
    <g id="text_3">
     <!-- Experienced workers -->
-    <g style="fill: #0a2518" transform="translate(29.5275 127.472) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(29.5275 128.06375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-28" d="M 467 0 
 L 467 4531 
@@ -760,7 +760,7 @@ z
    </g>
    <g id="text_4">
     <!-- no comparable gap -->
-    <g style="fill: #00693e" transform="translate(543.6 127.472) scale(0.16 -0.16)">
+    <g style="fill: #00693e" transform="translate(543.6 128.06375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-50" d="M 4480 0 
 L 4480 1741 
@@ -866,7 +866,7 @@ z
    </g>
    <g id="text_5">
     <!-- keeping pace with less-exposed jobs -->
-    <g style="fill: #0a2518" transform="translate(411.032852 20.4365) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(411.032852 20.972773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-4e" d="M 1024 1645 
 L 1043 1645 
@@ -1458,7 +1458,7 @@ z
    </g>
    <g id="text_6">
     <!-- Employment in the jobs most exposed to AI, through June 2026 -->
-    <g style="fill: #0a2518" transform="translate(149.410156 177.3965) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(149.410156 177.932773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-28" d="M 1062 410 
 L 3488 410 

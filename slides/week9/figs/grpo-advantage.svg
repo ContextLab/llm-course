@@ -120,7 +120,7 @@ L 612 36
    </g>
    <g id="text_1">
     <!-- What is 17 × 23? -->
-    <g style="fill: #0a2518" transform="translate(161.264453 23.389) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(161.264453 24.017734) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-3a" d="M 5267 0 
 L 4186 0 
@@ -477,7 +477,7 @@ z
    </g>
    <g id="text_2">
     <!-- reward -->
-    <g style="fill: #0a2518" transform="translate(460.149609 22.755) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(460.149609 23.309766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-55" d="M 2477 2330 
 Q 2406 2349 2339 2355 
@@ -605,7 +605,7 @@ z
    </g>
    <g id="text_3">
     <!-- reward − average -->
-    <g style="fill: #0a2518" transform="translate(547.939453 22.755) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(547.939453 23.309766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-167" d="M 435 1549 
 L 435 2336 
@@ -887,13 +887,13 @@ z
    </g>
    <g id="text_5">
     <!-- 1 -->
-    <g style="fill: #00693e" transform="translate(480.186562 64.746) scale(0.18 -0.18)">
+    <g style="fill: #00693e" transform="translate(480.186562 65.411719) scale(0.18 -0.18)">
      <use xlink:href="#AvenirNext-Bold-14"/>
     </g>
    </g>
    <g id="text_6">
     <!-- +0.25 -->
-    <g style="fill: #00693e" transform="translate(637.2 63.9535) scale(0.155 -0.155)">
+    <g style="fill: #00693e" transform="translate(637.2 64.526758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-11" d="M 1606 563 
 Q 1606 294 1417 115 
@@ -958,13 +958,13 @@ z
    </g>
    <g id="text_8">
     <!-- 1 -->
-    <g style="fill: #00693e" transform="translate(480.186562 110.826) scale(0.18 -0.18)">
+    <g style="fill: #00693e" transform="translate(480.186562 111.491719) scale(0.18 -0.18)">
      <use xlink:href="#AvenirNext-Bold-14"/>
     </g>
    </g>
    <g id="text_9">
     <!-- +0.25 -->
-    <g style="fill: #00693e" transform="translate(637.2 110.0335) scale(0.155 -0.155)">
+    <g style="fill: #00693e" transform="translate(637.2 110.606758) scale(0.155 -0.155)">
      <use xlink:href="#AvenirNext-Bold-e"/>
      <use xlink:href="#AvenirNext-Bold-13" transform="translate(66.59375 0)"/>
      <use xlink:href="#AvenirNext-Bold-11" transform="translate(131.1875 0)"/>
@@ -993,13 +993,13 @@ z
    </g>
    <g id="text_11">
     <!-- 1 -->
-    <g style="fill: #00693e" transform="translate(480.186562 156.906) scale(0.18 -0.18)">
+    <g style="fill: #00693e" transform="translate(480.186562 157.571719) scale(0.18 -0.18)">
      <use xlink:href="#AvenirNext-Bold-14"/>
     </g>
    </g>
    <g id="text_12">
     <!-- +0.25 -->
-    <g style="fill: #00693e" transform="translate(637.2 156.1135) scale(0.155 -0.155)">
+    <g style="fill: #00693e" transform="translate(637.2 156.686758) scale(0.155 -0.155)">
      <use xlink:href="#AvenirNext-Bold-e"/>
      <use xlink:href="#AvenirNext-Bold-13" transform="translate(66.59375 0)"/>
      <use xlink:href="#AvenirNext-Bold-11" transform="translate(131.1875 0)"/>
@@ -1082,13 +1082,13 @@ z
    </g>
    <g id="text_14">
     <!-- 0 -->
-    <g style="fill: #9d162e" transform="translate(480.186562 202.986) scale(0.18 -0.18)">
+    <g style="fill: #9d162e" transform="translate(480.186562 203.651719) scale(0.18 -0.18)">
      <use xlink:href="#AvenirNext-Bold-13"/>
     </g>
    </g>
    <g id="text_15">
     <!-- −0.75 -->
-    <g style="fill: #9d162e" transform="translate(619.2 202.1935) scale(0.155 -0.155)">
+    <g style="fill: #9d162e" transform="translate(505.791875 202.766758) scale(0.155 -0.155)">
      <use xlink:href="#AvenirNext-Bold-167"/>
      <use xlink:href="#AvenirNext-Bold-13" transform="translate(66.59375 0)"/>
      <use xlink:href="#AvenirNext-Bold-11" transform="translate(131.1875 0)"/>
@@ -1098,7 +1098,7 @@ z
    </g>
    <g id="text_16">
     <!-- group average = 3/4 = 0.75, so all three correct answers get the same small push up -->
-    <g style="fill: #0a2518" transform="translate(83.154219 255.1565) scale(0.145 -0.145)">
+    <g style="fill: #0a2518" transform="translate(83.154219 255.692773) scale(0.145 -0.145)">
      <defs>
       <path id="AvenirNext-Regular-4a" d="M 736 -602 
 Q 915 -832 1225 -992 

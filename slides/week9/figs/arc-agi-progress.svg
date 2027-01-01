@@ -649,7 +649,7 @@ L -3.5 0
      </g>
      <g id="text_7">
       <!-- 0 -->
-      <g style="fill: #0a2518" transform="translate(42.964 226.816) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(42.964 224.771781) scale(0.14 -0.14)">
        <use xlink:href="#AvenirNext-Regular-13"/>
       </g>
      </g>
@@ -667,7 +667,7 @@ L 616.084 181.206
      </g>
      <g id="text_8">
       <!-- 20 -->
-      <g style="fill: #0a2518" transform="translate(34.844 188.206) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(34.844 186.161781) scale(0.14 -0.14)">
        <use xlink:href="#AvenirNext-Regular-15"/>
        <use xlink:href="#AvenirNext-Regular-13" transform="translate(58 0)"/>
       </g>
@@ -686,7 +686,7 @@ L 616.084 142.596
      </g>
      <g id="text_9">
       <!-- 40 -->
-      <g style="fill: #0a2518" transform="translate(34.844 149.596) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(34.844 147.551781) scale(0.14 -0.14)">
        <defs>
         <path id="AvenirNext-Regular-17" d="M 2790 1498 
 L 3456 1498 
@@ -727,7 +727,7 @@ L 616.084 103.986
      </g>
      <g id="text_10">
       <!-- 60 -->
-      <g style="fill: #0a2518" transform="translate(34.844 110.986) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(34.844 108.941781) scale(0.14 -0.14)">
        <use xlink:href="#AvenirNext-Regular-19"/>
        <use xlink:href="#AvenirNext-Regular-13" transform="translate(58 0)"/>
       </g>
@@ -746,7 +746,7 @@ L 616.084 65.376
      </g>
      <g id="text_11">
       <!-- 80 -->
-      <g style="fill: #0a2518" transform="translate(34.844 72.376) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(34.844 70.331781) scale(0.14 -0.14)">
        <defs>
         <path id="AvenirNext-Regular-1b" d="M 2451 2400 
 Q 2822 2291 3065 1971 
@@ -838,7 +838,7 @@ L 616.084 26.766
      </g>
      <g id="text_12">
       <!-- 100 -->
-      <g style="fill: #0a2518" transform="translate(26.724 33.766) scale(0.14 -0.14)">
+      <g style="fill: #0a2518" transform="translate(26.724 31.721781) scale(0.14 -0.14)">
        <defs>
         <path id="AvenirNext-Regular-14" d="M 2291 0 
 L 1830 0 

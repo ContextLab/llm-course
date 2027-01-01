@@ -109,7 +109,7 @@ z
    </g>
    <g id="text_1">
     <!-- “The capital of the state containing Dallas is…” -->
-    <g style="fill: #0a2518" transform="translate(173.307656 23.2305) scale(0.165 -0.165)">
+    <g style="fill: #0a2518" transform="translate(173.307656 23.840742) scale(0.165 -0.165)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -680,7 +680,7 @@ z
    </g>
    <g id="text_2">
     <!-- Dallas -->
-    <g style="fill: #0a2518" transform="translate(59.00875 95.92) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(59.00875 95.66375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Bold-27"/>
      <use xlink:href="#AvenirNext-Bold-44" transform="translate(77.40625 0)"/>
      <use xlink:href="#AvenirNext-Bold-4f" transform="translate(134 0)"/>
@@ -691,7 +691,7 @@ z
    </g>
    <g id="text_3">
     <!-- capital of -->
-    <g style="fill: #0a2518" transform="translate(46.76875 166.28) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(46.76875 167.66375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Bold-46"/>
      <use xlink:href="#AvenirNext-Bold-44" transform="translate(50.296875 0)"/>
      <use xlink:href="#AvenirNext-Bold-53" transform="translate(106.890625 0)"/>
@@ -706,7 +706,7 @@ z
    </g>
    <g id="text_4">
     <!-- Texas -->
-    <g style="fill: #0a2518" transform="translate(280.8725 95.53625) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(280.8725 95.66375) scale(0.16 -0.16)">
      <defs>
       <path id="AvenirNext-Bold-5b" d="M 2586 0 
 L 1901 979 
@@ -733,7 +733,7 @@ z
    </g>
    <g id="text_5">
     <!-- say a capital -->
-    <g style="fill: #0a2518" transform="translate(257.934375 165.869531) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(257.934375 167.309766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-5c" d="M 2208 -480 
 Q 2112 -730 1993 -925 
@@ -775,7 +775,7 @@ z
    </g>
    <g id="text_6">
     <!-- say Austin -->
-    <g style="fill: #0a2518" transform="translate(456.179297 129.802734) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(456.179297 131.309766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-24" d="M 3539 0 
 L 3187 890 
@@ -834,7 +834,7 @@ z
    </g>
    <g id="text_7">
     <!-- “Austin” -->
-    <g style="fill: #0a2518" transform="translate(626.47125 131.84875) scale(0.16 -0.16)">
+    <g style="fill: #0a2518" transform="translate(626.47125 131.66375) scale(0.16 -0.16)">
      <use xlink:href="#AvenirNext-Bold-14f"/>
      <use xlink:href="#AvenirNext-Bold-24" transform="translate(43.5 0)"/>
      <use xlink:href="#AvenirNext-Bold-58" transform="translate(116.40625 0)"/>
@@ -847,7 +847,7 @@ z
    </g>
    <g id="text_8">
     <!-- words -->
-    <g style="fill: #267aba" transform="translate(61.95 224.355) scale(0.15 -0.15)">
+    <g style="fill: #267aba" transform="translate(61.95 224.909766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-5a" d="M 634 2995 
 L 1357 563 
@@ -1018,7 +1018,7 @@ z
    </g>
    <g id="text_9">
     <!-- features inside the model -->
-    <g style="fill: #d94415" transform="translate(294.957422 224.355) scale(0.15 -0.15)">
+    <g style="fill: #d94415" transform="translate(294.957422 224.909766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-49" d="M 1843 2630 
 L 1139 2630 
@@ -1332,7 +1332,7 @@ z
    </g>
    <g id="text_10">
     <!-- output -->
-    <g style="fill: #00693e" transform="translate(635.985938 224.355) scale(0.15 -0.15)">
+    <g style="fill: #00693e" transform="translate(635.985938 224.909766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Regular-53" d="M 1011 -1536 
 L 576 -1536 

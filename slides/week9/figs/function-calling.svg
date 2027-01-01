@@ -85,7 +85,7 @@ L 633.6 43.2
    </g>
    <g id="text_1">
     <!-- You -->
-    <g style="fill: #0a2518" transform="translate(72.348281 28.763242) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(72.348281 28.886758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-3c" d="M 2669 1920 
 L 2669 0 
@@ -170,7 +170,7 @@ z
    </g>
    <g id="text_2">
     <!-- Language model -->
-    <g style="fill: #0a2518" transform="translate(296.778164 27.398516) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(296.778164 28.886758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-2f" d="M 467 0 
 L 467 4531 
@@ -444,7 +444,7 @@ z
    </g>
    <g id="text_3">
     <!-- Your program -->
-    <g style="fill: #0a2518" transform="translate(582.031016 27.026758) scale(0.155 -0.155)">
+    <g style="fill: #0a2518" transform="translate(582.031016 28.886758) scale(0.155 -0.155)">
      <defs>
       <path id="AvenirNext-Bold-55" d="M 2477 2330 
 Q 2406 2349 2339 2355 
@@ -523,7 +523,7 @@ z
    </g>
    <g id="text_4">
     <!-- “Is it snowing in Hanover?” -->
-    <g style="fill: #424141" transform="translate(123.99375 71.715) scale(0.15 -0.15)">
+    <g style="fill: #424141" transform="translate(123.99375 72.269766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-14f" d="M 2528 2797 
 L 1606 2797 
@@ -770,7 +770,7 @@ z
    </g>
    <g id="text_5">
     <!-- get_weather("Hanover, NH") -->
-    <g style="fill: #8a6996" transform="translate(395.056719 113.537461) scale(0.13 -0.13)">
+    <g style="fill: #8a6996" transform="translate(395.056719 114.898906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Bold-4a" d="M 2509 1806 
 Q 2509 2275 2331 2558 
@@ -1104,7 +1104,7 @@ z
    </g>
    <g id="text_6">
     <!-- {"temp": 28, "sky": "snow"} -->
-    <g style="fill: #00693e" transform="translate(391.143516 163.937461) scale(0.13 -0.13)">
+    <g style="fill: #00693e" transform="translate(391.143516 165.298906) scale(0.13 -0.13)">
      <defs>
       <path id="Menlo-Bold-5e" d="M 3291 -447 
 L 3291 -1044 
@@ -1397,7 +1397,7 @@ z
    </g>
    <g id="text_7">
     <!-- “Yes! It's 28°F and snowing.” -->
-    <g style="fill: #8a6996" transform="translate(118.189453 219.315) scale(0.15 -0.15)">
+    <g style="fill: #8a6996" transform="translate(118.189453 219.869766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-4" d="M 602 1517 
 L 602 4531 
@@ -1603,7 +1603,7 @@ z
    </g>
    <g id="text_8">
     <!-- runs it -->
-    <g style="fill: #00693e" transform="translate(644.4 155.638) scale(0.14 -0.14)">
+    <g style="fill: #00693e" transform="translate(644.4 156.155781) scale(0.14 -0.14)">
      <use xlink:href="#AvenirNext-Bold-55"/>
      <use xlink:href="#AvenirNext-Bold-58" transform="translate(39.59375 0)"/>
      <use xlink:href="#AvenirNext-Bold-51" transform="translate(101 0)"/>

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 from matplotlib import pyplot as plt
-from matplotlib.patches import Arc, Circle, Ellipse, Rectangle
+from matplotlib.patches import Arc, Circle, Ellipse, FancyBboxPatch, Polygon, Rectangle
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "week9"))
@@ -29,20 +29,37 @@ def figure(fn):
 
 @figure
 def grading():
-    ax = canvas(2.6)
-    scale = 9.6 / 100
+    """One rounded card per assignment, split into its two halves, with a gap between cards."""
+    ax = canvas(2.75)
+    gap, left, y, h = .16, .15, .95, 1.0
+    scale = (10 - 2 * left - 5 * gap) / 100
+    x = left
+
+    def card(w, parts, edge):
+        shape = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.12", fc="none", ec=edge, lw=2.2, zorder=4)
+        ax.add_patch(shape)
+        for start, width, color in parts:
+            fill = ax.add_patch(Rectangle((x + start, y), width, h, fc=tint(color, .32), ec="none", zorder=2))
+            fill.set_clip_path(shape)
+        if len(parts) > 1:
+            ax.plot([x + w / 2] * 2, [y, y + h], color=edge, lw=1.4, zorder=3)
+
     for i in range(5):
-        x = .2 + 15 * i * scale
-        box(ax, x, 1.0, 7.5 * scale, 1.0, color=BLUE)
-        box(ax, x + 7.5 * scale, 1.0, 7.5 * scale, 1.0, color=GREEN)
-        text(ax, x + 7.5 * scale, 2.25, f"Problem set {i + 1}", 12.5, weight="bold")
-        text(ax, x + 7.5 * scale, .75, "15%", 14)
-    box(ax, .2 + 75 * scale, 1.0, 25 * scale, 1.0, "Groups of 2–3\n(typically)", color=ORANGE, size=13)
-    text(ax, .2 + 87.5 * scale, 2.25, "Final project", 12.5, weight="bold")
-    text(ax, .2 + 87.5 * scale, .75, "25%", 14)
-    for x, c, s in ((1.1, BLUE, "notebook (50 points)"), (4.0, GREEN, "live presentation in the X-hour (50 points)")):
-        ax.add_patch(Rectangle((x, .13), .24, .24, fc=tint(c), ec=c, lw=2))
-        text(ax, x + .36, .24, s, 14, ha="left")
+        w = 15 * scale
+        card(w, [(0, w / 2, BLUE), (w / 2, w / 2, GREEN)], GRAY)
+        text(ax, x + w / 2, y + h + .28, f"Problem set {i + 1}", 13, weight="bold")
+        text(ax, x + w / 2, y - .24, "15%", 15, weight="bold")
+        x += w + gap
+    w = 25 * scale
+    card(w, [(0, w, ORANGE)], GRAY)
+    text(ax, x + w / 2, y + h / 2, "groups of 2–3\n(typically)", 13, linespacing=1.3)
+    text(ax, x + w / 2, y + h + .28, "Final project", 13, weight="bold")
+    text(ax, x + w / 2, y - .24, "25%", 15, weight="bold")
+    for lx, color, label in ((.35, BLUE, "notebook (50 points)"),
+                             (3.0, GREEN, "live presentation in the X-hour (50 points)"),
+                             (7.55, ORANGE, "one grade for the group")):
+        ax.add_patch(Rectangle((lx, .14), .24, .24, fc=tint(color, .32), ec=GRAY, lw=1.6))
+        text(ax, lx + .36, .25, label, 13.5, ha="left")
 
 
 def spokes(ax, cx, cy, items, color, rx, ry, w):
@@ -57,13 +74,18 @@ def coffee():
     ax = canvas(4.5)
     text(ax, 2.5, 4.25, "What you know about coffee", 17, GREEN, weight="bold")
     text(ax, 7.5, 4.25, "What a language model knows", 17, BLUE, weight="bold")
-    spokes(ax, 2.5, 2.1, [("bitter taste", 90), ("rich smell", 155), ("warm mug", 25),
+    spokes(ax, 2.5, 2.1, [("bitter taste", 90), ("rich smell", 152), ("warm mug", 28),
                           ("morning ritual", 215), ("caffeine buzz", 325)], GREEN, 1.6, 1.45, 1.55)
-    # A mug, with steam
-    ax.add_patch(Arc((3.0, 2.08), .5, .5, theta1=-90, theta2=90, color=NAVY, lw=5))
-    ax.add_patch(Rectangle((2.05, 1.65), .95, .85, fc="white", ec=NAVY, lw=2.5))
-    ax.add_patch(Ellipse((2.525, 2.5), .95, .24, fc="#6b4423", ec=NAVY, lw=2.5))
-    spokes(ax, 7.5, 2.1, [("“morning”", 90), ("“cup”, “drink”", 155), ("“caffeine”", 25),
+    # A mug: straight sides, with a rounded bottom that matches the curve of the rim
+    cx, half, top, bottom, ry = 2.5, .48, 2.52, 1.72, .13
+    for color, lw in ((NAVY, 11), ("white", 6)):
+        ax.add_patch(Arc((cx + half, 2.12), .52, .5, theta1=-90, theta2=90, color=color, lw=lw, zorder=3))
+    t = np.linspace(np.pi, 2 * np.pi, 60)
+    ax.add_patch(Polygon([(cx - half, top), *zip(cx + half * np.cos(t), bottom + ry * np.sin(t)), (cx + half, top)],
+                         closed=True, fc="white", ec=NAVY, lw=2.5, zorder=4, joinstyle="round"))
+    ax.add_patch(Ellipse((cx, top), 2 * half, 2 * ry, fc="white", ec=NAVY, lw=2.5, zorder=5))
+    ax.add_patch(Ellipse((cx, top - .025), 2 * half - .13, 2 * ry - .1, fc="#6b4423", ec="none", zorder=6))
+    spokes(ax, 7.5, 2.1, [("“morning”", 90), ("“cup”, “drink”", 152), ("“caffeine”", 28),
                           ("“I need my ___”", 215), ("“breakfast”", 325)], BLUE, 1.6, 1.45, 1.55)
     box(ax, 6.8, 1.75, 1.4, .7, "“coffee”", color=NAVY, size=16, fill="white")
     ax.plot([5, 5], [.5, 4.2], color=GRAY, lw=1.5, ls=":")

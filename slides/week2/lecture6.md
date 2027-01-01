@@ -118,7 +118,7 @@ Think about: what are you trying to *get* out of your dataset? If something in y
 </div>
 
 ---
-<!-- _class: scale-85 -->
+<!-- _class: scale-80 -->
 
 # Regular expressions are often useful for cleaning
 
@@ -331,7 +331,7 @@ print(article_text)
 
 ---
 
-<!-- _class: scale-70 -->
+<!-- _class: scale-65 -->
 
 # Stemming with NLTK
 
@@ -358,7 +358,7 @@ for word in words:
 
 ---
 
-<!-- _class: scale-70 -->
+<!-- _class: scale-65 -->
 
 # Lemmatization with spaCy
 

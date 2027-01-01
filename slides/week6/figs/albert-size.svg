@@ -790,7 +790,7 @@ z
      <g id="line2d_7"/>
      <g id="text_8">
       <!-- BERT-base -->
-      <g style="fill: #0a2518" transform="translate(24.17 65.842857) scale(0.17 -0.17)">
+      <g style="fill: #0a2518" transform="translate(24.17 63.360592) scale(0.17 -0.17)">
        <defs>
         <path id="AvenirNext-Regular-25" d="M 602 4531 
 L 1952 4531 
@@ -955,7 +955,7 @@ z
      <g id="line2d_8"/>
      <g id="text_9">
       <!-- ALBERT-base -->
-      <g style="fill: #0a2518" transform="translate(3.6 122.414286) scale(0.17 -0.17)">
+      <g style="fill: #0a2518" transform="translate(3.6 119.93202) scale(0.17 -0.17)">
        <defs>
         <path id="AvenirNext-Regular-24" d="M 570 0 
 L 64 0 
@@ -1005,7 +1005,7 @@ L 667.307188 142.2
    </g>
    <g id="text_10">
     <!-- 23M -->
-    <g style="fill: #0a2518" transform="translate(146.00875 62.731857) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(146.00875 63.360592) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-15" d="M 435 0 
 L 435 896 
@@ -1111,7 +1111,7 @@ z
    </g>
    <g id="text_11">
     <!-- 85M: 12 different layers -->
-    <g style="fill: #ffffff" transform="translate(325.032007 62.731857) scale(0.17 -0.17)">
+    <g style="fill: #ffffff" transform="translate(325.032007 63.360592) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-1b" d="M 3770 1293 
 Q 3770 934 3629 668 
@@ -1584,7 +1584,7 @@ z
    </g>
    <g id="text_12">
     <!-- 3.9M + 7M: one layer, used 12 times -->
-    <g style="fill: #0a2518" transform="translate(172.385448 119.303286) scale(0.17 -0.17)">
+    <g style="fill: #0a2518" transform="translate(172.385448 119.93202) scale(0.17 -0.17)">
      <defs>
       <path id="AvenirNext-Bold-11" d="M 1606 563 
 Q 1606 294 1417 115 

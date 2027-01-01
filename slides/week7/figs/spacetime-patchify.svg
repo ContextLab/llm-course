@@ -519,7 +519,7 @@ L 309.6 143.28
    </g>
    <g id="text_1">
     <!-- 3D latent -->
-    <g style="fill: #0a2518" transform="translate(52.801172 217.155) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(52.801172 217.709766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-16" d="M 3731 1318 
 Q 3731 947 3580 675 
@@ -751,7 +751,7 @@ z
    </g>
    <g id="text_2">
     <!-- height × width × time -->
-    <g style="fill: #0a2518" transform="translate(22.544609 240.281) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(22.544609 240.761797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-4b" d="M 1037 2502 
 Q 1158 2765 1440 2918 
@@ -1053,7 +1053,7 @@ z
    </g>
    <g id="text_3">
     <!-- one cube -->
-    <g style="fill: #0a2518" transform="translate(250.905469 217.155) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(250.905469 217.709766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-52" d="M 3789 1606 
 Q 3789 1216 3648 899 
@@ -1202,7 +1202,7 @@ z
    </g>
    <g id="text_4">
     <!-- a spacetime patch -->
-    <g style="fill: #0a2518" transform="translate(230.447969 240.281) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(230.447969 240.761797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-44" d="M 2464 1933 
 Q 2464 2323 2259 2515 
@@ -1382,7 +1382,7 @@ z
    </g>
    <g id="text_5">
     <!-- flatten -->
-    <g style="fill: #0a2518" transform="translate(365.146875 217.155) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(365.146875 217.709766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-174" d="M 2778 0 
 L 2778 4838 
@@ -1428,7 +1428,7 @@ z
    </g>
    <g id="text_6">
     <!-- one vector -->
-    <g style="fill: #0a2518" transform="translate(357.197812 240.281) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(357.197812 240.761797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-52" d="M 3552 1498 
 Q 3552 1158 3433 870 
@@ -1544,7 +1544,7 @@ z
    </g>
    <g id="text_7">
     <!-- linear -->
-    <g style="fill: #0a2518" transform="translate(417.545469 111.9625) scale(0.125 -0.125)">
+    <g style="fill: #0a2518" transform="translate(417.545469 112.424805) scale(0.125 -0.125)">
      <defs>
       <path id="AvenirNext-Regular-4f" d="M 1024 0 
 L 589 0 
@@ -1564,7 +1564,7 @@ z
    </g>
    <g id="text_8">
     <!-- … -->
-    <g style="fill: #0a2518" transform="translate(698.2 132.974) scale(0.22 -0.22)">
+    <g style="fill: #0a2518" transform="translate(698.2 133.787656) scale(0.22 -0.22)">
      <defs>
       <path id="AvenirNext-Regular-159" d="M 1414 307 
 Q 1414 173 1318 67 
@@ -1603,7 +1603,7 @@ z
    </g>
    <g id="text_9">
     <!-- token sequence -->
-    <g style="fill: #0a2518" transform="translate(521.903906 217.155) scale(0.15 -0.15)">
+    <g style="fill: #0a2518" transform="translate(521.903906 217.709766) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-4e" d="M 3834 0 
 L 2534 0 
@@ -1717,7 +1717,7 @@ z
    </g>
    <g id="text_10">
     <!-- one token per cube, in order -->
-    <g style="fill: #0a2518" transform="translate(494.925313 240.281) scale(0.13 -0.13)">
+    <g style="fill: #0a2518" transform="translate(494.925313 240.761797) scale(0.13 -0.13)">
      <defs>
       <path id="AvenirNext-Regular-4e" d="M 1024 1645 
 L 1043 1645 
@@ -1842,7 +1842,7 @@ z
    </g>
    <g id="text_11">
     <!-- bigger or longer video? -->
-    <g style="fill: #00693e" transform="translate(493.114453 48.51) scale(0.15 -0.15)">
+    <g style="fill: #00693e" transform="translate(493.114453 50.706328) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-4c" d="M 1549 4205 
 Q 1549 4083 1501 3977 
@@ -2063,8 +2063,10 @@ z
      <use xlink:href="#AvenirNext-Bold-52" transform="translate(1035.34375 0)"/>
      <use xlink:href="#AvenirNext-Bold-22" transform="translate(1098.546875 0)"/>
     </g>
+   </g>
+   <g id="text_12">
     <!-- just more tokens! -->
-    <g style="fill: #00693e" transform="translate(516.530859 69) scale(0.15 -0.15)">
+    <g style="fill: #00693e" transform="translate(516.530859 67.913203) scale(0.15 -0.15)">
      <defs>
       <path id="AvenirNext-Bold-4d" d="M 1568 4205 
 Q 1568 4083 1520 3977 
