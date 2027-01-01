@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setting up a coding agent - PSYC 51.17</title>
+    <meta name="description" content="Setting up a coding agent for PSYC 51.17: Models of Language and Communication">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="../demos/shared/css/demo-styles.css">
+    <style>
+        .page-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md) var(--spacing-xl);
+            background: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
+            z-index: var(--z-fixed);
+            backdrop-filter: blur(10px);
+        }
+        .page-nav .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--link);
+        }
+        .page-nav .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        .page-nav .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        .page-nav .nav-links a:hover,
+        .page-nav .nav-links a.active {
+            color: var(--link);
+        }
+        .page-nav .theme-toggle {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-full);
+            width: 40px;
+            height: 40px;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page-nav .theme-toggle:hover {
+            background: var(--surface-hover);
+            border-color: var(--link);
+        }
+        .page-header {
+            margin-top: 70px;
+            padding: 3rem 2rem 2rem;
+            text-align: center;
+            background: linear-gradient(180deg, var(--surface-color) 0%, var(--bg-color) 100%);
+        }
+        .page-header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            color: var(--link);
+        }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .content h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 2rem 0 1rem;
+        }
+        .content h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .content h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.75rem;
+        }
+        .content h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 1.25rem 0 0.5rem;
+        }
+        .content p {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        .content ul, .content ol {
+            color: var(--text-secondary);
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .content :not(pre) > code { overflow-wrap: anywhere; }
+        .content li {
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+        .content a {
+            color: var(--link);
+            text-decoration: none;
+        }
+        .content a:hover {
+            text-decoration: underline;
+        }
+        .content strong {
+            color: var(--text-primary);
+        }
+        .content hr {
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 2rem 0;
+        }
+        .content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+        .content th, .content td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .content th {
+            background: var(--surface-color);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .content td {
+            color: var(--text-secondary);
+        }
+        .content tr:hover {
+            background: var(--surface-color);
+        }
+        .content code {
+            background: var(--surface-color);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+            font-size: 0.9em;
+            color: var(--link);
+        }
+        .content pre {
+            background: var(--surface-color);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+        .content pre code {
+            background: none;
+            padding: 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        .content .task-checkbox {
+            width: 1.1em;
+            height: 1.1em;
+            margin-right: 0.5em;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+        }
+        footer {
+            background: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            padding: 2rem;
+            text-align: center;
+        }
+        footer p {
+            color: var(--text-secondary);
+            margin: 0.5rem 0;
+        }
+        footer a {
+            color: var(--link);
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            body:has(.page-nav) { padding-top: 0; }
+            .page-nav { position: static; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 1rem 1.5rem; }
+            .page-nav .nav-links { gap: 0.5rem 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+            .content { padding: 1.5rem 1rem; }
+            .content table { display: block; overflow-x: auto; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="page-nav">
+        <div class="logo">PSYC 51.17</div>
+        <div class="nav-links">
+            <a href="../">Outline</a>
+            <a href="../syllabus/">Syllabus</a>
+            <a href="../demos/">Demos</a>
+            <a href="../assignments/">Assignments</a>
+            <a href="../#ai-policy">AI policy</a>
+            <a href="https://github.com/ContextLab/llm-course" target="_blank">GitHub</a>
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                <span id="themeIcon">&#127769;</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1>Setting up a coding agent</h1>
+    </header>
+
+    <main class="content">
+        <p>A coding agent is a program that writes code with you. You describe what you want, and it reads your files, makes changes, runs your code, and fixes what went wrong. This page shows you how to set one up. My <a href="https://context-lab.com/llm-course/slides/week3/lecture9.html" target="_blank">vibe coding lecture</a> covers how to get good results once you have one.</p>
+<p>You only need <strong>one</strong> of these. They all work in about the same way, so pick based on what you already have:</p>
+<table>
+<thead><tr>
+<th>If you...</th>
+<th>Use</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>pay for Claude</td>
+<td><a href="#claude-code">Claude Code</a></td>
+</tr>
+<tr>
+<td>pay for ChatGPT</td>
+<td><a href="#codex">Codex</a></td>
+</tr>
+<tr>
+<td>have a Google account, or signed up for the Gemini student deal that I announced</td>
+<td><a href="#antigravity">Antigravity</a></td>
+</tr>
+<tr>
+<td>want to choose your own model, and pay for only what you use</td>
+<td><a href="#opencode-with-hugging-face">OpenCode with Hugging Face</a></td>
+</tr>
+<tr>
+<td>want it to be free and private, and have a computer with at least 16 GB of memory</td>
+<td><a href="#opencode-with-a-local-model">OpenCode with a local model</a></td>
+</tr>
+</tbody>
+</table>
+<p>You don't need to buy anything for this course. Antigravity has a free plan, and local models don't cost anything to run.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You'll be typing commands into a <strong>terminal</strong>:</p>
+<ul>
+<li><strong>Mac:</strong> press Command + Space, type "Terminal", and press Return.</li>
+<li><strong>Windows:</strong> press the Windows key, type "PowerShell", and press Enter.</li>
+<li><strong>Linux:</strong> press Ctrl + Alt + T (on most computers).</li>
+</ul>
+<p>Copy each command from this page, paste it into your terminal, and press Return. You'll also need <a href="https://git-scm.com/downloads" target="_blank">git</a>, which you'll be using for your assignments anyway.</p>
+<p>Coding agents work inside of a folder. Always start yours from your project's folder, so that it can see the right files. For example:</p>
+<pre><code class="language-bash">cd ~/my-project</code></pre>
+<h2 id="claude-code">Claude Code</h2>
+<p>Claude Code is made by Anthropic. You'll need a <a href="https://claude.com/pricing" target="_blank">paid Claude plan</a> (Pro is enough), or a <a href="https://platform.claude.com/" target="_blank">Console account</a> where you pay for what you use. It doesn't work with the free plan.</p>
+<p><strong>1. Install it.</strong> On a Mac or Linux:</p>
+<pre><code class="language-bash">curl -fsSL https://claude.ai/install.sh | bash</code></pre>
+<p>On Windows:</p>
+<pre><code class="language-powershell">irm https://claude.ai/install.ps1 | iex</code></pre>
+<p>Then run this too, so that Windows can find Claude Code, and open a new PowerShell window:</p>
+<pre><code class="language-powershell">[Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")</code></pre>
+<p><strong>2. Start it</strong> from your project's folder:</p>
+<pre><code class="language-bash">claude</code></pre>
+<p>If your Mac says "command not found", <a href="#command-not-found">fix your path</a> and try again.</p>
+<p><strong>3. Log in.</strong> Pick your colors, and then choose "Claude account with subscription" (or "Anthropic Console account" if you're paying for what you use). Your browser will open so that you can log in.</p>
+<p><img src="../coding-agents/images/claude.png" alt="Claude Code asks how you'd like to log in" style="max-width: 100%; border-radius: 8px;"></p>
+<p>There's more in the <a href="https://code.claude.com/docs" target="_blank">Claude Code documentation</a>.</p>
+<h2 id="codex">Codex</h2>
+<p>Codex is made by OpenAI. You'll need a <a href="https://chatgpt.com/pricing" target="_blank">paid ChatGPT plan</a> (Plus is enough).</p>
+<p><strong>1. Install it.</strong> On a Mac or Linux:</p>
+<pre><code class="language-bash">curl -fsSL https://chatgpt.com/codex/install.sh | sh</code></pre>
+<p>On Windows:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</code></pre>
+<p><strong>2. Start it</strong> from your project's folder. (Open a new terminal window first, so that it can find Codex.)</p>
+<pre><code class="language-bash">codex</code></pre>
+<p><strong>3. Log in.</strong> Choose "Sign in with ChatGPT", and log in when your browser opens.</p>
+<p><img src="../coding-agents/images/codex.png" alt="Codex asks how you'd like to sign in" style="max-width: 100%; border-radius: 8px;"></p>
+<p>There's more in the <a href="https://developers.openai.com/codex/cli" target="_blank">Codex documentation</a>.</p>
+<h2 id="antigravity">Antigravity</h2>
+<p>Antigravity is made by Google, and it runs Gemini. You'll need a personal Google account. (Your Dartmouth account probably won't work, since the plans only cover personal accounts.) The free plan has a weekly limit, and the <a href="https://one.google.com/about/google-ai-plans/" target="_blank">paid plans</a> give you more. If you signed up for the student deal that I announced, log in with the same Google account that you used for that.</p>
+<p><strong>1. Install it.</strong> On a Mac or Linux:</p>
+<pre><code class="language-bash">curl -fsSL https://antigravity.google/cli/install.sh | bash</code></pre>
+<p>On Windows:</p>
+<pre><code class="language-powershell">irm https://antigravity.google/cli/install.ps1 | iex</code></pre>
+<p><strong>2. Start it</strong> from your project's folder. The command is just three letters:</p>
+<pre><code class="language-bash">agy</code></pre>
+<p>If your Mac says "command not found", <a href="#command-not-found">fix your path</a> and try again.</p>
+<p><strong>3. Log in.</strong> Choose "Continue with Google", and log in when your browser opens.</p>
+<p><img src="../coding-agents/images/antigravity.png" alt="Antigravity asks how you'd like to log in" style="max-width: 100%; border-radius: 8px;"></p>
+<p>There's more in the <a href="https://antigravity.google/docs/cli/install" target="_blank">Antigravity documentation</a>.</p>
+<h2 id="opencode">OpenCode</h2>
+<p>OpenCode is free and open source, and it works with almost any model. The model can run on somebody else's computers (<a href="#opencode-with-hugging-face">Hugging Face</a>) or on your own (<a href="#opencode-with-a-local-model">a local model</a>).</p>
+<p><strong>Install it.</strong> On a Mac or Linux:</p>
+<pre><code class="language-bash">curl -fsSL https://opencode.ai/install | bash</code></pre>
+<p>On Windows, install <a href="https://nodejs.org/en/download" target="_blank">Node.js</a> first, and then run:</p>
+<pre><code class="language-powershell">npm install -g opencode-ai</code></pre>
+<p>Open a new terminal window, go to your project's folder, and start it:</p>
+<pre><code class="language-bash">opencode</code></pre>
+<p><strong>Choose your model before you type anything else.</strong> OpenCode starts out with a free model, and the company behind that model may use whatever you send it for training. To pick a different one, type <code>/models</code>.</p>
+<h3 id="opencode-with-hugging-face">OpenCode with Hugging Face</h3>
+<p>Hugging Face runs open models on its computers, and charges you for what you use. You'll need your own account and your own credits for this. (The class's Hugging Face budget is for training models in your assignments, and it isn't big enough for everybody's coding agents too.)</p>
+<p><strong>1. Make an account</strong> on <a href="https://huggingface.co/join" target="_blank">Hugging Face</a>, if you don't have one yet.</p>
+<p><strong>2. Add some credits</strong> on your <a href="https://huggingface.co/settings/billing" target="_blank">billing page</a>. A few dollars will last a while with a small model: Qwen4 35B costs around 6 cents for every million tokens that it reads, and around 35 cents for every million that it writes. Bigger models can cost 50 times as much, so check the price before you switch.</p>
+<p><strong>3. Make a token.</strong> <a href="https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained" target="_blank">This link</a> fills in the right settings for you. Give your token a name, press "Create token", and copy it. Anybody who has your token can spend your credits, so treat it like a password. Don't put it in your code, or anywhere on GitHub.</p>
+<p><strong>4. Connect it.</strong> Start OpenCode, type <code>/connect</code>, search for "Hugging Face", and paste your token.</p>
+<p><img src="../coding-agents/images/opencode-connect.png" alt="Connecting Hugging Face in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
+<p><strong>5. Choose a model.</strong> Type <code>/models</code>, and search for "qwen4". Pick the one that says "Hugging Face" next to it.</p>
+<p>If you see a message about adding a card or buying credits, go back to step 2.</p>
+<h3 id="opencode-with-a-local-model">OpenCode with a local model</h3>
+<p>A local model runs on your own computer. It's free, it works without the internet, and your code stays on your computer. It's also slower than the models above, and it makes more mistakes. The model that you can run depends on how much memory you have:</p>
+<table>
+<thead><tr>
+<th>Your computer</th>
+<th>Model</th>
+<th>Download</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Mac with 36 GB of memory or more, or a PC with a 24 GB graphics card (or 48 GB of memory)</td>
+<td>Qwen4 35B</td>
+<td>37 GB</td>
+</tr>
+<tr>
+<td>24-32 GB of memory</td>
+<td>Qwen4 35B, compressed by <a href="https://unsloth.ai/docs/models/qwen4" target="_blank">Unsloth</a></td>
+<td>26 GB</td>
+</tr>
+<tr>
+<td>16 GB of memory</td>
+<td>Qwen3.5 9B</td>
+<td>6 GB</td>
+</tr>
+</tbody>
+</table>
+<p>If you have less than 16 GB, I'd use one of the other options on this page.</p>
+<p>(To check on a Mac, open the Apple menu and choose "About This Mac". On Windows, open Settings > System > About, and look for "Installed RAM".)</p>
+<p>There are two ways to do this. Pick one.</p>
+<h4 id="option-a-lm-studio">Option A: LM Studio</h4>
+<p><a href="https://lmstudio.ai/download" target="_blank">LM Studio</a> is an app for running models. It needs a Mac with Apple silicon (M1 or later), or a PC.</p>
+<p><strong>1. Install the app</strong>, and open it once. Then open a new terminal window.</p>
+<p><strong>2. Download your model.</strong> For 36 GB of memory or more:</p>
+<pre><code class="language-bash">lms get qwen/qwen4-35b-a3b</code></pre>
+<p>For 24-32 GB:</p>
+<pre><code class="language-bash">lms get "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF@iq2_xxs"</code></pre>
+<p>For 16 GB:</p>
+<pre><code class="language-bash">lms get qwen/qwen3.5-9b</code></pre>
+<p><strong>3. Start it.</strong> The number at the end is the <a href="#choosing-a-context-length">context length</a>, or how much text the model can keep track of at once.</p>
+<pre><code class="language-bash">lms server start
+lms load qwen/qwen4-35b-a3b --context-length 65536</code></pre>
+<p>If you downloaded a different model, use its name in place of <code>qwen/qwen4-35b-a3b</code>. To see the names of your models, run <code>lms ls</code>.</p>
+<p><strong>4. Choose it in OpenCode.</strong> Start OpenCode from your project's folder, type <code>/models</code>, and pick the one that says "LM Studio" next to it.</p>
+<p><img src="../coding-agents/images/opencode-models.png" alt="Choosing a model in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
+<p>If your model isn't on the list, quit OpenCode, run <code>opencode service restart</code>, and try again.</p>
+<p><strong>5. Try it out.</strong> Ask it to write something small:</p>
+<p><img src="../coding-agents/images/opencode-session.png" alt="Qwen4 writes and runs a short program in OpenCode" style="max-width: 100%; border-radius: 8px;"></p>
+<p>When you're finished, you can free up your memory by running <code>lms unload --all</code>.</p>
+<h4 id="choosing-a-context-length">Choosing a context length</h4>
+<p>The context length is how many tokens your model can keep track of at once. (A token is about three quarters of a word.) That includes your messages, the files that it reads, the output of anything that it runs, and its own replies. When it fills up, the agent has to summarize or forget what came earlier.</p>
+<p>I used 65,536 above because that's about the least that works well for a coding agent. You can go higher if you have enough memory, since each increase uses more. Here's what I'd try:</p>
+<table>
+<thead><tr>
+<th>Your computer's memory</th>
+<th>Model</th>
+<th>Context length</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>16 GB</td>
+<td>Qwen3.5 9B</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>24 GB</td>
+<td>Qwen4 35B (Unsloth)</td>
+<td>32768 to 65536</td>
+</tr>
+<tr>
+<td>32 GB</td>
+<td>Qwen4 35B (Unsloth)</td>
+<td>65536 to 131072</td>
+</tr>
+<tr>
+<td>36 GB</td>
+<td>Qwen4 35B</td>
+<td>65536</td>
+</tr>
+<tr>
+<td>48 GB</td>
+<td>Qwen4 35B</td>
+<td>131072 to 262144</td>
+</tr>
+<tr>
+<td>64 GB</td>
+<td>Qwen4 35B</td>
+<td>262144 to 524288</td>
+</tr>
+<tr>
+<td>96 GB or more</td>
+<td>Qwen4 35B</td>
+<td>up to 1048576</td>
+</tr>
+</tbody>
+</table>
+<p>Here's as high as each model goes: 262,144 for Qwen3.5 9B, and 1,048,576 for Qwen4 35B. The table is for Macs, which share their memory with the graphics card. If you have a PC, the model runs fastest when it fits in your graphics card's own memory, so start low.</p>
+<p>To see how much memory you'd need before you load anything, add <code>--estimate-only</code>:</p>
+<pre><code class="language-bash">lms load qwen/qwen4-35b-a3b --context-length 131072 --estimate-only</code></pre>
+<p>On a Mac, try to keep that number under about three quarters of your total memory. To switch to a new length, run <code>lms unload --all</code>, and then load the model again with the number you want.</p>
+<p>Bigger isn't always better! Long conversations are slower, and models tend to lose track of details as they fill up. Starting a new conversation for each task usually helps more than a longer context does.</p>
+<h4 id="option-b-our-setup-script-ollama-and-oh-my-opencode">Option B: our setup script (Ollama and oh-my-opencode)</h4>
+<p>We have a script that sets up everything for you. It installs <a href="https://ollama.com/" target="_blank">Ollama</a> (another way of running models), downloads a model that fits your computer, and installs OpenCode along with <a href="https://github.com/code-yeongyu/oh-my-openagent" target="_blank">oh-my-opencode</a>, which adds a team of extra agents. You can run it again any time, and it'll skip whatever you already have.</p>
+<p>On a Mac or Linux:</p>
+<pre><code class="language-bash">curl -fsSL https://context-lab.com/llm-course/slides/week3/setup/setup.sh | bash</code></pre>
+<p>On Windows:</p>
+<pre><code class="language-powershell">irm https://context-lab.com/llm-course/slides/week3/setup/setup.ps1 | iex</code></pre>
+<p>When it's finished, it'll tell you how to start your agent. One thing to know: oh-my-opencode doesn't work with OpenCode 2 yet, so if you've already installed OpenCode, the script will switch you to version 1.</p>
+<h4 id="using-ollama-without-the-script">Using Ollama without the script</h4>
+<p>If you already use Ollama, you can connect it to OpenCode yourself. OpenCode finds your models automatically, but Ollama might not give them enough room. To fix that on a Mac or Linux, make a copy of your model with a longer context:</p>
+<pre><code class="language-bash">ollama pull qwen3.5:9b
+printf 'FROM qwen3.5:9b\nPARAMETER num_ctx 65536\n' &gt; Modelfile
+ollama create qwen-64k -f Modelfile</code></pre>
+<p>Then start OpenCode, type <code>/models</code>, and choose <code>qwen-64k</code>. (Unsloth's version of Qwen4 comes in more than one piece, and Ollama can't download those yet. Use LM Studio for that one.)</p>
+<h2 id="if-something-isnt-working">If something isn't working</h2>
+<h3 id="command-not-found">Command not found</h3>
+<p>Close your terminal, open a new one, and try again. If that doesn't help and you're using a Mac, run this:</p>
+<pre><code class="language-bash">echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.zshrc
+source ~/.zshrc</code></pre>
+<h3 id="the-agent-is-very-slow-or-your-computer-freezes">The agent is very slow, or your computer freezes</h3>
+<p>Your model is probably too big for your computer. Close your other programs, or try a smaller model.</p>
+<h3 id="something-else">Something else</h3>
+<p>Copy the error message and ask about it in Discord, or come to office hours. Please take out any tokens or passwords first!</p>
+<h2 id="whats-next">What's next?</h2>
+<ul>
+<li>Go through the <a href="https://context-lab.com/llm-course/slides/week3/lecture9.html" target="_blank">vibe coding lecture</a>, which covers how to get good results.</li>
+<li>Check the <a href="https://context-lab.com/llm-course/#ai-policy" target="_blank">course's AI policy</a>. You can use AI to help with your code, but the explanations in your assignments need to be your own.</li>
+<li>Make sure you understand the code that your agent writes. You'll be explaining it to the class!</li>
+</ul>
+<style>
+    .content pre { position: relative; }
+    .copy-button {
+        position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.2rem 0.7rem;
+        font: inherit; font-size: 0.8rem; cursor: pointer; border-radius: 6px;
+        border: 1px solid currentColor; background: var(--surface-color); color: inherit;
+    }
+    .content img { display: block; margin: 1rem auto; }
+</style>
+<script>
+    document.querySelectorAll('.content pre').forEach((block) => {
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = 'Copy';
+        button.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(block.querySelector('code').textContent);
+            button.textContent = 'Copied!';
+            setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+        });
+        block.appendChild(button);
+    });
+</script>
+    </main>
+
+    <footer>
+        <p>&copy; 2027 <a href="https://www.context-lab.com" target="_blank">Contextual Dynamics Lab</a></p>
+        <p>PSYC 51.17: Models of Language and Communication</p>
+    </footer>
+
+    <script>
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        html.setAttribute('data-theme', currentTheme);
+        themeIcon.innerHTML = currentTheme === 'dark' ? '&#127769;' : '&#9728;';
+        themeToggle.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeIcon.innerHTML = newTheme === 'dark' ? '&#127769;' : '&#9728;';
+        });
+
+        // Checkbox persistence
+        const pageKey = 'checklist_' + window.location.pathname;
+        const checkboxes = document.querySelectorAll('.task-checkbox');
+        const saved = JSON.parse(localStorage.getItem(pageKey) || '{}');
+        
+        checkboxes.forEach((cb, i) => {
+            if (saved[i] !== undefined) cb.checked = saved[i];
+            cb.addEventListener('change', () => {
+                const state = {};
+                checkboxes.forEach((c, j) => state[j] = c.checked);
+                localStorage.setItem(pageKey, JSON.stringify(state));
+            });
+        });
+    </script>
+</body>
+</html>

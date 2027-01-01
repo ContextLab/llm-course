@@ -147,7 +147,8 @@ def convert_code_blocks(text):
 
 def convert_inline_code(text):
     """Convert backtick inline code to HTML code tags."""
-    return re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    escape = lambda code: code.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return re.sub(r"`([^`\n]+)`", lambda m: f"<code>{escape(m.group(1))}</code>", text)
 
 
 def convert_links(html):
@@ -449,14 +450,24 @@ def parse_markdown_to_html(markdown_text):
 
     html = re.sub(r"(?<=\w)--(?=[\w ])", "–", html)  # as in the PDF: 10:10--11:15
     html = convert_headers(html)
-    html = convert_inline_formatting(html)
+
+    # The same goes for code in a sentence: the stars in `* my *` aren't italics
     html = convert_inline_code(html)
+    inline_code = []
+
+    def set_inline_aside(match):
+        inline_code.append(match.group(0))
+        return f"<code>{len(inline_code) - 1}</code>"
+
+    html = re.sub(r"<code>.*?</code>", set_inline_aside, html)
+    html = convert_inline_formatting(html)
     html = convert_tables(html)
     html = convert_lists(html)
     html = convert_horizontal_rules(html)
     html = convert_links(html)
     html = wrap_paragraphs(html)
 
+    html = re.sub(r"<code>(\d+)</code>", lambda m: inline_code[int(m.group(1))], html)
     return re.sub(r"<pre>(\d+)</pre>", lambda m: code_blocks[int(m.group(1))], html)
 
 
@@ -763,6 +774,41 @@ def build_syllabus():
     print(f"Built: {dest}")
 
 
+COPY_BUTTONS = """
+<style>
+    .content pre { position: relative; }
+    .copy-button {
+        position: absolute; top: 0.5rem; right: 0.5rem; padding: 0.2rem 0.7rem;
+        font: inherit; font-size: 0.8rem; cursor: pointer; border-radius: 6px;
+        border: 1px solid currentColor; background: var(--surface-color); color: inherit;
+    }
+    .content img { display: block; margin: 1rem auto; }
+</style>
+<script>
+    document.querySelectorAll('.content pre').forEach((block) => {
+        const button = document.createElement('button');
+        button.className = 'copy-button';
+        button.textContent = 'Copy';
+        button.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(block.querySelector('code').textContent);
+            button.textContent = 'Copied!';
+            setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+        });
+        block.appendChild(button);
+    });
+</script>"""
+
+
+def build_coding_agents():
+    """Build the page on setting up a coding agent. Its screenshots are in coding-agents/images."""
+    source = REPO_ROOT / "admin" / "coding-agents.md"
+    dest = REPO_ROOT / "coding-agents" / "index.html"
+    title, markdown = source.read_text().split("\n", 1)
+    content = parse_markdown_to_html(markdown) + COPY_BUTTONS
+    dest.write_text(get_page_template(title.lstrip("# "), "coding-agents", content, depth=1))
+    print(f"Built: {dest}")
+
+
 def build_assignment_hub():
     """Build the main assignments hub page."""
     source = REPO_ROOT / "assignments" / "README.md"
@@ -901,6 +947,7 @@ def main():
     (REPO_ROOT / "assignments").mkdir(exist_ok=True)
 
     build_syllabus()
+    build_coding_agents()
     build_assignment_hub()
     build_individual_assignments()
 

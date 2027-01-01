@@ -238,14 +238,14 @@
 <h1 id="final-project-your-llm-research-capstone">Final Project: Your LLM Research Capstone</h1>
 <h2 id="overview">Overview</h2>
 <p>For the problem sets, I chose the questions. For the final project, you do! You'll work in a team of 2-3 students to build something, test something, or figure something out about language models. You could come up with a new application, replicate and extend a published study, try out a new model or training method, or carefully evaluate what existing models can (and can't) do.</p>
-<p>I'd like you to be ambitious. A few years ago, most of the projects listed on this page would have been too big for a student team to finish in three weeks. With AI tools like Claude, ChatGPT, and GitHub Copilot to help you write and debug your code, they're realistic. My hope is that you'll pick a question you actually care about, and that you'll end up with something you'd want to show to other people.</p>
+<p>I'd like you to be ambitious. A few years ago, most of the projects listed on this page would have been too big for a student team to finish in three weeks. With AI tools like Claude, ChatGPT, and Gemini to help you write and debug your code, they're realistic. My hope is that you'll pick a question you actually care about, and that you'll end up with something you'd want to show to other people.</p>
 <p>You'll have three weeks to work on your project (February 15 to March 8, Weeks 7-10). By the end you'll turn in a notebook with your code and results, a short writeup, and a video that we'll watch together in class.</p>
 <h2 id="learning-objectives">Learning Objectives</h2>
 <p>By the end of this project, you will be able to:</p>
 <ul>
 <li>Connect ideas from across the course, from rule-based systems (ELIZA) to transformers (GPT), and from embeddings to fine-tuning</li>
 <li>Design and carry out research: come up with questions, choose methods, implement them, and evaluate what you find</li>
-<li>Work with LLM tools and frameworks, such as Hugging Face, the OpenAI and Anthropic APIs, and PyTorch</li>
+<li>Work with LLM tools and frameworks, such as Hugging Face, the OpenAI, Anthropic, and Gemini APIs, and PyTorch</li>
 <li>Use AI tools to take on a bigger project than you could otherwise finish in the time you have</li>
 <li>Explain technical work using code, figures, a video, and a written report</li>
 <li>Think critically about AI, including its limitations, biases, ethical implications, and effects on society</li>
@@ -253,7 +253,7 @@
 </ul>
 <hr>
 <h2 id="project-scope">Project Scope</h2>
-<p>Plan on roughly 15-20 hours per person per week over the three weeks (Weeks 7-10). The actual time will depend on your background and on what you decide to do.</p>
+<p>Plan on roughly 30 hours per person in total, spread out over the three weeks (Weeks 7-10). The actual time will depend on your background and on what you decide to do.</p>
 <h3 id="scale-and-ambition">Scale and Ambition</h3>
 <strong>About the right size:</strong>
 <ul>
@@ -338,6 +338,12 @@ Study a question about AI safety, bias, fairness, or how AI affects society.
 <hr>
 <h2 id="project-ideas">Project Ideas</h2>
 <p>Here are 22 ideas to get you started. You can use one of these, combine a few of them, or come up with something entirely different.</p>
+<p>If you're not sure where to start, try a few of the <a href="https://context-lab.com/llm-course/demos/" target="_blank">course demos</a>. Seeing where a model goes wrong is a good way to find a question. For example:</p>
+<ul>
+<li>The <a href="https://context-lab.com/llm-course/demos/rag/" target="_blank">RAG demo</a> has a set of experiments under the question box, and most of them show a way that retrieval fails. (Ideas 1-3)</li>
+<li>Activity 4 of the <a href="https://context-lab.com/llm-course/demos/gpt-playground/" target="_blank">GPT playground</a> tests how many examples a model needs to pick up a pattern, and activity 5 compares a model before and after instruction tuning. (Ideas 7 and 20)</li>
+<li>Part 5 of the <a href="https://context-lab.com/llm-course/demos/attention/" target="_blank">attention demo</a> shows why attention isn't always a good explanation of what a model is doing. (Idea 19)</li>
+</ul>
 <h3 id="rag-and-retrieval-systems">RAG and Retrieval Systems</h3>
 <ol>
 <li><strong>Domain-Specific RAG System</strong>: Build a retrieval-augmented generation system for a specialized domain (e.g., medical literature, legal documents, or historical archives). Implement custom embeddings and retrieval strategies, and compare them with baselines.</li>
@@ -539,7 +545,7 @@ git push</code></pre>
 </ul>
 <strong>Models:</strong>
 <ul>
-<li>Use open-source models (e.g., from Hugging Face). If your project needs an API key, explain how to get one. (Please don't put the key itself in your notebook!)</li>
+<li>Use open-source models if you can (e.g., from Hugging Face). If your project needs an API key instead, explain how to get one. (Please don't put the key itself in your notebook!)</li>
 <li>For large models, use quantized versions or API access</li>
 <li>Keep Colab's limits in mind (e.g., RAM and GPU availability). You can use <code>!nvidia-smi</code> to check which GPU you have.</li>
 <li>If your project is too big for Colab, you can run parts of it on Hugging Face's computers using clustrix, like you did in <a href="https://contextlab.github.io/llm-course/assignments/assignment-3/#running-it-on-hugging-face" target="_blank">Assignment 3</a>. (This is optional, and it won't change your grade. Your notebook still needs to run in Colab.) Your team will have its own group, and you can spend up to $5 on this project. Since you'll be in more than one group by then, <code>"auto"</code> won't know which one to use. In the widget, click <strong>Find my groups</strong> and choose your team's group. Please set a time limit on every job. <a href="https://contextlab.github.io/llm-course/assignments/assignment-5/#training-a-bigger-model-optional" target="_blank">Assignment 5</a> has an example that uses a GPU.</li>
@@ -594,7 +600,7 @@ git push</code></pre>
 <tr>
 <td><strong>Presentation</strong></td>
 <td>15%</td>
-<td>Clear and well-organized; holds the attention of (and makes sense to) somebody who hasn't thought about your topic before; covers everything listed <a href="#2-presentation">above</a>; everyone on your team contributed</td>
+<td>Clear and well-organized; holds the attention of (and makes sense to) somebody who hasn't thought about your topic before; covers everything listed <a href="#2-presentation">above</a>; everyone on your team contributed to the video, and can answer a few questions about the project afterwards</td>
 </tr>
 <tr>
 <td><strong>Writeup</strong></td>
@@ -608,6 +614,7 @@ git push</code></pre>
 </tr>
 </tbody>
 </table>
+<p>The scoring sheet that I'll use (<a href="../final-project-llm-course/presentation_rubric.pdf"><code>presentation_rubric.pdf</code></a>) is in your repository. It covers your whole project, not just the presentation.</p>
 <p>Please fill in the "Team Contributions" section at the end of your notebook. A sentence or two for each person is plenty, and it counts toward your teamwork score. I'll also look at what each of you pushed to GitHub. If two of you worked together on one computer, that won't show up on GitHub, so please tell me about it! If something isn't working on your team, please tell me (privately is fine) as early as you can, so that we can figure out what to do about it.</p>
 <p><strong>Bonus points:</strong> I may also add up to +5 bonus points for a project that goes well beyond what I asked for (e.g., because of a new insight, a result that's worth publishing, or a system that people could really use).</p>
 <hr>
@@ -628,7 +635,7 @@ Some of you may be better at (or more excited about) coding, running experiments
 You'll be spending a lot of time on this, so choose a project that you're curious about.
 <hr>
 <h2 id="using-ai">Using AI</h2>
-You're encouraged to use ChatGPT, Claude, GitHub Copilot, etc. to help you build your project. For example, you can use them to:
+You're encouraged to use Claude, ChatGPT, Gemini, or any other AI tool (including models that run on your own computer) (<a href="https://context-lab.com/llm-course/coding-agents/" target="_blank">here's how to set one up</a>) to help you build your project. For example, you can use them to:
 <ul>
 <li>Implement things you haven't built before</li>
 <li>Write data processing pipelines and boilerplate code</li>
@@ -659,12 +666,12 @@ The assignments and lectures cover many of the techniques that you might want to
 <ul>
 <li>Hugging Face Transformers (pre-trained models, tokenizers, fine-tuning pipelines)</li>
 <li>Hugging Face Datasets (access to thousands of datasets)</li>
-<li>OpenAI API / Anthropic API (access to GPT, Claude, and other commercial models)</li>
+<li>OpenAI, Anthropic, and Gemini APIs (access to GPT, Claude, and Gemini models)</li>
 <li>LangChain (building LLM applications, chains, and agents)</li>
 <li>FAISS / Pinecone (vector databases for retrieval systems)</li>
 <li>PyTorch / TensorFlow (deep learning frameworks)</li>
 <li>Weights & Biases / TensorBoard (experiment tracking and visualization)</li>
-<li>Ollama (running open-source models locally)</li>
+<li><a href="https://lmstudio.ai/" target="_blank">LM Studio</a> or <a href="https://ollama.com/" target="_blank">Ollama</a> (running open-source models on your own computer)</li>
 </ul>
 <h3 id="datasets">Datasets</h3>
 <ul>

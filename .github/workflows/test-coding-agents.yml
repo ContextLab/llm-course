@@ -1,0 +1,81 @@
+name: Test Coding Agent Installers
+
+# Runs the install commands from the "Setting up a coding agent" page (admin/coding-agents.md)
+# on real computers. It stops before logging in.
+on:
+  push:
+    branches: [main]
+    paths: ['admin/coding-agents.md', '.github/workflows/test-coding-agents.yml']
+  pull_request:
+    paths: ['admin/coding-agents.md', '.github/workflows/test-coding-agents.yml']
+  schedule:
+    - cron: '30 11 * * 1'  # Mondays: these installers change often
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      PAGE: admin/coding-agents.md
+    steps:
+      - uses: actions/checkout@v5
+      - name: The page has these commands
+        run: |
+          for c in 'curl -fsSL https://claude.ai/install.sh | bash' 'curl -fsSL https://chatgpt.com/codex/install.sh | sh' \
+                   'curl -fsSL https://antigravity.google/cli/install.sh | bash' 'curl -fsSL https://opencode.ai/install | bash'; do
+            grep -qxF "$c" "$PAGE" || { echo "The page no longer says: $c"; exit 1; }
+          done
+      - run: curl -fsSL https://claude.ai/install.sh | bash
+      - run: curl -fsSL https://chatgpt.com/codex/install.sh | sh
+      - run: curl -fsSL https://antigravity.google/cli/install.sh | bash
+      - run: curl -fsSL https://opencode.ai/install | bash
+      - name: They all start
+        run: |
+          export PATH="$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
+          for c in claude codex agy opencode; do echo "$c: $("$c" --version)"; done
+
+  windows:
+    name: windows (${{ matrix.shell }})
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]  # 5.1, which Windows comes with, and 7
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: The page has these commands
+        run: |
+          $page = Get-Content admin/coding-agents.md
+          foreach ($c in 'irm https://claude.ai/install.ps1 | iex', '[Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")', 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"', 'irm https://antigravity.google/cli/install.ps1 | iex', 'npm install -g opencode-ai') {
+            if ($page -notcontains $c) { throw "The page no longer says: $c" }
+          }
+      - run: irm https://claude.ai/install.ps1 | iex
+      - name: Add Claude Code to the path, the way the page says to
+        run: |
+          [Environment]::SetEnvironmentVariable("Path", "$HOME\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+      - run: powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"
+      - run: irm https://antigravity.google/cli/install.ps1 | iex
+      - run: npm install -g opencode-ai
+      - name: A new window finds them all
+        run: |
+          $fresh = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+          $env:Path = "$fresh;$env:Path"
+          $missing = @()
+          foreach ($c in "claude", "codex", "agy", "opencode") {
+            if (Get-Command $c -ErrorAction SilentlyContinue) { "${c}: $(& $c --version)  [$((Get-Command $c).Source)]" } else { $missing += $c }
+          }
+          "User path: $([Environment]::GetEnvironmentVariable('Path', 'User'))"
+          if ($missing) { throw "Not found: $missing" }

@@ -461,8 +461,8 @@
           "pattern": "* i @belief * i *",
           "responses": [
             "Do you really think so ?",
-            "But you are not sure you (3) .",
-            "Do you really doubt you (3) ?"
+            "But you are not sure you (4) .",
+            "Do you really doubt you (4) ?"
           ]
         },
         {

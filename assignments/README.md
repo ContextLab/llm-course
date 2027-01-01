@@ -50,7 +50,7 @@ Each assignment has its own rubric, and its page lists what each part is worth. 
 
 ### [Assignment 1: ELIZA Chatbot](./assignment-1/)
 
-You'll build your own version of ELIZA, the chatbot that Joseph Weizenbaum wrote in 1966. It doesn't use any AI (in the modern sense): it looks for patterns in what you type, and then rearranges your own words into a reply. You'll also think about why people get so attached to it.
+You'll build your own version of ELIZA, the chatbot that Joseph Weizenbaum introduced in 1966. It doesn't use any AI (in the modern sense): it looks for patterns in what you type, and then rearranges your own words into a reply. You'll also think about why people get so attached to it.
 
 ### [Assignment 2: SPAM Classifier](./assignment-2/)
 
@@ -58,7 +58,7 @@ How can you tell whether an email is spam? You'll build a few different classifi
 
 ### [Assignment 3: Wikipedia Embeddings](./assignment-3/)
 
-You'll turn a few thousand Wikipedia articles into vectors using at least 10 different methods. Then you'll make maps of the articles, and see which methods do the best job of capturing what the articles are about.
+You'll build the core of four methods for turning documents into vectors (LSA, LDA, Word2Vec, and a small transformer), and three ways of drawing maps of them. Then you'll train the packaged versions on up to a million Wikipedia articles, and see how well each one can match up the two halves of an article.
 
 ### [Assignment 4: Customer Service Chatbot](./assignment-4/)
 
