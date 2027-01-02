@@ -17,7 +17,7 @@ from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
 DAVOS = "git+https://github.com/jeremymanning/davos@eb777a7f4a77eaee9f3ee6dffdf748abaaa0bf41"
-CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@8b2168b6"
+CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@7b9c369617664156dd047ff63c744a89104dcffa"
 # (package for pip, module, name in the notebook)
 PACKAGES = {
     "a2": [("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
@@ -48,7 +48,17 @@ print("word2vec:", Word2Vec([["a", "b", "c"]] * 20, vector_size=8, min_count=1).
 print("sentence-transformers:", SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2").encode(["hello"]).shape)
 import ipywidgets
 from importlib.metadata import distribution
-print("clustrix:", clustrix.cluster, distribution("clustrix").read_text("direct_url.json"), "ipywidgets", ipywidgets.__version__, ipywidgets.__file__)""",
+def add(a, b):
+    return a + b
+from clustrix.utils import serialize_function
+print("clustrix would install:", serialize_function(add, (2, 3), {})["required_packages"])
+print("clustrix:", clustrix.cluster, distribution("clustrix").read_text("direct_url.json"), "ipywidgets", ipywidgets.__version__, ipywidgets.__file__)
+# next cell
+from sklearn.model_selection import cross_val_score
+from sklearn.naive_bayes import GaussianNB
+print("n_jobs=-1:", cross_val_score(GaussianNB(), x, np.arange(60) % 2, n_jobs=-1, error_score="raise").shape)
+import subprocess, sys
+print("child:", subprocess.run([sys.executable, "-c", "import gensim; print(gensim.__version__)"], capture_output=True, text=True).stdout.strip() == gensim.__version__)""",
 }
 
 
@@ -66,7 +76,7 @@ def cells(which, how):
                 yield f"smuggle {module} as {name}  # pip: {package}"
             else:
                 yield f'{name} = davos.smuggle("{module}", "pip: {package}")'
-    yield USE[which]
+    yield from USE[which].split("# next cell\n")
 
 
 def run(which, how, label):
@@ -84,8 +94,9 @@ def run(which, how, label):
             print(f"[{label}] {note} {time.time() - start:6.1f}s  {cell.source.splitlines()[-1][:95]}", flush=True)
             if note != "ok":
                 print("    " + detail.replace("\n", "\n    "), flush=True)
-    for out in nb.cells[-1].outputs:
-        print("    " + out.get("text", "").strip().replace("\n", "\n    ")[:1200])
+    for cell in nb.cells[-2:]:
+        for out in cell.outputs:
+            print("    " + out.get("text", "").strip().replace("\n", "\n    ")[:1500])
     print(f"[{label}] {failures} failures, {time.time() - begin:.0f}s in all", flush=True)
     return failures
 
