@@ -17,7 +17,7 @@ from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
 DAVOS = "git+https://github.com/jeremymanning/davos@f6b568f20ce3c42f4d54aa6991badec7a1713f92"
-CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@77f463319714f1f432f42057c31eae2a02977033"
+CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@66293f79edf427c02a834579dc7d47d026fd0a0c"
 # (package for pip, module, name in the notebook)
 PACKAGES = {
     "a2": [("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
