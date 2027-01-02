@@ -17,7 +17,7 @@ from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
 DAVOS = "git+https://github.com/jeremymanning/davos@eb777a7f4a77eaee9f3ee6dffdf748abaaa0bf41"
-CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@7b9c369617664156dd047ff63c744a89104dcffa"
+CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@77f463319714f1f432f42057c31eae2a02977033"
 # (package for pip, module, name in the notebook)
 PACKAGES = {
     "a2": [("numpy", "numpy", "np"), ("pandas", "pandas", "pd"), ("matplotlib", "matplotlib", "matplotlib"),
@@ -51,7 +51,15 @@ from importlib.metadata import distribution
 def add(a, b):
     return a + b
 from clustrix.utils import serialize_function
-print("clustrix would install:", serialize_function(add, (2, 3), {})["required_packages"])
+def heavy(n):
+    import gensim, sklearn, sentence_transformers, datasets
+    return umap.UMAP, np.zeros(n).sum()
+from importlib.metadata import version
+serialize_function(add, (2, 3), {})
+needs = serialize_function(heavy, (3,), {})["required_packages"]
+print("clustrix would install:", needs)
+assert {"numpy", "gensim", "umap-learn"} <= {k.lower().replace("_", "-") for k in needs}, needs
+assert all(version(k) == v for k, v in needs.items()), "versions differ from the notebook's"
 print("clustrix:", clustrix.cluster, distribution("clustrix").read_text("direct_url.json"), "ipywidgets", ipywidgets.__version__, ipywidgets.__file__)
 # next cell
 from sklearn.model_selection import cross_val_score
