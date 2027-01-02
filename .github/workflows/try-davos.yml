@@ -17,7 +17,7 @@ jobs:
       max-parallel: 9
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
-        assignment: [a3]
+        assignment: [a3, demo]
         how: [davos]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45

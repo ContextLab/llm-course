@@ -16,7 +16,7 @@ import nbformat
 from nbclient import NotebookClient
 from nbclient.exceptions import CellExecutionError
 
-DAVOS = "git+https://github.com/jeremymanning/davos@eb777a7f4a77eaee9f3ee6dffdf748abaaa0bf41"
+DAVOS = "git+https://github.com/jeremymanning/davos@f6b568f20ce3c42f4d54aa6991badec7a1713f92"
 CLUSTRIX = "clustrix[widget] @ git+https://github.com/ContextLab/clustrix@77f463319714f1f432f42057c31eae2a02977033"
 # (package for pip, module, name in the notebook)
 PACKAGES = {
@@ -71,6 +71,10 @@ print("child:", subprocess.run([sys.executable, "-c", "import gensim; print(gens
 
 
 def cells(which, how):
+    if which == "demo":  # the whole week 2 demo, which uses n_jobs=-1
+        nb = nbformat.read(Path(__file__).with_name("try-davos-demo.ipynb"), as_version=4)
+        yield from (c.source for c in nb.cells)
+        return
     packages = PACKAGES[which]
     if how == "pip":
         yield "%pip install -q " + " ".join(f'"{p}"' for p, _, _ in packages)
